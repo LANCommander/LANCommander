@@ -1,3 +1,6 @@
 [submodule "GameOverlay.Capture"]
 	path = External/GameOverlay.Capture
 	url = https://github.com/LANCommander/GameOverlay.Capture.git
+[submodule "External/GameOverlay.Avalonia"]
+	path = External/GameOverlay.Avalonia
+	url = https://github.com/LANCommander/GameOverlay.Avalonia

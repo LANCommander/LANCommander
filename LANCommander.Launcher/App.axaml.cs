@@ -130,6 +130,11 @@ public partial class App : Application
                 mainWindow.Closed += (_, _) => gamepadService.Stop();
                 gamepadService.Start();
 
+                // Eagerly resolve the overlay service so its game-launch subscription is live before
+                // any game starts. It no-ops when disabled in settings or on unsupported platforms.
+                var overlayService = Services.GetRequiredService<OverlayService>();
+                mainWindow.Closed += (_, _) => overlayService.Dispose();
+
                 _logger.LogInformation("Main window created and shown, IsVisible={IsVisible}", mainWindow.IsVisible);
             }
 
@@ -296,6 +301,7 @@ public partial class App : Application
             opts.DesktopFileId = "LANCommander.Launcher";
         });
         services.AddSingleton<NotificationService>();
+        services.AddSingleton<OverlayService>();
         services.AddSingleton<TaskbarProgressService>();
         services.AddSingleton<SingleInstanceService>();
         services.AddSingleton<INavigationService, NavigationService>();

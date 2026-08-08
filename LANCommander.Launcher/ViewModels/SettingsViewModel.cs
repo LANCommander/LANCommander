@@ -54,6 +54,58 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private ObservableCollection<NotificationSoundTheme> _availableSoundThemes = new();
 
+    // Overlay Settings
+    [ObservableProperty]
+    private bool _overlayEnabled;
+
+    [ObservableProperty]
+    private bool _overlayShowLogo = true;
+
+    [ObservableProperty]
+    private string _overlayToggleHotkeyKey = "F1";
+
+    [ObservableProperty]
+    private string _overlayToggleHotkeyModifiers = "Shift";
+
+    [ObservableProperty]
+    private string _overlayRecordingOutputDirectory = string.Empty;
+
+    [ObservableProperty]
+    private string _overlayScreenshotOutputDirectory = string.Empty;
+
+    [ObservableProperty]
+    private OverlayVideoCodec _selectedOverlayCodec = OverlayVideoCodec.H264;
+
+    [ObservableProperty]
+    private ObservableCollection<OverlayVideoCodec> _availableOverlayCodecs = new();
+
+    [ObservableProperty]
+    private int _overlayCaptureFps = 60;
+
+    [ObservableProperty]
+    private OverlayVideoQuality _selectedOverlayQuality = OverlayVideoQuality.High;
+
+    [ObservableProperty]
+    private ObservableCollection<OverlayVideoQuality> _availableOverlayQualities = new();
+
+    [ObservableProperty]
+    private bool _overlayUseHardwareEncoder = true;
+
+    [ObservableProperty]
+    private bool _overlayCaptureSystemAudio = true;
+
+    [ObservableProperty]
+    private bool _overlayCaptureMicrophone;
+
+    [ObservableProperty]
+    private bool _overlayShowNotifications = true;
+
+    [ObservableProperty]
+    private bool _overlayMirrorOsNotifications = true;
+
+    [ObservableProperty]
+    private bool _overlayEnableForThirtyTwoBitGames;
+
     // Debug Settings
     [ObservableProperty]
     private bool _enableScriptDebugging;
@@ -104,6 +156,13 @@ public partial class SettingsViewModel : ViewModelBase
         foreach (var theme in Enum.GetValues<NotificationSoundTheme>())
             AvailableSoundThemes.Add(theme);
 
+        // Initialize overlay capture options
+        foreach (var codec in Enum.GetValues<OverlayVideoCodec>())
+            AvailableOverlayCodecs.Add(codec);
+
+        foreach (var quality in Enum.GetValues<OverlayVideoQuality>())
+            AvailableOverlayQualities.Add(quality);
+
         // Initialize log levels
         foreach (var level in Enum.GetValues<LogLevel>())
             AvailableLogLevels.Add(level);
@@ -142,6 +201,23 @@ public partial class SettingsViewModel : ViewModelBase
         NotifyOnInstallFailed = settings.Notifications.NotifyOnInstallFailed;
         NotifyOnChatMessage = settings.Notifications.NotifyOnChatMessage;
         SelectedSoundTheme = settings.Notifications.SoundTheme;
+
+        // Overlay settings
+        OverlayEnabled = settings.Overlay.Enabled;
+        OverlayShowLogo = settings.Overlay.ShowLogo;
+        OverlayToggleHotkeyKey = settings.Overlay.ToggleHotkeyKey;
+        OverlayToggleHotkeyModifiers = settings.Overlay.ToggleHotkeyModifiers;
+        OverlayRecordingOutputDirectory = settings.Overlay.RecordingOutputDirectory ?? string.Empty;
+        OverlayScreenshotOutputDirectory = settings.Overlay.ScreenshotOutputDirectory ?? string.Empty;
+        SelectedOverlayCodec = settings.Overlay.Codec;
+        OverlayCaptureFps = settings.Overlay.CaptureFps;
+        SelectedOverlayQuality = settings.Overlay.Quality;
+        OverlayUseHardwareEncoder = settings.Overlay.UseHardwareEncoder;
+        OverlayCaptureSystemAudio = settings.Overlay.CaptureSystemAudio;
+        OverlayCaptureMicrophone = settings.Overlay.CaptureMicrophone;
+        OverlayShowNotifications = settings.Overlay.ShowOverlayNotifications;
+        OverlayMirrorOsNotifications = settings.Overlay.MirrorOsNotifications;
+        OverlayEnableForThirtyTwoBitGames = settings.Overlay.EnableForThirtyTwoBitGames;
 
         // Debug settings
         EnableScriptDebugging = settings.Debug.EnableScriptDebugging;
@@ -188,6 +264,23 @@ public partial class SettingsViewModel : ViewModelBase
                 s.Notifications.NotifyOnInstallFailed = NotifyOnInstallFailed;
                 s.Notifications.NotifyOnChatMessage = NotifyOnChatMessage;
                 s.Notifications.SoundTheme = SelectedSoundTheme;
+
+                // Overlay settings
+                s.Overlay.Enabled = OverlayEnabled;
+                s.Overlay.ShowLogo = OverlayShowLogo;
+                s.Overlay.ToggleHotkeyKey = string.IsNullOrWhiteSpace(OverlayToggleHotkeyKey) ? "F1" : OverlayToggleHotkeyKey.Trim();
+                s.Overlay.ToggleHotkeyModifiers = OverlayToggleHotkeyModifiers?.Trim() ?? string.Empty;
+                s.Overlay.RecordingOutputDirectory = OverlayRecordingOutputDirectory?.Trim() ?? string.Empty;
+                s.Overlay.ScreenshotOutputDirectory = OverlayScreenshotOutputDirectory?.Trim() ?? string.Empty;
+                s.Overlay.Codec = SelectedOverlayCodec;
+                s.Overlay.CaptureFps = Math.Clamp(OverlayCaptureFps, 15, 240);
+                s.Overlay.Quality = SelectedOverlayQuality;
+                s.Overlay.UseHardwareEncoder = OverlayUseHardwareEncoder;
+                s.Overlay.CaptureSystemAudio = OverlayCaptureSystemAudio;
+                s.Overlay.CaptureMicrophone = OverlayCaptureMicrophone;
+                s.Overlay.ShowOverlayNotifications = OverlayShowNotifications;
+                s.Overlay.MirrorOsNotifications = OverlayMirrorOsNotifications;
+                s.Overlay.EnableForThirtyTwoBitGames = OverlayEnableForThirtyTwoBitGames;
 
                 // Debug settings
                 s.Debug.EnableScriptDebugging = EnableScriptDebugging;

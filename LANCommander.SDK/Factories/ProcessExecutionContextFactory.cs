@@ -1,4 +1,5 @@
 using System;
+using LANCommander.SDK.Plugins;
 using LANCommander.SDK.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -11,6 +12,7 @@ public class ProcessExecutionContextFactory(IServiceProvider serviceProvider)
     {
         return new ProcessExecutionContext(
             serviceProvider.GetService<ILogger<ProcessExecutionContext>>(),
-            serviceProvider.GetService<LobbyClient>());
+            serviceProvider.GetService<LobbyClient>(),
+            serviceProvider.GetService<IPluginEventBus>());
     }
 }

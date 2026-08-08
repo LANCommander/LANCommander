@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using LANCommander.Launcher.Plugins.Extensions;
+using LANCommander.Launcher.Services;
 using LANCommander.Launcher.ViewModels;
 using LANCommander.Launcher.ViewModels.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -206,12 +207,45 @@ public static class GameContextMenu
         items.Add(Item("Add to Library", vm, "AddToLibraryCommand", visiblePath: "IsInLibrary", visibleInvert: true));
         items.Add(Item("Remove from Library", vm, "RemoveFromLibraryCommand", enabledPath: "IsInLibrary"));
 
+        AppendOverlayToggle(items, vm.GameId);
         AppendPluginItems(items, vm.GameId);
 
         flyout.Items.Clear();
         
         foreach (var item in items)
             flyout.Items.Add(item);
+    }
+
+    /// <summary>
+    /// Appends a checkable "In-Game Overlay" item that toggles the overlay for this game only,
+    /// shown when the overlay feature is enabled globally. Lets the user turn the overlay off for
+    /// titles it destabilises (e.g. old games run through dgVoodoo) without disabling it everywhere.
+    /// </summary>
+    private static void AppendOverlayToggle(List<Control> items, Guid gameId)
+    {
+        var overlay = App.Services?.GetService<OverlayService>();
+
+        if (overlay is null || !overlay.OverlayFeatureEnabled)
+            return;
+
+        var item = new MenuItem
+        {
+            Header = "In-Game Overlay",
+            ToggleType = MenuItemToggleType.CheckBox,
+            IsChecked = overlay.IsEnabledForGame(gameId),
+        };
+
+        item.Click += (_, _) =>
+        {
+            // Compute from the persisted state (the source of truth) so this is correct regardless
+            // of whether the CheckBox item also auto-toggled IsChecked on click.
+            var enabled = !overlay.IsEnabledForGame(gameId);
+            overlay.SetEnabledForGame(gameId, enabled);
+            item.IsChecked = enabled;
+        };
+
+        items.Add(new Separator());
+        items.Add(item);
     }
 
     /// <summary>

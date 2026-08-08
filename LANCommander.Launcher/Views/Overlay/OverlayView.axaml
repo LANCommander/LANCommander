@@ -1,0 +1,126 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels.Overlay"
+             x:Class="LANCommander.Launcher.Views.Overlay.OverlayView"
+             x:DataType="vm:OverlayViewModel">
+
+    <!-- Root is intentionally transparent: an opaque background would cover the whole game frame. -->
+    <Grid>
+
+        <!-- "Now playing" / active logo -->
+        <Image Source="{Binding Logo}"
+               IsVisible="{Binding LogoVisible}"
+               MaxHeight="140"
+               MaxWidth="420"
+               Stretch="Uniform"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Top"
+               Margin="0,48,0,0">
+            <Image.Effect>
+                <DropShadowEffect BlurRadius="18" OffsetX="0" OffsetY="2" Opacity="0.6" Color="Black" />
+            </Image.Effect>
+        </Image>
+
+        <!-- Notification stack (top-right) -->
+        <ItemsControl ItemsSource="{Binding Notifications}"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Top"
+                      Margin="24"
+                      MaxWidth="360">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:OverlayNotificationViewModel">
+                    <Border CornerRadius="10"
+                            Padding="14,12"
+                            Background="#E6202428">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="16" OffsetX="0" OffsetY="3" Opacity="0.5" Color="Black" />
+                        </Border.Effect>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Border Grid.Column="0"
+                                    IsVisible="{Binding HasIcon}"
+                                    Width="40" Height="40"
+                                    CornerRadius="6"
+                                    ClipToBounds="True">
+                                <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}"
+                                           FontWeight="SemiBold"
+                                           Foreground="White"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Message}"
+                                           IsVisible="{Binding HasMessage}"
+                                           Foreground="#CCFFFFFF"
+                                           FontSize="12"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Interactive control panel (shown only when the overlay is capturing input) -->
+        <Border IsVisible="{Binding IsInteractive}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,48"
+                CornerRadius="14"
+                Padding="20,16"
+                Background="#E6202428">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" OffsetX="0" OffsetY="4" Opacity="0.6" Color="Black" />
+            </Border.Effect>
+            <StackPanel Spacing="14" MinWidth="320">
+                <TextBlock Text="{Binding GameTitle}"
+                           FontWeight="Bold"
+                           FontSize="16"
+                           Foreground="White"
+                           HorizontalAlignment="Center" />
+
+                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                    <Button Command="{Binding ToggleRecordingCommand}"
+                            IsEnabled="{Binding CaptureSupported}"
+                            Padding="16,10"
+                            MinWidth="150">
+                        <Panel>
+                            <TextBlock Text="● Record" IsVisible="{Binding !IsRecording}" />
+                            <TextBlock Text="■ Stop Recording" IsVisible="{Binding IsRecording}" />
+                        </Panel>
+                    </Button>
+                    <Button Content="Screenshot"
+                            Command="{Binding CaptureScreenshotCommand}"
+                            IsEnabled="{Binding CaptureSupported}"
+                            Padding="16,10"
+                            MinWidth="130" />
+                </StackPanel>
+
+                <TextBlock Text="Capture is not available on this platform."
+                           IsVisible="{Binding !CaptureSupported}"
+                           Foreground="#FFD07A7A"
+                           FontSize="12"
+                           HorizontalAlignment="Center" />
+
+                <StackPanel Spacing="6">
+                    <CheckBox IsChecked="{Binding CaptureSystemAudio}"
+                              Content="Capture system audio"
+                              Foreground="White" />
+                    <CheckBox IsChecked="{Binding MirrorNotifications}"
+                              Content="Show app notifications in overlay"
+                              Foreground="White" />
+                </StackPanel>
+
+                <TextBlock Text="Configure recording quality and hotkeys in Settings → In-Game Overlay."
+                           Foreground="#99FFFFFF"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -20,6 +20,19 @@ public sealed record GameUninstalledEvent(Guid GameId);
 /// <summary>Raised immediately before a game's executable is launched.</summary>
 public sealed record GameBeforeLaunchEvent(Guid GameId, string InstallDirectory, string? Action);
 
+/// <summary>
+/// Raised while a freshly created game process is still suspended, before it runs a
+/// single instruction. Handlers that must act before the game initializes its graphics
+/// device — chiefly the overlay, whose D3D8/D3D9 hooks have to be armed before an
+/// exclusive-fullscreen title creates its device — do their work here. The launch blocks
+/// until all handlers return (subject to a timeout), then resumes the process. Only fired
+/// for launches that go through the suspended path (plain, non-elevated executables).
+/// </summary>
+public sealed record GameLaunchInjectingEvent(Guid GameId, int ProcessId, string InstallDirectory);
+
+/// <summary>Raised immediately after a game's process has started, carrying its process id.</summary>
+public sealed record GameLaunchedEvent(Guid GameId, int ProcessId, string InstallDirectory);
+
 /// <summary>Raised immediately after a launched game process exits.</summary>
 public sealed record GameAfterExitEvent(Guid GameId, string InstallDirectory);
 

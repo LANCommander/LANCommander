@@ -146,6 +146,93 @@
                     </StackPanel>
                 </Border>
 
+                <!-- In-Game Overlay Section -->
+                <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="In-Game Overlay" FontWeight="SemiBold" FontSize="16" />
+
+                        <CheckBox IsChecked="{Binding OverlayEnabled}"
+                                  Content="Enable in-game overlay" />
+                        <TextBlock Text="Injects an overlay into launched games for notifications, screenshots and recording. Injection can be flagged by anti-cheat systems and may cause bans in online games — enable at your own risk."
+                                   Opacity="0.5" FontSize="12" TextWrapping="Wrap" />
+
+                        <StackPanel Spacing="12" IsEnabled="{Binding OverlayEnabled}">
+                            <CheckBox IsChecked="{Binding OverlayShowLogo}"
+                                      Content="Show game logo when the overlay is active" />
+
+                            <StackPanel Spacing="2">
+                                <CheckBox IsChecked="{Binding OverlayEnableForThirtyTwoBitGames}"
+                                          Content="Enable overlay for 32-bit games (experimental)" />
+                                <TextBlock Text="Off by default. 32-bit games are usually older titles, often run through a translation layer (dgVoodoo), where the overlay can hang or crash the game. The overlay always works on 64-bit games."
+                                           Opacity="0.5" FontSize="12" TextWrapping="Wrap" Margin="28,0,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Toggle Hotkey" Opacity="0.7" />
+                                <TextBlock Text="Key and modifiers used to open the overlay, using Avalonia key names (e.g. key &quot;F1&quot;, modifiers &quot;Shift, Control&quot;)."
+                                           Opacity="0.5" FontSize="12" TextWrapping="Wrap" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <TextBox Grid.Column="0" Text="{Binding OverlayToggleHotkeyKey, Mode=TwoWay}"
+                                             Watermark="Key (e.g. F1)" />
+                                    <TextBox Grid.Column="1" Text="{Binding OverlayToggleHotkeyModifiers, Mode=TwoWay}"
+                                             Watermark="Modifiers (e.g. Shift)" />
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Recording Folder" Opacity="0.7" />
+                                <TextBox Text="{Binding OverlayRecordingOutputDirectory, Mode=TwoWay}"
+                                         Watermark="Leave empty for the system Videos folder" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Screenshot Folder" Opacity="0.7" />
+                                <TextBox Text="{Binding OverlayScreenshotOutputDirectory, Mode=TwoWay}"
+                                         Watermark="Leave empty for the system Pictures folder" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Video Codec" Opacity="0.7" />
+                                    <ComboBox ItemsSource="{Binding AvailableOverlayCodecs}"
+                                              SelectedItem="{Binding SelectedOverlayCodec}"
+                                              HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Quality" Opacity="0.7" />
+                                    <ComboBox ItemsSource="{Binding AvailableOverlayQualities}"
+                                              SelectedItem="{Binding SelectedOverlayQuality}"
+                                              HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Recording Frame Rate" Opacity="0.7" />
+                                <NumericUpDown Value="{Binding OverlayCaptureFps, Mode=TwoWay}"
+                                               Minimum="15" Maximum="240" Increment="5"
+                                               FormatString="0"
+                                               HorizontalAlignment="Left" Width="160" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <CheckBox IsChecked="{Binding OverlayUseHardwareEncoder}"
+                                          Content="Use hardware encoder when available" />
+                                <CheckBox IsChecked="{Binding OverlayCaptureSystemAudio}"
+                                          Content="Capture system audio" />
+                                <CheckBox IsChecked="{Binding OverlayCaptureMicrophone}"
+                                          Content="Capture microphone" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <CheckBox IsChecked="{Binding OverlayShowNotifications}"
+                                          Content="Show notifications in the overlay" />
+                                <CheckBox IsChecked="{Binding OverlayMirrorOsNotifications}"
+                                          Content="Mirror desktop notifications to the overlay" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
                 <!-- Debug Section -->
                 <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
                     <StackPanel Spacing="12">

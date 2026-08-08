@@ -12,13 +12,16 @@ using YamlDotNet.Serialization.NamingConventions;
 using System.Threading;
 using System.Threading.Tasks;
 using LANCommander.SDK.Enums;
+using LANCommander.SDK.Plugins;
+using LANCommander.SDK.Plugins.Events;
 using LANCommander.SDK.Services;
 
 namespace LANCommander.SDK
 {
     public class ProcessExecutionContext(
         ILogger<ProcessExecutionContext> logger,
-        LobbyClient lobbyClient) : IDisposable
+        LobbyClient lobbyClient,
+        IPluginEventBus pluginEventBus = null) : IDisposable
     {
         private Process Process;
 
@@ -162,11 +165,174 @@ namespace LANCommander.SDK
             logger?.LogTrace("Working Directory: {WorkingDirectory}", Process.StartInfo.WorkingDirectory);
             logger?.LogTrace("Manifest Path: {ManifestPath}", ManifestHelper.GetPath(installDirectory, gameId));
 
-            bool exited = false;
+            // Overlay-capable, plain, non-elevated executables take the suspended path: the process
+            // is created suspended, the overlay injects and arms its D3D8/D3D9 CreateDevice hook before
+            // the game runs a single instruction, and only then is the game resumed. This is the only
+            // way to overlay a D3D8/D3D9 exclusive-fullscreen title, whose device is created during
+            // startup — too early for a late attach to intercept. Everything else (elevated, shell,
+            // command-template, or env-var launches) falls through to the normal Process.Start path.
+            bool launchedSuspended = false;
 
-            Process.Start();
+            if (OperatingSystem.IsWindows() && IsEligibleForSuspendedInjection())
+            {
+                try
+                {
+                    launchedSuspended = await StartSuspendedWithInjectionAsync(gameId, installDirectory, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogWarning(ex, "Suspended-launch injection path failed; falling back to a normal launch");
+                    launchedSuspended = false;
+                }
+            }
 
-            await Process.WaitForAllExitAsync(cancellationToken);
+            if (!launchedSuspended)
+                Process.Start();
+
+            // Notify listeners (e.g. the launcher's game overlay) that the process is live, carrying its
+            // pid. Fires for both paths: on the suspended path the overlay is already injected via
+            // GameLaunchInjectingEvent, so a listener's re-attach is a no-op, but this still drives its
+            // child-process watch and logo resolution. Fire-and-forget and isolated: a bus failure must
+            // never break the launch, and we must fall through to WaitForAllExitAsync below.
+            if (pluginEventBus != null && Process != null)
+            {
+                try
+                {
+                    var processId = Process.Id;
+                    _ = pluginEventBus.PublishAsync(new GameLaunchedEvent(gameId, processId, installDirectory), cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogWarning(ex, "Failed to publish GameLaunchedEvent");
+                }
+            }
+
+            if (Process != null)
+                await Process.WaitForAllExitAsync(cancellationToken);
+        }
+
+        // A launch qualifies for the suspended overlay-injection path only when there is a bus to
+        // coordinate with, we are on Windows, and the target is a plain local .exe launched directly
+        // (UseShellExecute still true — ApplyCompatibilityOptions flips it to false the moment env-vars
+        // or a command template rewrite the launch, which is exactly the case we must not intercept).
+        private bool IsEligibleForSuspendedInjection()
+        {
+            if (pluginEventBus == null)
+                return false;
+
+            if (!OperatingSystem.IsWindows())
+                return false;
+
+            if (!Process.StartInfo.UseShellExecute)
+                return false;
+
+            var fileName = Process.StartInfo.FileName;
+
+            if (string.IsNullOrWhiteSpace(fileName))
+                return false;
+
+            if (!fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return System.IO.File.Exists(fileName);
+        }
+
+        // Creates the game process suspended, publishes GameLaunchInjectingEvent and awaits it so the
+        // overlay can inject before the game runs, then resumes the game and adopts the pid so the
+        // existing WaitForAllExitAsync tracking keeps working. Returns false (leaving Process untouched
+        // for a normal Start) when the OS refuses the launch because it needs elevation.
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+        private async Task<bool> StartSuspendedWithInjectionAsync(Guid gameId, string installDirectory, CancellationToken cancellationToken)
+        {
+            var fileName = Process.StartInfo.FileName;
+            var arguments = Process.StartInfo.Arguments;
+            var workingDirectory = Process.StartInfo.WorkingDirectory;
+
+            var commandLine = new System.Text.StringBuilder();
+            commandLine.Append('"').Append(fileName).Append('"');
+            if (!string.IsNullOrWhiteSpace(arguments))
+                commandLine.Append(' ').Append(arguments);
+
+            var startupInfo = new NativeMethods.STARTUPINFO();
+            startupInfo.cb = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.STARTUPINFO>();
+
+            bool created = NativeMethods.CreateProcess(
+                null,
+                commandLine,
+                IntPtr.Zero,
+                IntPtr.Zero,
+                false,
+                NativeMethods.CREATE_SUSPENDED,
+                IntPtr.Zero,
+                string.IsNullOrWhiteSpace(workingDirectory) ? null : workingDirectory,
+                ref startupInfo,
+                out var processInformation);
+
+            if (!created)
+            {
+                int error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+
+                // The game's manifest asks for elevation, or we lack rights to spawn it directly. The
+                // normal Start path (ShellExecute) can prompt for elevation, so fall back to it.
+                if (error == NativeMethods.ERROR_ELEVATION_REQUIRED || error == NativeMethods.ERROR_ACCESS_DENIED)
+                {
+                    logger?.LogTrace("Suspended launch not permitted (win32 error {Error}); using a normal launch instead", error);
+                    return false;
+                }
+
+                throw new System.ComponentModel.Win32Exception(error);
+            }
+
+            int pid = processInformation.dwProcessId;
+            bool resumed = false;
+
+            try
+            {
+                logger?.LogTrace("Launched {FileName} suspended (pid {Pid}); awaiting overlay injection", fileName, pid);
+
+                // Await the injecting event so the overlay's CreateDevice hook is armed before the game
+                // creates its device — but bound the wait so a disabled, slow, or failing overlay can
+                // never leave the game frozen. On timeout or handler error we resume anyway.
+                try
+                {
+                    var injectTask = pluginEventBus.PublishAsync(new GameLaunchInjectingEvent(gameId, pid, installDirectory), cancellationToken);
+                    var timeoutTask = Task.Delay(TimeSpan.FromSeconds(15), cancellationToken);
+
+                    if (await Task.WhenAny(injectTask, timeoutTask) == injectTask)
+                        await injectTask; // observe injection exceptions
+                    else
+                        logger?.LogWarning("Overlay injection did not complete within the timeout; resuming pid {Pid} anyway", pid);
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogWarning(ex, "GameLaunchInjectingEvent handling failed; resuming pid {Pid} anyway", pid);
+                }
+
+                NativeMethods.ResumeThread(processInformation.hThread);
+                resumed = true;
+
+                // Adopt the natively-created process so WaitForAllExitAsync (and its child tracking) works.
+                try
+                {
+                    Process = Process.GetProcessById(pid);
+                }
+                catch (ArgumentException)
+                {
+                    // Raced against a game that exited between resume and adopt; nothing left to wait on.
+                    Process = null;
+                }
+
+                return true;
+            }
+            finally
+            {
+                // Guarantee the game is never left suspended, even if we threw before resuming.
+                if (!resumed)
+                    NativeMethods.ResumeThread(processInformation.hThread);
+
+                NativeMethods.CloseHandle(processInformation.hThread);
+                NativeMethods.CloseHandle(processInformation.hProcess);
+            }
         }
 
         private void ApplyCompatibilityOptions(Models.Manifest.Game manifest, Models.Manifest.Action action, string installDirectory)
@@ -312,6 +478,64 @@ namespace LANCommander.SDK
             catch { }
 
             lobbyClient.ReleaseSteam();
+        }
+
+        private static class NativeMethods
+        {
+            public const uint CREATE_SUSPENDED = 0x00000004;
+            public const int ERROR_ACCESS_DENIED = 5;
+            public const int ERROR_ELEVATION_REQUIRED = 740;
+
+            [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+            public struct PROCESS_INFORMATION
+            {
+                public IntPtr hProcess;
+                public IntPtr hThread;
+                public int dwProcessId;
+                public int dwThreadId;
+            }
+
+            [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+            public struct STARTUPINFO
+            {
+                public int cb;
+                public string lpReserved;
+                public string lpDesktop;
+                public string lpTitle;
+                public int dwX;
+                public int dwY;
+                public int dwXSize;
+                public int dwYSize;
+                public int dwXCountChars;
+                public int dwYCountChars;
+                public int dwFillAttribute;
+                public int dwFlags;
+                public short wShowWindow;
+                public short cbReserved2;
+                public IntPtr lpReserved2;
+                public IntPtr hStdInput;
+                public IntPtr hStdOutput;
+                public IntPtr hStdError;
+            }
+
+            [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+            public static extern bool CreateProcess(
+                string lpApplicationName,
+                System.Text.StringBuilder lpCommandLine,
+                IntPtr lpProcessAttributes,
+                IntPtr lpThreadAttributes,
+                bool bInheritHandles,
+                uint dwCreationFlags,
+                IntPtr lpEnvironment,
+                string lpCurrentDirectory,
+                ref STARTUPINFO lpStartupInfo,
+                out PROCESS_INFORMATION lpProcessInformation);
+
+            [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+            public static extern uint ResumeThread(IntPtr hThread);
+
+            [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+            public static extern bool CloseHandle(IntPtr hObject);
         }
     }
 }

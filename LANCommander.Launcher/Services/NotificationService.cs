@@ -25,6 +25,25 @@ public class NotificationService(
     ILogger<NotificationService> logger,
     IServiceProvider serviceProvider)
 {
+    /// <summary>
+    /// Raised when a user-facing notification is shown, so other sinks (e.g. the in-game
+    /// <see cref="OverlayService"/>) can mirror it. Handlers are responsible for their own thread
+    /// marshalling; this may fire from a background thread.
+    /// </summary>
+    public event Action<OverlayNotificationRequest>? NotificationRaised;
+
+    private void RaiseOverlay(string title, string? message = null, string? iconPath = null)
+    {
+        try
+        {
+            NotificationRaised?.Invoke(new OverlayNotificationRequest(title, message, iconPath));
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "An overlay notification mirror handler threw");
+        }
+    }
+
     private NotificationSettings GetNotificationSettings()
     {
         using var scope = serviceProvider.CreateScope();
@@ -52,6 +71,8 @@ public class NotificationService(
         var settings = GetNotificationSettings();
         if (!settings.NotifyOnInstallComplete)
             return;
+
+        RaiseOverlay(Localize("InstallComplete"), Localize("GameReadyToPlay", gameTitle), gridImagePath ?? iconImagePath);
 
         try
         {
@@ -84,6 +105,8 @@ public class NotificationService(
         if (!settings.NotifyOnInstallFailed)
             return;
 
+        RaiseOverlay(Localize("InstallFailed"), Localize("GameInstallFailed", gameTitle));
+
         try
         {
             var builder = NotificationBuilder.Create(Localize("InstallFailed"))
@@ -115,6 +138,8 @@ public class NotificationService(
             var body = messageContent.Length > 120
                 ? messageContent[..117] + "…"
                 : messageContent;
+
+            RaiseOverlay($"{senderName} in {threadTitle}", body);
 
             var builder = NotificationBuilder.Create($"{senderName} in {threadTitle}")
                 .WithBody(body);

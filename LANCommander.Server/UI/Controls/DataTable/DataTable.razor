@@ -151,6 +151,9 @@
     /// <summary>Queries the current page again, e.g. after rows were added or deleted.</summary>
     public Task ReloadAsync() => _table?.ReloadAsync() ?? Task.CompletedTask;
 
+    /// <summary>Queries the current page again without the loading indicator; see <see cref="Table{TItem}.RefreshAsync"/>.</summary>
+    public Task RefreshAsync() => _table?.RefreshAsync() ?? Task.CompletedTask;
+
     public Task ClearSelectionAsync() => _table?.ClearSelectionAsync() ?? Task.CompletedTask;
 
     protected override async Task OnParametersSetAsync()

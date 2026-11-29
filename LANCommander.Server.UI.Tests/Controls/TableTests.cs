@@ -284,6 +284,68 @@ public class TableTests : ControlsTestContext
         Assert.Empty(host.FindAll(".lc-alert"));
     }
 
+    /// <summary>A provider that answers at once until <c>pending</c> returns a source, then answers from that.</summary>
+    private static Func<TableQuery, Task<TableResult<Row>>> HeldProvider(Func<TaskCompletionSource<TableResult<Row>>?> pending) =>
+        _ => pending()?.Task ?? Task.FromResult(new TableResult<Row>(Rows, Rows.Length));
+
+    [Fact]
+    public async Task Reload_ShowsTheLoadingIndicator()
+    {
+        TaskCompletionSource<TableResult<Row>>? pending = null;
+
+        var host = Render<Host>(p => p.Add(x => x.Provider, HeldProvider(() => pending)));
+        host.WaitForAssertion(() => Assert.Equal(3, Titles(host).Count));
+
+        pending = new();
+        var reload = host.InvokeAsync(() => host.Instance.Table!.ReloadAsync());
+
+        host.WaitForAssertion(() => Assert.NotEmpty(host.FindAll(".rz-datatable-loading")));
+
+        pending.SetResult(new TableResult<Row>(Rows, Rows.Length));
+        await reload;
+
+        host.WaitForAssertion(() => Assert.Empty(host.FindAll(".rz-datatable-loading")));
+    }
+
+    [Fact]
+    public async Task Refresh_KeepsRowsWithoutTheLoadingIndicator()
+    {
+        TaskCompletionSource<TableResult<Row>>? pending = null;
+
+        var host = Render<Host>(p => p.Add(x => x.Provider, HeldProvider(() => pending)));
+        host.WaitForAssertion(() => Assert.Equal(3, Titles(host).Count));
+
+        pending = new();
+        var refresh = host.InvokeAsync(() => host.Instance.Table!.RefreshAsync());
+
+        host.Render();
+        Assert.Empty(host.FindAll(".rz-datatable-loading"));
+        Assert.Equal(3, Titles(host).Count);
+
+        pending.SetResult(new TableResult<Row>(Rows.Take(1).ToList(), 1));
+        await refresh;
+
+        host.WaitForAssertion(() => Assert.Equal(["Neon Drift"], Titles(host)));
+        Assert.Empty(host.FindAll(".rz-datatable-loading"));
+    }
+
+    [Fact]
+    public async Task RefreshFailure_KeepsRowsUnderTheError()
+    {
+        TaskCompletionSource<TableResult<Row>>? pending = null;
+
+        var host = Render<Host>(p => p.Add(x => x.Provider, HeldProvider(() => pending)));
+        host.WaitForAssertion(() => Assert.Equal(3, Titles(host).Count));
+
+        pending = new();
+        pending.SetException(new InvalidOperationException("Database offline"));
+
+        await host.InvokeAsync(() => host.Instance.Table!.RefreshAsync());
+
+        host.WaitForAssertion(() => Assert.Contains("Database offline", host.Find(".lc-alert").TextContent));
+        Assert.Equal(3, Titles(host).Count);
+    }
+
     [Fact]
     public void Empty_ShowsEmptyState()
     {

@@ -360,6 +360,8 @@
     TableTileSize _tileSize = TableTileSize.Medium;
     IReadOnlyList<SelectItem<int>> _pageSizeItems = [];
     bool _loading;
+    // Set by RefreshAsync for the load it starts: that load leaves the loading indicator off
+    bool _silent;
     bool _ready;
     Exception? _error;
     string? _search;
@@ -482,7 +484,13 @@
 
     async Task LoadDataAsync(LoadDataArgs args)
     {
-        _loading = true;
+        // Taken at once, so a reload that starts while this one is in flight shows the indicator as usual
+        var silent = _silent;
+        _silent = false;
+
+        if (!silent)
+            _loading = true;
+
         _error = null;
 
         try
@@ -529,6 +537,7 @@
             if (_page > 0 && _rows.Count == 0 && _total > 0)
             {
                 _page = PageCount - 1;
+                _silent = silent;
                 await LoadDataAsync(args);
                 return;
             }
@@ -545,13 +554,19 @@
         {
             Logger.LogError(ex, "Failed to load table rows");
             _error = ex;
-            _rows = [];
-            _gridRows = [];
-            _total = 0;
+
+            // A silent refresh keeps the rows already shown, under the error
+            if (!silent)
+            {
+                _rows = [];
+                _gridRows = [];
+                _total = 0;
+            }
         }
         finally
         {
-            _loading = false;
+            if (!silent)
+                _loading = false;
         }
     }
 
@@ -585,6 +600,27 @@
 
         if (_grid != null)
             await _grid.Reload();
+    }
+
+    /// <summary>
+    /// Loads the current page again without the loading indicator: the rows shown stay until the new
+    /// ones replace them, e.g. for updates on a timer. If it fails, the error shows above those rows.
+    /// </summary>
+    public async Task RefreshAsync()
+    {
+        if (_grid == null)
+            return;
+
+        _silent = true;
+
+        try
+        {
+            await _grid.Reload();
+        }
+        finally
+        {
+            _silent = false;
+        }
     }
 
     /// <summary>Loads the first page again, e.g. after the rows' filter changed.</summary>

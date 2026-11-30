@@ -30,19 +30,19 @@ public partial class UpdateNoticeOverlay : UserControl
     {
         if (notice.Succeeded)
         {
-            TitleBar.Title = $"What's New in LANCommander {notice.Version}";
+            TitleBar.Title = Localize(Strings.Updates.Notice.WhatsNewVersion, notice.Version);
             SummaryText.Text = notice.PreviousVersion == null
-                ? $"The launcher was updated to version {notice.Version}."
-                : $"The launcher was updated from version {notice.PreviousVersion} to {notice.Version}.";
+                ? Localize(Strings.Updates.Notice.UpdatedTo, notice.Version)
+                : Localize(Strings.Updates.Notice.UpdatedFromTo, notice.PreviousVersion, notice.Version);
         }
         else
         {
-            TitleBar.Title = "Update Failed";
+            TitleBar.Title = Localize(Strings.Updates.Failed);
             ErrorPanel.IsVisible = true;
             ErrorText.Text = notice.Error;
             SummaryText.Text = notice.PreviousVersion == null
-                ? $"The update to version {notice.Version} was undone."
-                : $"The update to version {notice.Version} was undone, and version {notice.PreviousVersion} is still installed.";
+                ? Localize(Strings.Updates.Notice.Undone, notice.Version)
+                : Localize(Strings.Updates.Notice.UndoneStillInstalled, notice.Version, notice.PreviousVersion);
         }
 
         if (!string.IsNullOrWhiteSpace(releaseNotes))

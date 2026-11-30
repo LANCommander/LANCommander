@@ -20,7 +20,7 @@
                 <!-- ── Header ─────────────────────────────────────────────── -->
                 <Border DockPanel.Dock="Top" Classes="DialogHeader">
                     <components:DialogTitleBar x:Name="TitleBar"
-                                               Title="Report Issue"
+                                               Title="{Localize Game.Issues.Report.Title}"
                                                CloseRequested="TitleBar_CloseRequested" />
                 </Border>
 
@@ -32,11 +32,11 @@
                                 Classes="DialogFooter">
                         <Button x:Name="CancelButton"
                                 Classes="Secondary"
-                                Content="Cancel"
+                                Content="{Localize Common.Actions.Cancel}"
                                 Click="Cancel_Click" />
                         <Button x:Name="SubmitButton"
                                 Classes="Primary"
-                                Content="Submit"
+                                Content="{Localize Game.Issues.Report.Submit}"
                                 IsEnabled="False"
                                 Click="Submit_Click" />
                     </StackPanel>
@@ -44,14 +44,14 @@
 
                 <!-- ── Body ───────────────────────────────────────────────── -->
                 <StackPanel Margin="20,18" Spacing="10">
-                    <TextBlock Text="Describe the problem. Everyone who can see this game will see your report on its Issues tab."
+                    <TextBlock Text="{Localize Game.Issues.Report.Intro}"
                                TextWrapping="Wrap"
                                FontSize="{DynamicResource FontSizeLabel}"
                                Opacity="0.85" />
 
                     <TextBox x:Name="TitleBox"
                              MaxLength="128"
-                             Watermark="Title, e.g. Crashes when loading a save" />
+                             Watermark="{Localize Game.Issues.Report.TitlePlaceholder}" />
 
                     <TextBox x:Name="DescriptionBox"
                              AcceptsReturn="True"
@@ -59,7 +59,7 @@
                              Height="160"
                              MaxLength="4000"
                              VerticalContentAlignment="Top"
-                             Watermark="Details (optional): what happened, and what you were doing" />
+                             Watermark="{Localize Game.Issues.Report.DetailsPlaceholder}" />
 
                     <!-- Attachments: screenshots, logs and the like -->
                     <Grid x:Name="AttachRow" ColumnDefinitions="Auto,*">
@@ -68,7 +68,7 @@
                                 Click="Attach_Click">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Icon Type="Regular" Value="Paperclip" Width="14" Height="14" VerticalAlignment="Center" />
-                                <TextBlock Text="Attach Files" VerticalAlignment="Center" />
+                                <TextBlock Text="{Localize Game.Issues.Report.AttachFiles}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <TextBlock x:Name="AttachHint"
@@ -106,7 +106,7 @@
                                         <Button Grid.Column="3"
                                                 Classes="Text"
                                                 Padding="6,4"
-                                                ToolTip.Tip="Remove"
+                                                ToolTip.Tip="{Localize Common.Actions.Remove}"
                                                 Click="RemoveAttachment_Click">
                                             <Icon Type="Regular" Value="X" Width="12" Height="12" />
                                         </Button>

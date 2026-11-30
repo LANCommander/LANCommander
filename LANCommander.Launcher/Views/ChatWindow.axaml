@@ -6,7 +6,7 @@
         xmlns:controls="using:LANCommander.Launcher.Controls"
         x:Class="LANCommander.Launcher.Views.ChatWindow"
         x:DataType="vm:ChatWindowViewModel"
-        Title="Chat"
+        Title="{Localize Chat.Title}"
         Width="760"
         Height="540"
         MinWidth="520"
@@ -82,7 +82,7 @@
                   ColumnDefinitions="Auto,*,Auto">
 
                 <Border Grid.Column="0" Padding="12,0" VerticalAlignment="Center">
-                    <TextBlock Text="Chat"
+                    <TextBlock Text="{Localize Chat.Title}"
                                FontSize="{DynamicResource FontSizeLabel}"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />
@@ -149,13 +149,13 @@
                                         BorderThickness="0,0,0,1">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0"
-                                                   Text="CHATS"
+                                                   Text="{Localize Chat.Conversations.Heading}"
                                                    Classes="Kicker"
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes="Text"
                                                 Padding="6"
-                                                ToolTip.Tip="New Chat"
+                                                ToolTip.Tip="{Localize Chat.Conversations.New}"
                                                 Command="{Binding OpenNewThreadCommand}">
                                             <Icon Type="Regular" Value="PencilSimpleLine" Width="14" Height="14" />
                                         </Button>
@@ -235,7 +235,7 @@
                                                     <Button Classes="Text DeleteThread"
                                                             Padding="4"
                                                             Margin="0,-4,-6,-4"
-                                                            ToolTip.Tip="Delete Conversation"
+                                                            ToolTip.Tip="{Localize Chat.Conversations.Delete}"
                                                             Command="{Binding $parent[ListBox].((vm:ChatWindowViewModel)DataContext).DeleteThreadCommand}"
                                                             CommandParameter="{Binding}">
                                                         <Icon Type="Regular" Value="X" Width="12" Height="12" />
@@ -257,12 +257,12 @@
                                                    Width="32" Height="32"
                                                    Opacity="0.25"
                                                    HorizontalAlignment="Center" />
-                                    <TextBlock Text="No conversations yet"
+                                    <TextBlock Text="{Localize Chat.Conversations.None.Title}"
                                                FontSize="{DynamicResource FontSizeCaption}"
                                                Opacity="0.4"
                                                TextAlignment="Center"
                                                HorizontalAlignment="Center" />
-                                    <TextBlock Text="Start a new chat using the button above"
+                                    <TextBlock Text="{Localize Chat.Conversations.None.Hint}"
                                                FontSize="{DynamicResource FontSizeKicker}"
                                                Opacity="0.3"
                                                TextAlignment="Center"
@@ -283,14 +283,14 @@
                                         BorderThickness="0,0,0,1">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0"
-                                                   Text="New Chat"
+                                                   Text="{Localize Chat.Conversations.New}"
                                                    FontSize="{DynamicResource FontSizeLabel}"
                                                    FontWeight="SemiBold"
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes="Text"
                                                 Padding="6"
-                                                ToolTip.Tip="Cancel"
+                                                ToolTip.Tip="{Localize Common.Actions.Cancel}"
                                                 Command="{Binding CancelNewThreadCommand}">
                                             <Icon Type="Regular" Value="X" Width="14" Height="14" />
                                         </Button>
@@ -300,7 +300,7 @@
                                 <!-- Search box -->
                                 <TextBox Grid.Row="1"
                                          Text="{Binding UserSearchText}"
-                                         Watermark="Search users…"
+                                         Watermark="{Localize Chat.NewChat.SearchUsersPlaceholder}"
                                          FontSize="{DynamicResource FontSizeCaption}"
                                          Margin="8,6" Padding="8,5" />
 
@@ -331,7 +331,7 @@
                                         IsEnabled="{Binding HasSelectedUsers}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <Icon Type="Regular" Value="ChatCircleDots" Width="14" Height="14" />
-                                        <TextBlock Text="Start Chat" FontSize="{DynamicResource FontSizeLabel}" />
+                                        <TextBlock Text="{Localize Chat.NewChat.Start}" FontSize="{DynamicResource FontSizeLabel}" />
                                     </StackPanel>
                                 </Button>
 
@@ -353,7 +353,7 @@
                                            Width="44" Height="44"
                                            Opacity="0.25"
                                            HorizontalAlignment="Center" />
-                            <TextBlock Text="Select a conversation"
+                            <TextBlock Text="{Localize Chat.SelectConversation}"
                                        FontSize="{DynamicResource FontSizeBody}"
                                        Opacity="0.4"
                                        HorizontalAlignment="Center" />
@@ -495,7 +495,7 @@
                                 <TextBox Grid.Column="0"
                                          x:Name="MessageInputBox"
                                          Text="{Binding MessageInput}"
-                                         Watermark="Type a message…"
+                                         Watermark="{Localize Chat.MessagePlaceholder}"
                                          FontSize="{DynamicResource FontSizeLabel}"
                                          AcceptsReturn="False"
                                          MaxHeight="80"

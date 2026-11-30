@@ -75,8 +75,8 @@ public abstract partial class InterposerDeviceFilterViewModel : ViewModelBase
 
         Modes =
         [
-            new(DeviceFilterMode.Default, inheritsFilter ? "Default (only some shown)" : "Default (all shown)"),
-            new(DeviceFilterMode.All, "Show all"),
+            new(DeviceFilterMode.Default, inheritsFilter ? Localize(Strings.Interposer.Filter.DefaultSomeShown) : Localize(Strings.Interposer.Filter.DefaultAllShown)),
+            new(DeviceFilterMode.All, Localize(Strings.Interposer.Filter.ShowAll)),
             new(DeviceFilterMode.Selected, selectedLabel),
         ];
 
@@ -102,7 +102,7 @@ public abstract partial class InterposerDeviceFilterViewModel : ViewModelBase
 
     public string? InheritedSource { get; }
 
-    public string? InheritedSourceText => InheritedSource == null ? null : $"Default set by {InheritedSource}";
+    public string? InheritedSourceText => InheritedSource == null ? null : Localize(Strings.Interposer.Defaults.SetBy, InheritedSource);
 
     public bool HasInheritedSource => InheritedSource != null;
 
@@ -204,9 +204,9 @@ public partial class InterposerNetworkAdapterFilterViewModel : InterposerDeviceF
 
     public InterposerNetworkAdapterFilterViewModel(IReadOnlyDictionary<string, string> values, Func<string, InheritedOptionValue> inherit)
         : base("NetworkAdapters.Enabled", [Subnets, Macs, Names],
-            "Network adapters",
-            "For games that pick the wrong adapter -- a VPN's, or a virtual machine's -- and so cannot find or be found by other players on the LAN.",
-            "Show only the adapters I pick",
+            Localize(Strings.Interposer.NetworkAdapters.Label),
+            Localize(Strings.Interposer.NetworkAdapters.Description),
+            Localize(Strings.Interposer.NetworkAdapters.Selected),
             values, inherit)
     {
         _subnets = ParseList(Seed(Subnets));
@@ -251,7 +251,7 @@ public partial class InterposerNetworkAdapterFilterViewModel : InterposerDeviceF
                 details.Add(adapter.IPv4Address);
 
             if (!adapter.IsConnected)
-                details.Add("disconnected");
+                details.Add(Localize(Strings.Interposer.NetworkAdapters.Disconnected));
 
             Adapters.Add(new SelectableDeviceViewModel
             {
@@ -269,13 +269,13 @@ public partial class InterposerNetworkAdapterFilterViewModel : InterposerDeviceF
         _keptMacs.AddRange(_macs.Where(m => !matchedMacs.Contains(m)));
 
         foreach (var subnet in _keptSubnets)
-            OtherRules.Add($"Subnet {subnet}");
+            OtherRules.Add(Localize(Strings.Interposer.NetworkAdapters.Rules.Subnet, subnet));
 
         foreach (var mac in _keptMacs)
-            OtherRules.Add($"Adapter address {mac}");
+            OtherRules.Add(Localize(Strings.Interposer.NetworkAdapters.Rules.AdapterAddress, mac));
 
         foreach (var name in _names)
-            OtherRules.Add($"Name matching {name}");
+            OtherRules.Add(Localize(Strings.Interposer.NetworkAdapters.Rules.NameMatching, name));
 
         OnPropertyChanged(nameof(HasOtherRules));
     }
@@ -310,29 +310,30 @@ public partial class InterposerControllerFilterViewModel : InterposerDeviceFilte
     private const string Classes = "DirectInput.DeviceFilter.Classes";
     private const string Names = "DirectInput.DeviceFilter.Names";
 
-    private static readonly (string Class, string Label)[] DeviceClasses =
+    /// <summary>The DirectInput device classes, each with the resource key of its label.</summary>
+    private static readonly (string Class, string LabelKey)[] DeviceClasses =
     [
-        ("Mouse", "Mice"),
-        ("Keyboard", "Keyboards"),
-        ("Gamepad", "Gamepads"),
-        ("Joystick", "Joysticks"),
-        ("Driving", "Wheels and pedals"),
-        ("Flight", "Flight sticks"),
-        ("FirstPerson", "First-person controllers"),
-        ("ScreenPointer", "Light guns and touch screens"),
-        ("Remote", "Remote controls"),
-        ("DeviceControl", "Control panels"),
-        ("Supplemental", "Add-ons, such as rudder pedals"),
-        ("Device", "Anything else"),
+        ("Mouse", Strings.Interposer.Controllers.Classes.Mice),
+        ("Keyboard", Strings.Interposer.Controllers.Classes.Keyboards),
+        ("Gamepad", Strings.Interposer.Controllers.Classes.Gamepads),
+        ("Joystick", Strings.Interposer.Controllers.Classes.Joysticks),
+        ("Driving", Strings.Interposer.Controllers.Classes.Driving),
+        ("Flight", Strings.Interposer.Controllers.Classes.Flight),
+        ("FirstPerson", Strings.Interposer.Controllers.Classes.FirstPerson),
+        ("ScreenPointer", Strings.Interposer.Controllers.Classes.ScreenPointer),
+        ("Remote", Strings.Interposer.Controllers.Classes.Remote),
+        ("DeviceControl", Strings.Interposer.Controllers.Classes.DeviceControl),
+        ("Supplemental", Strings.Interposer.Controllers.Classes.Supplemental),
+        ("Device", Strings.Interposer.Controllers.Classes.Other),
     ];
 
     private readonly List<string> _names;
 
     public InterposerControllerFilterViewModel(IReadOnlyDictionary<string, string> values, Func<string, InheritedOptionValue> inherit)
         : base("DirectInput.DeviceFilter.Enabled", [Classes, Names],
-            "Controllers",
-            "For DirectInput games that take the wrong controller.",
-            "Show only the kinds and controllers I pick",
+            Localize(Strings.Interposer.Controllers.Label),
+            Localize(Strings.Interposer.Controllers.Description),
+            Localize(Strings.Interposer.Controllers.Selected),
             values, inherit)
     {
         var classes = ParseList(Seed(Classes));
@@ -343,11 +344,11 @@ public partial class InterposerControllerFilterViewModel : InterposerDeviceFilte
         if (classes.Count == 0 && _names.Count == 0)
             classes = ["Mouse", "Keyboard"];
 
-        foreach (var (deviceClass, label) in DeviceClasses)
+        foreach (var (deviceClass, labelKey) in DeviceClasses)
         {
             Kinds.Add(new SelectableDeviceViewModel
             {
-                Label = label,
+                Label = Localize(labelKey),
                 Entry = deviceClass,
                 IsSelected = classes.Contains(deviceClass, StringComparer.OrdinalIgnoreCase),
             });
@@ -394,7 +395,7 @@ public partial class InterposerControllerFilterViewModel : InterposerDeviceFilte
             AddController(new SelectableDeviceViewModel
             {
                 Label = FromExactPattern(name) ?? name,
-                Detail = FromExactPattern(name) != null ? "Not connected" : "Name pattern",
+                Detail = FromExactPattern(name) != null ? Localize(Strings.Interposer.Controllers.NotConnected) : Localize(Strings.Interposer.Filter.NamePattern),
                 Entry = name,
                 IsSelected = true,
             });
@@ -466,13 +467,13 @@ public partial class InterposerAudioFilterViewModel : InterposerDeviceFilterView
 {
     public InterposerAudioFilterViewModel(IReadOnlyDictionary<string, string> values, Func<string, InheritedOptionValue> inherit)
         : base("AudioDevices.Enabled", [OutputKey, InputKey],
-            "Audio devices",
-            "For games that play through the wrong output -- a monitor with no speakers, a capture card -- or that pick up the wrong microphone.",
-            "Show only the devices I pick",
+            Localize(Strings.Interposer.AudioDevices.Label),
+            Localize(Strings.Interposer.AudioDevices.Description),
+            Localize(Strings.Interposer.AudioDevices.Selected),
             values, inherit)
     {
-        Output = new AudioDirectionFilterViewModel("Playback devices", Seed(OutputKey), allowNone: false);
-        Input = new AudioDirectionFilterViewModel("Recording devices", Seed(InputKey), allowNone: true);
+        Output = new AudioDirectionFilterViewModel(Localize(Strings.Interposer.AudioDevices.Playback), Seed(OutputKey), allowNone: false);
+        Input = new AudioDirectionFilterViewModel(Localize(Strings.Interposer.AudioDevices.Recording), Seed(InputKey), allowNone: true);
     }
 
     private const string OutputKey = "AudioDevices.Output";
@@ -514,10 +515,10 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
         Title = title;
         _entries = string.IsNullOrWhiteSpace(seed) ? new() : ParseEntries(seed);
 
-        Modes = [new(AudioDirectionMode.All, "All of them"), new(AudioDirectionMode.Selected, "Only the ones I pick")];
+        Modes = [new(AudioDirectionMode.All, Localize(Strings.Interposer.AudioDevices.Choice.All)), new(AudioDirectionMode.Selected, Localize(Strings.Interposer.AudioDevices.Choice.Selected))];
 
         if (allowNone)
-            Modes.Add(new(AudioDirectionMode.None, "None of them"));
+            Modes.Add(new(AudioDirectionMode.None, Localize(Strings.Interposer.AudioDevices.Choice.None)));
 
         var mode = seed == null ? AudioDirectionMode.All
             : _entries.Count == 0 && allowNone ? AudioDirectionMode.None
@@ -556,7 +557,7 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
             Devices.Add(new SelectableDeviceViewModel
             {
                 Label = device.Name,
-                Detail = device.IsDefault ? "Windows default" : null,
+                Detail = device.IsDefault ? Localize(Strings.Interposer.AudioDevices.WindowsDefault) : null,
                 Entry = device.Id,
                 IsSelected = hits.Count > 0,
             });
@@ -568,7 +569,7 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
             Devices.Add(new SelectableDeviceViewModel
             {
                 Label = entry,
-                Detail = "Not connected",
+                Detail = Localize(Strings.Interposer.Controllers.NotConnected),
                 Entry = entry,
                 IsSelected = true,
             });

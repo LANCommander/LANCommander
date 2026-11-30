@@ -94,26 +94,29 @@ public partial class RelayStatusViewModel : ViewModelBase
         foreach (var player in relay.Players)
             Players.Add(player);
 
-        var others = relay.Players.Count == 1 ? "1 other player" : $"{relay.Players.Count} other players";
-
         Summary = relay.State switch
         {
-            RelayState.Connecting => "Connecting",
-            RelayState.Connected => relay.Players.Count == 0 ? "Connected" : $"Connected · {others}",
-            RelayState.Reconnecting => "Reconnecting",
-            RelayState.Failed => "Couldn't join",
-            _ => "Off",
+            RelayState.Connecting => Localize(Strings.Relay.Status.Connecting),
+            RelayState.Connected => relay.Players.Count switch
+            {
+                0 => Localize(Strings.Relay.Status.Connected),
+                1 => Localize(Strings.Relay.Status.ConnectedWithPlayers.One, 1),
+                var count => Localize(Strings.Relay.Status.ConnectedWithPlayers.Other, count),
+            },
+            RelayState.Reconnecting => Localize(Strings.Relay.Status.Reconnecting),
+            RelayState.Failed => Localize(Strings.Relay.Status.Failed),
+            _ => Localize(Strings.Relay.Status.Off),
         };
 
         Explanation = relay.State switch
         {
-            RelayState.Connecting => "Joining the server's network relay...",
+            RelayState.Connecting => Localize(Strings.Relay.Explanation.Connecting),
             RelayState.Connected => string.IsNullOrEmpty(relay.VirtualAddress)
-                ? "On the server's network relay."
-                : $"On the server's network relay. Other players see you at {relay.VirtualAddress}.",
-            RelayState.Reconnecting => "Lost the relay server and trying again. You keep your address.",
-            RelayState.Failed => "The server would not let this game into its relay. Try reconnecting.",
-            _ => "Off the relay. Players on other networks can't see you until you reconnect.",
+                ? Localize(Strings.Relay.Explanation.Connected)
+                : Localize(Strings.Relay.Explanation.ConnectedAddress, relay.VirtualAddress),
+            RelayState.Reconnecting => Localize(Strings.Relay.Explanation.Reconnecting),
+            RelayState.Failed => Localize(Strings.Relay.Explanation.Failed),
+            _ => Localize(Strings.Relay.Explanation.Off),
         };
 
         OnPropertyChanged(nameof(HasNoPlayers));
@@ -139,7 +142,7 @@ public partial class RelayStatusViewModel : ViewModelBase
         catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or System.IO.IOException or OperationCanceledException)
         {
             // The game may have exited, or stopped answering; the next update shows where it stands
-            Explanation = "The game didn't respond. It may have closed.";
+            Explanation = Localize(Strings.Relay.GameNotResponding);
         }
         finally
         {

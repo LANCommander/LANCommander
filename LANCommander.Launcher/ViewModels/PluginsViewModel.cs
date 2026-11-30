@@ -164,7 +164,7 @@ public partial class PluginsViewModel : ViewModelBase
         if (item?.Update is not { } update)
             return;
 
-        await RunAsync($"{item.Name} {update.Version} installs when the launcher restarts", () => update.Server != null
+        await RunAsync(Localize(Strings.Plugins.Pending.Installs, item.Name, update.Version), () => update.Server != null
             ? _plugins.InstallFromServerAsync(update.Server)
             : _plugins.InstallAsync(update.Feed!.SourceUrl, update.Feed.PackageId, update.Feed.Version));
     }
@@ -175,7 +175,7 @@ public partial class PluginsViewModel : ViewModelBase
         if (item == null || item.IsRequired)
             return;
 
-        await RunAsync($"{item.Name} is removed when the launcher restarts", () => _plugins.UninstallAsync(item.Folder));
+        await RunAsync(Localize(Strings.Plugins.Pending.Removed, item.Name), () => _plugins.UninstallAsync(item.Folder));
     }
 
     [RelayCommand]
@@ -196,7 +196,7 @@ public partial class PluginsViewModel : ViewModelBase
 
             var result = await _plugins.InstallAsync(stream);
 
-            StatusMessage = $"{result.Package.Title ?? result.Package.Id} {result.Package.Version} installs when the launcher restarts";
+            StatusMessage = Localize(Strings.Plugins.Pending.Installs, result.Package.Title ?? result.Package.Id, result.Package.Version);
         });
     }
 
@@ -263,7 +263,7 @@ public partial class PluginsViewModel : ViewModelBase
         if (item == null)
             return;
 
-        await RunAsync($"{item.DisplayName} {item.Version} installs when the launcher restarts", () => item.Server != null
+        await RunAsync(Localize(Strings.Plugins.Pending.Installs, item.DisplayName, item.Version), () => item.Server != null
             ? _plugins.InstallFromServerAsync(item.Server)
             : _plugins.InstallAsync(item.Feed!.SourceUrl, item.Feed.Id, item.Feed.Version));
     }
@@ -313,7 +313,7 @@ public partial class PluginsViewModel : ViewModelBase
     {
         Registries.Add(new PluginRegistryItem(PluginRegistryKind.Custom)
         {
-            Name = $"Registry {Registries.Count(r => r.Kind == PluginRegistryKind.Custom) + 1}",
+            Name = Localize(Strings.Plugins.Registries.DefaultName, Registries.Count(r => r.Kind == PluginRegistryKind.Custom) + 1),
         });
     }
 
@@ -330,13 +330,13 @@ public partial class PluginsViewModel : ViewModelBase
         if (item == null || item.Kind == PluginRegistryKind.Server || string.IsNullOrWhiteSpace(item.Url))
             return;
 
-        item.TestResult = "Connecting...";
+        item.TestResult = Localize(Strings.Plugins.Registries.TestConnecting);
 
         try
         {
             await _plugins.TestSourceAsync(item.ToSource());
 
-            item.TestResult = "Connected";
+            item.TestResult = Localize(Strings.Plugins.Registries.TestConnected);
         }
         catch (Exception ex)
         {
@@ -357,13 +357,13 @@ public partial class PluginsViewModel : ViewModelBase
 
         if (custom.Any(r => string.IsNullOrWhiteSpace(r.Url)))
         {
-            StatusMessage = "Every registry needs a URL or folder.";
+            StatusMessage = Localize(Strings.Plugins.Registries.MissingUrl);
             return;
         }
 
         if (Registries.GroupBy(r => r.Name, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
         {
-            StatusMessage = "Each registry needs a name of its own.";
+            StatusMessage = Localize(Strings.Plugins.Registries.DuplicateName);
             return;
         }
 
@@ -377,12 +377,12 @@ public partial class PluginsViewModel : ViewModelBase
                 s.Plugins.Sources = custom.Select(r => r.ToSource()).ToList();
             });
 
-            StatusMessage = "Registries saved";
+            StatusMessage = Localize(Strings.Plugins.Registries.Saved);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not save the plugin registries");
-            StatusMessage = $"Could not save the registries: {ex.Message}";
+            StatusMessage = Localize(Strings.Plugins.Registries.SaveFailed, ex.Message);
             return;
         }
 
@@ -413,7 +413,7 @@ public partial class PluginsViewModel : ViewModelBase
         {
             _logger.LogError(ex, "Plugin change failed");
 
-            await Views.AlertOverlay.ShowAsync("Plugin Change Failed", ex is PluginPackageException ? ex.Message : $"The change could not be made: {ex.Message}");
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Plugins.ChangeFailed.Title), ex is PluginPackageException ? ex.Message : Localize(Strings.Plugins.ChangeFailed.Message, ex.Message));
         }
         finally
         {
@@ -462,19 +462,19 @@ public sealed class InstalledPluginItem
 
     public string Source => _plugin.EffectivePackage switch
     {
-        null => "Manual",
-        { SourceName: null } => "File",
+        null => Localize(Strings.Plugins.Source.Manual),
+        { SourceName: null } => Localize(Strings.Plugins.Source.File),
         var package => package.SourceName,
     };
 
     public string Status => _plugin.State switch
     {
-        PluginInstallState.Loaded => "Running",
-        PluginInstallState.NotLoaded => "Not loaded",
-        PluginInstallState.Disabled => "Turned off",
-        PluginInstallState.InstallPending => "Installs on restart",
-        PluginInstallState.UpdatePending => "Updates on restart",
-        PluginInstallState.RemovalPending => "Removed on restart",
+        PluginInstallState.Loaded => Localize(Strings.Plugins.Status.Running),
+        PluginInstallState.NotLoaded => Localize(Strings.Plugins.Status.NotLoaded),
+        PluginInstallState.Disabled => Localize(Strings.Plugins.Status.TurnedOff),
+        PluginInstallState.InstallPending => Localize(Strings.Plugins.Status.InstallPending),
+        PluginInstallState.UpdatePending => Localize(Strings.Plugins.Status.UpdatePending),
+        PluginInstallState.RemovalPending => Localize(Strings.Plugins.Status.RemovalPending),
         _ => string.Empty,
     };
 
@@ -537,7 +537,7 @@ public sealed partial class PluginListingItem : ObservableObject
     public bool CanUpdate => InstalledVersion != null && LauncherPluginService.IsOlder(InstalledVersion, Version);
     public bool IsInstalled => InstalledVersion != null && !CanUpdate;
 
-    public string Byline => string.IsNullOrWhiteSpace(Authors) ? $"{Id} · {SourceName}" : $"{Id} · by {Authors} · {SourceName}";
+    public string Byline => string.IsNullOrWhiteSpace(Authors) ? $"{Id} · {SourceName}" : Localize(Strings.Plugins.Byline, Id, Authors, SourceName);
 }
 
 public enum PluginRegistryKind

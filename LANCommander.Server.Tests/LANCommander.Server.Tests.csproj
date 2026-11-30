@@ -46,6 +46,12 @@
             <Output TaskParameter="TargetOutputs" ItemName="_SamplePluginAssembly" />
         </MSBuild>
         <Copy SourceFiles="@(_SamplePluginAssembly)" DestinationFolder="$(OutDir)SamplePlugin\" SkipUnchangedFiles="true" />
+
+        <!-- Each plugin's own satellite assemblies (de\<plugin>.resources.dll), where a plugin package puts them -->
+        <ItemGroup>
+            <_SamplePluginSatellite Include="%(_SamplePluginAssembly.RootDir)%(_SamplePluginAssembly.Directory)**\%(_SamplePluginAssembly.Filename).resources.dll" />
+        </ItemGroup>
+        <Copy SourceFiles="@(_SamplePluginSatellite)" DestinationFiles="@(_SamplePluginSatellite->'$(OutDir)SamplePlugin\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
     </Target>
 
     <ItemGroup>

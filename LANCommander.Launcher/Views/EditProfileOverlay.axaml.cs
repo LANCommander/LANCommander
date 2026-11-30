@@ -47,11 +47,11 @@ public partial class EditProfileOverlay : UserControl
         {
             var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Choose an Avatar",
+                Title = Localize(Strings.Profile.Avatar.ChooseTitle),
                 AllowMultiple = false,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("Images")
+                    new FilePickerFileType(Localize(Strings.Profile.Avatar.FileType))
                     {
                         Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp"],
                         MimeTypes = ["image/png", "image/jpeg", "image/webp"],

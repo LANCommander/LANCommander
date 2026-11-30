@@ -231,13 +231,13 @@ public partial class DownloadQueueViewModel : ViewModelBase
                 string remaining;
 
                 if (ts.TotalHours >= 1)
-                    remaining = $"{(int)ts.TotalHours}h {ts.Minutes:00}m";
+                    remaining = Localize(Strings.Downloads.Duration.HoursMinutes, (int)ts.TotalHours, ts.Minutes);
                 else if (ts.TotalMinutes >= 1)
-                    remaining = $"{ts.Minutes}m {ts.Seconds:00}s";
+                    remaining = Localize(Strings.Downloads.Duration.MinutesSeconds, ts.Minutes, ts.Seconds);
                 else
-                    remaining = $"{ts.Seconds}s";
+                    remaining = Localize(Strings.Downloads.Duration.Seconds, ts.Seconds);
 
-                TimeRemainingText = Localize("TimeRemaining", remaining);
+                TimeRemainingText = Localize(Strings.Downloads.TimeRemaining, remaining);
                 TimeRemainingValue = remaining;
             }
             else
@@ -336,14 +336,14 @@ public partial class DownloadQueueViewModel : ViewModelBase
             _logger.LogWarning(ex, "Failed to resolve media for notification");
         }
 
-        _notificationService.NotifyInstallComplete(game.Title ?? "Game", iconPath, gridPath, game.Id);
+        _notificationService.NotifyInstallComplete(game.Title ?? Localize(Strings.Downloads.GameFallback), iconPath, gridPath, game.Id);
     }
 
     private Task OnInstallFail(Data.Models.Game game)
     {
         _logger.LogError("Install failed for game {GameTitle}", game.Title);
 
-        _notificationService.NotifyInstallFailed(game.Title ?? "Game", game.Id);
+        _notificationService.NotifyInstallFailed(game.Title ?? Localize(Strings.Downloads.GameFallback), game.Id);
 
         // Same ordering as OnInstallComplete: queued progress must not overwrite the error state
         Dispatcher.UIThread.Post(() =>
@@ -602,6 +602,25 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
     private static string GetDisplayName(InstallStatus status)
     {
+        switch (status)
+        {
+            case InstallStatus.Queued: return Localize(Strings.Downloads.Status.Queued);
+            case InstallStatus.Complete: return Localize(Strings.Downloads.Status.Complete);
+            case InstallStatus.Failed: return Localize(Strings.Downloads.Status.Failed);
+            case InstallStatus.Starting: return Localize(Strings.Downloads.Status.Starting);
+            case InstallStatus.EnumeratingFiles: return Localize(Strings.Downloads.Status.EnumeratingFiles);
+            case InstallStatus.Moving: return Localize(Strings.Downloads.Status.Moving);
+            case InstallStatus.Downloading: return Localize(Strings.Downloads.Status.Downloading);
+            case InstallStatus.InstallingRedistributables: return Localize(Strings.Downloads.Status.InstallingRedistributables);
+            case InstallStatus.InstallingMods: return Localize(Strings.Downloads.Status.InstallingMods);
+            case InstallStatus.InstallingExpansions: return Localize(Strings.Downloads.Status.InstallingExpansions);
+            case InstallStatus.InstallingAddons: return Localize(Strings.Downloads.Status.InstallingAddons);
+            case InstallStatus.VerifyingFiles: return Localize(Strings.Downloads.Status.VerifyingFiles);
+            case InstallStatus.RunningScripts: return Localize(Strings.Downloads.Status.RunningScripts);
+            case InstallStatus.DownloadingSaves: return Localize(Strings.Downloads.Status.DownloadingSaves);
+            case InstallStatus.Canceled: return Localize(Strings.Downloads.Status.Canceled);
+        }
+
         var member = typeof(InstallStatus).GetField(status.ToString());
         var display = member?.GetCustomAttribute<DisplayAttribute>();
         
@@ -765,8 +784,8 @@ public partial class InstallQueueItemViewModel : ViewModelBase
 
     public bool HasSpeedData => true;
     public string SpeedChartLabel => IsActive
-        ? Localize("TransferSpeed")
-        : Localize("TransferSpeedHistory");
+        ? Localize(Strings.Downloads.Chart.TransferSpeed)
+        : Localize(Strings.Downloads.Chart.TransferSpeedHistory);
 
     public InstallQueueItemViewModel()
     {
@@ -882,25 +901,25 @@ public partial class InstallQueueItemViewModel : ViewModelBase
 
         if (Status == InstallStatus.Complete)
         {
-            ProgressText = Localize("InstallStatusComplete");
+            ProgressText = Localize(Strings.Downloads.Status.Complete);
             SpeedText = string.Empty;
             PercentText = string.Empty;
-            StatusText = Localize("InstallStatusComplete");
+            StatusText = Localize(Strings.Downloads.Status.Complete);
             CompletedOnText = item.CompletedOn?.ToString("g");
         }
         else if (Status == InstallStatus.Failed)
         {
-            ProgressText = Localize("InstallStatusFailed");
+            ProgressText = Localize(Strings.Downloads.Status.Failed);
             SpeedText = string.Empty;
             PercentText = string.Empty;
-            StatusText = Localize("InstallStatusFailed");
+            StatusText = Localize(Strings.Downloads.Status.Failed);
         }
         else if (Status == InstallStatus.Queued)
         {
-            ProgressText = Localize("InstallStatusQueued");
+            ProgressText = Localize(Strings.Downloads.Status.Queued);
             SpeedText = string.Empty;
             PercentText = string.Empty;
-            StatusText = Localize("InstallStatusQueued");
+            StatusText = Localize(Strings.Downloads.Status.Queued);
         }
         else
         {
@@ -921,6 +940,25 @@ public partial class InstallQueueItemViewModel : ViewModelBase
 
     private static string GetDisplayName(InstallStatus status)
     {
+        switch (status)
+        {
+            case InstallStatus.Queued: return Localize(Strings.Downloads.Status.Queued);
+            case InstallStatus.Complete: return Localize(Strings.Downloads.Status.Complete);
+            case InstallStatus.Failed: return Localize(Strings.Downloads.Status.Failed);
+            case InstallStatus.Starting: return Localize(Strings.Downloads.Status.Starting);
+            case InstallStatus.EnumeratingFiles: return Localize(Strings.Downloads.Status.EnumeratingFiles);
+            case InstallStatus.Moving: return Localize(Strings.Downloads.Status.Moving);
+            case InstallStatus.Downloading: return Localize(Strings.Downloads.Status.Downloading);
+            case InstallStatus.InstallingRedistributables: return Localize(Strings.Downloads.Status.InstallingRedistributables);
+            case InstallStatus.InstallingMods: return Localize(Strings.Downloads.Status.InstallingMods);
+            case InstallStatus.InstallingExpansions: return Localize(Strings.Downloads.Status.InstallingExpansions);
+            case InstallStatus.InstallingAddons: return Localize(Strings.Downloads.Status.InstallingAddons);
+            case InstallStatus.VerifyingFiles: return Localize(Strings.Downloads.Status.VerifyingFiles);
+            case InstallStatus.RunningScripts: return Localize(Strings.Downloads.Status.RunningScripts);
+            case InstallStatus.DownloadingSaves: return Localize(Strings.Downloads.Status.DownloadingSaves);
+            case InstallStatus.Canceled: return Localize(Strings.Downloads.Status.Canceled);
+        }
+
         var member = typeof(InstallStatus).GetField(status.ToString());
         var display = member?.GetCustomAttribute<DisplayAttribute>();
         

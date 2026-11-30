@@ -20,7 +20,7 @@ public partial class FileSelectionStepViewModel : PackagingStepViewModel
     {
     }
 
-    public override string Title => "Files";
+    public override string Title => Localize(Strings.Packaging.Files.StepTitle);
 
     public ObservableCollection<CheckableTreeNode> Roots { get; } = [];
 
@@ -233,7 +233,7 @@ public partial class FileSelectionStepViewModel : PackagingStepViewModel
 
         var selectedSize = ByteSize.FromBytes(Roots.Sum(r => r.SumCheckedSize())).ToString("0.##");
 
-        Summary = $"{selected} of {total} file(s) selected · {selectedSize}";
+        Summary = Localize(Strings.Packaging.Files.Selected, selected, total, selectedSize);
 
         CanGoNext = selected > 0;
     }

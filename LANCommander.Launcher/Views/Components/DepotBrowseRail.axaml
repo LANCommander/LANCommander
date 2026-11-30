@@ -49,13 +49,13 @@
                     <!-- Clears everything, including the genre/tag/collection the view was opened with -->
                     <Button DockPanel.Dock="Right"
                             Classes="Text Primary"
-                            Content="Clear"
+                            Content="{Localize Common.Actions.Clear}"
                             Command="{Binding ClearFiltersCommand}"
                             FontSize="{DynamicResource FontSizeCaption}"
                             Padding="6,2"
                             Margin="0,0,-6,0"
                             VerticalAlignment="Center" />
-                    <TextBlock Classes="Kicker" Text="FILTERS" VerticalAlignment="Center" />
+                    <TextBlock Classes="Kicker" Text="{Localize Depot.Rail.Filters}" VerticalAlignment="Center" />
                 </DockPanel>
 
                 <!-- Locked filter chip — shown when navigated from genre/tag/collection -->
@@ -80,7 +80,7 @@
                     </Grid>
                 </Border>
 
-                <TextBox Watermark="Search titles…"
+                <TextBox Watermark="{Localize Depot.Rail.SearchTitles}"
                          Text="{Binding SearchText}">
                     <TextBox.InnerLeftContent>
                         <Icon Type="Regular" Value="MagnifyingGlass" Width="14" Height="14" Margin="10,0,0,0"
@@ -90,23 +90,23 @@
 
                 <!-- View type -->
                 <StackPanel Classes="RailField">
-                    <TextBlock Classes="FieldLabel" Text="View" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Depot.Rail.View}" />
                     <Border Classes="Segmented" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <Button Classes="Segment"
-                                    ToolTip.Tip="Grid view"
+                                    ToolTip.Tip="{Localize Browse.Layout.Grid}"
                                     Classes.active="{Binding IsGridView}"
                                     Click="GridViewButton_Click">
                                 <Icon Type="Regular" Value="SquaresFour" Width="14" Height="14" />
                             </Button>
                             <Button Classes="Segment"
-                                    ToolTip.Tip="List view"
+                                    ToolTip.Tip="{Localize Browse.Layout.List}"
                                     Classes.active="{Binding IsListView}"
                                     Click="ListViewButton_Click">
                                 <Icon Type="Regular" Value="Rows" Width="14" Height="14" />
                             </Button>
                             <Button Classes="Segment"
-                                    ToolTip.Tip="Horizontal view"
+                                    ToolTip.Tip="{Localize Browse.Layout.Horizontal}"
                                     Classes.active="{Binding IsHorizontalView}"
                                     Click="HorizontalViewButton_Click">
                                 <Icon Type="Regular" Value="ArrowsHorizontal" Width="14" Height="14" />
@@ -117,7 +117,7 @@
 
                 <!-- Sort -->
                 <StackPanel Classes="RailField">
-                    <TextBlock Classes="FieldLabel" Text="Sort" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Browse.Sort}" />
                     <Grid ColumnDefinitions="*,Auto">
                         <ComboBox Grid.Column="0"
                                   SelectedItem="{Binding SelectedSortBy}"
@@ -129,7 +129,7 @@
                         </ComboBox>
                         <Button Classes="Secondary" Grid.Column="1"
                                 Command="{Binding ToggleSortDirectionCommand}"
-                                ToolTip.Tip="Sort direction"
+                                ToolTip.Tip="{Localize Depot.Rail.SortDirection}"
                                 Padding="9,0" Margin="6,0,0,0"
                                 VerticalAlignment="Stretch">
                             <Panel>
@@ -142,17 +142,17 @@
 
                 <!-- Group by (hidden when collection is locked — grouping is implicit) -->
                 <StackPanel Classes="RailField" IsVisible="{Binding !IsCollectionLocked}">
-                    <TextBlock Classes="FieldLabel" Text="Group by" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Depot.Rail.GroupBy}" />
                     <ComboBox ItemsSource="{Binding AvailableGroupByOptions}"
                               SelectedItem="{Binding SelectedGroupBy}" />
                 </StackPanel>
 
                 <!-- Genre — hidden when genre is locked -->
                 <StackPanel Classes="RailField" IsVisible="{Binding !IsGenreLocked}">
-                    <TextBlock Classes="FieldLabel" Text="Genre" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Common.Fields.Genre}" />
                     <ComboBox ItemsSource="{Binding AvailableGenres}"
                               SelectedItem="{Binding SelectedGenre}"
-                              PlaceholderText="Any">
+                              PlaceholderText="{Localize Browse.Any}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Name}" />
@@ -163,42 +163,42 @@
 
                 <!-- Tags — hidden when tag is locked -->
                 <StackPanel Classes="RailField" IsVisible="{Binding !IsTagLocked}">
-                    <TextBlock Classes="FieldLabel" Text="Tag" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Common.Fields.Tag}" />
                     <ComboBox ItemsSource="{Binding AvailableTags}"
                               SelectedItem="{Binding SelectedTag}"
-                              PlaceholderText="Any" />
+                              PlaceholderText="{Localize Browse.Any}" />
                 </StackPanel>
 
                 <StackPanel Classes="RailField">
-                    <TextBlock Classes="FieldLabel" Text="Developer" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Common.Fields.Developer}" />
                     <ComboBox ItemsSource="{Binding AvailableDevelopers}"
                               SelectedItem="{Binding SelectedDeveloper}"
-                              PlaceholderText="Any" />
+                              PlaceholderText="{Localize Browse.Any}" />
                 </StackPanel>
 
                 <StackPanel Classes="RailField">
-                    <TextBlock Classes="FieldLabel" Text="Publisher" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Common.Fields.Publisher}" />
                     <ComboBox ItemsSource="{Binding AvailablePublishers}"
                               SelectedItem="{Binding SelectedPublisher}"
-                              PlaceholderText="Any" />
+                              PlaceholderText="{Localize Browse.Any}" />
                 </StackPanel>
 
                 <StackPanel Classes="RailField">
-                    <TextBlock Classes="FieldLabel" Text="Multiplayer" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Common.Fields.Multiplayer}" />
                     <ComboBox ItemsSource="{x:Static vm:GamesCollectionViewModel.AvailableMultiplayerTypes}"
                               SelectedItem="{Binding SelectedMultiplayerType}"
-                              PlaceholderText="Any" />
+                              PlaceholderText="{Localize Browse.Any}" />
                 </StackPanel>
 
                 <StackPanel Classes="RailField">
-                    <TextBlock Classes="FieldLabel" Text="Min players" />
+                    <TextBlock Classes="FieldLabel" Text="{Localize Depot.Rail.MinimumPlayers}" />
                     <ComboBox ItemsSource="{x:Static vm:GamesCollectionViewModel.AvailablePlayerCounts}"
                               SelectedItem="{Binding SelectedMinPlayers}"
-                              PlaceholderText="Any" />
+                              PlaceholderText="{Localize Browse.Any}" />
                 </StackPanel>
 
                 <!-- In Library (depot only) -->
-                <CheckBox Content="In my library only"
+                <CheckBox Content="{Localize Depot.Rail.InMyLibraryOnly}"
                           IsChecked="{Binding ShowInLibraryOnly}"
                           IsVisible="{Binding ShowInLibraryFilter}"
                           FontSize="{DynamicResource FontSizeLabel}" />

@@ -100,7 +100,7 @@ public partial class GameItemViewModel : ViewModelBase
     public GameItemViewModel(SDK.Models.DepotGame game, string? coverPath = null, string? coverMimeType = null, bool inLibrary = false, bool showInLibraryBadge = true)
     {
         Id = game.Id;
-        Title = game.Title ?? "Unknown";
+        Title = game.Title ?? Localize(Strings.Library.UnknownTitle);
         Description = game.Description ?? string.Empty;
         SortTitle = game.SortTitle ?? game.Title ?? string.Empty;
         ReleasedOn = game.ReleasedOn;
@@ -126,7 +126,7 @@ public partial class GameItemViewModel : ViewModelBase
     public GameItemViewModel(SDK.Models.Game game, string? coverPath = null, string? coverMimeType = null, bool inLibrary = false, bool showInLibraryBadge = true)
     {
         Id = game.Id;
-        Title = game.Title ?? "Unknown";
+        Title = game.Title ?? Localize(Strings.Library.UnknownTitle);
         Description = game.Description ?? string.Empty;
         SortTitle = game.SortTitle ?? game.Title ?? string.Empty;
         ReleasedOn = game.ReleasedOn;
@@ -152,7 +152,7 @@ public partial class GameItemViewModel : ViewModelBase
     public GameItemViewModel(Game game, string? coverPath = null, string? coverMimeType = null, bool inLibrary = false, bool showInLibraryBadge = true)
     {
         Id = game.Id;
-        Title = game.Title ?? "Unknown";
+        Title = game.Title ?? Localize(Strings.Library.UnknownTitle);
         Description = game.Description ?? string.Empty;
         SortTitle = game.SortTitle ?? game.Title ?? string.Empty;
         ReleasedOn = game.ReleasedOn ?? DateTime.MinValue;

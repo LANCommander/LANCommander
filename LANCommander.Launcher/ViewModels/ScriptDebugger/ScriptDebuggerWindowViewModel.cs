@@ -132,7 +132,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
     public event Action? ActivateRequested;
 
     [ObservableProperty]
-    private string _title = "Script Debugger";
+    private string _title = Localize(Strings.Debugger.Title.Default);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasWorkspaceMessage))]
@@ -169,17 +169,30 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
     [NotifyPropertyChangedFor(nameof(CanStop))]
     [NotifyPropertyChangedFor(nameof(CanRunDirectly))]
     [NotifyPropertyChangedFor(nameof(CanRun))]
+    [NotifyPropertyChangedFor(nameof(StateText))]
     private DebugSessionState _state = DebugSessionState.Idle;
+
+    /// <summary>The session state in words, for the status bar.</summary>
+    public string StateText => State switch
+    {
+        DebugSessionState.Idle => Localize(Strings.Debugger.State.Idle),
+        DebugSessionState.Starting => Localize(Strings.Debugger.State.Starting),
+        DebugSessionState.Running => Localize(Strings.Debugger.State.Running),
+        DebugSessionState.Stopped => Localize(Strings.Debugger.State.Stopped),
+        DebugSessionState.Evaluating => Localize(Strings.Debugger.State.Evaluating),
+        DebugSessionState.Stopping => Localize(Strings.Debugger.State.Stopping),
+        _ => State.ToString(),
+    };
 
     /// <summary>The line the debugger is stopped on in the open document, or 0.</summary>
     [ObservableProperty]
     private int _currentLine;
 
     [ObservableProperty]
-    private string _statusText = "Waiting for a script to run";
+    private string _statusText = Localize(Strings.Debugger.State.WaitingForScript);
 
     [ObservableProperty]
-    private string _caretText = "Ln 1, Col 1";
+    private string _caretText = Localize(Strings.Debugger.Editor.CaretPosition, 1, 1);
 
     [ObservableProperty]
     private int _caretLine = 1;
@@ -274,7 +287,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not load scripts for game {GameId}", GameId);
-            WorkspaceMessage = "Could not load this game's scripts: " + ex.GetBaseException().Message;
+            WorkspaceMessage = Localize(Strings.Debugger.Scripts.LoadFailed, ex.GetBaseException().Message);
         }
         finally
         {
@@ -288,9 +301,9 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         _workspace = workspace;
         _ownerIds = new HashSet<Guid>(workspace.OwnerIds) { GameId };
 
-        Title = $"Script Debugger - {workspace.Title}";
+        Title = Localize(Strings.Debugger.Title.WithGame, workspace.Title);
         IsInstalled = workspace.IsInstalled;
-        WorkspaceMessage = workspace.Message ?? (workspace.Owners.Count == 0 ? "This game has no scripts the launcher runs." : null);
+        WorkspaceMessage = workspace.Message ?? (workspace.Owners.Count == 0 ? Localize(Strings.Debugger.Scripts.None) : null);
 
         var selectedKey = (SelectedTreeItem as ScriptItemViewModel)?.Key;
 
@@ -422,12 +435,12 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             OnPropertyChanged(nameof(CanDiscardDraft));
 
             StatusText = entry.Source == ScriptSource.Draft
-                ? "Saved as a draft. It is written into the game when this script first runs."
-                : "Saved";
+                ? Localize(Strings.Debugger.Drafts.SavedAsDraft)
+                : Localize(Strings.Debugger.Editor.Saved);
         }
         catch (Exception ex)
         {
-            StatusText = "Could not save: " + ex.GetBaseException().Message;
+            StatusText = Localize(Strings.Debugger.Editor.SaveFailed, ex.GetBaseException().Message);
         }
     }
 
@@ -448,7 +461,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         UpdateTreeItem(document.Key, item => item.Entry = entry);
 
         OnPropertyChanged(nameof(CanDiscardDraft));
-        StatusText = "Draft discarded";
+        StatusText = Localize(Strings.Debugger.Drafts.Discarded);
     }
 
     [RelayCommand]
@@ -480,16 +493,16 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
                 .UploadAsync(document.Entry, text, overwrite ? null : document.BaseContents);
 
             document.MarkUploaded(text);
-            StatusText = $"Uploaded {document.Entry.Name} to the server";
+            StatusText = Localize(Strings.Debugger.Upload.Uploaded, document.Entry.Name);
         }
         catch (ScriptConflictException)
         {
             HasUploadConflict = true;
-            StatusText = "The server's copy changed after this script was opened";
+            StatusText = Localize(Strings.Debugger.Upload.ServerCopyChanged);
         }
         catch (Exception ex)
         {
-            StatusText = "Could not upload: " + ex.GetBaseException().Message;
+            StatusText = Localize(Strings.Debugger.Upload.Failed, ex.GetBaseException().Message);
         }
     }
 
@@ -514,7 +527,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         }
 
         PendingDraftCount = 0;
-        StatusText = "Drafts applied to the installed scripts";
+        StatusText = Localize(Strings.Debugger.Drafts.Applied);
     }
 
     [RelayCommand]
@@ -612,10 +625,10 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         if (!document.Entry.CanRunDirectly || installDirectory is null)
         {
             StatusText = document.Entry.Type == ScriptType.RunWrapper
-                ? "RunWrapper scripts run when the game is played."
+                ? Localize(Strings.Debugger.Run.RunWrapperNotDirect)
                 : installDirectory is null
-                    ? "Install the game to run its scripts. Breakpoints set now are hit during installation."
-                    : $"Install {document.Entry.OwnerName} to run its scripts. Breakpoints set now are hit during installation.";
+                    ? Localize(Strings.Debugger.Run.InstallGameFirst)
+                    : Localize(Strings.Debugger.Run.InstallOwnerFirst, document.Entry.OwnerName);
             return;
         }
 
@@ -623,7 +636,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
 
         var entry = document.Entry;
 
-        StatusText = $"Running {entry.Name}...";
+        StatusText = Localize(Strings.Debugger.Run.Running, entry.Name);
 
         _ = Task.Run(async () =>
         {
@@ -636,14 +649,14 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
                     .RunAsync(entry, GameId, installDirectory);
 
                 Dispatcher.UIThread.Post(() =>
-                    Console.AppendLine(ConsoleOutputKind.System, $"[debugger] {entry.Name} returned {result ?? "nothing"}"));
+                    Console.AppendLine(ConsoleOutputKind.System, Localize(Strings.Debugger.Output.Returned, entry.Name, result ?? Localize(Strings.Debugger.Output.ReturnedNothing))));
             }
             catch (Exception ex)
             {
                 Dispatcher.UIThread.Post(() =>
                 {
-                    Console.AppendLine(ConsoleOutputKind.Error, $"[debugger] {entry.Name} could not be run: {ex.GetBaseException().Message}");
-                    StatusText = "Run failed";
+                    Console.AppendLine(ConsoleOutputKind.Error, Localize(Strings.Debugger.Output.CouldNotRun, entry.Name, ex.GetBaseException().Message));
+                    StatusText = Localize(Strings.Debugger.Run.Failed);
                 });
             }
             finally
@@ -706,7 +719,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
                 {
                     document.MarkWrittenTo(path);
                     UpdateTreeItem(identity.Key, item => item.Entry = document.Entry);
-                    Console.AppendLine(ConsoleOutputKind.System, $"[debugger] Wrote unsaved edits to {path}");
+                    Console.AppendLine(ConsoleOutputKind.System, Localize(Strings.Debugger.Output.WroteUnsavedEdits, path));
                 });
 
                 return;
@@ -726,7 +739,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
                         UpdateTreeItem(identity.Key, item => item.Entry = document.Entry);
                     }
 
-                    Console.AppendLine(ConsoleOutputKind.System, $"[debugger] Wrote the saved draft to {path}");
+                    Console.AppendLine(ConsoleOutputKind.System, Localize(Strings.Debugger.Output.WroteSavedDraft, path));
                 });
             }
         }
@@ -745,7 +758,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         if (Interlocked.CompareExchange(ref _attached, 1, 0) != 0)
         {
             Console.WriteLine(ConsoleOutputKind.System,
-                $"[debugger] A {identity.Key.Type} script ran without the debugger because another script is being debugged.");
+                Localize(Strings.Debugger.Output.RanWithoutDebugger, identity.Key.Type));
             return null;
         }
 
@@ -824,7 +837,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
     private void OnSessionBound(IDebugSessionHandle session)
     {
         RemoteSessionText = session.IsRemote
-            ? $"Elevated (PID {session.ProcessId})"
+            ? Localize(Strings.Debugger.Run.ElevatedProcess, session.ProcessId)
             : null;
     }
 
@@ -853,9 +866,15 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             var nearest = info.Frames.FirstOrDefault(f => ScriptPath.AreSame(f.ScriptName, document?.RunningPath));
 
             CurrentLine = nearest?.LineNumber ?? 0;
-            SourceUnavailableMessage = "No source available for "
-                + (info.Frames.FirstOrDefault()?.FunctionName ?? "this frame")
-                + (nearest is null ? "." : " - showing the nearest frame in this script.");
+            var functionName = info.Frames.FirstOrDefault()?.FunctionName;
+
+            SourceUnavailableMessage = (functionName is null, nearest is null) switch
+            {
+                (true, true) => Localize(Strings.Debugger.Source.NoneForFrame),
+                (true, false) => Localize(Strings.Debugger.Source.NoneForFrameShowingNearest),
+                (false, true) => Localize(Strings.Debugger.Source.NoneForFunction, functionName),
+                (false, false) => Localize(Strings.Debugger.Source.NoneForFunctionShowingNearest, functionName),
+            };
 
             if (nearest is not null)
                 NavigateToLineRequested?.Invoke(nearest.LineNumber);
@@ -865,7 +884,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         _stoppedSourceMessage = SourceUnavailableMessage;
 
         Console.SetDebuggerStopped(true);
-        StatusText = CurrentLine > 0 ? "Stopped at line " + CurrentLine : "Stopped";
+        StatusText = CurrentLine > 0 ? Localize(Strings.Debugger.Run.StoppedAtLine, CurrentLine) : Localize(Strings.Debugger.State.Stopped);
 
         _ = Watch.RefreshAllAsync();
 
@@ -933,12 +952,12 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
 
         StatusText = state switch
         {
-            DebugSessionState.Idle => "Waiting for a script to run",
-            DebugSessionState.Starting => "Starting...",
-            DebugSessionState.Running => "Running",
-            DebugSessionState.Stopped => CurrentLine > 0 ? "Stopped at line " + CurrentLine : "Stopped",
-            DebugSessionState.Evaluating => "Evaluating...",
-            DebugSessionState.Stopping => "Stopping...",
+            DebugSessionState.Idle => Localize(Strings.Debugger.State.WaitingForScript),
+            DebugSessionState.Starting => Localize(Strings.Debugger.Run.Starting),
+            DebugSessionState.Running => Localize(Strings.Debugger.State.Running),
+            DebugSessionState.Stopped => CurrentLine > 0 ? Localize(Strings.Debugger.Run.StoppedAtLine, CurrentLine) : Localize(Strings.Debugger.State.Stopped),
+            DebugSessionState.Evaluating => Localize(Strings.Debugger.Run.Evaluating),
+            DebugSessionState.Stopping => Localize(Strings.Debugger.Run.Stopping),
             _ => StatusText,
         };
     }
@@ -1002,16 +1021,23 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         _runningKey = null;
         _runningType = null;
 
-        var suffix = completion.ExitCode is { } code ? " (exit code " + code + ")" : string.Empty;
+        var exitCode = completion.ExitCode;
+        var error = completion.ErrorMessage;
         var seconds = completion.Duration.TotalSeconds.ToString("0.00");
 
-        Console.AppendLine(
-            completion.Faulted ? ConsoleOutputKind.Error : ConsoleOutputKind.System,
-            completion.Faulted
-                ? $"< Failed after {seconds}s{suffix}{(completion.ErrorMessage is null ? string.Empty : ": " + completion.ErrorMessage)}"
-                : $"< Finished in {seconds}s{suffix}");
+        var summary = (completion.Faulted, exitCode is null, error is null) switch
+        {
+            (false, true, _) => Localize(Strings.Debugger.Output.Finished.Plain, seconds),
+            (false, false, _) => Localize(Strings.Debugger.Output.Finished.WithExitCode, seconds, exitCode),
+            (true, true, true) => Localize(Strings.Debugger.Output.Failed.Plain, seconds),
+            (true, false, true) => Localize(Strings.Debugger.Output.Failed.WithExitCode, seconds, exitCode),
+            (true, true, false) => Localize(Strings.Debugger.Output.Failed.WithError, seconds, error),
+            (true, false, false) => Localize(Strings.Debugger.Output.Failed.WithExitCodeAndError, seconds, exitCode, error),
+        };
 
-        StatusText = completion.Faulted ? "Finished with errors" : "Waiting for a script to run";
+        Console.AppendLine(completion.Faulted ? ConsoleOutputKind.Error : ConsoleOutputKind.System, summary);
+
+        StatusText = completion.Faulted ? Localize(Strings.Debugger.Run.FinishedWithErrors) : Localize(Strings.Debugger.State.WaitingForScript);
 
         Interlocked.Exchange(ref _attached, 0);
 

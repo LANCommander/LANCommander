@@ -95,9 +95,9 @@
                                  IsEnabled="{Binding CanInstall}"
                                  Classes="Primary Large Hero">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="Install" FontWeight="SemiBold" IsVisible="{Binding ShowInstallLabel}" />
-                            <TextBlock Text="Queued" IsVisible="{Binding IsQueued}" />
-                            <TextBlock Text="Installing..." IsVisible="{Binding ShowInstallingLabel}" />
+                            <TextBlock Text="{Localize Common.Actions.Install}" FontWeight="SemiBold" IsVisible="{Binding ShowInstallLabel}" />
+                            <TextBlock Text="{Localize Downloads.Queued}" IsVisible="{Binding IsQueued}" />
+                            <TextBlock Text="{Localize Game.Actions.Installing}" IsVisible="{Binding ShowInstallingLabel}" />
                         </StackPanel>
                     </SplitButton>
 
@@ -113,33 +113,33 @@
                                  Classes.Primary="{Binding !ShowPlayLabel}"
                                  Classes="Large Hero">
                         <Panel>
-                            <TextBlock Text="{DynamicResource GameStateUninstalling}" IsVisible="{Binding IsUninstalling}" />
+                            <TextBlock Text="{Localize Game.State.Uninstalling}" IsVisible="{Binding IsUninstalling}" />
 
                             <!-- Idle + update available: Update -->
                             <StackPanel Orientation="Horizontal" Spacing="8"
                                         IsVisible="{Binding ShowUpdateLabel}">
-                                <TextBlock Text="Update" FontWeight="SemiBold" IsVisible="{Binding !IsInstalling}" />
-                                <TextBlock Text="Updating..." IsVisible="{Binding IsInstalling}" />
+                                <TextBlock Text="{Localize Game.Actions.Update}" FontWeight="SemiBold" IsVisible="{Binding !IsInstalling}" />
+                                <TextBlock Text="{Localize Game.Actions.Updating}" IsVisible="{Binding IsInstalling}" />
                             </StackPanel>
 
                             <!-- Idle + no update: Play / Starting -->
                             <StackPanel Orientation="Horizontal" Spacing="8"
                                         IsVisible="{Binding ShowPlayLabel}">
                                 <Icon Type="Fill" Value="Play" Width="14" Height="14" VerticalAlignment="Center" IsVisible="{Binding !IsStarting}" />
-                                <TextBlock Text="Play" FontWeight="SemiBold" IsVisible="{Binding !IsStarting}" />
-                                <TextBlock Text="Starting" IsVisible="{Binding IsStarting}" />
+                                <TextBlock Text="{Localize Common.Actions.Play}" FontWeight="SemiBold" IsVisible="{Binding !IsStarting}" />
+                                <TextBlock Text="{Localize Game.Actions.Starting}" IsVisible="{Binding IsStarting}" />
                             </StackPanel>
 
                             <!-- Running: overlapping "Running" and "Stop" labels -->
                             <Panel IsVisible="{Binding IsRunning}">
                                 <!-- Shown by default; fades out on hover via CSS -->
-                                <TextBlock Classes="RunningState" IsVisible="{Binding !IsStopping}" Text="Running" />
-                                <TextBlock Classes="StoppingState" IsVisible="{Binding IsStopping}" Text="Stopping" />
+                                <TextBlock Classes="RunningState" IsVisible="{Binding !IsStopping}" Text="{Localize Game.State.Running}" />
+                                <TextBlock Classes="StoppingState" IsVisible="{Binding IsStopping}" Text="{Localize Game.Actions.Stopping}" />
                                 <!-- Hidden by default; fades in on hover via CSS -->
                                 <StackPanel Classes="Stop" Orientation="Horizontal" Spacing="8">
                                     <PathIcon Data="{StaticResource Fill_Stop}"
                                               Width="14" Height="14" />
-                                    <TextBlock Text="Stop" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Localize Game.Actions.Stop}" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Panel>
                         </Panel>
@@ -152,13 +152,13 @@
                                  IsVisible="{Binding IsScriptDebuggingEnabled}"
                                  Classes="Hero"
                                  Padding="14,0"
-                                 ToolTip.Tip="Debug Scripts">
+                                 ToolTip.Tip="{Localize Game.Actions.DebugScripts}">
                         <Icon Type="Regular" Value="Bug" Width="16" Height="16" />
 
                         <SplitButton.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                <MenuItem Header="Open Script Debugger" Command="{Binding OpenScriptDebuggerCommand}" />
-                                <MenuItem Header="Open PowerShell Console" Command="{Binding OpenPowerShellConsoleCommand}"
+                                <MenuItem Header="{Localize Game.Actions.OpenScriptDebugger}" Command="{Binding OpenScriptDebuggerCommand}" />
+                                <MenuItem Header="{Localize Game.Actions.OpenPowerShellConsole}" Command="{Binding OpenPowerShellConsoleCommand}"
                                           IsEnabled="{Binding IsInstalled}" />
                             </MenuFlyout>
                         </SplitButton.Flyout>
@@ -171,7 +171,7 @@
                                 IconType="Regular"
                                 IconValue="Plus"
                                 Size="18"
-                                ToolTip.Tip="Add to Library" />
+                                ToolTip.Tip="{Localize Game.Actions.AddToLibrary}" />
 
                     <IconButton Command="{Binding BrowseFilesCommand}"
                                 IsVisible="{Binding IsInstalled}"
@@ -179,7 +179,7 @@
                                 IconType="Regular"
                                 IconValue="FolderOpen"
                                 Size="18"
-                                ToolTip.Tip="Browse Files" />
+                                ToolTip.Tip="{Localize Game.Actions.BrowseFiles}" />
 
                     <IconButton Command="{Binding OpenFirstManualCommand}"
                                 IsVisible="{Binding HasManuals}"
@@ -187,7 +187,7 @@
                                 IconType="Regular"
                                 IconValue="BookOpen"
                                 Size="18"
-                                ToolTip.Tip="Open Manual" />
+                                ToolTip.Tip="{Localize Game.Actions.OpenManual}" />
 
                     <Border Width="1" Height="28" Margin="8,0" VerticalAlignment="Center"
                             Background="{DynamicResource HairlineBorderBrush}" />
@@ -196,15 +196,15 @@
                     <StackPanel Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
                         <StackPanel Spacing="3"
                                     IsVisible="{Binding DownloadSizeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                            <TextBlock Text="DOWNLOAD SIZE" Classes="Kicker" />
+                            <TextBlock Text="{Localize Game.Statistics.DownloadSize.Heading}" Classes="Kicker" />
                             <TextBlock Text="{Binding DownloadSizeText}" Classes="Mono" FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" />
                         </StackPanel>
                         <StackPanel Spacing="3">
-                            <TextBlock Text="PLAY TIME" Classes="Kicker" />
+                            <TextBlock Text="{Localize Game.Statistics.PlayTime.Heading}" Classes="Kicker" />
                             <TextBlock Text="{Binding PlayTime}" Classes="Mono" FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" />
                         </StackPanel>
                         <StackPanel Spacing="3">
-                            <TextBlock Text="LAST PLAYED" Classes="Kicker" />
+                            <TextBlock Text="{Localize Game.Statistics.LastPlayed.Heading}" Classes="Kicker" />
                             <TextBlock Text="{Binding LastPlayed}" Classes="Mono" FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" />
                         </StackPanel>
 
@@ -215,7 +215,7 @@
                                 VerticalAlignment="Center"
                                 IsVisible="{Binding HasPlayingNow}">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="PLAYING NOW" Classes="Kicker" />
+                                <TextBlock Text="{Localize Game.Statistics.PlayingNow.Heading}" Classes="Kicker" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Ellipse Width="8" Height="8"
                                              Fill="{DynamicResource SuccessBrush}"
@@ -273,9 +273,9 @@
                                 Padding="0"
                                 VerticalAlignment="Center"
                                 IsVisible="{Binding Relay.IsVisible}"
-                                ToolTip.Tip="Network relay">
+                                ToolTip.Tip="{Localize Game.Relay.Label}">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="NETWORK RELAY" Classes="Kicker" />
+                                <TextBlock Text="{Localize Game.Relay.Heading}" Classes="Kicker" />
                                 <StackPanel Orientation="Horizontal" Spacing="7">
                                     <Ellipse Classes="RelayDot"
                                              Classes.Connected="{Binding Relay.IsConnected}"
@@ -291,15 +291,15 @@
                             <Button.Flyout>
                                 <Flyout Placement="BottomEdgeAlignedLeft">
                                     <StackPanel Width="300" Spacing="10" Margin="4">
-                                        <TextBlock Text="Network relay" FontWeight="SemiBold"
+                                        <TextBlock Text="{Localize Game.Relay.Label}" FontWeight="SemiBold"
                                                    FontSize="{DynamicResource FontSizeLabel}" />
                                         <TextBlock Text="{Binding Relay.Explanation}"
                                                    FontSize="{DynamicResource FontSizeCaption}" Opacity="0.7"
                                                    TextWrapping="Wrap" />
 
                                         <StackPanel Spacing="6" IsVisible="{Binding Relay.IsConnected}">
-                                            <TextBlock Text="PLAYERS" Classes="Kicker" />
-                                            <TextBlock Text="No one else has joined yet."
+                                            <TextBlock Text="{Localize Game.Relay.PlayersHeading}" Classes="Kicker" />
+                                            <TextBlock Text="{Localize Game.Relay.NoPlayers}"
                                                        IsVisible="{Binding Relay.HasNoPlayers}"
                                                        FontSize="{DynamicResource FontSizeCaption}" Opacity="0.55" />
                                             <ItemsControl ItemsSource="{Binding Relay.Players}">
@@ -319,10 +319,10 @@
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                            <Button Classes="Secondary" Content="Disconnect"
+                                            <Button Classes="Secondary" Content="{Localize Game.Relay.Disconnect}"
                                                     IsVisible="{Binding Relay.CanDisconnect}"
                                                     Command="{Binding Relay.DisconnectCommand}" />
-                                            <Button Classes="Primary" Content="Reconnect"
+                                            <Button Classes="Primary" Content="{Localize Game.Relay.Reconnect}"
                                                     IsVisible="{Binding Relay.CanReconnect}"
                                                     Command="{Binding Relay.ReconnectCommand}" />
                                         </StackPanel>

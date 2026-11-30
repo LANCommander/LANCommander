@@ -87,7 +87,7 @@
                                      IsVisible="{Binding IsActive}" />
 
                         <!-- Queued state -->
-                        <TextBlock Text="{DynamicResource Queued}"
+                        <TextBlock Text="{Localize Downloads.Queued}"
                                    FontSize="{DynamicResource FontSizeKicker}"
                                    Foreground="{DynamicResource TextDisabledBrush}"
                                    IsVisible="{Binding IsQueued}" />
@@ -95,7 +95,7 @@
                         <!-- Completed state -->
                         <StackPanel Orientation="Horizontal" Spacing="6"
                                     IsVisible="{Binding IsCompleted}">
-                            <TextBlock Text="{DynamicResource Complete}"
+                            <TextBlock Text="{Localize Downloads.Complete}"
                                        FontSize="{DynamicResource FontSizeKicker}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
@@ -113,7 +113,7 @@
                             Width="34" Height="34" Padding="0"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             VerticalAlignment="Center"
-                            ToolTip.Tip="Cancel"
+                            ToolTip.Tip="{Localize Common.Actions.Cancel}"
                             IsVisible="{Binding IsActive}">
                         <Icon Type="Regular" Value="X" Width="14" Height="14" Foreground="{DynamicResource ErrorTextBrush}" />
                     </Button>
@@ -136,7 +136,7 @@
                                 IsVisible="{Binding IsCompleted}">
                         <IconButton Command="{Binding $parent[local:DownloadQueueItemView].PlayCommand}"
                                     CommandParameter="{Binding}"
-                                    Text="{DynamicResource Play}"
+                                    Text="{Localize Common.Actions.Play}"
                                     Classes="Primary"
                                     IconType="Fill"
                                     IconValue="Play"

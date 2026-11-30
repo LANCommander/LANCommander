@@ -19,6 +19,6 @@ public partial class PostInstallStepView : UserControl
         if (DataContext is not PostInstallStepViewModel viewModel)
             return;
 
-        await InstallerPicker.PickAndStartAsync(this, viewModel, "Choose a patch or mod installer to run");
+        await InstallerPicker.PickAndStartAsync(this, viewModel, Localize(Strings.Packaging.Customize.ChoosePatchInstallerTitle));
     }
 }

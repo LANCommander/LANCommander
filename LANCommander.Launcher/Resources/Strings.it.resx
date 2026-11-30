@@ -1,0 +1,3098 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common.Navigation.BackLink" xml:space="preserve">
+    <value>← Indietro</value>
+  </data>
+  <data name="Common.Actions.Save" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="Common.Actions.Cancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="Common.Actions.Clear" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="Browse.Any" xml:space="preserve">
+    <value>Qualsiasi</value>
+  </data>
+  <data name="Authentication.Server.Address.Label" xml:space="preserve">
+    <value>Indirizzo server</value>
+  </data>
+  <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
+    <value>es. 192.168.1.100:5000 o lancommander.local</value>
+  </data>
+  <data name="Common.Actions.Connect" xml:space="preserve">
+    <value>Connetti</value>
+  </data>
+  <data name="Authentication.Login.NoServerConfigured" xml:space="preserve">
+    <value>Nessun server configurato</value>
+  </data>
+  <data name="Authentication.Server.Address.Missing" xml:space="preserve">
+    <value>Inserisci un indirizzo server</value>
+  </data>
+  <data name="Authentication.Server.Connected" xml:space="preserve">
+    <value>Connesso!</value>
+  </data>
+  <data name="Authentication.Login.SignIn" xml:space="preserve">
+    <value>Accedi</value>
+  </data>
+  <data name="Authentication.Login.ChangeServer" xml:space="preserve">
+    <value>Cambia</value>
+  </data>
+  <data name="Authentication.Login.Username.Label" xml:space="preserve">
+    <value>Nome utente</value>
+  </data>
+  <data name="Authentication.Login.Username.Placeholder" xml:space="preserve">
+    <value>Inserisci il nome utente</value>
+  </data>
+  <data name="Authentication.Login.Password.Label" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Authentication.Login.Password.Placeholder" xml:space="preserve">
+    <value>Inserisci la password</value>
+  </data>
+  <data name="Authentication.Login.Succeeded" xml:space="preserve">
+    <value>Accesso riuscito!</value>
+  </data>
+  <data name="Authentication.Login.MissingCredentials" xml:space="preserve">
+    <value>Inserisci nome utente e password</value>
+  </data>
+  <data name="Authentication.Login.ServerOffline" xml:space="preserve">
+    <value>Il server è offline. Riprova più tardi o cambia server.</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Impostazioni</value>
+  </data>
+  <data name="Shell.Menu.SwitchToOfflineMode" xml:space="preserve">
+    <value>Passa alla modalità offline</value>
+  </data>
+  <data name="Shell.Menu.GoOnline" xml:space="preserve">
+    <value>Vai online</value>
+  </data>
+  <data name="Shell.Menu.Logout" xml:space="preserve">
+    <value>Disconnetti</value>
+  </data>
+  <data name="Settings.Saved" xml:space="preserve">
+    <value>Impostazioni salvate!</value>
+  </data>
+  <data name="Common.Games" xml:space="preserve">
+    <value>Giochi</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Heading" xml:space="preserve">
+    <value>Cartelle di installazione</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
+    <value>+ Aggiungi cartella</value>
+  </data>
+  <data name="Common.Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
+    <value>Percorso di archiviazione</value>
+  </data>
+  <data name="Settings.UserInterface.Heading" xml:space="preserve">
+    <value>Interfaccia utente</value>
+  </data>
+  <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
+    <value>Lingua</value>
+  </data>
+  <data name="Settings.Debug.Heading" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
+    <value>Abilita debug script</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
+    <value>Percorso di registrazione</value>
+  </data>
+  <data name="Settings.Debug.LogLevel" xml:space="preserve">
+    <value>Livello di log</value>
+  </data>
+  <data name="Depot.Search.GamesPlaceholder" xml:space="preserve">
+    <value>Cerca giochi…</value>
+  </data>
+  <data name="Browse.Sort" xml:space="preserve">
+    <value>Ordina</value>
+  </data>
+  <data name="Browse.GroupBy" xml:space="preserve">
+    <value>Raggruppa per</value>
+  </data>
+  <data name="Common.Fields.Genre" xml:space="preserve">
+    <value>Genere</value>
+  </data>
+  <data name="Common.Fields.Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="Common.Fields.Developer" xml:space="preserve">
+    <value>Sviluppatore</value>
+  </data>
+  <data name="Common.Fields.Publisher" xml:space="preserve">
+    <value>Editore</value>
+  </data>
+  <data name="Common.Fields.Multiplayer" xml:space="preserve">
+    <value>Multigiocatore</value>
+  </data>
+  <data name="Library.Filters.Ownership" xml:space="preserve">
+    <value>Proprietà</value>
+  </data>
+  <data name="Library.Filters.InLibraryOnly" xml:space="preserve">
+    <value>Solo in libreria</value>
+  </data>
+  <data name="Browse.Layout.Grid" xml:space="preserve">
+    <value>Vista a griglia</value>
+  </data>
+  <data name="Browse.Layout.List" xml:space="preserve">
+    <value>Vista a elenco</value>
+  </data>
+  <data name="Browse.Layout.Horizontal" xml:space="preserve">
+    <value>Vista orizzontale</value>
+  </data>
+  <data name="Library.Filters.AdvancedTooltip" xml:space="preserve">
+    <value>Filtri avanzati</value>
+  </data>
+  <data name="Library.Collections.Uncategorized" xml:space="preserve">
+    <value>Non categorizzato</value>
+  </data>
+  <data name="Common.MultiplayerModes.Local" xml:space="preserve">
+    <value>Locale</value>
+  </data>
+  <data name="Common.MultiplayerModes.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="Common.MultiplayerModes.Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Notifications.InstallComplete.Message" xml:space="preserve">
+    <value>{0} è pronto per giocare!</value>
+  </data>
+  <data name="Notifications.InstallFailed.Message" xml:space="preserve">
+    <value>Installazione di {0} non riuscita</value>
+  </data>
+  <data name="Authentication.Login.Failed" xml:space="preserve">
+    <value>Accesso non riuscito: {0}</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>Salvataggio non riuscito: {0}</value>
+  </data>
+  <data name="Authentication.Server.ConnectionFailed" xml:space="preserve">
+    <value>Connessione non riuscita: {0}</value>
+  </data>
+  <data name="Notifications.InstallComplete.Title" xml:space="preserve">
+    <value>Installazione completata!</value>
+  </data>
+  <data name="Notifications.InstallFailed.Title" xml:space="preserve">
+    <value>Installazione non riuscita!</value>
+  </data>
+  <data name="Notifications.ViewInLibrary" xml:space="preserve">
+    <value>Visualizza in libreria</value>
+  </data>
+  <data name="Notifications.OpenChat" xml:space="preserve">
+    <value>Apri chat</value>
+  </data>
+  <data name="Common.Actions.Play" xml:space="preserve">
+    <value>Gioca</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Title" xml:space="preserve">
+    <value>Diritti di amministratore richiesti</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
+    <value>{0} deve essere eseguito come amministratore. Il packaging deve riavviare l'acquisizione per continuare a monitorarlo.</value>
+  </data>
+  <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
+    <value>Riavvia come amministratore</value>
+  </data>
+  <data name="Downloads.Queued" xml:space="preserve">
+    <value>In coda</value>
+  </data>
+  <data name="Downloads.Complete" xml:space="preserve">
+    <value>Completato</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeed" xml:space="preserve">
+    <value>Velocità di trasferimento (MB/s)</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeedHistory" xml:space="preserve">
+    <value>Cronologia velocità di trasferimento (MB/s)</value>
+  </data>
+  <data name="Downloads.TimeRemaining" xml:space="preserve">
+    <value>{0} rimanenti</value>
+  </data>
+  <data name="Downloads.Status.Complete" xml:space="preserve">
+    <value>Completato</value>
+  </data>
+  <data name="Downloads.Status.Failed" xml:space="preserve">
+    <value>Non riuscito</value>
+  </data>
+  <data name="Downloads.Status.Queued" xml:space="preserve">
+    <value>In coda</value>
+  </data>
+  <data name="Game.Statistics.None" xml:space="preserve">
+    <value>Nessuno</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Minutes" xml:space="preserve">
+    <value>{0} minuti</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Hours" xml:space="preserve">
+    <value>{0} ore</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Never" xml:space="preserve">
+    <value>Mai</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.JustNow" xml:space="preserve">
+    <value>Proprio ora</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.One" xml:space="preserve">
+    <value>{0} minuto fa</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.Other" xml:space="preserve">
+    <value>{0} minuti fa</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.One" xml:space="preserve">
+    <value>{0} ora fa</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.Other" xml:space="preserve">
+    <value>{0} ore fa</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.One" xml:space="preserve">
+    <value>{0} giorno fa</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.Other" xml:space="preserve">
+    <value>{0} giorni fa</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.One" xml:space="preserve">
+    <value>{0} giocatore</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Other" xml:space="preserve">
+    <value>{0} giocatori</value>
+  </data>
+  <data name="Common.MultiplayerModes.Singleplayer" xml:space="preserve">
+    <value>Giocatore singolo</value>
+  </data>
+  <data name="Depot.Genres.Heading" xml:space="preserve">
+    <value>Generi</value>
+  </data>
+  <data name="Game.Details.Platforms" xml:space="preserve">
+    <value>Piattaforme</value>
+  </data>
+  <data name="Packaging.Details.Description" xml:space="preserve">
+    <value>Descrizione</value>
+  </data>
+  <data name="Game.State.Installed" xml:space="preserve">
+    <value>Installato</value>
+  </data>
+  <data name="Game.State.NotInstalled" xml:space="preserve">
+    <value>Non installato</value>
+  </data>
+  <data name="Game.State.Installing" xml:space="preserve">
+    <value>Installazione</value>
+  </data>
+  <data name="Game.State.Uninstalling" xml:space="preserve">
+    <value>Disinstallazione</value>
+  </data>
+  <data name="Game.State.Running" xml:space="preserve">
+    <value>In esecuzione</value>
+  </data>
+  <data name="Game.State.UpToDate" xml:space="preserve">
+    <value>Aggiornato</value>
+  </data>
+  <data name="Game.State.UpdateAvailable" xml:space="preserve">
+    <value>Aggiornamento disponibile</value>
+  </data>
+  <data name="Game.State.InLibrary" xml:space="preserve">
+    <value>Nella tua libreria</value>
+  </data>
+  <data name="Game.State.NotInLibrary" xml:space="preserve">
+    <value>Non nella tua libreria</value>
+  </data>
+  <data name="InstallOptions.InstallLocation" xml:space="preserve">
+    <value>Posizione installazione</value>
+  </data>
+  <data name="InstallOptions.OptionalAddons" xml:space="preserve">
+    <value>Add-on opzionali</value>
+  </data>
+  <data name="InstallOptions.SelectAll" xml:space="preserve">
+    <value>Tutti</value>
+  </data>
+  <data name="InstallOptions.SelectNone" xml:space="preserve">
+    <value>Nessuno</value>
+  </data>
+  <data name="Common.Actions.Install" xml:space="preserve">
+    <value>Installa</value>
+  </data>
+  <data name="Debugger.Breakpoints.RemoveAll" xml:space="preserve">
+    <value>Rimuovi tutti</value>
+  </data>
+  <data name="Debugger.Breakpoints.HitCount" xml:space="preserve">
+    <value>occorrenze: {0}</value>
+  </data>
+  <data name="Debugger.Breakpoints.PendingTooltip" xml:space="preserve">
+    <value>Applicato alla prossima interruzione dello script</value>
+  </data>
+  <data name="Debugger.Breakpoints.Pending" xml:space="preserve">
+    <value>IN ATTESA</value>
+  </data>
+  <data name="Debugger.Breakpoints.Remove" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
+  <data name="Debugger.Commands.Heading" xml:space="preserve">
+    <value>COMANDI</value>
+  </data>
+  <data name="Debugger.Refresh" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="Debugger.Commands.FilterPlaceholder" xml:space="preserve">
+    <value>Filtra per nome, es. item</value>
+  </data>
+  <data name="Debugger.Commands.SessionRefreshNotice" xml:space="preserve">
+    <value>In pausa. Aggiorna per includere i moduli importati dallo script.</value>
+  </data>
+  <data name="Debugger.Commands.SelectCommandHint" xml:space="preserve">
+    <value>Seleziona un comando per vederne la sintassi.</value>
+  </data>
+  <data name="Debugger.Loading" xml:space="preserve">
+    <value>Caricamento...</value>
+  </data>
+  <data name="Debugger.Commands.Insert" xml:space="preserve">
+    <value>Inserisci</value>
+  </data>
+  <data name="Debugger.Commands.SyntaxHeading" xml:space="preserve">
+    <value>SINTASSI</value>
+  </data>
+  <data name="Debugger.Commands.ParametersHeading" xml:space="preserve">
+    <value>PARAMETRI</value>
+  </data>
+  <data name="Debugger.Console.Heading" xml:space="preserve">
+    <value>CONSOLE</value>
+  </data>
+  <data name="Debugger.Console.InputPlaceholder" xml:space="preserve">
+    <value>Valuta durante la pausa o rispondi a Read-Host</value>
+  </data>
+  <data name="Debugger.Watch.Placeholder" xml:space="preserve">
+    <value>Aggiungi espressione, es. $total + 100</value>
+  </data>
+  <data name="Debugger.Watch.Add" xml:space="preserve">
+    <value>Aggiungi</value>
+  </data>
+  <data name="Debugger.Toolbar.Stop" xml:space="preserve">
+    <value>Arresta (Shift+F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOver" xml:space="preserve">
+    <value>Esegui istruzione/routine (F10)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepInto" xml:space="preserve">
+    <value>Esegui istruzione, oppure esegui lo script selezionato e interrompi alla prima riga (F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOut" xml:space="preserve">
+    <value>Esci da istruzione/routine (Shift+F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.Save" xml:space="preserve">
+    <value>Salva (Ctrl+S)</value>
+  </data>
+  <data name="Debugger.Toolbar.DiscardDraft" xml:space="preserve">
+    <value>Scarta bozza</value>
+  </data>
+  <data name="Debugger.Toolbar.Upload" xml:space="preserve">
+    <value>Carica sul server: sostituisce la copia dello script sul server con il testo nell'editor</value>
+  </data>
+  <data name="Debugger.Panels.Commands" xml:space="preserve">
+    <value>Comandi</value>
+  </data>
+  <data name="Debugger.Attached.Tooltip" xml:space="preserve">
+    <value>Qualsiasi script di questo gioco eseguito mentre questa finestra è aperta (installazione, avvio, disinstallazione, cambio nome o chiave) si ferma ai suoi punti di interruzione.</value>
+  </data>
+  <data name="Debugger.Attached.Label" xml:space="preserve">
+    <value>COLLEGATO</value>
+  </data>
+  <data name="Debugger.Editor.ParseErrors" xml:space="preserve">
+    <value>{0} errori di analisi</value>
+  </data>
+  <data name="Debugger.Drafts.Pending" xml:space="preserve">
+    <value>{0} bozze sono state salvate prima dell'installazione di questo gioco e non sono ancora state applicate ai suoi script.</value>
+  </data>
+  <data name="Debugger.Drafts.Apply" xml:space="preserve">
+    <value>Applica bozze</value>
+  </data>
+  <data name="Debugger.Drafts.Discard" xml:space="preserve">
+    <value>Scarta</value>
+  </data>
+  <data name="Debugger.Upload.Conflict" xml:space="preserve">
+    <value>La copia di questo script sul server è cambiata dopo che è stata aperta qui. Il caricamento sostituirà quelle modifiche.</value>
+  </data>
+  <data name="Debugger.Upload.OverwriteServerCopy" xml:space="preserve">
+    <value>Sovrascrivi copia sul server</value>
+  </data>
+  <data name="Debugger.Scripts.Heading" xml:space="preserve">
+    <value>SCRIPT</value>
+  </data>
+  <data name="Debugger.Scripts.NotInstalledNotice" xml:space="preserve">
+    <value>Non installato: vengono mostrati gli script del server. Le modifiche vengono salvate come bozze.</value>
+  </data>
+  <data name="Debugger.State.Running" xml:space="preserve">
+    <value>In esecuzione</value>
+  </data>
+  <data name="Debugger.Editor.UnsavedChanges" xml:space="preserve">
+    <value>Modifiche non salvate</value>
+  </data>
+  <data name="Debugger.Scripts.RunsElevatedTooltip" xml:space="preserve">
+    <value>Viene eseguito con privilegi elevati. Il debug avviene nel processo elevato tramite una pipe.</value>
+  </data>
+  <data name="Debugger.Scripts.Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Debugger.Scripts.OnServerTooltip" xml:space="preserve">
+    <value>Sul server. Non ancora installato; le modifiche vengono salvate come bozze.</value>
+  </data>
+  <data name="Debugger.Panels.Variables" xml:space="preserve">
+    <value>Variabili</value>
+  </data>
+  <data name="Debugger.Panels.Watch" xml:space="preserve">
+    <value>Espressioni di controllo</value>
+  </data>
+  <data name="Debugger.Panels.CallStack" xml:space="preserve">
+    <value>Stack di chiamate</value>
+  </data>
+  <data name="Debugger.Panels.Breakpoints" xml:space="preserve">
+    <value>Punti di interruzione</value>
+  </data>
+  <data name="Debugger.Toolbar.Continue" xml:space="preserve">
+    <value>Continua (F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.Run" xml:space="preserve">
+    <value>Esegui solo lo script selezionato (F5)</value>
+  </data>
+  <data name="Debugger.Editor.CaretPosition" xml:space="preserve">
+    <value>Ri {0}, Col {1}</value>
+  </data>
+  <data name="Debugger.Breakpoints.Line" xml:space="preserve">
+    <value>Riga {0}</value>
+  </data>
+  <data name="Debugger.Commands.AllModules" xml:space="preserve">
+    <value>Tutti i moduli</value>
+  </data>
+  <data name="Debugger.Commands.AllTypes" xml:space="preserve">
+    <value>Tutti i tipi</value>
+  </data>
+  <data name="Debugger.Commands.Loading" xml:space="preserve">
+    <value>Caricamento comandi...</value>
+  </data>
+  <data name="Debugger.Commands.Source.Session" xml:space="preserve">
+    <value>sessione</value>
+  </data>
+  <data name="Debugger.Commands.Source.Catalog" xml:space="preserve">
+    <value>catalogo</value>
+  </data>
+  <data name="Debugger.Commands.Count.All" xml:space="preserve">
+    <value>{0} comandi ({1})</value>
+  </data>
+  <data name="Debugger.Commands.Count.Filtered" xml:space="preserve">
+    <value>{0} di {1} comandi ({2})</value>
+  </data>
+  <data name="Debugger.NoScriptDebugged" xml:space="preserve">
+    <value>Nessuno script in fase di debug.</value>
+  </data>
+  <data name="Debugger.Title.Default" xml:space="preserve">
+    <value>Debugger script</value>
+  </data>
+  <data name="Debugger.State.Idle" xml:space="preserve">
+    <value>Inattivo</value>
+  </data>
+  <data name="Debugger.State.Starting" xml:space="preserve">
+    <value>Avvio</value>
+  </data>
+  <data name="Debugger.State.Stopped" xml:space="preserve">
+    <value>In pausa</value>
+  </data>
+  <data name="Debugger.State.Evaluating" xml:space="preserve">
+    <value>Valutazione</value>
+  </data>
+  <data name="Debugger.State.Stopping" xml:space="preserve">
+    <value>Arresto</value>
+  </data>
+  <data name="Debugger.State.WaitingForScript" xml:space="preserve">
+    <value>In attesa dell'esecuzione di uno script</value>
+  </data>
+  <data name="Debugger.Scripts.LoadFailed" xml:space="preserve">
+    <value>Impossibile caricare gli script di questo gioco: {0}</value>
+  </data>
+  <data name="Debugger.Title.WithGame" xml:space="preserve">
+    <value>Debugger script - {0}</value>
+  </data>
+  <data name="Debugger.Scripts.None" xml:space="preserve">
+    <value>Questo gioco non ha script eseguiti dal launcher.</value>
+  </data>
+  <data name="Debugger.Drafts.SavedAsDraft" xml:space="preserve">
+    <value>Salvato come bozza. Verrà scritto nel gioco alla prima esecuzione di questo script.</value>
+  </data>
+  <data name="Debugger.Editor.Saved" xml:space="preserve">
+    <value>Salvato</value>
+  </data>
+  <data name="Debugger.Editor.SaveFailed" xml:space="preserve">
+    <value>Impossibile salvare: {0}</value>
+  </data>
+  <data name="Debugger.Drafts.Discarded" xml:space="preserve">
+    <value>Bozza scartata</value>
+  </data>
+  <data name="Debugger.Upload.Uploaded" xml:space="preserve">
+    <value>{0} caricato sul server</value>
+  </data>
+  <data name="Debugger.Upload.ServerCopyChanged" xml:space="preserve">
+    <value>La copia sul server è cambiata dopo l'apertura di questo script</value>
+  </data>
+  <data name="Debugger.Upload.Failed" xml:space="preserve">
+    <value>Impossibile caricare: {0}</value>
+  </data>
+  <data name="Debugger.Drafts.Applied" xml:space="preserve">
+    <value>Bozze applicate agli script installati</value>
+  </data>
+  <data name="Debugger.Run.RunWrapperNotDirect" xml:space="preserve">
+    <value>Gli script RunWrapper vengono eseguiti quando si avvia il gioco.</value>
+  </data>
+  <data name="Debugger.Run.InstallGameFirst" xml:space="preserve">
+    <value>Installa il gioco per eseguirne gli script. I punti di interruzione impostati ora verranno raggiunti durante l'installazione.</value>
+  </data>
+  <data name="Debugger.Run.InstallOwnerFirst" xml:space="preserve">
+    <value>Installa {0} per eseguirne gli script. I punti di interruzione impostati ora verranno raggiunti durante l'installazione.</value>
+  </data>
+  <data name="Debugger.Run.Running" xml:space="preserve">
+    <value>Esecuzione di {0}...</value>
+  </data>
+  <data name="Debugger.Output.Returned" xml:space="preserve">
+    <value>[debugger] {0} ha restituito {1}</value>
+  </data>
+  <data name="Debugger.Output.ReturnedNothing" xml:space="preserve">
+    <value>nulla</value>
+  </data>
+  <data name="Debugger.Output.CouldNotRun" xml:space="preserve">
+    <value>[debugger] impossibile eseguire {0}: {1}</value>
+  </data>
+  <data name="Debugger.Run.Failed" xml:space="preserve">
+    <value>Esecuzione non riuscita</value>
+  </data>
+  <data name="Debugger.Output.WroteUnsavedEdits" xml:space="preserve">
+    <value>[debugger] Modifiche non salvate scritte in {0}</value>
+  </data>
+  <data name="Debugger.Output.WroteSavedDraft" xml:space="preserve">
+    <value>[debugger] Bozza salvata scritta in {0}</value>
+  </data>
+  <data name="Debugger.Output.RanWithoutDebugger" xml:space="preserve">
+    <value>[debugger] Uno script {0} è stato eseguito senza debugger perché è in corso il debug di un altro script.</value>
+  </data>
+  <data name="Debugger.Run.ElevatedProcess" xml:space="preserve">
+    <value>Elevato (PID {0})</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrame" xml:space="preserve">
+    <value>Nessun sorgente disponibile per questo frame.</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrameShowingNearest" xml:space="preserve">
+    <value>Nessun sorgente disponibile per questo frame - viene mostrato il frame più vicino in questo script.</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunction" xml:space="preserve">
+    <value>Nessun sorgente disponibile per {0}.</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunctionShowingNearest" xml:space="preserve">
+    <value>Nessun sorgente disponibile per {0} - viene mostrato il frame più vicino in questo script.</value>
+  </data>
+  <data name="Debugger.Run.StoppedAtLine" xml:space="preserve">
+    <value>In pausa alla riga {0}</value>
+  </data>
+  <data name="Debugger.Run.Starting" xml:space="preserve">
+    <value>Avvio...</value>
+  </data>
+  <data name="Debugger.Run.Evaluating" xml:space="preserve">
+    <value>Valutazione...</value>
+  </data>
+  <data name="Debugger.Run.Stopping" xml:space="preserve">
+    <value>Arresto...</value>
+  </data>
+  <data name="Debugger.Output.Finished.Plain" xml:space="preserve">
+    <value>&lt; Completato in {0}s</value>
+  </data>
+  <data name="Debugger.Output.Finished.WithExitCode" xml:space="preserve">
+    <value>&lt; Completato in {0}s (codice di uscita {1})</value>
+  </data>
+  <data name="Debugger.Output.Failed.Plain" xml:space="preserve">
+    <value>&lt; Non riuscito dopo {0}s</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCode" xml:space="preserve">
+    <value>&lt; Non riuscito dopo {0}s (codice di uscita {1})</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithError" xml:space="preserve">
+    <value>&lt; Non riuscito dopo {0}s: {1}</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCodeAndError" xml:space="preserve">
+    <value>&lt; Non riuscito dopo {0}s (codice di uscita {1}): {2}</value>
+  </data>
+  <data name="Debugger.Run.FinishedWithErrors" xml:space="preserve">
+    <value>Completato con errori</value>
+  </data>
+  <data name="Debugger.Document.Installed" xml:space="preserve">
+    <value>Installato</value>
+  </data>
+  <data name="Debugger.Document.Draft" xml:space="preserve">
+    <value>Bozza (non ancora installata); verrà scritta nel gioco alla prima esecuzione di questo script</value>
+  </data>
+  <data name="Debugger.Document.ServerCopy" xml:space="preserve">
+    <value>Copia sul server (non installata)</value>
+  </data>
+  <data name="Debugger.Owner.Redistributable" xml:space="preserve">
+    <value>Ridistribuibile</value>
+  </data>
+  <data name="Debugger.Owner.Tool" xml:space="preserve">
+    <value>Strumento</value>
+  </data>
+  <data name="Debugger.Owner.Addon" xml:space="preserve">
+    <value>Add-on</value>
+  </data>
+  <data name="Debugger.Owner.Game" xml:space="preserve">
+    <value>Gioco</value>
+  </data>
+  <data name="Debugger.ScriptType.Install" xml:space="preserve">
+    <value>Installa</value>
+  </data>
+  <data name="Debugger.ScriptType.Uninstall" xml:space="preserve">
+    <value>Disinstalla</value>
+  </data>
+  <data name="Debugger.ScriptType.NameChange" xml:space="preserve">
+    <value>Cambio nome</value>
+  </data>
+  <data name="Debugger.ScriptType.KeyChange" xml:space="preserve">
+    <value>Cambio chiave</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveUpload" xml:space="preserve">
+    <value>Caricamento salvataggi</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveDownload" xml:space="preserve">
+    <value>Download salvataggi</value>
+  </data>
+  <data name="Debugger.ScriptType.DetectInstall" xml:space="preserve">
+    <value>Rilevamento installazione</value>
+  </data>
+  <data name="Debugger.ScriptType.BeforeStart" xml:space="preserve">
+    <value>Prima dell'avvio</value>
+  </data>
+  <data name="Debugger.ScriptType.AfterStop" xml:space="preserve">
+    <value>Dopo l'arresto</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStarted" xml:space="preserve">
+    <value>Gioco avviato</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStopped" xml:space="preserve">
+    <value>Gioco arrestato</value>
+  </data>
+  <data name="Debugger.ScriptType.UserRegistration" xml:space="preserve">
+    <value>Registrazione utente</value>
+  </data>
+  <data name="Debugger.ScriptType.UserLogin" xml:space="preserve">
+    <value>Accesso utente</value>
+  </data>
+  <data name="Debugger.ScriptType.ApplicationStart" xml:space="preserve">
+    <value>Avvio applicazione</value>
+  </data>
+  <data name="Debugger.ScriptType.Package" xml:space="preserve">
+    <value>Pacchetto</value>
+  </data>
+  <data name="Debugger.ScriptType.RunWrapper" xml:space="preserve">
+    <value>Wrapper di avvio</value>
+  </data>
+  <data name="Debugger.SourceTag.Installed" xml:space="preserve">
+    <value>installato</value>
+  </data>
+  <data name="Debugger.SourceTag.Draft" xml:space="preserve">
+    <value>bozza</value>
+  </data>
+  <data name="Debugger.SourceTag.Server" xml:space="preserve">
+    <value>server</value>
+  </data>
+  <data name="Debugger.Variables.NotStopped" xml:space="preserve">
+    <value>Non in pausa.</value>
+  </data>
+  <data name="Debugger.Variables.None" xml:space="preserve">
+    <value>Nessuna variabile in questo ambito.</value>
+  </data>
+  <data name="Debugger.Variables.Loading" xml:space="preserve">
+    <value>(caricamento)</value>
+  </data>
+  <data name="Debugger.Variables.NoMembers" xml:space="preserve">
+    <value>(nessun membro)</value>
+  </data>
+  <data name="Debugger.Watch.NotStopped" xml:space="preserve">
+    <value>(non in pausa)</value>
+  </data>
+  <data name="Game.Tabs.Overview" xml:space="preserve">
+    <value>Panoramica</value>
+  </data>
+  <data name="Game.Tabs.Issues" xml:space="preserve">
+    <value>Problemi</value>
+  </data>
+  <data name="Game.Tabs.Servers" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Game.Tags.Heading" xml:space="preserve">
+    <value>TAG</value>
+  </data>
+  <data name="Game.Overview.MediaHeading" xml:space="preserve">
+    <value>MEDIA</value>
+  </data>
+  <data name="Game.Overview.NotesHeading" xml:space="preserve">
+    <value>NOTE</value>
+  </data>
+  <data name="Game.Issues.PinnedTooltip" xml:space="preserve">
+    <value>Fissato da un amministratore</value>
+  </data>
+  <data name="Game.Details.Heading" xml:space="preserve">
+    <value>DETTAGLI</value>
+  </data>
+  <data name="Game.Details.Released" xml:space="preserve">
+    <value>Pubblicato</value>
+  </data>
+  <data name="Game.Details.Players" xml:space="preserve">
+    <value>Giocatori</value>
+  </data>
+  <data name="Game.Details.Version" xml:space="preserve">
+    <value>Versione</value>
+  </data>
+  <data name="Game.Details.OnDisk" xml:space="preserve">
+    <value>Su disco</value>
+  </data>
+  <data name="Game.Details.Location" xml:space="preserve">
+    <value>Posizione</value>
+  </data>
+  <data name="Game.Tools.Heading" xml:space="preserve">
+    <value>STRUMENTI</value>
+  </data>
+  <data name="Game.Tools.Installed" xml:space="preserve">
+    <value>INSTALLATO</value>
+  </data>
+  <data name="Game.Actions.Installing" xml:space="preserve">
+    <value>Installazione...</value>
+  </data>
+  <data name="Game.Actions.Update" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="Game.Actions.Updating" xml:space="preserve">
+    <value>Aggiornamento...</value>
+  </data>
+  <data name="Game.Actions.Starting" xml:space="preserve">
+    <value>Avvio</value>
+  </data>
+  <data name="Game.Actions.Stopping" xml:space="preserve">
+    <value>Arresto</value>
+  </data>
+  <data name="Game.Actions.Stop" xml:space="preserve">
+    <value>Arresta</value>
+  </data>
+  <data name="Game.Actions.DebugScripts" xml:space="preserve">
+    <value>Debug script</value>
+  </data>
+  <data name="Game.Actions.OpenScriptDebugger" xml:space="preserve">
+    <value>Apri debugger script</value>
+  </data>
+  <data name="Game.Actions.OpenPowerShellConsole" xml:space="preserve">
+    <value>Apri console PowerShell</value>
+  </data>
+  <data name="Game.Actions.AddToLibrary" xml:space="preserve">
+    <value>Aggiungi alla libreria</value>
+  </data>
+  <data name="Game.Actions.BrowseFiles" xml:space="preserve">
+    <value>Sfoglia file</value>
+  </data>
+  <data name="Game.Actions.OpenManual" xml:space="preserve">
+    <value>Apri manuale</value>
+  </data>
+  <data name="Game.Statistics.DownloadSize.Heading" xml:space="preserve">
+    <value>DIMENSIONE DOWNLOAD</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Heading" xml:space="preserve">
+    <value>TEMPO DI GIOCO</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Heading" xml:space="preserve">
+    <value>ULTIMA PARTITA</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Heading" xml:space="preserve">
+    <value>IN GIOCO ORA</value>
+  </data>
+  <data name="Game.Relay.Label" xml:space="preserve">
+    <value>Relay di rete</value>
+  </data>
+  <data name="Game.Relay.Heading" xml:space="preserve">
+    <value>RELAY DI RETE</value>
+  </data>
+  <data name="Game.Relay.PlayersHeading" xml:space="preserve">
+    <value>GIOCATORI</value>
+  </data>
+  <data name="Game.Relay.NoPlayers" xml:space="preserve">
+    <value>Nessun altro si è ancora unito.</value>
+  </data>
+  <data name="Game.Relay.Disconnect" xml:space="preserve">
+    <value>Disconnetti</value>
+  </data>
+  <data name="Game.Relay.Reconnect" xml:space="preserve">
+    <value>Riconnetti</value>
+  </data>
+  <data name="Game.Actions.Choose" xml:space="preserve">
+    <value>Scegli un'azione</value>
+  </data>
+  <data name="Presence.PlayingHeading" xml:space="preserve">
+    <value>IN GIOCO</value>
+  </data>
+  <data name="Game.Options.AddItem" xml:space="preserve">
+    <value>Aggiungi elemento</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Label" xml:space="preserve">
+    <value>Aggiorna automaticamente questo gioco</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
+    <value>Disattiva per mantenere questo gioco alla versione attuale. Il ritorno a una versione precedente disattiva questa opzione.</value>
+  </data>
+  <data name="Game.Versions.NoneAvailable" xml:space="preserve">
+    <value>Non ci sono altre versioni disponibili da installare.</value>
+  </data>
+  <data name="Game.Saves.OnServerHeading" xml:space="preserve">
+    <value>SUL SERVER</value>
+  </data>
+  <data name="Game.Saves.None" xml:space="preserve">
+    <value>Nessun salvataggio cloud per questo gioco.</value>
+  </data>
+  <data name="Game.Saves.Latest" xml:space="preserve">
+    <value>PIÙ RECENTE</value>
+  </data>
+  <data name="Game.Saves.Download" xml:space="preserve">
+    <value>Scarica questo salvataggio</value>
+  </data>
+  <data name="Game.Saves.Delete" xml:space="preserve">
+    <value>Elimina questo salvataggio</value>
+  </data>
+  <data name="Game.Manage.Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Game.Versions.Unversioned" xml:space="preserve">
+    <value>(senza versione)</value>
+  </data>
+  <data name="Game.Versions.DownloadSize" xml:space="preserve">
+    <value>Download: {0}</value>
+  </data>
+  <data name="Game.Versions.RollBack" xml:space="preserve">
+    <value>Ripristina</value>
+  </data>
+  <data name="Game.Saves.TotalSize" xml:space="preserve">
+    <value>{0} in totale</value>
+  </data>
+  <data name="Game.Saves.Age.JustNow" xml:space="preserve">
+    <value>proprio ora</value>
+  </data>
+  <data name="Game.Saves.Age.Yesterday" xml:space="preserve">
+    <value>ieri</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.One" xml:space="preserve">
+    <value>{0} settimana fa</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.Other" xml:space="preserve">
+    <value>{0} settimane fa</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.One" xml:space="preserve">
+    <value>{0} mese fa</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.Other" xml:space="preserve">
+    <value>{0} mesi fa</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.One" xml:space="preserve">
+    <value>{0} anno fa</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.Other" xml:space="preserve">
+    <value>{0} anni fa</value>
+  </data>
+  <data name="Game.Options.Title" xml:space="preserve">
+    <value>Opzioni di {0}</value>
+  </data>
+  <data name="Game.Options.Bounds.MinimumMaximum" xml:space="preserve">
+    <value>min {0}, max {1}</value>
+  </data>
+  <data name="Game.Options.Bounds.Minimum" xml:space="preserve">
+    <value>min {0}</value>
+  </data>
+  <data name="Game.Options.Bounds.Maximum" xml:space="preserve">
+    <value>max {0}</value>
+  </data>
+  <data name="Game.Tags.ShowLess" xml:space="preserve">
+    <value>Mostra meno</value>
+  </data>
+  <data name="Game.Tags.ShowMore" xml:space="preserve">
+    <value>+{0} altri</value>
+  </data>
+  <data name="Game.BackTo.Library" xml:space="preserve">
+    <value>Libreria</value>
+  </data>
+  <data name="Game.BackTo.Depot" xml:space="preserve">
+    <value>Deposito</value>
+  </data>
+  <data name="Game.Unknown" xml:space="preserve">
+    <value>Sconosciuto</value>
+  </data>
+  <data name="Game.Players.SinglePlayer" xml:space="preserve">
+    <value>Giocatore singolo</value>
+  </data>
+  <data name="Game.Players.Range" xml:space="preserve">
+    <value>{0}–{1} {2}</value>
+  </data>
+  <data name="Game.Players.UpTo" xml:space="preserve">
+    <value>fino a {0} {1}</value>
+  </data>
+  <data name="Game.Multiplayer.Local" xml:space="preserve">
+    <value>Multigiocatore locale</value>
+  </data>
+  <data name="Game.Multiplayer.Lan" xml:space="preserve">
+    <value>Multigiocatore LAN</value>
+  </data>
+  <data name="Game.Multiplayer.Online" xml:space="preserve">
+    <value>Multigiocatore online</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
+    <value>{0}–{1} giocatori</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
+    <value>Fino a {0} giocatori</value>
+  </data>
+  <data name="Game.Issues.Attachment.OpenFailed" xml:space="preserve">
+    <value>Impossibile aprire l'allegato</value>
+  </data>
+  <data name="Game.Issues.Attachment.TypeNotAllowed" xml:space="preserve">
+    <value>{0} non è un tipo di file che il launcher può aprire.</value>
+  </data>
+  <data name="Game.Tools.Unknown" xml:space="preserve">
+    <value>Strumento sconosciuto</value>
+  </data>
+  <data name="Game.Servers.Unnamed" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Game.Servers.StartsOnPlayerActivity" xml:space="preserve">
+    <value>Si avvia quando qualcuno gioca</value>
+  </data>
+  <data name="Game.Servers.Stopped" xml:space="preserve">
+    <value>Arrestato</value>
+  </data>
+  <data name="Game.Issues.Resolved" xml:space="preserve">
+    <value>Risolto</value>
+  </data>
+  <data name="Game.Issues.Unresolved" xml:space="preserve">
+    <value>Non risolto</value>
+  </data>
+  <data name="Game.Issues.Untitled" xml:space="preserve">
+    <value>Problema senza titolo</value>
+  </data>
+  <data name="Game.Issues.ReportedOn" xml:space="preserve">
+    <value>Segnalato il {0}</value>
+  </data>
+  <data name="Game.Issues.ReportedByOn" xml:space="preserve">
+    <value>Segnalato da {0} il {1}</value>
+  </data>
+  <data name="Game.Issues.ResolvedOn" xml:space="preserve">
+    <value>Risolto il {0}</value>
+  </data>
+  <data name="Game.Launch.ViaRuntime" xml:space="preserve">
+    <value>{0} (tramite {1})</value>
+  </data>
+  <data name="Game.Install.Complete" xml:space="preserve">
+    <value>Installazione completata!</value>
+  </data>
+  <data name="Game.Update.Preparing" xml:space="preserve">
+    <value>Preparazione dell'aggiornamento...</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabase" xml:space="preserve">
+    <value>Gioco non trovato nel database locale</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabaseAfterImport" xml:space="preserve">
+    <value>Gioco non trovato nel database locale dopo l'importazione</value>
+  </data>
+  <data name="Game.Install.AddedToQueue" xml:space="preserve">
+    <value>Aggiunto alla coda di download</value>
+  </data>
+  <data name="Game.Update.Failed.Message" xml:space="preserve">
+    <value>Aggiornamento non riuscito: {0}</value>
+  </data>
+  <data name="Game.Update.Failed.Title" xml:space="preserve">
+    <value>Aggiornamento non riuscito</value>
+  </data>
+  <data name="Game.Launch.Starting" xml:space="preserve">
+    <value>Avvio...</value>
+  </data>
+  <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
+    <value>Per questo gioco non sono disponibili azioni compatibili con {0}. Associa un runtime di compatibilità (es. umu/Proton) per eseguirlo.</value>
+  </data>
+  <data name="Game.Launch.NoPlayAction" xml:space="preserve">
+    <value>Questo gioco non ha un'azione per avviarlo.</value>
+  </data>
+  <data name="Game.Launch.Failed.Message" xml:space="preserve">
+    <value>Avvio non riuscito: {0}</value>
+  </data>
+  <data name="Game.Launch.Failed.Title" xml:space="preserve">
+    <value>Avvio non riuscito</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettingsLanMode" xml:space="preserve">
+    <value>le impostazioni del launcher, per i giochi con modalità LAN</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettings" xml:space="preserve">
+    <value>le impostazioni del launcher</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.Server" xml:space="preserve">
+    <value>il server</value>
+  </data>
+  <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
+    <value>Questo gioco installa autonomamente l'Interposer. Ciò che imposti qui viene applicato sopra le impostazioni del server ogni volta che giochi.</value>
+  </data>
+  <data name="Game.Interposer.Notice.Added" xml:space="preserve">
+    <value>Il launcher aggiunge a questo gioco una propria copia dell'Interposer quando un'opzione qui lo richiede.</value>
+  </data>
+  <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
+    <value>Il launcher è impostato per non aggiungere l'Interposer ai giochi che non lo includono, quindi queste opzioni non hanno effetto. Puoi modificarlo in Compatibilità nelle Impostazioni.</value>
+  </data>
+  <data name="Game.Launch.StartingAction" xml:space="preserve">
+    <value>Avvio di {0}...</value>
+  </data>
+  <data name="Game.Stop.Stopping" xml:space="preserve">
+    <value>Arresto...</value>
+  </data>
+  <data name="Game.Stop.Failed" xml:space="preserve">
+    <value>Arresto non riuscito: {0}</value>
+  </data>
+  <data name="Game.Install.Preparing" xml:space="preserve">
+    <value>Preparazione dell'installazione...</value>
+  </data>
+  <data name="Game.Library.Adding" xml:space="preserve">
+    <value>Aggiunta alla libreria...</value>
+  </data>
+  <data name="Game.Install.CheckingOptions" xml:space="preserve">
+    <value>Verifica delle opzioni disponibili...</value>
+  </data>
+  <data name="Game.FallbackTitle" xml:space="preserve">
+    <value>Gioco</value>
+  </data>
+  <data name="Game.Install.Title" xml:space="preserve">
+    <value>Installa {0}</value>
+  </data>
+  <data name="Game.Install.Starting" xml:space="preserve">
+    <value>Avvio dell'installazione...</value>
+  </data>
+  <data name="Game.Install.Failed.Message" xml:space="preserve">
+    <value>Installazione non riuscita: {0}</value>
+  </data>
+  <data name="Game.Install.Failed.Title" xml:space="preserve">
+    <value>Installazione non riuscita</value>
+  </data>
+  <data name="Game.Manage.Title" xml:space="preserve">
+    <value>Gestisci {0}</value>
+  </data>
+  <data name="Game.Manage.Tabs.Options" xml:space="preserve">
+    <value>Opzioni</value>
+  </data>
+  <data name="Game.Manage.Saved" xml:space="preserve">
+    <value>Salvato</value>
+  </data>
+  <data name="Game.Manage.Tabs.Compatibility" xml:space="preserve">
+    <value>Compatibilità</value>
+  </data>
+  <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
+    <value>Salvato. Verrà applicato al prossimo avvio.</value>
+  </data>
+  <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
+    <value>Modifica</value>
+  </data>
+  <data name="Game.Actions.Apply" xml:space="preserve">
+    <value>Applica</value>
+  </data>
+  <data name="Game.Manage.Tabs.Versions" xml:space="preserve">
+    <value>Versioni</value>
+  </data>
+  <data name="Game.Manage.SaveFailed" xml:space="preserve">
+    <value>Impossibile salvare: {0}</value>
+  </data>
+  <data name="Game.Versions.PreparingToSwitch" xml:space="preserve">
+    <value>Preparazione del passaggio alla versione {0}...</value>
+  </data>
+  <data name="Game.Manage.SwitchVersionFailed" xml:space="preserve">
+    <value>Impossibile cambiare versione: {0}</value>
+  </data>
+  <data name="Game.Saves.DownloadFailed" xml:space="preserve">
+    <value>Download del salvataggio non riuscito</value>
+  </data>
+  <data name="Game.Saves.DeleteFailed" xml:space="preserve">
+    <value>Eliminazione del salvataggio non riuscita</value>
+  </data>
+  <data name="Game.Manage.Tabs.Saves" xml:space="preserve">
+    <value>Salvataggi</value>
+  </data>
+  <data name="Game.Saves.UploadCurrent" xml:space="preserve">
+    <value>Carica salvataggio attuale</value>
+  </data>
+  <data name="Game.Saves.Uploaded" xml:space="preserve">
+    <value>Caricato</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Status" xml:space="preserve">
+    <value>Caricamento non riuscito</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Title" xml:space="preserve">
+    <value>Caricamento del salvataggio non riuscito</value>
+  </data>
+  <data name="Game.Manage.OpenFailed" xml:space="preserve">
+    <value>Impossibile aprire la finestra di gestione: {0}</value>
+  </data>
+  <data name="Game.Modify.Title" xml:space="preserve">
+    <value>Modifica {0}</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalling" xml:space="preserve">
+    <value>Disinstallazione...</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalled" xml:space="preserve">
+    <value>Disinstallato</value>
+  </data>
+  <data name="Game.Uninstall.Failed" xml:space="preserve">
+    <value>Disinstallazione non riuscita: {0}</value>
+  </data>
+  <data name="Game.Library.Added" xml:space="preserve">
+    <value>Aggiunto alla libreria</value>
+  </data>
+  <data name="Game.Library.AddFailed.Message" xml:space="preserve">
+    <value>Aggiunta non riuscita: {0}</value>
+  </data>
+  <data name="Game.Library.AddFailed.Title" xml:space="preserve">
+    <value>Aggiunta alla libreria non riuscita</value>
+  </data>
+  <data name="Game.Library.Removing" xml:space="preserve">
+    <value>Rimozione dalla libreria...</value>
+  </data>
+  <data name="Game.Library.Removed" xml:space="preserve">
+    <value>Rimosso dalla libreria</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Message" xml:space="preserve">
+    <value>Rimozione non riuscita: {0}</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Title" xml:space="preserve">
+    <value>Rimozione dalla libreria non riuscita</value>
+  </data>
+  <data name="Game.Files.InstallDirectoryNotFound" xml:space="preserve">
+    <value>Cartella di installazione non trovata</value>
+  </data>
+  <data name="Game.Files.OpenFolderFailed" xml:space="preserve">
+    <value>Impossibile aprire la cartella: {0}</value>
+  </data>
+  <data name="Game.Manuals.FallbackTitle" xml:space="preserve">
+    <value>Manuale</value>
+  </data>
+  <data name="Game.Manuals.OpenFailed" xml:space="preserve">
+    <value>Impossibile aprire il manuale: {0}</value>
+  </data>
+  <data name="Game.Errors.NotInstalled" xml:space="preserve">
+    <value>Il gioco non è installato</value>
+  </data>
+  <data name="Game.Errors.OpenConsoleFailed" xml:space="preserve">
+    <value>Impossibile aprire la console: {0}</value>
+  </data>
+  <data name="Game.Errors.OpenScriptDebuggerFailed" xml:space="preserve">
+    <value>Impossibile aprire il debugger script: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.SendFailed" xml:space="preserve">
+    <value>Impossibile inviare la segnalazione: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Title" xml:space="preserve">
+    <value>Problema segnalato</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Message" xml:space="preserve">
+    <value>Grazie. La tua segnalazione è stata inviata ed è elencata nella scheda Problemi del gioco.</value>
+  </data>
+  <data name="Game.Actions.PlayWithoutUpdating" xml:space="preserve">
+    <value>Gioca senza aggiornare</value>
+  </data>
+  <data name="Game.Actions.Configure" xml:space="preserve">
+    <value>Configura</value>
+  </data>
+  <data name="Game.Actions.ViewManual" xml:space="preserve">
+    <value>Visualizza manuale</value>
+  </data>
+  <data name="Game.Actions.Manage" xml:space="preserve">
+    <value>Gestisci</value>
+  </data>
+  <data name="Game.Actions.ReportIssue" xml:space="preserve">
+    <value>Segnala problema</value>
+  </data>
+  <data name="Game.Actions.VerifyFiles" xml:space="preserve">
+    <value>Verifica file</value>
+  </data>
+  <data name="Game.Actions.Uninstall" xml:space="preserve">
+    <value>Disinstalla</value>
+  </data>
+  <data name="Game.Actions.RemoveFromLibrary" xml:space="preserve">
+    <value>Rimuovi dalla libreria</value>
+  </data>
+  <data name="Browse.Collection" xml:space="preserve">
+    <value>Collezione</value>
+  </data>
+  <data name="Library.Filters.MinimumPlayers" xml:space="preserve">
+    <value>Giocatori min.</value>
+  </data>
+  <data name="Library.Filters.Status" xml:space="preserve">
+    <value>Stato</value>
+  </data>
+  <data name="Library.Filters.InstalledOnly" xml:space="preserve">
+    <value>Solo installati</value>
+  </data>
+  <data name="Library.Search.Placeholder" xml:space="preserve">
+    <value>Cerca giochi...</value>
+  </data>
+  <data name="Library.NoGamesFound.Title" xml:space="preserve">
+    <value>Nessun gioco trovato</value>
+  </data>
+  <data name="Library.NoGamesFound.Hint" xml:space="preserve">
+    <value>Prova a modificare i filtri o i termini di ricerca.</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Caricamento...</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Title" xml:space="preserve">
+    <value>Giocati di recente</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Kicker" xml:space="preserve">
+    <value>RIPRENDI DA DOVE AVEVI LASCIATO</value>
+  </data>
+  <data name="Library.Collections.Title" xml:space="preserve">
+    <value>Collezioni</value>
+  </data>
+  <data name="Library.AllGames" xml:space="preserve">
+    <value>Tutti i giochi</value>
+  </data>
+  <data name="Depot.Empty.Title" xml:space="preserve">
+    <value>Ancora niente qui</value>
+  </data>
+  <data name="Depot.Empty.Hint" xml:space="preserve">
+    <value>I giochi appariranno qui non appena saranno disponibili sul server.</value>
+  </data>
+  <data name="Depot.Popular.Title" xml:space="preserve">
+    <value>Popolari</value>
+  </data>
+  <data name="Depot.Popular.Kicker" xml:space="preserve">
+    <value>SU QUESTO SERVER</value>
+  </data>
+  <data name="Depot.Search.Heading" xml:space="preserve">
+    <value>CERCA</value>
+  </data>
+  <data name="Depot.Shelves.NewReleases" xml:space="preserve">
+    <value>Nuove uscite</value>
+  </data>
+  <data name="Depot.Shelves.YourBacklog" xml:space="preserve">
+    <value>Da giocare</value>
+  </data>
+  <data name="Depot.Shelves.PlayTogether" xml:space="preserve">
+    <value>Gioca insieme</value>
+  </data>
+  <data name="Depot.Rail.Filters" xml:space="preserve">
+    <value>FILTRI</value>
+  </data>
+  <data name="Depot.Rail.SearchTitles" xml:space="preserve">
+    <value>Cerca titoli…</value>
+  </data>
+  <data name="Depot.Rail.View" xml:space="preserve">
+    <value>Vista</value>
+  </data>
+  <data name="Depot.Rail.SortDirection" xml:space="preserve">
+    <value>Direzione ordinamento</value>
+  </data>
+  <data name="Depot.Rail.GroupBy" xml:space="preserve">
+    <value>Raggruppa per</value>
+  </data>
+  <data name="Depot.Rail.MinimumPlayers" xml:space="preserve">
+    <value>Giocatori min.</value>
+  </data>
+  <data name="Depot.Rail.InMyLibraryOnly" xml:space="preserve">
+    <value>Solo nella mia libreria</value>
+  </data>
+  <data name="Depot.Links.Heading" xml:space="preserve">
+    <value>SFOGLIA</value>
+  </data>
+  <data name="Depot.Links.AllTitles" xml:space="preserve">
+    <value>Tutti i titoli</value>
+  </data>
+  <data name="Depot.Links.NewReleases" xml:space="preserve">
+    <value>Nuove uscite</value>
+  </data>
+  <data name="Depot.Links.PlayTogether" xml:space="preserve">
+    <value>Gioca insieme</value>
+  </data>
+  <data name="Depot.Links.YourBacklog" xml:space="preserve">
+    <value>Da giocare</value>
+  </data>
+  <data name="Library.Rail.AllTitles" xml:space="preserve">
+    <value>TUTTI I TITOLI</value>
+  </data>
+  <data name="Library.Rail.UpdateAvailable" xml:space="preserve">
+    <value>Aggiornamento disponibile</value>
+  </data>
+  <data name="Shell.NavigationRail.Library" xml:space="preserve">
+    <value>Libreria</value>
+  </data>
+  <data name="Shell.NavigationRail.Depot" xml:space="preserve">
+    <value>Deposito</value>
+  </data>
+  <data name="Shell.NavigationRail.Downloads" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Depot.AllGamesTitle" xml:space="preserve">
+    <value>Deposito — Tutti i giochi</value>
+  </data>
+  <data name="Library.LoadingLocalLibrary" xml:space="preserve">
+    <value>Caricamento della libreria locale...</value>
+  </data>
+  <data name="Library.LoadingGames" xml:space="preserve">
+    <value>Caricamento dei giochi...</value>
+  </data>
+  <data name="Library.LoadGamesFailed" xml:space="preserve">
+    <value>Impossibile caricare i giochi: {0}</value>
+  </data>
+  <data name="Library.UnknownTitle" xml:space="preserve">
+    <value>Sconosciuto</value>
+  </data>
+  <data name="Library.GamesCount.Online" xml:space="preserve">
+    <value>{0} di {1} giochi</value>
+  </data>
+  <data name="Library.GamesCount.Offline" xml:space="preserve">
+    <value>{0} di {1} giochi (offline)</value>
+  </data>
+  <data name="Library.Title" xml:space="preserve">
+    <value>La mia libreria</value>
+  </data>
+  <data name="Library.LoadingLibrary" xml:space="preserve">
+    <value>Caricamento della libreria...</value>
+  </data>
+  <data name="Library.LoadLibraryFailed" xml:space="preserve">
+    <value>Impossibile caricare la libreria: {0}</value>
+  </data>
+  <data name="Depot.Search.Placeholder" xml:space="preserve">
+    <value>Cerca tra {0:N0} titoli…</value>
+  </data>
+  <data name="Depot.Genres.ShowFewer" xml:space="preserve">
+    <value>Mostra meno</value>
+  </data>
+  <data name="Depot.Genres.SeeAll" xml:space="preserve">
+    <value>Mostra tutti</value>
+  </data>
+  <data name="Depot.LoadFailed" xml:space="preserve">
+    <value>Caricamento non riuscito: {0}</value>
+  </data>
+  <data name="Depot.Search.Title" xml:space="preserve">
+    <value>Ricerca: {0}</value>
+  </data>
+  <data name="Packaging.Registry.DefaultValue" xml:space="preserve">
+    <value>(Predefinito)</value>
+  </data>
+  <data name="Packaging.Registry.Value32Bit" xml:space="preserve">
+    <value>{0}  (32 bit)</value>
+  </data>
+  <data name="Packaging.Wizard.Back" xml:space="preserve">
+    <value>Indietro</value>
+  </data>
+  <data name="Packaging.Capture.RestartAsAdministrator" xml:space="preserve">
+    <value>Riavvia come amministratore</value>
+  </data>
+  <data name="Packaging.Capture.AdministratorRightsRequired" xml:space="preserve">
+    <value>Diritti di amministratore richiesti</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Files" xml:space="preserve">
+    <value>FILE</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Registry" xml:space="preserve">
+    <value>REGISTRO</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Processes" xml:space="preserve">
+    <value>PROCESSI</value>
+  </data>
+  <data name="Packaging.Capture.MonitoringIndicator" xml:space="preserve">
+    <value>MONITORAGGIO</value>
+  </data>
+  <data name="Packaging.Capture.StopMonitoring" xml:space="preserve">
+    <value>Interrompi monitoraggio</value>
+  </data>
+  <data name="Packaging.Capture.UninstrumentedProcesses" xml:space="preserve">
+    <value>{0} processi sono stati rilevati ma non è stato possibile monitorarli.</value>
+  </data>
+  <data name="Packaging.Capture.DroppedEvents" xml:space="preserve">
+    <value>{0} eventi sono stati scartati perché il programma di installazione li ha generati più velocemente di quanto potessero essere registrati.</value>
+  </data>
+  <data name="Packaging.Capture.Log.Copy" xml:space="preserve">
+    <value>Copia log</value>
+  </data>
+  <data name="Packaging.Capture.Log.Save" xml:space="preserve">
+    <value>Salva log...</value>
+  </data>
+  <data name="Packaging.Capture.Log.Heading" xml:space="preserve">
+    <value>LOG</value>
+  </data>
+  <data name="Packaging.Capture.Log.SaveTitle" xml:space="preserve">
+    <value>Salva log di acquisizione</value>
+  </data>
+  <data name="Packaging.Actions.Heading" xml:space="preserve">
+    <value>Come deve essere avviato il gioco?</value>
+  </data>
+  <data name="Packaging.Actions.Description" xml:space="preserve">
+    <value>Ogni azione è un punto di avvio offerto dal launcher. La maggior parte dei giochi ne richiede una; aggiungine altre per un eseguibile multigiocatore separato, un server dedicato o uno strumento di configurazione. L'azione primaria è quella eseguita dal pulsante Gioca.</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
+    <value>Mostra tutti gli eseguibili</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Tooltip" xml:space="preserve">
+    <value>Programmi di installazione, di disinstallazione e ridistribuibili sono nascosti per impostazione predefinita negli elenchi dei percorsi</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Path" xml:space="preserve">
+    <value>Percorso</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Arguments" xml:space="preserve">
+    <value>Argomenti</value>
+  </data>
+  <data name="Packaging.Actions.Columns.WorkingDirectory" xml:space="preserve">
+    <value>Cartella di lavoro</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Primary" xml:space="preserve">
+    <value>Primaria</value>
+  </data>
+  <data name="Packaging.Actions.DefaultName" xml:space="preserve">
+    <value>Gioca</value>
+  </data>
+  <data name="Packaging.Actions.ExecutablePlaceholder" xml:space="preserve">
+    <value>Scegli o digita un eseguibile</value>
+  </data>
+  <data name="Packaging.Actions.ShowExecutablesTooltip" xml:space="preserve">
+    <value>Mostra gli eseguibili in questo pacchetto</value>
+  </data>
+  <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
+    <value>Questo percorso non è tra i file inclusi nel pacchetto.</value>
+  </data>
+  <data name="Packaging.Actions.Optional" xml:space="preserve">
+    <value>Facoltativo</value>
+  </data>
+  <data name="Packaging.Actions.WorkingDirectoryTooltip" xml:space="preserve">
+    <value>{InstallDir} viene sostituito con la cartella in cui il launcher ha installato il gioco.</value>
+  </data>
+  <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
+    <value>L'azione eseguita dal pulsante Gioca</value>
+  </data>
+  <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
+    <value>Esegui ora questa azione per verificare percorso e argomenti</value>
+  </data>
+  <data name="Packaging.Actions.MoveUp" xml:space="preserve">
+    <value>Sposta su</value>
+  </data>
+  <data name="Packaging.Actions.MoveDown" xml:space="preserve">
+    <value>Sposta giù</value>
+  </data>
+  <data name="Packaging.Actions.Remove" xml:space="preserve">
+    <value>Rimuovi questa azione</value>
+  </data>
+  <data name="Packaging.Actions.Add" xml:space="preserve">
+    <value>Aggiungi azione</value>
+  </data>
+  <data name="Packaging.Selection.SelectAll" xml:space="preserve">
+    <value>Seleziona tutto</value>
+  </data>
+  <data name="Packaging.Selection.SelectNone" xml:space="preserve">
+    <value>Deseleziona tutto</value>
+  </data>
+  <data name="Packaging.Rescan" xml:space="preserve">
+    <value>Riscansione</value>
+  </data>
+  <data name="Packaging.Files.Heading" xml:space="preserve">
+    <value>Scegli i file da includere</value>
+  </data>
+  <data name="Packaging.Files.Swept" xml:space="preserve">
+    <value>Trovati {0} file aggiuntivi nella cartella di installazione non acquisiti durante il monitoraggio. Sono inclusi per impostazione predefinita.</value>
+  </data>
+  <data name="Packaging.Files.PostInstall" xml:space="preserve">
+    <value>{0} file sono stati aggiunti o modificati dopo il termine dell'installazione; sono contrassegnati nell'albero qui sotto.</value>
+  </data>
+  <data name="Packaging.InstallFolder.Heading" xml:space="preserve">
+    <value>Dove è stato installato il gioco?</value>
+  </data>
+  <data name="Packaging.InstallFolder.Description" xml:space="preserve">
+    <value>I file nel pacchetto vengono memorizzati con percorsi relativi a questa cartella.</value>
+  </data>
+  <data name="Packaging.Browse" xml:space="preserve">
+    <value>Sfoglia...</value>
+  </data>
+  <data name="Packaging.InstallFolder.Placeholder" xml:space="preserve">
+    <value>Cartella di installazione</value>
+  </data>
+  <data name="Packaging.InstallFolder.ChooseTitle" xml:space="preserve">
+    <value>Scegli la cartella di installazione</value>
+  </data>
+  <data name="Packaging.Details.LookUp" xml:space="preserve">
+    <value>Cerca...</value>
+  </data>
+  <data name="Packaging.Details.Heading" xml:space="preserve">
+    <value>Descrivi il gioco</value>
+  </data>
+  <data name="Packaging.Details.Title" xml:space="preserve">
+    <value>Titolo</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Label" xml:space="preserve">
+    <value>Titolo per ordinamento</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Placeholder" xml:space="preserve">
+    <value>Predefinito: il titolo</value>
+  </data>
+  <data name="Packaging.Details.Version" xml:space="preserve">
+    <value>Versione</value>
+  </data>
+  <data name="Packaging.Details.ReleasedOn" xml:space="preserve">
+    <value>Data di uscita</value>
+  </data>
+  <data name="Packaging.Details.Notes" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Heading" xml:space="preserve">
+    <value>Cerca metadati</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Provider" xml:space="preserve">
+    <value>Fornitore</value>
+  </data>
+  <data name="Packaging.Details.Metadata.AllSubProviders" xml:space="preserve">
+    <value>Tutti</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Search" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Packaging.Details.Metadata.TitlePlaceholder" xml:space="preserve">
+    <value>Titolo del gioco</value>
+  </data>
+  <data name="Packaging.Details.Metadata.UseSelected" xml:space="preserve">
+    <value>Usa selezionato</value>
+  </data>
+  <data name="Packaging.Monitor.InstallerPlaceholder" xml:space="preserve">
+    <value>Scegli il programma di installazione da monitorare</value>
+  </data>
+  <data name="Packaging.Monitor.ChooseInstallerTitle" xml:space="preserve">
+    <value>Scegli un programma di installazione da monitorare</value>
+  </data>
+  <data name="Packaging.Monitor.InstallersFileType" xml:space="preserve">
+    <value>Programmi di installazione</value>
+  </data>
+  <data name="Packaging.Output.Heading" xml:space="preserve">
+    <value>Crea il pacchetto</value>
+  </data>
+  <data name="Packaging.Output.SaveToDisk" xml:space="preserve">
+    <value>Salva un file .lcx</value>
+  </data>
+  <data name="Packaging.Output.FilePlaceholder" xml:space="preserve">
+    <value>File di output</value>
+  </data>
+  <data name="Packaging.Output.PublishToServer" xml:space="preserve">
+    <value>Pubblica sul server connesso</value>
+  </data>
+  <data name="Packaging.Output.PublishPermissionRequired" xml:space="preserve">
+    <value>Per pubblicare serve un account con il permesso di creare giochi sul server.</value>
+  </data>
+  <data name="Packaging.Output.Options" xml:space="preserve">
+    <value>Opzioni</value>
+  </data>
+  <data name="Packaging.Output.PatchGameSpy" xml:space="preserve">
+    <value>Correggi i riferimenti a GameSpy per OpenSpy</value>
+  </data>
+  <data name="Packaging.Output.Compression.Label" xml:space="preserve">
+    <value>Compressione</value>
+  </data>
+  <data name="Packaging.Output.Build" xml:space="preserve">
+    <value>Crea pacchetto</value>
+  </data>
+  <data name="Packaging.Output.Done" xml:space="preserve">
+    <value>Fatto.</value>
+  </data>
+  <data name="Packaging.Output.SaveTitle" xml:space="preserve">
+    <value>Salva pacchetto come</value>
+  </data>
+  <data name="Packaging.Output.PackageFileType" xml:space="preserve">
+    <value>Pacchetto LANCommander</value>
+  </data>
+  <data name="Packaging.Customize.Heading" xml:space="preserve">
+    <value>Modifiche aggiuntive</value>
+  </data>
+  <data name="Packaging.Customize.Description" xml:space="preserve">
+    <value>Applica ora eventuali modifiche aggiuntive ai file del gioco. Quando sei pronto per continuare, fai clic sul pulsante Riscansione.</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
+    <value>Esegui e monitora</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Tooltip" xml:space="preserve">
+    <value>Seleziona un altro eseguibile da eseguire e monitorare per ulteriori modifiche a file e registro</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Label" xml:space="preserve">
+    <value>Sfoglia</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Tooltip" xml:space="preserve">
+    <value>Apri la cartella di installazione</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Label" xml:space="preserve">
+    <value>Reimposta</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Tooltip" xml:space="preserve">
+    <value>Considera lo stato attuale della cartella come punto di partenza e ignora le modifiche elencate qui sotto.</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Baseline" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Added" xml:space="preserve">
+    <value>Aggiunti</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Changed" xml:space="preserve">
+    <value>Modificati</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Removed" xml:space="preserve">
+    <value>Rimossi</value>
+  </data>
+  <data name="Packaging.Tags.Added" xml:space="preserve">
+    <value>AGGIUNTO</value>
+  </data>
+  <data name="Packaging.Tags.Changed" xml:space="preserve">
+    <value>MODIFICATO</value>
+  </data>
+  <data name="Packaging.Tags.Removed" xml:space="preserve">
+    <value>RIMOSSO</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Truncated" xml:space="preserve">
+    <value>Sono elencate solo le prime 2.000 modifiche. I conteggi qui sopra sono completi e ogni file modificato è comunque incluso nel pacchetto.</value>
+  </data>
+  <data name="Packaging.Customize.ChoosePatchInstallerTitle" xml:space="preserve">
+    <value>Scegli una patch o un programma di installazione di mod da eseguire</value>
+  </data>
+  <data name="Packaging.Registry.Heading" xml:space="preserve">
+    <value>Scegli le modifiche al registro da ricreare</value>
+  </data>
+  <data name="Packaging.Registry.KeyCreated" xml:space="preserve">
+    <value>Chiave creata</value>
+  </data>
+  <data name="Packaging.Tags.Created" xml:space="preserve">
+    <value>CREATA</value>
+  </data>
+  <data name="Packaging.Registry.ValueWritten" xml:space="preserve">
+    <value>Valore scritto</value>
+  </data>
+  <data name="Packaging.Tags.Written" xml:space="preserve">
+    <value>SCRITTO</value>
+  </data>
+  <data name="Packaging.Actions.StepTitle" xml:space="preserve">
+    <value>Azioni</value>
+  </data>
+  <data name="Packaging.Actions.NewName" xml:space="preserve">
+    <value>Azione {0}</value>
+  </data>
+  <data name="Packaging.Actions.Test.NotFound" xml:space="preserve">
+    <value>Impossibile trovare {0}.</value>
+  </data>
+  <data name="Packaging.Actions.Test.StartFailed" xml:space="preserve">
+    <value>Impossibile avviare {0}: {1}</value>
+  </data>
+  <data name="Packaging.Actions.Summary.None" xml:space="preserve">
+    <value>Aggiungi almeno un'azione affinché il launcher sappia come avviare il gioco.</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Incomplete" xml:space="preserve">
+    <value>{0} azioni richiedono ancora un nome e un percorso.</value>
+  </data>
+  <data name="Packaging.Actions.Summary.PathsMissing" xml:space="preserve">
+    <value>{0} azioni. {1} puntano a un file non presente nel pacchetto.</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Ready" xml:space="preserve">
+    <value>{0} azioni, {1} eseguibili trovati tra i file selezionati.</value>
+  </data>
+  <data name="Packaging.Capture.InstallerNotFound" xml:space="preserve">
+    <value>Impossibile trovare il programma di installazione.</value>
+  </data>
+  <data name="Packaging.Capture.Log.Starting" xml:space="preserve">
+    <value>Avvio dell'acquisizione di {0}...</value>
+  </data>
+  <data name="Packaging.Capture.StartFailed" xml:space="preserve">
+    <value>Impossibile avviare il monitoraggio: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.RestartingElevated" xml:space="preserve">
+    <value>Riavvio dell'acquisizione con diritti di amministratore...</value>
+  </data>
+  <data name="Packaging.Capture.Log.ElevationFailed" xml:space="preserve">
+    <value>Impossibile riavviare con privilegi elevati: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Stopping" xml:space="preserve">
+    <value>Arresto...</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopTimedOut" xml:space="preserve">
+    <value>I processi di packaging non si sono chiusi in tempo; si prosegue comunque.</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopError" xml:space="preserve">
+    <value>Errore durante l'arresto: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.Captured" xml:space="preserve">
+    <value>Acquisiti {0} file e {1} modifiche al registro.</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessesSeen" xml:space="preserve">
+    <value>Processi rilevati:</value>
+  </data>
+  <data name="Packaging.Capture.Log.UnknownProcess" xml:space="preserve">
+    <value>(sconosciuto)</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessMonitored" xml:space="preserve">
+    <value>monitorato</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessNotMonitored" xml:space="preserve">
+    <value>NON monitorato: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.TopDirectories" xml:space="preserve">
+    <value>Cartelle principali per numero di file acquisiti:</value>
+  </data>
+  <data name="Packaging.Capture.Log.FilesReportedAs" xml:space="preserve">
+    <value>file segnalati come {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.InstallerExited" xml:space="preserve">
+    <value>Il programma di installazione è terminato.</value>
+  </data>
+  <data name="Packaging.Capture.Log.StillRunning" xml:space="preserve">
+    <value>{0} processi correlati ancora in esecuzione; il monitoraggio continua.</value>
+  </data>
+  <data name="Packaging.Capture.TheInstaller" xml:space="preserve">
+    <value>Il programma di installazione</value>
+  </data>
+  <data name="Packaging.Files.StepTitle" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Packaging.Files.Selected" xml:space="preserve">
+    <value>{0} di {1} file selezionati · {2}</value>
+  </data>
+  <data name="Packaging.InstallFolder.StepTitle" xml:space="preserve">
+    <value>Cartella di installazione</value>
+  </data>
+  <data name="Packaging.InstallFolder.NotDetected" xml:space="preserve">
+    <value>Impossibile rilevare una cartella di installazione. Scegline una per continuare.</value>
+  </data>
+  <data name="Packaging.InstallFolder.Detected" xml:space="preserve">
+    <value>Rilevata da {0} file acquisiti.</value>
+  </data>
+  <data name="Packaging.Details.StepTitle" xml:space="preserve">
+    <value>Dettagli</value>
+  </data>
+  <data name="Packaging.Details.Metadata.ProvidersLoadFailed" xml:space="preserve">
+    <value>Impossibile caricare i fornitori di metadati: {0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.NoMatches" xml:space="preserve">
+    <value>Nessuna corrispondenza trovata.</value>
+  </data>
+  <data name="Packaging.Details.Metadata.SearchFailed" xml:space="preserve">
+    <value>Ricerca non riuscita: {0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.EntryLoadFailed" xml:space="preserve">
+    <value>Impossibile caricare la voce: {0}</value>
+  </data>
+  <data name="Packaging.Monitor.StepTitle" xml:space="preserve">
+    <value>Monitoraggio</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Monitoring" xml:space="preserve">
+    <value>Completa l'installazione, poi interrompi il monitoraggio.</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Finished" xml:space="preserve">
+    <value>Acquisizione completata. Continua per scegliere cosa includere nel pacchetto.</value>
+  </data>
+  <data name="Packaging.Wizard.Finish" xml:space="preserve">
+    <value>Fine</value>
+  </data>
+  <data name="Packaging.Output.Failed" xml:space="preserve">
+    <value>Packaging non riuscito.</value>
+  </data>
+  <data name="Packaging.Output.PublishedAndSaved" xml:space="preserve">
+    <value>Pubblicato sul server e salvato in {0}.</value>
+  </data>
+  <data name="Packaging.Output.Published" xml:space="preserve">
+    <value>Pubblicato sul server.</value>
+  </data>
+  <data name="Packaging.Output.Saved" xml:space="preserve">
+    <value>Salvato in {0}.</value>
+  </data>
+  <data name="Packaging.Output.Uploading" xml:space="preserve">
+    <value>Caricamento...</value>
+  </data>
+  <data name="Packaging.Output.UploadingProgress" xml:space="preserve">
+    <value>Caricamento... {0:0}%</value>
+  </data>
+  <data name="Packaging.Output.Importing" xml:space="preserve">
+    <value>Importazione sul server...</value>
+  </data>
+  <data name="Packaging.Output.Compression.NoCompression" xml:space="preserve">
+    <value>Nessuna compressione</value>
+  </data>
+  <data name="Packaging.Output.Compression.Fastest" xml:space="preserve">
+    <value>Più veloce</value>
+  </data>
+  <data name="Packaging.Output.Compression.Optimal" xml:space="preserve">
+    <value>Ottimale</value>
+  </data>
+  <data name="Packaging.Output.Compression.SmallestSize" xml:space="preserve">
+    <value>Dimensione minima</value>
+  </data>
+  <data name="Packaging.Wizard.Next" xml:space="preserve">
+    <value>Avanti</value>
+  </data>
+  <data name="Packaging.Wizard.Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Packaging.Customize.StepTitle" xml:space="preserve">
+    <value>Personalizza</value>
+  </data>
+  <data name="Packaging.Customize.Status.Monitoring" xml:space="preserve">
+    <value>Completa l'installazione della patch o della mod, poi interrompi il monitoraggio.</value>
+  </data>
+  <data name="Packaging.Customize.Status.Finished" xml:space="preserve">
+    <value>Acquisizione della patch completata. Eseguine un'altra, apporta altre modifiche manualmente o continua.</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taking" xml:space="preserve">
+    <value>Creazione di un'istantanea della cartella di installazione...</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taken" xml:space="preserve">
+    <value>Base acquisita: {0:N0} file in {1}.</value>
+  </data>
+  <data name="Packaging.Customize.FolderMissing" xml:space="preserve">
+    <value>{0} non esiste ancora.</value>
+  </data>
+  <data name="Packaging.Customize.ReadFolderFailed" xml:space="preserve">
+    <value>Impossibile leggere la cartella di installazione: {0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Scanning" xml:space="preserve">
+    <value>Ricerca delle modifiche...</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Failed" xml:space="preserve">
+    <value>Impossibile analizzare la cartella di installazione: {0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.NoChanges" xml:space="preserve">
+    <value>Nessuna modifica dal termine dell'installazione. ({0:N0} file nella cartella.)</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Summary" xml:space="preserve">
+    <value>{0:N0} aggiunti, {1:N0} modificati, {2:N0} rimossi.</value>
+  </data>
+  <data name="Packaging.Customize.InstallFolderNotFound" xml:space="preserve">
+    <value>Impossibile trovare la cartella di installazione.</value>
+  </data>
+  <data name="Packaging.Customize.OpenFolderFailed" xml:space="preserve">
+    <value>Impossibile aprire la cartella di installazione: {0}</value>
+  </data>
+  <data name="Packaging.Registry.StepTitle" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="Packaging.Registry.Selected" xml:space="preserve">
+    <value>{0} di {1} valori del registro selezionati. I valori vengono ricreati vuoti: compila quelli importanti prima di pubblicare.</value>
+  </data>
+  <data name="Settings.Saving" xml:space="preserve">
+    <value>Salvataggio...</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.ChooseTitle" xml:space="preserve">
+    <value>Scegli una cartella di installazione</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Placeholder" xml:space="preserve">
+    <value>Inserisci il percorso della cartella di installazione...</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Label" xml:space="preserve">
+    <value>Tentativi di download</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
+    <value>Quante volte riprovare il download e l'estrazione di un gioco prima che l'installazione non riesca.</value>
+  </data>
+  <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
+    <value>Scegli dove salvare i file multimediali</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Placeholder" xml:space="preserve">
+    <value>Percorso in cui salvare i file multimediali...</value>
+  </data>
+  <data name="Settings.Notifications.Heading" xml:space="preserve">
+    <value>Notifiche</value>
+  </data>
+  <data name="Settings.Notifications.GameInstalled" xml:space="preserve">
+    <value>Gioco installato</value>
+  </data>
+  <data name="Settings.Notifications.GameInstallFailed" xml:space="preserve">
+    <value>Installazione del gioco non riuscita</value>
+  </data>
+  <data name="Settings.Notifications.ChatMessageReceived" xml:space="preserve">
+    <value>Messaggio di chat ricevuto</value>
+  </data>
+  <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>Il packaging richiede diritti di amministratore</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
+    <value>Tema sonoro</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.SystemDefault" xml:space="preserve">
+    <value>Predefinito di sistema</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Silent" xml:space="preserve">
+    <value>Silenzioso</value>
+  </data>
+  <data name="Settings.Compatibility.Heading" xml:space="preserve">
+    <value>Compatibilità</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Label" xml:space="preserve">
+    <value>Collega i giochi LAN al relay di rete del server</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
+    <value>Ti permette di giocare alle modalità LAN di un gioco con giocatori su altre reti, se il server esegue un relay. Le impostazioni di Compatibilità di ciascun gioco possono attivarlo o disattivarlo per quel gioco.</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
+    <value>Aggiungi l'Interposer ai giochi che non lo includono</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
+    <value>Il launcher avvia un gioco con una propria copia dell'Interposer quando una di queste impostazioni, o quelle del gioco, lo richiede. I giochi che includono l'Interposer ricevono sempre le tue impostazioni.</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
+    <value>Impostazioni dell'Interposer per tutti i giochi</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
+    <value>Ogni gioco può modificarle nella finestra Gestisci, in Compatibilità.</value>
+  </data>
+  <data name="Plugins.Title" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="Settings.Plugins.Description" xml:space="preserve">
+    <value>Installa plugin dal server, da registri NuGet o da un file di pacchetto, e scegli quali registri usare.</value>
+  </data>
+  <data name="Settings.Plugins.Manage" xml:space="preserve">
+    <value>Gestisci plugin</value>
+  </data>
+  <data name="Settings.Updates.Heading" xml:space="preserve">
+    <value>Aggiornamenti</value>
+  </data>
+  <data name="Settings.Updates.Version" xml:space="preserve">
+    <value>Versione {0}</value>
+  </data>
+  <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
+    <value>Controlla aggiornamenti</value>
+  </data>
+  <data name="Settings.Updates.UpdateNow" xml:space="preserve">
+    <value>Aggiorna ora</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.ChooseTitle" xml:space="preserve">
+    <value>Scegli dove scrivere i file di log</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Placeholder" xml:space="preserve">
+    <value>Percorso dei file di log...</value>
+  </data>
+  <data name="Settings.Updates.Checking" xml:space="preserve">
+    <value>Ricerca aggiornamenti...</value>
+  </data>
+  <data name="Settings.Updates.CheckFailed" xml:space="preserve">
+    <value>Impossibile verificare la presenza di aggiornamenti.</value>
+  </data>
+  <data name="Settings.Updates.NotSupported" xml:space="preserve">
+    <value>Questo launcher non può aggiornarsi da solo. Scarica le nuove versioni dalla pagina web del server.</value>
+  </data>
+  <data name="Settings.Updates.Staged" xml:space="preserve">
+    <value>La versione {0} è stata scaricata ed è pronta per l'installazione.</value>
+  </data>
+  <data name="Settings.Updates.Available" xml:space="preserve">
+    <value>È disponibile la versione {0}.</value>
+  </data>
+  <data name="Settings.Updates.UpToDate" xml:space="preserve">
+    <value>Il launcher è aggiornato.</value>
+  </data>
+  <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
+    <value>Le modifiche alla lingua avranno effetto dopo il riavvio del launcher.</value>
+  </data>
+  <data name="Common.PathPicker.Browse" xml:space="preserve">
+    <value>Sfoglia...</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFile" xml:space="preserve">
+    <value>Scegli un file</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFolder" xml:space="preserve">
+    <value>Scegli una cartella</value>
+  </data>
+  <data name="Plugins.Installed.InstallFromFile" xml:space="preserve">
+    <value>Installa da file</value>
+  </data>
+  <data name="Plugins.RestartNotice" xml:space="preserve">
+    <value>I plugin vengono installati, aggiornati e rimossi al riavvio del launcher.</value>
+  </data>
+  <data name="Plugins.Installed.Heading" xml:space="preserve">
+    <value>Installato</value>
+  </data>
+  <data name="Plugins.Installed.None" xml:space="preserve">
+    <value>Nessun plugin installato.</value>
+  </data>
+  <data name="Plugins.Tags.Official.Tooltip" xml:space="preserve">
+    <value>Pubblicato su nuget.org dall'organizzazione LANCommander</value>
+  </data>
+  <data name="Plugins.Tags.Official.Label" xml:space="preserve">
+    <value>UFFICIALE</value>
+  </data>
+  <data name="Plugins.Tags.Required.Tooltip" xml:space="preserve">
+    <value>Il server richiede questo plugin, quindi non può essere disinstallato</value>
+  </data>
+  <data name="Plugins.Tags.Required.Label" xml:space="preserve">
+    <value>OBBLIGATORIO</value>
+  </data>
+  <data name="Plugins.FaultedTooltip" xml:space="preserve">
+    <value>Il motivo è indicato nel log del launcher</value>
+  </data>
+  <data name="Plugins.ReleaseNotes" xml:space="preserve">
+    <value>Note di rilascio</value>
+  </data>
+  <data name="Plugins.UpdateTo" xml:space="preserve">
+    <value>Aggiorna a {0}</value>
+  </data>
+  <data name="Plugins.UndoTooltip" xml:space="preserve">
+    <value>Annulla la modifica in attesa di riavvio</value>
+  </data>
+  <data name="Plugins.Uninstall" xml:space="preserve">
+    <value>Disinstalla</value>
+  </data>
+  <data name="Plugins.Browse.Heading" xml:space="preserve">
+    <value>Sfoglia</value>
+  </data>
+  <data name="Plugins.Browse.SearchPlaceholder" xml:space="preserve">
+    <value>Cerca plugin o inserisci un ID pacchetto</value>
+  </data>
+  <data name="Plugins.Browse.Search" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Plugins.Browse.Searching" xml:space="preserve">
+    <value>Ricerca...</value>
+  </data>
+  <data name="Plugins.Browse.SearchError" xml:space="preserve">
+    <value>Impossibile cercare in un registro: {0}</value>
+  </data>
+  <data name="Plugins.Browse.NoResults" xml:space="preserve">
+    <value>Nessun plugin trovato. Attiva altri registri qui sotto per trovarne altri.</value>
+  </data>
+  <data name="Plugins.Update" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="Plugins.Tags.Installed" xml:space="preserve">
+    <value>INSTALLATO</value>
+  </data>
+  <data name="Plugins.Registries.Heading" xml:space="preserve">
+    <value>Registri</value>
+  </data>
+  <data name="Plugins.Registries.Description" xml:space="preserve">
+    <value>Dove vengono cercati i plugin. I plugin richiesti dal server vengono installati indipendentemente dal fatto che il server sia attivato qui. Gli altri registri sono feed NuGet: un URL di indice del servizio v3 (di solito termina con index.json) o una cartella.</value>
+  </data>
+  <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
+    <value>Usa questo registro</value>
+  </data>
+  <data name="Plugins.Registries.NamePlaceholder" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="Plugins.Registries.Test" xml:space="preserve">
+    <value>Prova</value>
+  </data>
+  <data name="Plugins.Registries.Remove" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
+  <data name="Plugins.Registries.UsernamePlaceholder" xml:space="preserve">
+    <value>Nome utente (facoltativo)</value>
+  </data>
+  <data name="Plugins.Registries.PasswordPlaceholder" xml:space="preserve">
+    <value>Password o token di accesso (facoltativo)</value>
+  </data>
+  <data name="Plugins.Registries.Add" xml:space="preserve">
+    <value>+ Aggiungi registro</value>
+  </data>
+  <data name="Plugins.Registries.IncludePrerelease" xml:space="preserve">
+    <value>Offri versioni non definitive dei plugin</value>
+  </data>
+  <data name="Plugins.InstallDialog.Title" xml:space="preserve">
+    <value>Installa un plugin</value>
+  </data>
+  <data name="Plugins.InstallDialog.FileType" xml:space="preserve">
+    <value>Pacchetti plugin</value>
+  </data>
+  <data name="Plugins.Pending.Installs" xml:space="preserve">
+    <value>{0} {1} verrà installato al riavvio del launcher</value>
+  </data>
+  <data name="Plugins.Pending.Removed" xml:space="preserve">
+    <value>{0} verrà rimosso al riavvio del launcher</value>
+  </data>
+  <data name="Plugins.Registries.DefaultName" xml:space="preserve">
+    <value>Registro {0}</value>
+  </data>
+  <data name="Plugins.Registries.TestConnecting" xml:space="preserve">
+    <value>Connessione...</value>
+  </data>
+  <data name="Plugins.Registries.TestConnected" xml:space="preserve">
+    <value>Connesso</value>
+  </data>
+  <data name="Plugins.Registries.MissingUrl" xml:space="preserve">
+    <value>Ogni registro richiede un URL o una cartella.</value>
+  </data>
+  <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
+    <value>Ogni registro deve avere un nome univoco.</value>
+  </data>
+  <data name="Plugins.Registries.Saved" xml:space="preserve">
+    <value>Registri salvati</value>
+  </data>
+  <data name="Plugins.Registries.SaveFailed" xml:space="preserve">
+    <value>Impossibile salvare i registri: {0}</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Title" xml:space="preserve">
+    <value>Modifica del plugin non riuscita</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Message" xml:space="preserve">
+    <value>Impossibile applicare la modifica: {0}</value>
+  </data>
+  <data name="Plugins.Source.Manual" xml:space="preserve">
+    <value>Manuale</value>
+  </data>
+  <data name="Plugins.Source.File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Plugins.Status.Running" xml:space="preserve">
+    <value>In esecuzione</value>
+  </data>
+  <data name="Plugins.Status.NotLoaded" xml:space="preserve">
+    <value>Non caricato</value>
+  </data>
+  <data name="Plugins.Status.TurnedOff" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="Plugins.Status.InstallPending" xml:space="preserve">
+    <value>Installazione al riavvio</value>
+  </data>
+  <data name="Plugins.Status.UpdatePending" xml:space="preserve">
+    <value>Aggiornamento al riavvio</value>
+  </data>
+  <data name="Plugins.Status.RemovalPending" xml:space="preserve">
+    <value>Rimozione al riavvio</value>
+  </data>
+  <data name="Plugins.Byline" xml:space="preserve">
+    <value>{0} · di {1} · {2}</value>
+  </data>
+  <data name="Interposer.Editor.SetOwnList" xml:space="preserve">
+    <value>Imposta un elenco personalizzato</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Looking" xml:space="preserve">
+    <value>Ricerca delle schede di rete...</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.OtherRules" xml:space="preserve">
+    <value>Mantenute anche, senza corrispondenza con le schede presenti:</value>
+  </data>
+  <data name="Interposer.Controllers.Kinds" xml:space="preserve">
+    <value>Tipi di dispositivo</value>
+  </data>
+  <data name="Interposer.Controllers.Label" xml:space="preserve">
+    <value>Controller</value>
+  </data>
+  <data name="Interposer.Controllers.Looking" xml:space="preserve">
+    <value>Ricerca dei controller...</value>
+  </data>
+  <data name="Interposer.Controllers.None" xml:space="preserve">
+    <value>Nessun controller di gioco connesso. Collegane uno per selezionarlo qui.</value>
+  </data>
+  <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
+    <value>Ricerca dei dispositivi audio...</value>
+  </data>
+  <data name="Interposer.Editor.AddItem" xml:space="preserve">
+    <value>Aggiungi elemento</value>
+  </data>
+  <data name="Interposer.Devices.Kicker" xml:space="preserve">
+    <value>DISPOSITIVI</value>
+  </data>
+  <data name="Interposer.Devices.Description" xml:space="preserve">
+    <value>Quali dispositivi di questo computer può vedere il gioco. Un dispositivo escluso viene nascosto al gioco, non disattivato.</value>
+  </data>
+  <data name="Interposer.Advanced.Kicker" xml:space="preserve">
+    <value>AVANZATE</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Label" xml:space="preserve">
+    <value>Relay di rete</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
+    <value>Gioca alle modalità LAN con giocatori su altre reti tramite il relay di rete del server. Gli altri giocatori ti vedono con il tuo alias.</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
+    <value>Rich presence di Discord dal gioco</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
+    <value>Mostra il gioco nella tua attività Discord dall'interno del gioco, dove i plugin possono aggiungere dettagli come la mappa corrente. La presenza del launcher resta disattivata mentre questa opzione è attiva.</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
+    <value>Versione di Windows segnalata</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Description" xml:space="preserve">
+    <value>Per i giochi più vecchi che controllano la versione di Windows e non funzionano con versioni più recenti di quelle che conoscono. Funziona come una modalità compatibilità, senza eseguire il gioco con privilegi elevati.</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
+    <value>Correggi i blocchi di DirectInput all'avvio</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
+    <value>Per i giochi DirectInput 3 e 7 che si bloccano o vanno in crash durante la ricerca dei controller all'avvio.</value>
+  </data>
+  <data name="Interposer.Defaults.SetBy" xml:space="preserve">
+    <value>Predefinito impostato da {0}</value>
+  </data>
+  <data name="Interposer.Values.On" xml:space="preserve">
+    <value>Attivo</value>
+  </data>
+  <data name="Interposer.Values.Off" xml:space="preserve">
+    <value>Disattivo</value>
+  </data>
+  <data name="Interposer.Values.None" xml:space="preserve">
+    <value>Nessuno</value>
+  </data>
+  <data name="Interposer.Defaults.WithValue" xml:space="preserve">
+    <value>Predefinito ({0})</value>
+  </data>
+  <data name="Interposer.Defaults.Default" xml:space="preserve">
+    <value>Predefinito</value>
+  </data>
+  <data name="Interposer.Defaults.Value" xml:space="preserve">
+    <value>Predefinito: {0}</value>
+  </data>
+  <data name="Interposer.Defaults.NotSet" xml:space="preserve">
+    <value>Predefinito: non impostato</value>
+  </data>
+  <data name="Interposer.Defaults.Items.One" xml:space="preserve">
+    <value>Predefinito: {0} elemento</value>
+  </data>
+  <data name="Interposer.Defaults.Items.Other" xml:space="preserve">
+    <value>Predefinito: {0} elementi</value>
+  </data>
+  <data name="Interposer.Filter.DefaultSomeShown" xml:space="preserve">
+    <value>Predefinito (solo alcuni visibili)</value>
+  </data>
+  <data name="Interposer.Filter.DefaultAllShown" xml:space="preserve">
+    <value>Predefinito (tutti visibili)</value>
+  </data>
+  <data name="Interposer.Filter.ShowAll" xml:space="preserve">
+    <value>Mostra tutti</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Label" xml:space="preserve">
+    <value>Schede di rete</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
+    <value>Per i giochi che scelgono la scheda sbagliata -- quella di una VPN o di una macchina virtuale -- e quindi non riescono a trovare gli altri giocatori sulla LAN o a farsi trovare da loro.</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
+    <value>Mostra solo le schede che scelgo</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
+    <value>disconnessa</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.Subnet" xml:space="preserve">
+    <value>Subnet {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.AdapterAddress" xml:space="preserve">
+    <value>Indirizzo scheda {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.NameMatching" xml:space="preserve">
+    <value>Nome corrispondente a {0}</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Mice" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Keyboards" xml:space="preserve">
+    <value>Tastiere</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Gamepads" xml:space="preserve">
+    <value>Gamepad</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Joysticks" xml:space="preserve">
+    <value>Joystick</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Driving" xml:space="preserve">
+    <value>Volanti e pedaliere</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Flight" xml:space="preserve">
+    <value>Cloche di volo</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.FirstPerson" xml:space="preserve">
+    <value>Controller in prima persona</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.ScreenPointer" xml:space="preserve">
+    <value>Pistole ottiche e touch screen</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Remote" xml:space="preserve">
+    <value>Telecomandi</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.DeviceControl" xml:space="preserve">
+    <value>Pannelli di controllo</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Supplemental" xml:space="preserve">
+    <value>Accessori, come le pedaliere per timone</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
+    <value>Qualsiasi altro</value>
+  </data>
+  <data name="Interposer.Controllers.Description" xml:space="preserve">
+    <value>Per i giochi DirectInput che usano il controller sbagliato.</value>
+  </data>
+  <data name="Interposer.Controllers.Selected" xml:space="preserve">
+    <value>Mostra solo i tipi e i controller che scelgo</value>
+  </data>
+  <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
+    <value>Non connesso</value>
+  </data>
+  <data name="Interposer.Filter.NamePattern" xml:space="preserve">
+    <value>Modello di nome</value>
+  </data>
+  <data name="Interposer.AudioDevices.Label" xml:space="preserve">
+    <value>Dispositivi audio</value>
+  </data>
+  <data name="Interposer.AudioDevices.Description" xml:space="preserve">
+    <value>Per i giochi che riproducono l'audio sull'uscita sbagliata -- un monitor senza altoparlanti, una scheda di acquisizione -- o che usano il microfono sbagliato.</value>
+  </data>
+  <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
+    <value>Mostra solo i dispositivi che scelgo</value>
+  </data>
+  <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
+    <value>Dispositivi di riproduzione</value>
+  </data>
+  <data name="Interposer.AudioDevices.Recording" xml:space="preserve">
+    <value>Dispositivi di registrazione</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.All" xml:space="preserve">
+    <value>Tutti</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
+    <value>Solo quelli che scelgo</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
+    <value>Nessuno</value>
+  </data>
+  <data name="Interposer.AudioDevices.WindowsDefault" xml:space="preserve">
+    <value>Predefinito di Windows</value>
+  </data>
+  <data name="Relay.Status.Connecting" xml:space="preserve">
+    <value>Connessione</value>
+  </data>
+  <data name="Relay.Status.Connected" xml:space="preserve">
+    <value>Connesso</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.One" xml:space="preserve">
+    <value>Connesso · {0} altro giocatore</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.Other" xml:space="preserve">
+    <value>Connesso · altri {0} giocatori</value>
+  </data>
+  <data name="Relay.Status.Reconnecting" xml:space="preserve">
+    <value>Riconnessione</value>
+  </data>
+  <data name="Relay.Status.Failed" xml:space="preserve">
+    <value>Impossibile unirsi</value>
+  </data>
+  <data name="Relay.Status.Off" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="Relay.Explanation.Connecting" xml:space="preserve">
+    <value>Connessione al relay di rete del server...</value>
+  </data>
+  <data name="Relay.Explanation.Connected" xml:space="preserve">
+    <value>Sul relay di rete del server.</value>
+  </data>
+  <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
+    <value>Sul relay di rete del server. Gli altri giocatori ti vedono all'indirizzo {0}.</value>
+  </data>
+  <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
+    <value>Connessione al server relay persa, nuovo tentativo in corso. Il tuo indirizzo resta invariato.</value>
+  </data>
+  <data name="Relay.Explanation.Failed" xml:space="preserve">
+    <value>Il server non ha consentito a questo gioco di accedere al relay. Prova a riconnetterti.</value>
+  </data>
+  <data name="Relay.Explanation.Off" xml:space="preserve">
+    <value>Fuori dal relay. I giocatori su altre reti non possono vederti finché non ti riconnetti.</value>
+  </data>
+  <data name="Relay.GameNotResponding" xml:space="preserve">
+    <value>Il gioco non ha risposto. Potrebbe essere stato chiuso.</value>
+  </data>
+  <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
+    <value>Modalità offline — fai clic per riconnetterti</value>
+  </data>
+  <data name="Shell.OfflineMode.Label" xml:space="preserve">
+    <value>Modalità offline</value>
+  </data>
+  <data name="Shell.Menu.EditProfile" xml:space="preserve">
+    <value>Modifica profilo...</value>
+  </data>
+  <data name="Shell.Menu.PackageGame" xml:space="preserve">
+    <value>Crea pacchetto di un gioco...</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
+    <value>Stato attività</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareEverything" xml:space="preserve">
+    <value>Condividi a cosa sto giocando</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
+    <value>Condividi solo il gioco</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
+    <value>Non condividere a cosa sto giocando</value>
+  </data>
+  <data name="Shell.Menu.NetworkRelay" xml:space="preserve">
+    <value>Relay di rete</value>
+  </data>
+  <data name="Shell.Menu.BigScreenMode" xml:space="preserve">
+    <value>Modalità Big Screen</value>
+  </data>
+  <data name="Shell.Menu.ExitBigScreenMode" xml:space="preserve">
+    <value>Esci dalla modalità Big Screen</value>
+  </data>
+  <data name="Shell.Menu.Exit" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Shell.Menu.Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Shell.Connection.ConnectedTooltip" xml:space="preserve">
+    <value>Connesso</value>
+  </data>
+  <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
+    <value>Offline — fai clic per riconnetterti</value>
+  </data>
+  <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
+    <value>Sincronizzazione della libreria</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Label" xml:space="preserve">
+    <value>Conferma password</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Placeholder" xml:space="preserve">
+    <value>Conferma la password</value>
+  </data>
+  <data name="Authentication.Register.Submit" xml:space="preserve">
+    <value>Registrati</value>
+  </data>
+  <data name="Authentication.Login.RegisterInstead" xml:space="preserve">
+    <value>Non hai un account? Registrati</value>
+  </data>
+  <data name="Authentication.Register.SignInInstead" xml:space="preserve">
+    <value>Hai già un account? Accedi</value>
+  </data>
+  <data name="Authentication.Login.Or" xml:space="preserve">
+    <value>o</value>
+  </data>
+  <data name="Authentication.Login.SignInWithProvider" xml:space="preserve">
+    <value>Accedi con {0}</value>
+  </data>
+  <data name="Chat.Title" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Authentication.Server.Connecting" xml:space="preserve">
+    <value>Connessione...</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Heading" xml:space="preserve">
+    <value>Server rilevati</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Rescan" xml:space="preserve">
+    <value>Riscansione</value>
+  </data>
+  <data name="Chat.Conversations.Heading" xml:space="preserve">
+    <value>CHAT</value>
+  </data>
+  <data name="Chat.Conversations.New" xml:space="preserve">
+    <value>Nuova chat</value>
+  </data>
+  <data name="Chat.Conversations.Delete" xml:space="preserve">
+    <value>Elimina conversazione</value>
+  </data>
+  <data name="Chat.Conversations.None.Title" xml:space="preserve">
+    <value>Ancora nessuna conversazione</value>
+  </data>
+  <data name="Chat.Conversations.None.Hint" xml:space="preserve">
+    <value>Avvia una nuova chat con il pulsante qui sopra</value>
+  </data>
+  <data name="Chat.NewChat.SearchUsersPlaceholder" xml:space="preserve">
+    <value>Cerca utenti…</value>
+  </data>
+  <data name="Chat.NewChat.Start" xml:space="preserve">
+    <value>Avvia chat</value>
+  </data>
+  <data name="Chat.SelectConversation" xml:space="preserve">
+    <value>Seleziona una conversazione</value>
+  </data>
+  <data name="Chat.MessagePlaceholder" xml:space="preserve">
+    <value>Scrivi un messaggio…</value>
+  </data>
+  <data name="Downloads.Title" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Common.Navigation.Back" xml:space="preserve">
+    <value>Indietro</value>
+  </data>
+  <data name="Downloads.Page.Throughput" xml:space="preserve">
+    <value>VELOCITÀ</value>
+  </data>
+  <data name="Downloads.Page.Remaining" xml:space="preserve">
+    <value>RIMANENTE</value>
+  </data>
+  <data name="Downloads.Page.ClearCompleted" xml:space="preserve">
+    <value>Cancella completati</value>
+  </data>
+  <data name="Downloads.Page.TransferQueue" xml:space="preserve">
+    <value>CODA DI TRASFERIMENTO</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Title" xml:space="preserve">
+    <value>Nessun elemento in coda</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
+    <value>Installa un gioco dal Deposito per vederlo qui.</value>
+  </data>
+  <data name="Downloads.Page.UpNext" xml:space="preserve">
+    <value>PROSSIMI</value>
+  </data>
+  <data name="Downloads.Page.RemoveFromQueue" xml:space="preserve">
+    <value>Rimuovi dalla coda</value>
+  </data>
+  <data name="Downloads.Page.UpdateTag" xml:space="preserve">
+    <value>AGGIORNAMENTO</value>
+  </data>
+  <data name="Downloads.Page.Finished" xml:space="preserve">
+    <value>TERMINATI</value>
+  </data>
+  <data name="Downloads.Page.ViewInLibrary" xml:space="preserve">
+    <value>Visualizza in libreria</value>
+  </data>
+  <data name="Downloads.Page.InstallFailedSuffix" xml:space="preserve">
+    <value> — installazione non riuscita</value>
+  </data>
+  <data name="Verify.Stop" xml:space="preserve">
+    <value>Interrompi</value>
+  </data>
+  <data name="Verify.Title" xml:space="preserve">
+    <value>Verifica file</value>
+  </data>
+  <data name="Verify.ProblemsFound" xml:space="preserve">
+    <value>PROBLEMI RILEVATI</value>
+  </data>
+  <data name="Verify.Tags.Missing" xml:space="preserve">
+    <value>MANCANTE</value>
+  </data>
+  <data name="Verify.Tags.Mismatch" xml:space="preserve">
+    <value>NON CORRISPONDENTE</value>
+  </data>
+  <data name="Verify.Tags.Repaired" xml:space="preserve">
+    <value>RIPARATO</value>
+  </data>
+  <data name="Verify.AllFilesMatch" xml:space="preserve">
+    <value>Tutti i {0:N0} file corrispondono all'archivio. Niente da riparare.</value>
+  </data>
+  <data name="Verify.Counters.FilesChecked" xml:space="preserve">
+    <value>File controllati</value>
+  </data>
+  <data name="Verify.Counters.Matched" xml:space="preserve">
+    <value>Corrispondenti</value>
+  </data>
+  <data name="Verify.Counters.Mismatched" xml:space="preserve">
+    <value>Non corrispondenti</value>
+  </data>
+  <data name="Verify.Counters.Missing" xml:space="preserve">
+    <value>Mancanti</value>
+  </data>
+  <data name="Verify.Counters.ToRedownload" xml:space="preserve">
+    <value>Da riscaricare</value>
+  </data>
+  <data name="Verify.CheckAgain" xml:space="preserve">
+    <value>Controlla di nuovo</value>
+  </data>
+  <data name="InstallOptions.InstallTo" xml:space="preserve">
+    <value>Installa in</value>
+  </data>
+  <data name="InstallOptions.WhatToInstall" xml:space="preserve">
+    <value>COSA INSTALLARE</value>
+  </data>
+  <data name="InstallOptions.BaseGame" xml:space="preserve">
+    <value>Gioco base</value>
+  </data>
+  <data name="InstallOptions.Required" xml:space="preserve">
+    <value>obbligatorio</value>
+  </data>
+  <data name="InstallOptions.Tools" xml:space="preserve">
+    <value>STRUMENTI</value>
+  </data>
+  <data name="InstallOptions.TotalDownload" xml:space="preserve">
+    <value>Download totale</value>
+  </data>
+  <data name="InstallOptions.OnDiskOnceInstalled" xml:space="preserve">
+    <value>{0} su disco dopo l'installazione</value>
+  </data>
+  <data name="InstallOptions.Title" xml:space="preserve">
+    <value>Opzioni di installazione</value>
+  </data>
+  <data name="InstallOptions.InstallGame" xml:space="preserve">
+    <value>Installa {0}</value>
+  </data>
+  <data name="InstallOptions.DownloadSize" xml:space="preserve">
+    <value>Dimensione download</value>
+  </data>
+  <data name="InstallOptions.SpaceRequired" xml:space="preserve">
+    <value>Spazio richiesto</value>
+  </data>
+  <data name="Common.Actions.Remove" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
+  <data name="Profile.Edit.Title" xml:space="preserve">
+    <value>Modifica profilo</value>
+  </data>
+  <data name="Common.Actions.Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Profile.Edit.Saving" xml:space="preserve">
+    <value>Salvataggio...</value>
+  </data>
+  <data name="Profile.Edit.ChangesNotAllowed" xml:space="preserve">
+    <value>Questo server non consente di modificare alias o avatar.</value>
+  </data>
+  <data name="Profile.Avatar.Label" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
+  <data name="Profile.Avatar.Change" xml:space="preserve">
+    <value>Cambia...</value>
+  </data>
+  <data name="Profile.Avatar.Formats" xml:space="preserve">
+    <value>PNG, JPEG o WebP.</value>
+  </data>
+  <data name="Profile.Alias.Label" xml:space="preserve">
+    <value>Alias</value>
+  </data>
+  <data name="Profile.Alias.Hint" xml:space="preserve">
+    <value>Il nome che vedono gli altri giocatori. Lascialo vuoto per usare il tuo nome utente.</value>
+  </data>
+  <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
+    <value>Scegli un avatar</value>
+  </data>
+  <data name="Profile.Avatar.FileType" xml:space="preserve">
+    <value>Immagini</value>
+  </data>
+  <data name="Game.Issues.Report.Title" xml:space="preserve">
+    <value>Segnala problema</value>
+  </data>
+  <data name="Game.Issues.Report.TitleWithGame" xml:space="preserve">
+    <value>Segnala problema: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.Submit" xml:space="preserve">
+    <value>Invia</value>
+  </data>
+  <data name="Game.Issues.Report.Uploading" xml:space="preserve">
+    <value>Caricamento...</value>
+  </data>
+  <data name="Game.Issues.Report.Submitting" xml:space="preserve">
+    <value>Invio...</value>
+  </data>
+  <data name="Game.Issues.Report.Intro" xml:space="preserve">
+    <value>Descrivi il problema. Chiunque possa vedere questo gioco vedrà la tua segnalazione nella scheda Problemi.</value>
+  </data>
+  <data name="Game.Issues.Report.TitlePlaceholder" xml:space="preserve">
+    <value>Titolo, es. Si blocca durante il caricamento di un salvataggio</value>
+  </data>
+  <data name="Game.Issues.Report.DetailsPlaceholder" xml:space="preserve">
+    <value>Dettagli (facoltativo): cosa è successo e cosa stavi facendo</value>
+  </data>
+  <data name="Game.Issues.Report.AttachFiles" xml:space="preserve">
+    <value>Allega file</value>
+  </data>
+  <data name="Game.Issues.Report.AttachmentsFileType" xml:space="preserve">
+    <value>Screenshot, log e crash dump</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.One" xml:space="preserve">
+    <value>Screenshot, log o crash dump: 1 file, max {0}.</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.Other" xml:space="preserve">
+    <value>Screenshot, log o crash dump: fino a {0} file, max {1} ciascuno.</value>
+  </data>
+  <data name="Common.Dialogs.Error" xml:space="preserve">
+    <value>Errore</value>
+  </data>
+  <data name="Common.Dialogs.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Updates.Notice.WhatsNew" xml:space="preserve">
+    <value>Novità</value>
+  </data>
+  <data name="Updates.Notice.WhatsNewVersion" xml:space="preserve">
+    <value>Novità di LANCommander {0}</value>
+  </data>
+  <data name="Updates.Notice.UpdatedTo" xml:space="preserve">
+    <value>Il launcher è stato aggiornato alla versione {0}.</value>
+  </data>
+  <data name="Updates.Notice.UpdatedFromTo" xml:space="preserve">
+    <value>Il launcher è stato aggiornato dalla versione {0} alla {1}.</value>
+  </data>
+  <data name="Updates.Failed" xml:space="preserve">
+    <value>Aggiornamento non riuscito</value>
+  </data>
+  <data name="Updates.Notice.Undone" xml:space="preserve">
+    <value>L'aggiornamento alla versione {0} è stato annullato.</value>
+  </data>
+  <data name="Updates.Notice.UndoneStillInstalled" xml:space="preserve">
+    <value>L'aggiornamento alla versione {0} è stato annullato e la versione {1} è ancora installata.</value>
+  </data>
+  <data name="Updates.Window.Title" xml:space="preserve">
+    <value>Aggiornamento di LANCommander</value>
+  </data>
+  <data name="Updates.Window.UpdatingToVersion" xml:space="preserve">
+    <value>Aggiornamento alla versione {0}</value>
+  </data>
+  <data name="Common.Navigation.Previous" xml:space="preserve">
+    <value>Precedente</value>
+  </data>
+  <data name="Common.Navigation.Next" xml:space="preserve">
+    <value>Successivo</value>
+  </data>
+  <data name="Manuals.Heading.One" xml:space="preserve">
+    <value>Manuale</value>
+  </data>
+  <data name="Manuals.Heading.Other" xml:space="preserve">
+    <value>Manuali</value>
+  </data>
+  <data name="Manuals.Viewer.PreviousPage" xml:space="preserve">
+    <value>Pagina precedente</value>
+  </data>
+  <data name="Manuals.Viewer.NextPage" xml:space="preserve">
+    <value>Pagina successiva</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomOut" xml:space="preserve">
+    <value>Riduci</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomIn" xml:space="preserve">
+    <value>Ingrandisci</value>
+  </data>
+  <data name="Manuals.Viewer.PageOf" xml:space="preserve">
+    <value>Pagina {0} di {1}</value>
+  </data>
+  <data name="Manuals.Viewer.NoPages" xml:space="preserve">
+    <value>Nessuna pagina</value>
+  </data>
+  <data name="Manuals.Viewer.Dpi" xml:space="preserve">
+    <value>{0} DPI</value>
+  </data>
+  <data name="Profile.DefaultName" xml:space="preserve">
+    <value>Giocatore</value>
+  </data>
+  <data name="Profile.Alias.Saved" xml:space="preserve">
+    <value>Alias salvato</value>
+  </data>
+  <data name="Profile.Avatar.Updated" xml:space="preserve">
+    <value>Avatar aggiornato</value>
+  </data>
+  <data name="Profile.Avatar.Removed" xml:space="preserve">
+    <value>Avatar rimosso</value>
+  </data>
+  <data name="Profile.Edit.ChangeFailed" xml:space="preserve">
+    <value>Impossibile modificare il profilo. Controlla il log del launcher per i dettagli.</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Label" xml:space="preserve">
+    <value>{0} liberi su {1}</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Enough" xml:space="preserve">
+    <value>spazio sufficiente</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.NotEnough" xml:space="preserve">
+    <value>spazio insufficiente</value>
+  </data>
+  <data name="InstallOptions.Unknown" xml:space="preserve">
+    <value>Sconosciuto</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Expansion" xml:space="preserve">
+    <value>Espansione</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Mod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="Authentication.Login.NotConnected" xml:space="preserve">
+    <value>Non connesso</value>
+  </data>
+  <data name="Authentication.Login.PasswordDisabled" xml:space="preserve">
+    <value>L'autenticazione tramite password è disattivata. Accedi con un provider esterno.</value>
+  </data>
+  <data name="Authentication.Login.LoggingIn" xml:space="preserve">
+    <value>Accesso in corso...</value>
+  </data>
+  <data name="Authentication.Register.PasswordsDoNotMatch" xml:space="preserve">
+    <value>Le password non corrispondono</value>
+  </data>
+  <data name="Authentication.Register.Registering" xml:space="preserve">
+    <value>Registrazione...</value>
+  </data>
+  <data name="Authentication.Register.Succeeded" xml:space="preserve">
+    <value>Registrazione completata!</value>
+  </data>
+  <data name="Authentication.Register.Failed" xml:space="preserve">
+    <value>Registrazione non riuscita: {0}</value>
+  </data>
+  <data name="Authentication.Login.SigningInWithProvider" xml:space="preserve">
+    <value>Accesso con {0}...</value>
+  </data>
+  <data name="Authentication.Login.TimedOut" xml:space="preserve">
+    <value>Accesso scaduto o annullato.</value>
+  </data>
+  <data name="Updates.AvailableTooltip" xml:space="preserve">
+    <value>È disponibile LANCommander {0}. Fai clic per aggiornare.</value>
+  </data>
+  <data name="Shell.Startup.CheckingConnection" xml:space="preserve">
+    <value>Verifica della connessione...</value>
+  </data>
+  <data name="Shell.Startup.ConnectingToServer" xml:space="preserve">
+    <value>Connessione al server...</value>
+  </data>
+  <data name="Shell.Startup.Authenticating" xml:space="preserve">
+    <value>Autenticazione...</value>
+  </data>
+  <data name="Shell.Startup.LoadingLibrary" xml:space="preserve">
+    <value>Caricamento della libreria...</value>
+  </data>
+  <data name="Shell.Startup.StartingOffline" xml:space="preserve">
+    <value>Server offline, avvio in modalità offline...</value>
+  </data>
+  <data name="Shell.Startup.SessionExpired" xml:space="preserve">
+    <value>La sessione è scaduta. Accedi di nuovo.</value>
+  </data>
+  <data name="Shell.Startup.Starting" xml:space="preserve">
+    <value>Avvio...</value>
+  </data>
+  <data name="Updates.Window.Preparing" xml:space="preserve">
+    <value>Preparazione dell'aggiornamento...</value>
+  </data>
+  <data name="Authentication.Server.TestingConnection" xml:space="preserve">
+    <value>Verifica della connessione...</value>
+  </data>
+  <data name="Shell.Navigation.Depot" xml:space="preserve">
+    <value>Deposito</value>
+  </data>
+  <data name="Shell.Navigation.MyLibrary" xml:space="preserve">
+    <value>La mia libreria</value>
+  </data>
+  <data name="Shell.Navigation.Plugins" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="Shell.Navigation.VerifyFiles" xml:space="preserve">
+    <value>Verifica file</value>
+  </data>
+  <data name="Shell.Navigation.PackageGame" xml:space="preserve">
+    <value>Crea pacchetto di un gioco</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Title" xml:space="preserve">
+    <value>Plugin installati</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.One" xml:space="preserve">
+    <value>Il server richiede {0}. Riavvia il launcher per iniziare a usarlo.</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.Other" xml:space="preserve">
+    <value>Il server richiede {0}. Riavvia il launcher per iniziare a usarli.</value>
+  </data>
+  <data name="Verify.Status.Preparing" xml:space="preserve">
+    <value>Preparazione…</value>
+  </data>
+  <data name="Verify.Repair.Button.One" xml:space="preserve">
+    <value>Ripara 1 file</value>
+  </data>
+  <data name="Verify.Repair.Button.Other" xml:space="preserve">
+    <value>Ripara {0:N0} file</value>
+  </data>
+  <data name="Verify.Status.StillChecking" xml:space="preserve">
+    <value>Controllo in corso — potrebbero comparirne altri</value>
+  </data>
+  <data name="Verify.Status.CheckIncomplete" xml:space="preserve">
+    <value>Controllo non completato — l'elenco potrebbe essere incompleto</value>
+  </data>
+  <data name="Verify.Notes.Repaired" xml:space="preserve">
+    <value>I file non validi sono stati scaricati di nuovo. Controlla di nuovo per confermare che l'installazione corrisponda.</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
+    <value>Il controllo non è stato completato, quindi Ripara correggerà solo l'unico file trovato finora. Controlla di nuovo per trovare gli altri.</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
+    <value>Il controllo non è stato completato, quindi Ripara correggerà solo i {0:N0} file trovati finora. Controlla di nuovo per trovare gli altri.</value>
+  </data>
+  <data name="Verify.Notes.Repair" xml:space="preserve">
+    <value>Ripara scarica di nuovo solo i file non validi. I file di salvataggio vengono saltati, quindi i salvataggi locali restano intatti.</value>
+  </data>
+  <data name="Verify.Status.Checking" xml:space="preserve">
+    <value>Confronto dei file con l'archivio installato</value>
+  </data>
+  <data name="Verify.Status.AllMatch" xml:space="preserve">
+    <value>Tutti i file corrispondono all'archivio</value>
+  </data>
+  <data name="Verify.Status.CheckComplete" xml:space="preserve">
+    <value>Controllo completato</value>
+  </data>
+  <data name="Verify.Status.CheckStopped" xml:space="preserve">
+    <value>Controllo interrotto</value>
+  </data>
+  <data name="Verify.Status.Failed" xml:space="preserve">
+    <value>Verifica non riuscita</value>
+  </data>
+  <data name="Verify.Repair.Repairing.One" xml:space="preserve">
+    <value>Riparazione di 1 file</value>
+  </data>
+  <data name="Verify.Repair.Repairing.Other" xml:space="preserve">
+    <value>Riparazione di {0:N0} file</value>
+  </data>
+  <data name="Verify.Repair.Repaired.One" xml:space="preserve">
+    <value>1 file riparato</value>
+  </data>
+  <data name="Verify.Repair.Repaired.Other" xml:space="preserve">
+    <value>{0:N0} file riparati</value>
+  </data>
+  <data name="Verify.Repair.Failed" xml:space="preserve">
+    <value>Riparazione non riuscita</value>
+  </data>
+  <data name="Verify.FileStatus.DownloadedAgain" xml:space="preserve">
+    <value>scaricato di nuovo</value>
+  </data>
+  <data name="Verify.FileStatus.NotOnDisk" xml:space="preserve">
+    <value>non presente su disco</value>
+  </data>
+  <data name="Verify.FileStatus.CrcDetail" xml:space="preserve">
+    <value>crc {0:x8} → {1:x8}</value>
+  </data>
+  <data name="Downloads.Status.Starting" xml:space="preserve">
+    <value>Avvio</value>
+  </data>
+  <data name="Downloads.Status.EnumeratingFiles" xml:space="preserve">
+    <value>Elenco dei file</value>
+  </data>
+  <data name="Downloads.Status.Moving" xml:space="preserve">
+    <value>Spostamento</value>
+  </data>
+  <data name="Downloads.Status.Downloading" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Downloads.Status.InstallingRedistributables" xml:space="preserve">
+    <value>Installazione ridistribuibili</value>
+  </data>
+  <data name="Downloads.Status.InstallingMods" xml:space="preserve">
+    <value>Installazione mod</value>
+  </data>
+  <data name="Downloads.Status.InstallingExpansions" xml:space="preserve">
+    <value>Installazione espansioni</value>
+  </data>
+  <data name="Downloads.Status.InstallingAddons" xml:space="preserve">
+    <value>Installazione add-on</value>
+  </data>
+  <data name="Downloads.Status.VerifyingFiles" xml:space="preserve">
+    <value>Verifica dei file</value>
+  </data>
+  <data name="Downloads.Status.RunningScripts" xml:space="preserve">
+    <value>Esecuzione script</value>
+  </data>
+  <data name="Downloads.Status.DownloadingSaves" xml:space="preserve">
+    <value>Download salvataggi</value>
+  </data>
+  <data name="Downloads.Status.Canceled" xml:space="preserve">
+    <value>Annullato</value>
+  </data>
+  <data name="Downloads.Duration.HoursMinutes" xml:space="preserve">
+    <value>{0}h {1:00}m</value>
+  </data>
+  <data name="Downloads.Duration.MinutesSeconds" xml:space="preserve">
+    <value>{0}m {1:00}s</value>
+  </data>
+  <data name="Downloads.Duration.Seconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="Downloads.GameFallback" xml:space="preserve">
+    <value>Gioco</value>
+  </data>
+  <data name="Notifications.MessageInThread" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
+  <data name="Updates.Download.Downloading" xml:space="preserve">
+    <value>Download dell'aggiornamento...</value>
+  </data>
+  <data name="Updates.Download.Progress" xml:space="preserve">
+    <value>Download dell'aggiornamento ({0:0.0} di {1:0.0} MB)...</value>
+  </data>
+  <data name="Updates.Download.Failed" xml:space="preserve">
+    <value>Impossibile scaricare l'aggiornamento: {0}</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Title" xml:space="preserve">
+    <value>Installazioni in corso</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
+    <value>{0} è ancora in fase di installazione o in attesa. L'aggiornamento chiude il launcher e interrompe i download; dovrai riavviarli in seguito.</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
+    <value>{0} giochi sono ancora in fase di installazione o in attesa. L'aggiornamento chiude il launcher e interrompe i download; dovrai riavviarli in seguito.</value>
+  </data>
+  <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
+    <value>Aggiorna comunque</value>
+  </data>
+  <data name="Protocol.CouldNotOpenLink" xml:space="preserve">
+    <value>Impossibile aprire il link</value>
+  </data>
+  <data name="Protocol.FailedToLaunch" xml:space="preserve">
+    <value>Avvio non riuscito</value>
+  </data>
+  <data name="Protocol.NotInstalled.Title" xml:space="preserve">
+    <value>Non installato</value>
+  </data>
+  <data name="Protocol.NotInstalled.Game" xml:space="preserve">
+    <value>{0} non è installato. Installalo, poi apri di nuovo il link.</value>
+  </data>
+  <data name="Protocol.NotInstalled.ThisGame" xml:space="preserve">
+    <value>Questo gioco non è installato. Installalo, poi apri di nuovo il link.</value>
+  </data>
+  <data name="Protocol.CouldNotJoinGame" xml:space="preserve">
+    <value>Impossibile unirsi alla partita</value>
+  </data>
+  <data name="Protocol.CouldNotStartGame" xml:space="preserve">
+    <value>Impossibile avviare il gioco</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Join" xml:space="preserve">
+    <value>Il link richiede un'azione di tipo Join che {0} non ha. Potrebbe essere stato creato per un'altra versione del gioco.</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Play" xml:space="preserve">
+    <value>Il link richiede un'azione che {0} non ha. Potrebbe essere stato creato per un'altra versione del gioco.</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Join" xml:space="preserve">
+    <value>{0} non ha un'azione Join eseguibile su questo computer.</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Play" xml:space="preserve">
+    <value>{0} non ha un'azione eseguibile su questo computer.</value>
+  </data>
+  <data name="Shell.Navigation.Library" xml:space="preserve">
+    <value>Libreria</value>
+  </data>
+  <data name="Presence.PartySize" xml:space="preserve">
+    <value>{0} di {1}</value>
+  </data>
+  <data name="Presence.TimeLeft" xml:space="preserve">
+    <value>{0} rimanenti</value>
+  </data>
+  <data name="Presence.TimeElapsed" xml:space="preserve">
+    <value>{0} trascorsi</value>
+  </data>
+</root>

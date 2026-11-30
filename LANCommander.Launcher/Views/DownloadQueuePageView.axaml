@@ -44,7 +44,7 @@
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Margin="-8,0,10,0"
                     VerticalAlignment="Bottom"
-                    ToolTip.Tip="Back">
+                    ToolTip.Tip="{Localize Common.Navigation.Back}">
                 <Icon Type="Regular" Value="ArrowLeft" Width="16" Height="16" />
             </Button>
 
@@ -54,7 +54,7 @@
                         VerticalAlignment="Bottom">
                 <Border Classes="Card StatTile" IsVisible="{Binding HasActiveDownload}">
                     <StackPanel VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="THROUGHPUT" Classes="Kicker" />
+                        <TextBlock Text="{Localize Downloads.Page.Throughput}" Classes="Kicker" />
                         <TextBlock Text="{Binding TransferSpeedText}" Classes="Mono"
                                    FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" />
                     </StackPanel>
@@ -62,13 +62,13 @@
                 <Border Classes="Card StatTile"
                         IsVisible="{Binding TimeRemainingValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                     <StackPanel VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="REMAINING" Classes="Kicker" />
+                        <TextBlock Text="{Localize Downloads.Page.Remaining}" Classes="Kicker" />
                         <TextBlock Text="{Binding TimeRemainingValue}" Classes="Mono"
                                    FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" />
                     </StackPanel>
                 </Border>
                 <Button Classes="Secondary"
-                        Content="Clear completed"
+                        Content="{Localize Downloads.Page.ClearCompleted}"
                         Command="{Binding ClearCompletedCommand}"
                         MinHeight="44"
                         Padding="16,0"
@@ -77,8 +77,8 @@
             </StackPanel>
 
             <StackPanel VerticalAlignment="Bottom">
-                <TextBlock Text="TRANSFER QUEUE" Classes="Kicker" Margin="0,0,0,4" />
-                <TextBlock Text="Downloads" Classes="Title" />
+                <TextBlock Text="{Localize Downloads.Page.TransferQueue}" Classes="Kicker" Margin="0,0,0,4" />
+                <TextBlock Text="{Localize Downloads.Title}" Classes="Title" />
             </StackPanel>
         </DockPanel>
 
@@ -92,9 +92,9 @@
                         IsVisible="{Binding !HasItems}">
                 <Icon Type="Regular" Value="DownloadSimple" Width="28" Height="28" HorizontalAlignment="Center"
                       Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,4" />
-                <TextBlock Text="Nothing queued" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
+                <TextBlock Text="{Localize Downloads.Page.NothingQueued.Title}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                            HorizontalAlignment="Center" />
-                <TextBlock Text="Install a game from the Depot to see it here."
+                <TextBlock Text="{Localize Downloads.Page.NothingQueued.Hint}"
                            Classes="Caption" Foreground="{DynamicResource TextTertiaryBrush}"
                            HorizontalAlignment="Center" />
             </StackPanel>
@@ -120,7 +120,7 @@
 
                     <!-- Up next -->
                     <StackPanel Spacing="10" IsVisible="{Binding HasQueuedItems}">
-                        <TextBlock Text="UP NEXT" Classes="Kicker" />
+                        <TextBlock Text="{Localize Downloads.Page.UpNext}" Classes="Kicker" />
                         <Border Classes="Card" ClipToBounds="True">
                             <ItemsControl ItemsSource="{Binding QueueItems}">
                                 <ItemsControl.ItemTemplate>
@@ -131,7 +131,7 @@
                                                         Classes="Text"
                                                         Width="30" Height="30" Padding="0"
                                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                        ToolTip.Tip="Remove from queue"
+                                                        ToolTip.Tip="{Localize Downloads.Page.RemoveFromQueue}"
                                                         Command="{Binding $parent[ItemsControl].((vm:DownloadQueueViewModel)DataContext).RemoveCommand}"
                                                         CommandParameter="{Binding}">
                                                     <Icon Type="Regular" Value="X" Width="14" Height="14" />
@@ -167,7 +167,7 @@
                                                                TextTrimming="CharacterEllipsis"
                                                                VerticalAlignment="Center" />
                                                     <Border Classes="StatusTag" IsVisible="{Binding IsUpdate}">
-                                                        <TextBlock Text="UPDATE" />
+                                                        <TextBlock Text="{Localize Downloads.Page.UpdateTag}" />
                                                     </Border>
                                                 </StackPanel>
                                             </DockPanel>
@@ -180,7 +180,7 @@
 
                     <!-- Finished: completed and failed -->
                     <StackPanel Spacing="10" IsVisible="{Binding HasFinishedItems}">
-                        <TextBlock Text="FINISHED" Classes="Kicker" />
+                        <TextBlock Text="{Localize Downloads.Page.Finished}" Classes="Kicker" />
                         <Border Classes="FinishedGroup">
                             <ItemsControl ItemsSource="{Binding QueueItems}">
                                 <ItemsControl.ItemTemplate>
@@ -198,14 +198,14 @@
                                                                 VerticalContentAlignment="Center">
                                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                                 <Icon Type="Fill" Value="Play" Width="12" Height="12" />
-                                                                <TextBlock Text="{DynamicResource Play}" FontSize="{DynamicResource FontSizeLabel}"
+                                                                <TextBlock Text="{Localize Common.Actions.Play}" FontSize="{DynamicResource FontSizeLabel}"
                                                                            FontWeight="SemiBold" VerticalAlignment="Center" />
                                                             </StackPanel>
                                                         </Button>
                                                         <Button Classes="Text"
                                                                 Width="30" Height="30" Padding="0"
                                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                                ToolTip.Tip="View in library"
+                                                                ToolTip.Tip="{Localize Downloads.Page.ViewInLibrary}"
                                                                 Command="{Binding $parent[ItemsControl].((vm:DownloadQueueViewModel)DataContext).ViewInLibraryCommand}"
                                                                 CommandParameter="{Binding}">
                                                             <Icon Type="Regular" Value="Books" Width="15" Height="15" />
@@ -240,7 +240,7 @@
                                                 <DockPanel VerticalAlignment="Center">
                                                     <Button DockPanel.Dock="Right"
                                                             Classes="Secondary"
-                                                            Content="Remove"
+                                                            Content="{Localize Common.Actions.Remove}"
                                                             FontSize="{DynamicResource FontSizeCaption}"
                                                             MinHeight="28" Padding="11,0"
                                                             VerticalContentAlignment="Center"
@@ -253,7 +253,7 @@
                                                                TextTrimming="CharacterEllipsis"
                                                                VerticalAlignment="Center">
                                                         <Run Text="{Binding Title}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                                        <Run Text=" — install failed" Foreground="{DynamicResource ErrorTextBrush}" />
+                                                        <Run Text="{Localize Downloads.Page.InstallFailedSuffix}" Foreground="{DynamicResource ErrorTextBrush}" />
                                                     </TextBlock>
                                                 </DockPanel>
                                             </Border>

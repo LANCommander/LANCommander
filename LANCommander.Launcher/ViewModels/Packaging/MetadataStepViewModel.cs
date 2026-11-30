@@ -26,7 +26,7 @@ public partial class MetadataStepViewModel : PackagingStepViewModel
         _logger = serviceProvider.GetRequiredService<ILogger<MetadataStepViewModel>>();
     }
 
-    public override string Title => "Details";
+    public override string Title => Localize(Strings.Packaging.Details.StepTitle);
 
     [ObservableProperty]
     private string _gameTitle = string.Empty;
@@ -140,7 +140,7 @@ public partial class MetadataStepViewModel : PackagingStepViewModel
         }
         catch (Exception ex)
         {
-            SearchError = $"Could not load metadata providers: {ex.Message}";
+            SearchError = Localize(Strings.Packaging.Details.Metadata.ProvidersLoadFailed, ex.Message);
 
             _logger.LogWarning(ex, "Could not load metadata providers");
         }
@@ -202,11 +202,11 @@ public partial class MetadataStepViewModel : PackagingStepViewModel
                 SearchResults.Add(result);
 
             if (SearchResults.Count == 0)
-                SearchError = "No matches were found.";
+                SearchError = Localize(Strings.Packaging.Details.Metadata.NoMatches);
         }
         catch (Exception ex)
         {
-            SearchError = $"Search failed: {ex.Message}";
+            SearchError = Localize(Strings.Packaging.Details.Metadata.SearchFailed, ex.Message);
 
             _logger.LogWarning(ex, "Metadata search failed");
         }
@@ -237,7 +237,7 @@ public partial class MetadataStepViewModel : PackagingStepViewModel
         }
         catch (Exception ex)
         {
-            SearchError = $"Could not load that entry: {ex.Message}";
+            SearchError = Localize(Strings.Packaging.Details.Metadata.EntryLoadFailed, ex.Message);
 
             _logger.LogWarning(ex, "Could not load metadata for {Id}", result.Id);
         }

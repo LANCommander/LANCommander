@@ -120,7 +120,7 @@
                            TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Rows}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Button Classes="Secondary" Content="Add Item"
+                    <Button Classes="Secondary" Content="{Localize Game.Options.AddItem}"
                             IsEnabled="{Binding CanAdd}"
                             Command="{Binding AddRowCommand}" />
                     <TextBlock Text="{Binding BoundsHint}"
@@ -156,12 +156,12 @@
             <StackPanel>
                 <StackPanel Spacing="2" Margin="0,0,0,10">
                     <CheckBox IsChecked="{Binding AutomaticallyUpdate}"
-                              Content="Automatically update this game" />
-                    <TextBlock Text="Turn off to keep this game on its current version. Rolling back turns this off."
+                              Content="{Localize Game.Versions.AutomaticallyUpdate.Label}" />
+                    <TextBlock Text="{Localize Game.Versions.AutomaticallyUpdate.Description}"
                                FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
                                TextWrapping="Wrap" />
                 </StackPanel>
-                <TextBlock Text="No other versions are available to install."
+                <TextBlock Text="{Localize Game.Versions.NoneAvailable}"
                            FontSize="{DynamicResource FontSizeCaption}"
                            Opacity="0.55"
                            IsVisible="{Binding !HasVersions}" />
@@ -178,7 +178,7 @@
                                                     Orientation="Horizontal"
                                                     Spacing="8"
                                                     VerticalAlignment="Center">
-                                            <TextBlock Text="Installed"
+                                            <TextBlock Text="{Localize Game.State.Installed}"
                                                        FontSize="{DynamicResource FontSizeKicker}"
                                                        Opacity="0.55"
                                                        VerticalAlignment="Center"
@@ -202,12 +202,10 @@
                                                FontSize="{DynamicResource FontSizeCaption}"
                                                TextWrapping="Wrap"
                                                IsVisible="{Binding HasChangelog}" />
-                                    <TextBlock FontSize="{DynamicResource FontSizeKicker}"
+                                    <TextBlock Text="{Binding DownloadSizeText}"
+                                               FontSize="{DynamicResource FontSizeKicker}"
                                                Opacity="0.55"
-                                               IsVisible="{Binding HasSize}">
-                                        <Run Text="Download:" />
-                                        <Run Text="{Binding SizeText}" />
-                                    </TextBlock>
+                                               IsVisible="{Binding HasSize}" />
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
@@ -228,14 +226,14 @@
                                Foreground="{DynamicResource TextTertiaryBrush}"
                                VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="ON THE SERVER" Classes="Kicker" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Game.Saves.OnServerHeading}" Classes="Kicker" VerticalAlignment="Center" />
                         <Border Classes="CountPill Neutral">
                             <TextBlock Text="{Binding Saves.Count}" />
                         </Border>
                     </StackPanel>
                 </DockPanel>
 
-                <TextBlock Text="No cloud saves for this game yet."
+                <TextBlock Text="{Localize Game.Saves.None}"
                            Classes="Caption"
                            IsVisible="{Binding IsEmpty}" />
 
@@ -277,7 +275,7 @@
                                                        TextTrimming="CharacterEllipsis"
                                                        VerticalAlignment="Center" />
                                             <Border Classes="StatusTag" IsVisible="{Binding IsLatest}">
-                                                <TextBlock Text="LATEST" />
+                                                <TextBlock Text="{Localize Game.Saves.Latest}" />
                                             </Border>
                                         </StackPanel>
                                         <TextBlock Grid.Column="2"
@@ -293,7 +291,7 @@
                                             <Button Classes="Secondary"
                                                     Width="30" Height="30" Padding="0"
                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                    ToolTip.Tip="Download this save"
+                                                    ToolTip.Tip="{Localize Game.Saves.Download}"
                                                     IsEnabled="{Binding !IsBusy}"
                                                     Command="{Binding DownloadCommand}">
                                                 <Icon Type="Regular" Value="DownloadSimple" Width="14" Height="14" />
@@ -301,7 +299,7 @@
                                             <Button Classes="Text Error"
                                                     Width="30" Height="30" Padding="0"
                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                    ToolTip.Tip="Delete this save"
+                                                    ToolTip.Tip="{Localize Game.Saves.Delete}"
                                                     IsEnabled="{Binding !IsBusy}"
                                                     Command="{Binding DeleteCommand}">
                                                 <Icon Type="Regular" Value="Trash" Width="14" Height="14" />
@@ -340,7 +338,7 @@
                 <Border DockPanel.Dock="Bottom" Classes="DialogFooterBar">
                     <DockPanel>
                         <Button Classes="Secondary" DockPanel.Dock="Left"
-                                Content="Close"
+                                Content="{Localize Game.Manage.Close}"
                                 Click="Close_Click" />
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Right"

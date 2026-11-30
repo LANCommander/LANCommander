@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
              x:Class="LANCommander.Launcher.Views.PluginsView"
              x:DataType="vm:PluginsViewModel">
 
@@ -18,7 +19,7 @@
         <Border Grid.Row="0" Padding="24,56,24,16" Background="{DynamicResource SurfaceBrush}">
             <DockPanel>
                 <Button DockPanel.Dock="Left"
-                        Content="← Back"
+                        Content="{Localize Common.Navigation.BackLink}"
                         Classes="Glass"
                         Command="{Binding GoBackCommand}"
                         Padding="12,8"
@@ -31,11 +32,11 @@
                         Padding="12,8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Icon Type="Regular" Value="FileArrowUp" Width="14" Height="14" />
-                        <TextBlock Text="Install from File" />
+                        <TextBlock Text="{Localize Plugins.Installed.InstallFromFile}" />
                     </StackPanel>
                 </Button>
 
-                <TextBlock Text="Plugins"
+                <TextBlock Text="{Localize Plugins.Title}"
                            FontSize="{DynamicResource FontSizeTitle}"
                            FontWeight="Bold"
                            VerticalAlignment="Center" />
@@ -53,16 +54,16 @@
                 <Border Classes="Notice Warning" IsVisible="{Binding RestartRequired}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Icon Type="Regular" Value="ArrowCounterClockwise" Width="14" Height="14" VerticalAlignment="Center" />
-                        <TextBlock Text="Plugins are installed, updated and removed when the launcher restarts." VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Plugins.RestartNotice}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Border>
 
                 <!-- Installed -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Installed" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Plugins.Installed.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
 
-                        <TextBlock Text="No plugins are installed."
+                        <TextBlock Text="{Localize Plugins.Installed.None}"
                                    Opacity="0.5"
                                    IsVisible="{Binding HasNoInstalled}" />
 
@@ -74,11 +75,11 @@
                                             <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                    <Border Classes="StatusTag" IsVisible="{Binding IsOfficial}" ToolTip.Tip="Published on nuget.org by the LANCommander organization">
-                                                        <TextBlock Text="OFFICIAL" />
+                                                    <Border Classes="StatusTag" IsVisible="{Binding IsOfficial}" ToolTip.Tip="{Localize Plugins.Tags.Official.Tooltip}">
+                                                        <TextBlock Text="{Localize Plugins.Tags.Official.Label}" />
                                                     </Border>
-                                                    <Border Classes="StatusTag Warning" IsVisible="{Binding IsRequired}" ToolTip.Tip="The server requires this plugin, so it can't be uninstalled">
-                                                        <TextBlock Text="REQUIRED" />
+                                                    <Border Classes="StatusTag Warning" IsVisible="{Binding IsRequired}" ToolTip.Tip="{Localize Plugins.Tags.Required.Tooltip}">
+                                                        <TextBlock Text="{Localize Plugins.Tags.Required.Label}" />
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock Classes="Caption" Opacity="0.6">
@@ -99,7 +100,7 @@
                                                 <Border Classes="StatusTag" IsVisible="{Binding IsPending}">
                                                     <TextBlock Text="{Binding Status}" />
                                                 </Border>
-                                                <Border Classes="StatusTag Error" IsVisible="{Binding IsFaulted}" ToolTip.Tip="The launcher log says why">
+                                                <Border Classes="StatusTag Error" IsVisible="{Binding IsFaulted}" ToolTip.Tip="{Localize Plugins.FaultedTooltip}">
                                                     <TextBlock Text="{Binding Status}" />
                                                 </Border>
                                             </StackPanel>
@@ -108,7 +109,7 @@
                                                 <Button Classes="Text"
                                                         Padding="8,6"
                                                         IsVisible="{Binding HasReleaseNotes}"
-                                                        ToolTip.Tip="Release notes"
+                                                        ToolTip.Tip="{Localize Plugins.ReleaseNotes}"
                                                         Command="{Binding $parent[ItemsControl].((vm:PluginsViewModel)DataContext).ShowReleaseNotesCommand}"
                                                         CommandParameter="{Binding}">
                                                     <Icon Type="Regular" Value="Notebook" Width="14" Height="14" />
@@ -120,13 +121,20 @@
                                                         CommandParameter="{Binding}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <Icon Type="Regular" Value="ArrowCircleUp" Width="14" Height="14" />
-                                                        <TextBlock Text="{Binding Update.Version, StringFormat='Update to {0}'}" />
+                                                        <TextBlock>
+                                                            <TextBlock.Text>
+                                                                <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                                                                    <Binding Source="{Localize Plugins.UpdateTo}" />
+                                                                    <Binding Path="Update.Version" />
+                                                                </MultiBinding>
+                                                            </TextBlock.Text>
+                                                        </TextBlock>
                                                     </StackPanel>
                                                 </Button>
                                                 <Button Classes="Text"
                                                         Padding="8,6"
                                                         IsVisible="{Binding CanUndo}"
-                                                        ToolTip.Tip="Undo the change waiting for a restart"
+                                                        ToolTip.Tip="{Localize Plugins.UndoTooltip}"
                                                         Command="{Binding $parent[ItemsControl].((vm:PluginsViewModel)DataContext).UndoCommand}"
                                                         CommandParameter="{Binding}">
                                                     <Icon Type="Regular" Value="ArrowCounterClockwise" Width="14" Height="14" />
@@ -134,7 +142,7 @@
                                                 <Button Classes="Text Error"
                                                         Padding="8,6"
                                                         IsVisible="{Binding CanUninstall}"
-                                                        ToolTip.Tip="Uninstall"
+                                                        ToolTip.Tip="{Localize Plugins.Uninstall}"
                                                         Command="{Binding $parent[ItemsControl].((vm:PluginsViewModel)DataContext).UninstallCommand}"
                                                         CommandParameter="{Binding}">
                                                     <Icon Type="Regular" Value="Trash" Width="14" Height="14" />
@@ -151,12 +159,12 @@
                 <!-- Browse -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Browse" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Plugins.Browse.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
 
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBox Grid.Column="0"
                                      Text="{Binding SearchTerm, Mode=TwoWay}"
-                                     Watermark="Search for plugins, or enter a package ID"
+                                     Watermark="{Localize Plugins.Browse.SearchPlaceholder}"
                                      Margin="0,0,8,0"
                                      KeyDown="Search_KeyDown" />
                             <Button Grid.Column="1"
@@ -165,8 +173,8 @@
                                     Command="{Binding SearchCommand}"
                                     IsEnabled="{Binding !IsSearching}">
                                 <Panel>
-                                    <TextBlock Text="Search" IsVisible="{Binding !IsSearching}" />
-                                    <TextBlock Text="Searching..." IsVisible="{Binding IsSearching}" />
+                                    <TextBlock Text="{Localize Plugins.Browse.Search}" IsVisible="{Binding !IsSearching}" />
+                                    <TextBlock Text="{Localize Plugins.Browse.Searching}" IsVisible="{Binding IsSearching}" />
                                 </Panel>
                             </Button>
                         </Grid>
@@ -175,13 +183,20 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
                                     <Border Classes="Notice Warning" Margin="0,0,0,4">
-                                        <TextBlock Text="{Binding StringFormat='A registry could not be searched: {0}'}" TextWrapping="Wrap" />
+                                        <TextBlock TextWrapping="Wrap">
+                                            <TextBlock.Text>
+                                                <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                                                    <Binding Source="{Localize Plugins.Browse.SearchError}" />
+                                                    <Binding />
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="No plugins found. Turn on more registries below to find others."
+                        <TextBlock Text="{Localize Plugins.Browse.NoResults}"
                                    Opacity="0.5"
                                    IsVisible="{Binding HasNoResults}" />
 
@@ -195,10 +210,10 @@
                                                     <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
                                                     <TextBlock Text="{Binding Version}" Classes="Mono" Opacity="0.6" VerticalAlignment="Center" />
                                                     <Border Classes="StatusTag" IsVisible="{Binding IsOfficial}">
-                                                        <TextBlock Text="OFFICIAL" />
+                                                        <TextBlock Text="{Localize Plugins.Tags.Official.Label}" />
                                                     </Border>
                                                     <Border Classes="StatusTag Warning" IsVisible="{Binding IsRequired}">
-                                                        <TextBlock Text="REQUIRED" />
+                                                        <TextBlock Text="{Localize Plugins.Tags.Required.Label}" />
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding Byline}" Classes="Caption" Opacity="0.6" />
@@ -217,16 +232,16 @@
                                                         IsEnabled="{Binding !$parent[ItemsControl].((vm:PluginsViewModel)DataContext).IsBusy}"
                                                         Command="{Binding $parent[ItemsControl].((vm:PluginsViewModel)DataContext).InstallCommand}"
                                                         CommandParameter="{Binding}"
-                                                        Content="Install" />
+                                                        Content="{Localize Common.Actions.Install}" />
                                                 <Button Classes="Secondary"
                                                         Padding="12,6"
                                                         IsVisible="{Binding CanUpdate}"
                                                         IsEnabled="{Binding !$parent[ItemsControl].((vm:PluginsViewModel)DataContext).IsBusy}"
                                                         Command="{Binding $parent[ItemsControl].((vm:PluginsViewModel)DataContext).InstallCommand}"
                                                         CommandParameter="{Binding}"
-                                                        Content="Update" />
+                                                        Content="{Localize Plugins.Update}" />
                                                 <Border Classes="StatusTag Success" IsVisible="{Binding IsInstalled}">
-                                                    <TextBlock Text="INSTALLED" />
+                                                    <TextBlock Text="{Localize Plugins.Tags.Installed}" />
                                                 </Border>
                                             </Panel>
                                         </Grid>
@@ -245,11 +260,11 @@
                                     Classes="Primary"
                                     Padding="16,8"
                                     Command="{Binding SaveRegistriesCommand}"
-                                    Content="Save" />
-                            <TextBlock Text="Registries" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" VerticalAlignment="Center" />
+                                    Content="{Localize Common.Actions.Save}" />
+                            <TextBlock Text="{Localize Plugins.Registries.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" VerticalAlignment="Center" />
                         </DockPanel>
 
-                        <TextBlock Text="Where plugins are found. Plugins the server requires are installed whether or not it is turned on here. Other registries are NuGet feeds: a v3 service index URL (usually ending in index.json), or a folder."
+                        <TextBlock Text="{Localize Plugins.Registries.Description}"
                                    Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
 
                         <ItemsControl ItemsSource="{Binding Registries}">
@@ -261,10 +276,10 @@
                                             <CheckBox Grid.Column="0"
                                                       IsChecked="{Binding Enabled}"
                                                       VerticalAlignment="Center"
-                                                      ToolTip.Tip="Use this registry" />
+                                                      ToolTip.Tip="{Localize Plugins.Registries.UseTooltip}" />
                                             <TextBox Grid.Column="1"
                                                      Text="{Binding Name, Mode=TwoWay}"
-                                                     Watermark="Name"
+                                                     Watermark="{Localize Plugins.Registries.NamePlaceholder}"
                                                      IsReadOnly="{Binding IsBuiltIn}"
                                                      Margin="0,0,8,0" />
                                             <TextBox Grid.Column="2"
@@ -278,7 +293,7 @@
                                                     Margin="8,0,0,0"
                                                     HorizontalAlignment="Stretch"
                                                     HorizontalContentAlignment="Center"
-                                                    Content="Test"
+                                                    Content="{Localize Plugins.Registries.Test}"
                                                     IsVisible="{Binding CanTest}"
                                                     Command="{Binding $parent[ItemsControl].((vm:PluginsViewModel)DataContext).TestRegistryCommand}"
                                                     CommandParameter="{Binding}" />
@@ -287,7 +302,7 @@
                                                     Padding="8,6"
                                                     HorizontalAlignment="Right"
                                                     IsVisible="{Binding IsEditable}"
-                                                    ToolTip.Tip="Remove"
+                                                    ToolTip.Tip="{Localize Plugins.Registries.Remove}"
                                                     Command="{Binding $parent[ItemsControl].((vm:PluginsViewModel)DataContext).RemoveRegistryCommand}"
                                                     CommandParameter="{Binding}">
                                                 <Icon Type="Regular" Value="X" Width="14" Height="14" />
@@ -295,13 +310,13 @@
 
                                             <TextBox Grid.Row="1" Grid.Column="1"
                                                      Text="{Binding Username, Mode=TwoWay}"
-                                                     Watermark="Username (optional)"
+                                                     Watermark="{Localize Plugins.Registries.UsernamePlaceholder}"
                                                      IsVisible="{Binding IsEditable}"
                                                      Margin="0,6,8,0" />
                                             <TextBox Grid.Row="1" Grid.Column="2"
                                                      Text="{Binding Password, Mode=TwoWay}"
                                                      PasswordChar="•"
-                                                     Watermark="Password or access token (optional)"
+                                                     Watermark="{Localize Plugins.Registries.PasswordPlaceholder}"
                                                      IsVisible="{Binding IsEditable}"
                                                      Margin="0,6,0,0" />
 
@@ -318,14 +333,14 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <Button Content="+ Add Registry"
+                        <Button Content="{Localize Plugins.Registries.Add}"
                                 Command="{Binding AddRegistryCommand}"
                                 HorizontalAlignment="Left"
                                 Padding="12,8"
                                 Classes="Secondary" />
 
                         <CheckBox IsChecked="{Binding IncludePrerelease}"
-                                  Content="Offer prerelease versions of plugins" />
+                                  Content="{Localize Plugins.Registries.IncludePrerelease}" />
                     </StackPanel>
                 </Border>
 

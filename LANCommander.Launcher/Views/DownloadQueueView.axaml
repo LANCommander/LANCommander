@@ -26,7 +26,7 @@
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Icon Type="Regular" Value="DownloadSimple" Width="16" Height="16" VerticalAlignment="Center" />
-                        <TextBlock Text="Downloads" FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Downloads.Title}" FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
 
                         <Border Background="{DynamicResource PrimaryBrush}"
                                 CornerRadius="8"

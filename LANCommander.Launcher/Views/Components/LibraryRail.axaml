@@ -54,7 +54,7 @@
     <!-- The library rail's section: every title in the library. Bind the DataContext to the
          LibraryViewModel; choosing a title opens its page beside the rail. -->
     <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Classes="Kicker" Text="ALL TITLES" Margin="16,0,16,8" />
+        <TextBlock DockPanel.Dock="Top" Classes="Kicker" Text="{Localize Library.Rail.AllTitles}" Margin="16,0,16,8" />
 
         <ListBox x:Name="GameListBox"
                  Classes="CompactGamesList"
@@ -84,7 +84,7 @@
                                            FontSize="{DynamicResource FontSizeBody}"
                                            TextTrimming="CharacterEllipsis"
                                            Opacity="{Binding IsInstalled, Converter={x:Static converters:BoolToDoubleConverter.Instance}}" />
-                                <TextBlock Text="Update Available"
+                                <TextBlock Text="{Localize Library.Rail.UpdateAvailable}"
                                            FontSize="{DynamicResource FontSizeKicker}"
                                            Foreground="{DynamicResource AccentTextBrush}"
                                            IsVisible="{Binding IsUpdateAvailable}" />

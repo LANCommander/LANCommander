@@ -11,7 +11,7 @@ public partial class UpdateWindowViewModel : ObservableObject
     private string _version = string.Empty;
 
     [ObservableProperty]
-    private string _status = "Preparing update...";
+    private string _status = Localize(Strings.Updates.Window.Preparing);
 
     [ObservableProperty]
     private double _progress;

@@ -22,6 +22,7 @@
         <PackageReference Include="Microsoft.Extensions.Configuration" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Localization" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <PackageReference Include="Microsoft.Extensions.Logging.Configuration" />
         <PackageReference Include="Microsoft.Extensions.Logging.Console" />
@@ -52,6 +53,24 @@
       <ProjectReference Include="..\LANCommander.SDK.SourceGenerators\LANCommander.SDK.SourceGenerators.csproj"
                         OutputItemType="Analyzer"
                         ReferenceOutputAssembly="false" />
+
+      <!-- Not run on the SDK itself: shipped in its package for plugins, which use it to generate
+           constants for the keys in their Resources/Strings.resx -->
+      <ProjectReference Include="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
+                        ReferenceOutputAssembly="false"
+                        PrivateAssets="all" />
     </ItemGroup>
+
+    <!-- In the outer build, so the package gets the analyzer once rather than once per target framework -->
+    <Target Name="PackLocalizationSourceGenerators" BeforeTargets="_GetPackageFiles">
+        <MSBuild Projects="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
+                 Targets="GetTargetPath">
+            <Output TaskParameter="TargetOutputs" ItemName="LocalizationSourceGeneratorsAssembly" />
+        </MSBuild>
+
+        <ItemGroup>
+            <None Include="@(LocalizationSourceGeneratorsAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+        </ItemGroup>
+    </Target>
 
 </Project>

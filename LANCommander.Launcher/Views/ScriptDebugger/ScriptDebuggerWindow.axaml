@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:LANCommander.Launcher.ViewModels.ScriptDebugger"
         xmlns:views="using:LANCommander.Launcher.Views.ScriptDebugger"
+        xmlns:converters="using:LANCommander.Launcher.Converters"
         x:Class="LANCommander.Launcher.Views.ScriptDebugger.ScriptDebuggerWindow"
         x:DataType="vm:ScriptDebuggerWindowViewModel"
         Title="{Binding Title}"
@@ -106,45 +107,45 @@
                   ToolTip.Tip="{Binding IsStopped, Converter={x:Static views:ScriptDebuggerWindow.RunTip}}">
             <Icon Type="Fill" Value="Play" />
           </Button>
-          <Button Classes="Error" Command="{Binding StopCommand}" IsEnabled="{Binding CanStop}" ToolTip.Tip="Stop (Shift+F5)">
+          <Button Classes="Error" Command="{Binding StopCommand}" IsEnabled="{Binding CanStop}" ToolTip.Tip="{Localize Debugger.Toolbar.Stop}">
             <Icon Type="Fill" Value="Stop" />
           </Button>
 
           <Border Classes="ToolbarDivider" />
 
-          <Button Classes="Secondary" Command="{Binding StepOverCommand}" IsEnabled="{Binding CanStep}" ToolTip.Tip="Step Over (F10)">
+          <Button Classes="Secondary" Command="{Binding StepOverCommand}" IsEnabled="{Binding CanStep}" ToolTip.Tip="{Localize Debugger.Toolbar.StepOver}">
             <Icon Type="Regular" Value="ArrowArcRight" />
           </Button>
-          <Button Classes="Secondary" Command="{Binding StepIntoCommand}" ToolTip.Tip="Step Into, or run the selected script and break on its first line (F11)">
+          <Button Classes="Secondary" Command="{Binding StepIntoCommand}" ToolTip.Tip="{Localize Debugger.Toolbar.StepInto}">
             <Icon Type="Regular" Value="ArrowLineDown" />
           </Button>
-          <Button Classes="Secondary" Command="{Binding StepOutCommand}" IsEnabled="{Binding CanStep}" ToolTip.Tip="Step Out (Shift+F11)">
+          <Button Classes="Secondary" Command="{Binding StepOutCommand}" IsEnabled="{Binding CanStep}" ToolTip.Tip="{Localize Debugger.Toolbar.StepOut}">
             <Icon Type="Regular" Value="ArrowLineUp" />
           </Button>
 
           <Border Classes="ToolbarDivider" />
 
-          <Button Classes="Secondary" Command="{Binding SaveCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="Save (Ctrl+S)">
+          <Button Classes="Secondary" Command="{Binding SaveCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="{Localize Debugger.Toolbar.Save}">
             <Icon Type="Regular" Value="FloppyDisk" />
           </Button>
-          <Button Classes="Secondary" Command="{Binding DiscardDraftCommand}" IsVisible="{Binding CanDiscardDraft}" ToolTip.Tip="Discard Draft">
+          <Button Classes="Secondary" Command="{Binding DiscardDraftCommand}" IsVisible="{Binding CanDiscardDraft}" ToolTip.Tip="{Localize Debugger.Toolbar.DiscardDraft}">
             <Icon Type="Regular" Value="Trash" />
           </Button>
           <Button Classes="Secondary" Command="{Binding UploadCommand}" IsVisible="{Binding CanUpload}"
-                  ToolTip.Tip="Upload to Server: replace the server's copy of this script with the text in the editor">
+                  ToolTip.Tip="{Localize Debugger.Toolbar.Upload}">
             <Icon Type="Regular" Value="CloudArrowUp" />
           </Button>
 
           <Border Classes="ToolbarDivider" />
 
-          <Button Classes="Secondary" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}" ToolTip.Tip="Refresh">
+          <Button Classes="Secondary" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}" ToolTip.Tip="{Localize Debugger.Refresh}">
             <Icon Type="Regular" Value="ArrowClockwise" />
           </Button>
           <!-- A toggle drawn with the launcher's button variants: accent while the pane is open -->
           <Button Classes.Secondary="{Binding !IsCommandsPaneVisible}"
                   Classes.Primary="{Binding IsCommandsPaneVisible}"
                   Command="{Binding ToggleCommandsPaneCommand}"
-                  ToolTip.Tip="Commands">
+                  ToolTip.Tip="{Localize Debugger.Panels.Commands}">
             <Icon Type="Regular" Value="ListMagnifyingGlass" />
           </Button>
         </StackPanel>
@@ -154,8 +155,8 @@
             <TextBlock Text="{Binding RemoteSessionText}" />
           </Border>
           <Border Classes="StatusTag"
-                  ToolTip.Tip="Any of this game's scripts that runs while this window is open (install, play, uninstall, name or key change) stops at its breakpoints.">
-            <TextBlock Text="ATTACHED" />
+                  ToolTip.Tip="{Localize Debugger.Attached.Tooltip}">
+            <TextBlock Text="{Localize Debugger.Attached.Label}" />
           </Border>
         </StackPanel>
       </Grid>
@@ -168,29 +169,41 @@
         <TextBlock Grid.Column="0" Classes="Caption" Text="{Binding StatusText}" />
         <TextBlock Grid.Column="1" Classes="Caption" Margin="16,0" Text="{Binding Console.ProgressText}" TextTrimming="CharacterEllipsis" />
         <TextBlock Grid.Column="2" Classes="Caption" Margin="8,0" Foreground="{DynamicResource ErrorTextBrush}"
-                   Text="{Binding ErrorCount, StringFormat='{}{0} parse error(s)'}"
-                   IsVisible="{Binding ErrorCount, Converter={x:Static views:ScriptDebuggerWindow.IsPositive}}" />
+                   IsVisible="{Binding ErrorCount, Converter={x:Static views:ScriptDebuggerWindow.IsPositive}}">
+          <TextBlock.Text>
+            <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+              <Binding Source="{Localize Debugger.Editor.ParseErrors}" />
+              <Binding Path="ErrorCount" />
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
         <TextBlock Grid.Column="3" Classes="Caption Mono" Margin="8,0" Text="{Binding CaretText}" />
-        <TextBlock Grid.Column="4" Classes="Caption" Margin="8,0,0,0" Text="{Binding State}" />
+        <TextBlock Grid.Column="4" Classes="Caption" Margin="8,0,0,0" Text="{Binding StateText}" />
       </Grid>
     </Border>
 
     <!-- Notices -->
     <Border Classes="Notice" DockPanel.Dock="Top" Margin="12,12,12,0" Padding="12,6" IsVisible="{Binding HasPendingDrafts}">
       <Grid ColumnDefinitions="*,Auto,Auto">
-        <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap"
-                   Text="{Binding PendingDraftCount, StringFormat='{}{0} draft(s) were saved before this game was installed and have not been applied to its scripts yet.'}" />
-        <Button Grid.Column="1" Classes="Secondary" Margin="12,0,0,0" Padding="12,4" Content="Apply Drafts" Command="{Binding ApplyPendingDraftsCommand}" />
-        <Button Grid.Column="2" Classes="Secondary" Margin="6,0,0,0" Padding="12,4" Content="Discard" Command="{Binding DiscardPendingDraftsCommand}" />
+        <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap">
+          <TextBlock.Text>
+            <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+              <Binding Source="{Localize Debugger.Drafts.Pending}" />
+              <Binding Path="PendingDraftCount" />
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
+        <Button Grid.Column="1" Classes="Secondary" Margin="12,0,0,0" Padding="12,4" Content="{Localize Debugger.Drafts.Apply}" Command="{Binding ApplyPendingDraftsCommand}" />
+        <Button Grid.Column="2" Classes="Secondary" Margin="6,0,0,0" Padding="12,4" Content="{Localize Debugger.Drafts.Discard}" Command="{Binding DiscardPendingDraftsCommand}" />
       </Grid>
     </Border>
 
     <Border Classes="Notice Warning" DockPanel.Dock="Top" Margin="12,12,12,0" Padding="12,6" IsVisible="{Binding HasUploadConflict}">
       <Grid ColumnDefinitions="*,Auto,Auto">
         <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap"
-                   Text="The server's copy of this script changed after it was opened here. Uploading replaces those changes." />
-        <Button Grid.Column="1" Classes="Warning" Margin="12,0,0,0" Padding="12,4" Content="Overwrite Server Copy" Command="{Binding OverwriteUploadCommand}" />
-        <Button Grid.Column="2" Classes="Secondary" Margin="6,0,0,0" Padding="12,4" Content="Cancel" Command="{Binding CancelUploadCommand}" />
+                   Text="{Localize Debugger.Upload.Conflict}" />
+        <Button Grid.Column="1" Classes="Warning" Margin="12,0,0,0" Padding="12,4" Content="{Localize Debugger.Upload.OverwriteServerCopy}" Command="{Binding OverwriteUploadCommand}" />
+        <Button Grid.Column="2" Classes="Secondary" Margin="6,0,0,0" Padding="12,4" Content="{Localize Common.Actions.Cancel}" Command="{Binding CancelUploadCommand}" />
       </Grid>
     </Border>
 
@@ -199,17 +212,17 @@
       <!-- Scripts -->
       <Border Grid.Column="0" Classes="Card">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Classes="Kicker PaneHeader" Text="SCRIPTS" />
+          <TextBlock DockPanel.Dock="Top" Classes="Kicker PaneHeader" Text="{Localize Debugger.Scripts.Heading}" />
 
           <Border DockPanel.Dock="Top" Classes="Notice" Margin="8,0,8,8" Padding="10,6" IsVisible="{Binding !IsInstalled}">
-            <TextBlock TextWrapping="Wrap" Text="Not installed: showing the server's scripts. Edits are saved as drafts." />
+            <TextBlock TextWrapping="Wrap" Text="{Localize Debugger.Scripts.NotInstalledNotice}" />
           </Border>
 
           <Border DockPanel.Dock="Top" Classes="Notice Warning" Margin="8,0,8,8" Padding="10,6" IsVisible="{Binding HasWorkspaceMessage}">
             <TextBlock TextWrapping="Wrap" Text="{Binding WorkspaceMessage}" />
           </Border>
 
-          <TextBlock DockPanel.Dock="Top" Classes="Caption" Margin="12,0,12,8" Text="Loading..." IsVisible="{Binding IsLoading}" />
+          <TextBlock DockPanel.Dock="Top" Classes="Caption" Margin="12,0,12,8" Text="{Localize Debugger.Loading}" IsVisible="{Binding IsLoading}" />
 
           <TreeView x:Name="ScriptTree" Background="Transparent" Padding="6,0,6,8"
                     ItemsSource="{Binding Owners}"
@@ -230,22 +243,22 @@
                 <Grid ColumnDefinitions="Auto,*,Auto">
                   <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
                     <Ellipse Width="7" Height="7" Fill="{DynamicResource WarningTextBrush}" VerticalAlignment="Center"
-                             IsVisible="{Binding IsRunning}" ToolTip.Tip="Running" />
+                             IsVisible="{Binding IsRunning}" ToolTip.Tip="{Localize Debugger.State.Running}" />
                     <TextBlock Classes="TreeLabel" Text="{Binding Name}" />
-                    <TextBlock Classes="TreeLabel" Margin="-6,0,0,0" Text="*" IsVisible="{Binding IsDirty}" ToolTip.Tip="Unsaved changes" />
+                    <TextBlock Classes="TreeLabel" Margin="-6,0,0,0" Text="*" IsVisible="{Binding IsDirty}" ToolTip.Tip="{Localize Debugger.Editor.UnsavedChanges}" />
                     <Border Classes="StatusTag">
                       <TextBlock Text="{Binding TypeLabel}" />
                     </Border>
                     <Border Classes="StatusTag Error" IsVisible="{Binding RequiresAdmin}"
-                            ToolTip.Tip="Runs elevated. It is debugged in the elevated process over a pipe.">
-                      <TextBlock Text="Admin" />
+                            ToolTip.Tip="{Localize Debugger.Scripts.RunsElevatedTooltip}">
+                      <TextBlock Text="{Localize Debugger.Scripts.Admin}" />
                     </Border>
                   </StackPanel>
                   <TextBlock Grid.Column="2" Classes="TreeMeta" Margin="8,0,0,0" Text="{Binding SourceLabel}"
                              IsVisible="{Binding !IsOnServer}" />
                   <Icon Grid.Column="2" Type="Regular" Value="Cloud" Width="14" Height="14" Margin="8,0,2,0"
                         Foreground="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding IsOnServer}"
-                        ToolTip.Tip="On the server. Not installed yet; edits are saved as drafts." />
+                        ToolTip.Tip="{Localize Debugger.Scripts.OnServerTooltip}" />
                 </Grid>
               </DataTemplate>
             </TreeView.DataTemplates>
@@ -268,16 +281,16 @@
 
           <Border Grid.Column="0" Classes="Card" ClipToBounds="True">
             <TabControl Margin="4,0" SelectedIndex="{Binding SelectedPanelIndex, Mode=TwoWay}">
-              <TabItem Header="Variables">
+              <TabItem Header="{Localize Debugger.Panels.Variables}">
                 <views:VariablesView DataContext="{Binding Variables}" />
               </TabItem>
-              <TabItem Header="Watch">
+              <TabItem Header="{Localize Debugger.Panels.Watch}">
                 <views:WatchView DataContext="{Binding Watch}" />
               </TabItem>
-              <TabItem Header="Call Stack">
+              <TabItem Header="{Localize Debugger.Panels.CallStack}">
                 <views:CallStackView DataContext="{Binding CallStack}" />
               </TabItem>
-              <TabItem Header="Breakpoints">
+              <TabItem Header="{Localize Debugger.Panels.Breakpoints}">
                 <views:BreakpointsView DataContext="{Binding Breakpoints}" />
               </TabItem>
             </TabControl>

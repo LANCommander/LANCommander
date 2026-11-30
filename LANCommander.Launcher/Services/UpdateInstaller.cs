@@ -53,7 +53,7 @@ public sealed class UpdateInstaller(UpdateService updateService, InstallService 
         {
             if (!updateService.IsStaged)
             {
-                viewModel.Report(new(LauncherUpdateStage.Downloading, "Downloading update...", 0));
+                viewModel.Report(new(LauncherUpdateStage.Downloading, Localize(Strings.Updates.Download.Downloading), 0));
 
                 await updateService.DownloadAsync(progress =>
                 {
@@ -63,7 +63,7 @@ public sealed class UpdateInstaller(UpdateService updateService, InstallService 
                     var percent = 100d * progress.BytesReceived / progress.TotalBytes;
 
                     Dispatcher.UIThread.Post(() => viewModel.Report(new(LauncherUpdateStage.Downloading,
-                        $"Downloading update ({progress.BytesReceived / 1_048_576d:0.0} of {progress.TotalBytes / 1_048_576d:0.0} MB)...", percent)));
+                        Localize(Strings.Updates.Download.Progress, progress.BytesReceived / 1_048_576d, progress.TotalBytes / 1_048_576d), percent)));
                 });
             }
         }
@@ -77,7 +77,7 @@ public sealed class UpdateInstaller(UpdateService updateService, InstallService 
 
             _running = false;
 
-            await AlertOverlay.ShowAsync("Update Failed", $"The update could not be downloaded: {ex.Message}");
+            await AlertOverlay.ShowAsync(Localize(Strings.Updates.Failed), Localize(Strings.Updates.Download.Failed, ex.Message));
 
             return;
         }
@@ -124,13 +124,10 @@ public sealed class UpdateInstaller(UpdateService updateService, InstallService 
         if (unfinished.Count == 0)
             return true;
 
-        var games = unfinished.Count == 1
-            ? unfinished[0].Title
-            : $"{unfinished.Count} games";
+        var message = unfinished.Count == 1
+            ? Localize(Strings.Updates.InstallsInProgress.Message.One, unfinished[0].Title)
+            : Localize(Strings.Updates.InstallsInProgress.Message.Other, unfinished.Count);
 
-        return await AlertOverlay.ConfirmAsync("Installs in Progress",
-            $"{games} {(unfinished.Count == 1 ? "is" : "are")} still installing or waiting to install. " +
-            "Updating closes the launcher, which stops the downloads; you will need to start them again afterwards.",
-            "Update Anyway");
+        return await AlertOverlay.ConfirmAsync(Localize(Strings.Updates.InstallsInProgress.Title), message, Localize(Strings.Updates.InstallsInProgress.UpdateAnyway));
     }
 }

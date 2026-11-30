@@ -5,7 +5,7 @@ namespace LANCommander.Launcher.ViewModels;
 public partial class SplashViewModel : ViewModelBase
 {
     [ObservableProperty]
-    private string _statusMessage = "Starting...";
+    private string _statusMessage = Localize(Strings.Shell.Startup.Starting);
 
     [ObservableProperty]
     private bool _isLoading = true;

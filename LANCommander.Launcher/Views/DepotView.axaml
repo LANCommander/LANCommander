@@ -54,7 +54,7 @@
                         HorizontalAlignment="Center"
                         IsVisible="{Binding IsLoading}">
                 <ProgressBar IsIndeterminate="{Binding IsLoading}" Width="120" Height="3" />
-                <TextBlock Text="Loading..." VerticalAlignment="Center" Opacity="0.6" FontSize="{DynamicResource FontSizeLabel}" />
+                <TextBlock Text="{Localize Common.Loading}" VerticalAlignment="Center" Opacity="0.6" FontSize="{DynamicResource FontSizeLabel}" />
             </StackPanel>
 
             <!-- ══ Error ═════════════════════════════════════════════════════════ -->
@@ -74,16 +74,16 @@
                     </MultiBinding>
                 </StackPanel.IsVisible>
                 <Icon Type="Regular" Value="Storefront" Width="32" Height="32" HorizontalAlignment="Center" Opacity="0.4" />
-                <TextBlock Text="Nothing Here Yet" FontSize="{DynamicResource FontSizeBody}" Opacity="0.5" HorizontalAlignment="Center" />
-                <TextBlock Text="Games will appear here once they're available on the server."
+                <TextBlock Text="{Localize Depot.Empty.Title}" FontSize="{DynamicResource FontSizeBody}" Opacity="0.5" HorizontalAlignment="Center" />
+                <TextBlock Text="{Localize Depot.Empty.Hint}"
                            FontSize="{DynamicResource FontSizeLabel}" Opacity="0.4" HorizontalAlignment="Center" />
             </StackPanel>
 
             <!-- ══ POPULAR ════════════════════════════════════════════════════════
                  Hero + logo cards in 16:9 boxes.
             ═══════════════════════════════════════════════════════════════════════ -->
-            <CarouselControl Title="Popular"
-                             Kicker="ON THIS SERVER"
+            <CarouselControl Title="{Localize Depot.Popular.Title}"
+                             Kicker="{Localize Depot.Popular.Kicker}"
                              WrapItems="True"
                              ItemsSource="{Binding PopularGames}"
                              ItemWidth="460"
@@ -108,7 +108,7 @@
                     <ColumnDefinition Width="Auto" SharedSizeGroup="CarouselNav" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Row="0" Grid.Column="1"
-                           Text="SEARCH"
+                           Text="{Localize Depot.Search.Heading}"
                            Classes="Kicker"
                            VerticalAlignment="Center"
                            Margin="0,0,0,10" />
@@ -162,7 +162,7 @@
                                 Padding="8,4"
                                 Margin="0,0,-8,0"
                                 VerticalAlignment="Center" />
-                        <TextBlock Text="Genres" Classes="Section" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Depot.Genres.Heading}" Classes="Section" VerticalAlignment="Center" />
                     </DockPanel>
                     <ItemsControl ItemsSource="{Binding VisibleGenreChips}" Margin="0,0,0,-8">
                         <ItemsControl.ItemsPanel>
@@ -189,7 +189,7 @@
             <!-- ══ NEW RELEASES ═══════════════════════════════════════════════════
                  Games sorted by release date, newest first.
             ═══════════════════════════════════════════════════════════════════════ -->
-            <CarouselControl Title="New Releases"
+            <CarouselControl Title="{Localize Depot.Shelves.NewReleases}"
                              ItemsSource="{Binding NewReleases}"
                              ItemWidth="160"
                              VisibleItems="6"
@@ -206,7 +206,7 @@
                 </CarouselControl.ItemTemplate>
             </CarouselControl>
 
-            <CarouselControl Title="Collections"
+            <CarouselControl Title="{Localize Library.Collections.Title}"
                              WrapItems="True"
                              ItemsSource="{Binding BrowseCollections}"
                              ItemWidth="200"
@@ -225,7 +225,7 @@
             <!-- ══ BACKLOG ════════════════════════════════════════════════════════
                  Games already in the user's library.
             ═══════════════════════════════════════════════════════════════════════ -->
-            <CarouselControl Title="Your Backlog"
+            <CarouselControl Title="{Localize Depot.Shelves.YourBacklog}"
                              ItemsSource="{Binding BacklogGames}"
                              ItemWidth="160"
                              VisibleItems="6"
@@ -245,7 +245,7 @@
             <!-- ══ PLAY TOGETHER ══════════════════════════════════════════════════
                  Games that support multiplayer modes (LAN, local, online).
             ═══════════════════════════════════════════════════════════════════════ -->
-            <CarouselControl Title="Play Together"
+            <CarouselControl Title="{Localize Depot.Shelves.PlayTogether}"
                              ItemsSource="{Binding MultiplayerGames}"
                              ItemWidth="160"
                              VisibleItems="6"

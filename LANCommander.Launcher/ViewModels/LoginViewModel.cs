@@ -121,7 +121,7 @@ public partial class LoginViewModel : ViewModelBase
             OnPropertyChanged(nameof(ShowProviderSeparator));
         };
 
-        ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? "Not connected";
+        ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? Localize(Strings.Authentication.Login.NotConnected);
     }
 
     public async Task LoadAuthenticationProvidersAsync()
@@ -173,28 +173,28 @@ public partial class LoginViewModel : ViewModelBase
     {
         if (IsServerOffline)
         {
-            StatusMessage = "Server is offline. Please try again later or change server.";
+            StatusMessage = Localize(Strings.Authentication.Login.ServerOffline);
             HasError = true;
             return;
         }
 
         if (!AllowPassword)
         {
-            StatusMessage = "Password authentication is disabled. Please sign in with an external provider.";
+            StatusMessage = Localize(Strings.Authentication.Login.PasswordDisabled);
             HasError = true;
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            StatusMessage = "Please enter username and password";
+            StatusMessage = Localize(Strings.Authentication.Login.MissingCredentials);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Logging in...";
+        StatusMessage = Localize(Strings.Authentication.Login.LoggingIn);
 
         try
         {
@@ -202,24 +202,24 @@ public partial class LoginViewModel : ViewModelBase
             
             if (serverAddress == null)
             {
-                StatusMessage = "No server configured";
+                StatusMessage = Localize(Strings.Authentication.Login.NoServerConfigured);
                 HasError = true;
                 return;
             }
 
             await _authenticationService.Login(serverAddress, Username, Password);
 
-            StatusMessage = "Login successful!";
+            StatusMessage = Localize(Strings.Authentication.Login.Succeeded);
             LoginSucceeded?.Invoke(this, EventArgs.Empty);
         }
         catch (AuthFailedException ex)
         {
-            StatusMessage = FormatError(ex.ErrorData, $"Login failed: {ex.Message}");
+            StatusMessage = FormatError(ex.ErrorData, Localize(Strings.Authentication.Login.Failed, ex.Message));
             HasError = true;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Login failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Login.Failed, ex.Message);
             HasError = true;
         }
         finally
@@ -233,41 +233,41 @@ public partial class LoginViewModel : ViewModelBase
     {
         if (IsServerOffline)
         {
-            StatusMessage = "Server is offline. Please try again later or change server.";
+            StatusMessage = Localize(Strings.Authentication.Login.ServerOffline);
             HasError = true;
             return;
         }
 
         if (!AllowPassword)
         {
-            StatusMessage = "Password authentication is disabled. Please sign in with an external provider.";
+            StatusMessage = Localize(Strings.Authentication.Login.PasswordDisabled);
             HasError = true;
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            StatusMessage = "Please enter username and password";
+            StatusMessage = Localize(Strings.Authentication.Login.MissingCredentials);
             HasError = true;
             return;
         }
 
         if (Password != PasswordConfirmation)
         {
-            StatusMessage = "Passwords do not match";
+            StatusMessage = Localize(Strings.Authentication.Register.PasswordsDoNotMatch);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Registering...";
+        StatusMessage = Localize(Strings.Authentication.Register.Registering);
 
         try
         {
             await _authenticationService.Register(Username, Password, PasswordConfirmation);
 
-            StatusMessage = "Registration successful!";
+            StatusMessage = Localize(Strings.Authentication.Register.Succeeded);
             LoginSucceeded?.Invoke(this, EventArgs.Empty);
         }
         catch (RegisterFailedException ex)
@@ -277,7 +277,7 @@ public partial class LoginViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Registration failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Register.Failed, ex.Message);
             HasError = true;
         }
         finally
@@ -319,21 +319,21 @@ public partial class LoginViewModel : ViewModelBase
     {
         if (IsServerOffline)
         {
-            StatusMessage = "Server is offline. Please try again later or change server.";
+            StatusMessage = Localize(Strings.Authentication.Login.ServerOffline);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = $"Signing in with {provider.Name}...";
+        StatusMessage = Localize(Strings.Authentication.Login.SigningInWithProvider, provider.Name);
 
         try
         {
             var serverAddress = _connectionClient.GetServerAddress();
             if (serverAddress == null)
             {
-                StatusMessage = "No server configured";
+                StatusMessage = Localize(Strings.Authentication.Login.NoServerConfigured);
                 HasError = true;
                 return;
             }
@@ -348,18 +348,18 @@ public partial class LoginViewModel : ViewModelBase
             if (token != null)
             {
                 await _authenticationService.Login(serverAddress, token);
-                StatusMessage = "Login successful!";
+                StatusMessage = Localize(Strings.Authentication.Login.Succeeded);
                 LoginSucceeded?.Invoke(this, EventArgs.Empty);
             }
             else
             {
-                StatusMessage = "Login timed out or was cancelled.";
+                StatusMessage = Localize(Strings.Authentication.Login.TimedOut);
                 HasError = true;
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Login failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Login.Failed, ex.Message);
             HasError = true;
         }
         finally

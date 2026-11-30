@@ -81,7 +81,7 @@ public partial class PageHeaderView : UserControl
             var backButton = this.FindControl<Button>("BackButton");
             if (backButton != null)
             {
-                backButton.Content = BackButtonText ?? "← Back";
+                backButton.Content = BackButtonText ?? Localize(Strings.Common.Navigation.BackLink);
                 backButton.Command = BackCommand;
                 backButton.IsVisible = ShowBackButton;
             }

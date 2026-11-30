@@ -20,7 +20,7 @@
                 <!-- Header -->
                 <Border Classes="DialogHeader">
                     <components:DialogTitleBar x:Name="TitleBar"
-                                               Title="Error"
+                                               Title="{Localize Common.Dialogs.Error}"
                                                CloseRequested="TitleBar_CloseRequested" />
                 </Border>
 
@@ -44,12 +44,12 @@
                                 Classes="DialogFooter">
                         <!-- Only when asking the user to confirm -->
                         <Button x:Name="CancelButton"
-                                Content="Cancel"
+                                Content="{Localize Common.Actions.Cancel}"
                                 Classes="Secondary"
                                 IsVisible="False"
                                 Click="Cancel_Click" />
                         <Button x:Name="OkButton"
-                                Content="OK"
+                                Content="{Localize Common.Dialogs.Ok}"
                                 Classes="Primary"
                                 Click="OK_Click" />
                     </StackPanel>

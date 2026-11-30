@@ -316,15 +316,15 @@
                     <Border BorderBrush="{DynamicResource HairlineDividerBrush}" BorderThickness="0,0,0,1">
                         <StackPanel x:Name="TabStrip" Orientation="Horizontal" Spacing="22">
                             <Button x:Name="OverviewTabButton" Classes="DetailTab active"
-                                    Content="Overview" Click="TabButton_Click" />
+                                    Content="{Localize Game.Tabs.Overview}" Click="TabButton_Click" />
                             <Button x:Name="MediaTabButton" Classes="DetailTab"
-                                    Content="Media" Click="TabButton_Click"
+                                    Content="{Localize Common.Media}" Click="TabButton_Click"
                                     IsVisible="{Binding HasMedia}" />
                             <Button x:Name="IssuesTabButton" Classes="DetailTab"
-                                    Content="Issues" Click="TabButton_Click"
+                                    Content="{Localize Game.Tabs.Issues}" Click="TabButton_Click"
                                     IsVisible="{Binding HasIssues}" />
                             <Button x:Name="ServersTabButton" Classes="DetailTab"
-                                    Content="Servers" Click="TabButton_Click"
+                                    Content="{Localize Game.Tabs.Servers}" Click="TabButton_Click"
                                     IsVisible="{Binding HasServers}" />
                         </StackPanel>
                     </Border>
@@ -343,7 +343,7 @@
 
                             <!-- Tags; each searches the library -->
                             <StackPanel Spacing="10" IsVisible="{Binding HasTags}">
-                                <TextBlock Text="TAGS" Classes="Kicker" />
+                                <TextBlock Text="{Localize Game.Tags.Heading}" Classes="Kicker" />
                                 <WrapPanel Classes="Chips" Margin="0,0,0,-8">
                                     <ItemsControl ItemsSource="{Binding VisibleTagList}">
                                         <ItemsControl.ItemsPanel>
@@ -371,7 +371,7 @@
 
                             <!-- Media strip -->
                             <StackPanel x:Name="MediaSection" Spacing="10" IsVisible="{Binding HasMedia}">
-                                <TextBlock Text="MEDIA" Classes="Kicker" />
+                                <TextBlock Text="{Localize Game.Overview.MediaHeading}" Classes="Kicker" />
                                 <!-- Pulled left by the carousel's arrow gutter so the tiles line up with the text above -->
                                 <CarouselControl ItemsSource="{Binding MediaItems}"
                                                  Margin="-32,0,0,0"
@@ -391,7 +391,7 @@
                             <!-- Notes -->
                             <StackPanel x:Name="NotesSection" Spacing="10"
                                         IsVisible="{Binding Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                <TextBlock Text="NOTES" Classes="Kicker" />
+                                <TextBlock Text="{Localize Game.Overview.NotesHeading}" Classes="Kicker" />
                                 <controls:MarkdownTextBlock Text="{Binding Notes}"
                                                              TextElement.Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
@@ -440,7 +440,7 @@
                                                       VerticalAlignment="Center"
                                                       Foreground="{DynamicResource Primary4Brush}"
                                                       IsVisible="{Binding IsPinned}"
-                                                      ToolTip.Tip="Pinned by an administrator" />
+                                                      ToolTip.Tip="{Localize Game.Issues.PinnedTooltip}" />
                                                 <TextBlock Grid.Column="1"
                                                            Text="{Binding Title}"
                                                            FontWeight="SemiBold"
@@ -537,7 +537,7 @@
                                             </StackPanel>
                                             <Button Grid.Column="2"
                                                     Classes="Primary ServerConnect"
-                                                    Content="Connect"
+                                                    Content="{Localize Common.Actions.Connect}"
                                                     Margin="12,0,0,0"
                                                     VerticalAlignment="Center"
                                                     Focusable="False"
@@ -559,13 +559,13 @@
                             <Border Padding="16,13"
                                     BorderBrush="{DynamicResource HairlineDividerBrush}"
                                     BorderThickness="0,0,0,1">
-                                <TextBlock Text="DETAILS" Classes="Kicker" />
+                                <TextBlock Text="{Localize Game.Details.Heading}" Classes="Kicker" />
                             </Border>
 
                             <StackPanel Margin="16,6,16,12">
                                 <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                       IsVisible="{Binding Developers, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock Classes="DetailLabel" Text="Developer" />
+                                    <TextBlock Classes="DetailLabel" Text="{Localize Common.Fields.Developer}" />
                                     <ItemsControl Grid.Column="2" ItemsSource="{Binding DeveloperList}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="sys:String">
@@ -579,7 +579,7 @@
                                 </Grid>
                                 <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                       IsVisible="{Binding Publishers, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock Classes="DetailLabel" Text="Publisher" />
+                                    <TextBlock Classes="DetailLabel" Text="{Localize Common.Fields.Publisher}" />
                                     <ItemsControl Grid.Column="2" ItemsSource="{Binding PublisherList}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="sys:String">
@@ -593,7 +593,7 @@
                                 </Grid>
                                 <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                       IsVisible="{Binding Genres, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock Classes="DetailLabel" Text="Genre" />
+                                    <TextBlock Classes="DetailLabel" Text="{Localize Common.Fields.Genre}" />
                                     <ItemsControl Grid.Column="2" ItemsSource="{Binding GenreList}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="sys:String">
@@ -607,17 +607,17 @@
                                 </Grid>
                                 <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                       IsVisible="{Binding ReleasedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock Classes="DetailLabel" Text="Released" />
+                                    <TextBlock Classes="DetailLabel" Text="{Localize Game.Details.Released}" />
                                     <TextBlock Classes="DetailValue" Text="{Binding ReleasedText}" />
                                 </Grid>
                                 <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                       IsVisible="{Binding PlayersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock Classes="DetailLabel" Text="Players" />
+                                    <TextBlock Classes="DetailLabel" Text="{Localize Game.Details.Players}" />
                                     <TextBlock Classes="DetailValue" Text="{Binding PlayersText}" />
                                 </Grid>
                                 <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                       IsVisible="{Binding Platforms, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock Classes="DetailLabel" Text="Platforms" />
+                                    <TextBlock Classes="DetailLabel" Text="{Localize Game.Details.Platforms}" />
                                     <TextBlock Classes="DetailValue" Text="{Binding Platforms}" />
                                 </Grid>
 
@@ -627,16 +627,16 @@
                                             Background="{DynamicResource HairlineDividerBrush}" />
                                     <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                           IsVisible="{Binding ActionBar.InstalledVersion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                        <TextBlock Classes="DetailLabel" Text="Version" />
+                                        <TextBlock Classes="DetailLabel" Text="{Localize Game.Details.Version}" />
                                         <TextBlock Classes="DetailValue" Text="{Binding ActionBar.InstalledVersion}" />
                                     </Grid>
                                     <Grid Classes="DetailRow" ColumnDefinitions="96,12,*"
                                           IsVisible="{Binding SizeOnDiskText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                        <TextBlock Classes="DetailLabel" Text="On disk" />
+                                        <TextBlock Classes="DetailLabel" Text="{Localize Game.Details.OnDisk}" />
                                         <TextBlock Classes="DetailValue" Text="{Binding SizeOnDiskText}" />
                                     </Grid>
                                     <Grid Classes="DetailRow" ColumnDefinitions="96,12,*">
-                                        <TextBlock Classes="DetailLabel" Text="Location" />
+                                        <TextBlock Classes="DetailLabel" Text="{Localize Game.Details.Location}" />
                                         <TextBlock Classes="DetailValue" Text="{Binding ActionBar.InstallDirectory}" />
                                     </Grid>
                                 </StackPanel>
@@ -650,7 +650,7 @@
                             <Border Padding="16,13"
                                     BorderBrush="{DynamicResource HairlineDividerBrush}"
                                     BorderThickness="0,0,0,1">
-                                <TextBlock Text="TOOLS" Classes="Kicker" />
+                                <TextBlock Text="{Localize Game.Tools.Heading}" Classes="Kicker" />
                             </Border>
                             <ItemsControl ItemsSource="{Binding Tools}" Margin="16,6,16,10">
                                 <ItemsControl.ItemTemplate>
@@ -663,7 +663,7 @@
                                             <Border Grid.Column="1" Classes="StatusTag Success"
                                                     Margin="12,0,0,0"
                                                     IsVisible="{Binding IsInstalled}">
-                                                <TextBlock Text="INSTALLED" />
+                                                <TextBlock Text="{Localize Game.Tools.Installed}" />
                                             </Border>
                                         </Grid>
                                     </DataTemplate>

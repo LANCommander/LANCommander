@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
              x:Class="LANCommander.Launcher.Views.InstallOptionsBody"
              x:DataType="vm:InstallOptionsViewModel">
 
@@ -55,7 +56,7 @@
 
         <!-- ── Install location ─────────────────────────────────────── -->
         <StackPanel Spacing="7" IsVisible="{Binding SelectedInstallDirectory, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="Install to"
+            <TextBlock Text="{Localize InstallOptions.InstallTo}"
                        FontSize="{DynamicResource FontSizeLabel}" FontWeight="Medium"
                        Foreground="{DynamicResource TextSecondaryBrush}" />
             <!-- A choice only when there's more than one configured folder (or when modifying) -->
@@ -88,19 +89,19 @@
         <!-- ── What to install: the base game, then optional add-ons ─── -->
         <StackPanel IsVisible="{Binding HasAddons}">
             <DockPanel Margin="0,0,0,4">
-                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="None"
+                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="{Localize InstallOptions.SelectNone}"
                         Click="DeselectAllAddons_Click" />
-                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="All"
+                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="{Localize InstallOptions.SelectAll}"
                         Click="SelectAllAddons_Click" />
-                <TextBlock Text="WHAT TO INSTALL" Classes="Kicker" VerticalAlignment="Center" />
+                <TextBlock Text="{Localize InstallOptions.WhatToInstall}" Classes="Kicker" VerticalAlignment="Center" />
             </DockPanel>
 
             <!-- The base game always installs; shown so the sizes add up to the total -->
             <Border Classes="OptionRow" IsVisible="{Binding !IsModify}">
                 <CheckBox IsChecked="True" IsHitTestVisible="False" Focusable="False">
                     <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Classes="OptionName" Text="Base game" />
-                        <TextBlock Grid.Column="1" Classes="OptionNote" Text="required" />
+                        <TextBlock Classes="OptionName" Text="{Localize InstallOptions.BaseGame}" />
+                        <TextBlock Grid.Column="1" Classes="OptionNote" Text="{Localize InstallOptions.Required}" />
                         <TextBlock Grid.Column="2" Classes="OptionSize Mono" Text="{Binding BaseDownloadSizeText}" />
                     </Grid>
                 </CheckBox>
@@ -126,11 +127,11 @@
         <!-- ── Tools ─────────────────────────────────────────────────── -->
         <StackPanel IsVisible="{Binding HasTools}">
             <DockPanel Margin="0,0,0,4">
-                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="None"
+                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="{Localize InstallOptions.SelectNone}"
                         Click="DeselectAllTools_Click" />
-                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="All"
+                <Button DockPanel.Dock="Right" Classes="Text SelectLink" Content="{Localize InstallOptions.SelectAll}"
                         Click="SelectAllTools_Click" />
-                <TextBlock Text="TOOLS" Classes="Kicker" VerticalAlignment="Center" />
+                <TextBlock Text="{Localize InstallOptions.Tools}" Classes="Kicker" VerticalAlignment="Center" />
             </DockPanel>
 
             <ItemsControl ItemsSource="{Binding Tools}">
@@ -154,19 +155,25 @@
                 Padding="0,12,0,0"
                 IsVisible="{Binding ShowTotal}">
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                <TextBlock Text="Total download"
+                <TextBlock Text="{Localize InstallOptions.TotalDownload}"
                            FontSize="{DynamicResource FontSizeLabel}" FontWeight="Medium"
                            VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding DownloadSizeText}" Classes="Mono"
                            FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium"
                            VerticalAlignment="Center" />
                 <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
-                           Text="{Binding SpaceRequiredText, StringFormat='{}{0} on disk once installed'}"
                            Classes="Mono"
                            FontSize="{DynamicResource FontSizeCaption}"
                            Foreground="{DynamicResource TextTertiaryBrush}"
                            HorizontalAlignment="Right"
-                           Margin="0,2,0,0" />
+                           Margin="0,2,0,0">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                            <Binding Source="{Localize InstallOptions.OnDiskOnceInstalled}" />
+                            <Binding Path="SpaceRequiredText" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
             </Grid>
         </Border>
 

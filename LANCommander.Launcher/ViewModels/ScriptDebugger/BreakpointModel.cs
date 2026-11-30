@@ -53,5 +53,5 @@ public sealed partial class BreakpointModel : ObservableObject
     /// <summary>The engine's breakpoint id for the current run, if it has one.</summary>
     public int? EngineId { get; set; }
 
-    public string Display => "Line " + Line;
+    public string Display => Localize(Strings.Debugger.Breakpoints.Line, Line);
 }

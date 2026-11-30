@@ -12,15 +12,15 @@
     <StackPanel Grid.Row="0" Margin="0,0,0,6" Spacing="6">
 
       <Grid ColumnDefinitions="*,Auto" Margin="0,0,8,0">
-        <TextBlock Grid.Column="0" Classes="Kicker PaneHeader" Text="COMMANDS" />
+        <TextBlock Grid.Column="0" Classes="Kicker PaneHeader" Text="{Localize Debugger.Commands.Heading}" />
         <Button Grid.Column="1" Classes="Secondary" Padding="6" VerticalAlignment="Center" Margin="0,6,0,0"
-                Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}" ToolTip.Tip="Refresh">
+                Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}" ToolTip.Tip="{Localize Debugger.Refresh}">
           <Icon Type="Regular" Value="ArrowClockwise" Width="14" Height="14" />
         </Button>
       </Grid>
 
       <StackPanel Margin="8,0" Spacing="6">
-        <TextBox Text="{Binding SearchText, Mode=TwoWay}" Watermark="Filter by name, e.g. item" />
+        <TextBox Text="{Binding SearchText, Mode=TwoWay}" Watermark="{Localize Debugger.Commands.FilterPlaceholder}" />
 
         <Grid ColumnDefinitions="*,6,Auto">
           <ComboBox Grid.Column="0" HorizontalAlignment="Stretch"
@@ -31,7 +31,7 @@
 
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Grid.Column="0" Classes="Caption" VerticalAlignment="Center" Text="{Binding StatusText}" />
-          <Button Grid.Column="1" Classes="Text" Padding="6,2" Content="Clear" Command="{Binding ClearFiltersCommand}" />
+          <Button Grid.Column="1" Classes="Text" Padding="6,2" Content="{Localize Common.Actions.Clear}" Command="{Binding ClearFiltersCommand}" />
         </Grid>
 
         <!--
@@ -39,7 +39,7 @@
           runtime are visible only to the debug runspace, and only while it is stopped.
         -->
         <Border Classes="Notice Warning" Padding="10,6" IsVisible="{Binding SessionRefreshAvailable}">
-          <TextBlock TextWrapping="Wrap" Text="Stopped. Refresh to include modules the script imported." />
+          <TextBlock TextWrapping="Wrap" Text="{Localize Debugger.Commands.SessionRefreshNotice}" />
         </Border>
       </StackPanel>
     </StackPanel>
@@ -66,10 +66,10 @@
     <!-- Details for the selected command -->
     <Grid Grid.Row="3">
 
-      <TextBlock Classes="Caption" Text="Select a command to see its syntax." Margin="12"
+      <TextBlock Classes="Caption" Text="{Localize Debugger.Commands.SelectCommandHint}" Margin="12"
                  IsVisible="{Binding !HasSelection}" />
 
-      <TextBlock Classes="Caption" Text="Loading..." Margin="12"
+      <TextBlock Classes="Caption" Text="{Localize Debugger.Loading}" Margin="12"
                  IsVisible="{Binding IsLoadingDetail}" />
 
       <ScrollViewer IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -79,7 +79,7 @@
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Grid.Column="0" Classes="Code" Text="{Binding Name}" Foreground="#DCDCAA" FontWeight="SemiBold"
                        TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="Secondary" Padding="10,3" Margin="8,0,0,0" Content="Insert"
+            <Button Grid.Column="1" Classes="Secondary" Padding="10,3" Margin="8,0,0,0" Content="{Localize Debugger.Commands.Insert}"
                     Command="{Binding $parent[UserControl].((vm:CommandsViewModel)DataContext).InsertCommand}" />
           </Grid>
 
@@ -89,12 +89,12 @@
           <TextBlock Classes="Body" Text="{Binding Synopsis}" TextWrapping="Wrap"
                      IsVisible="{Binding Synopsis, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-          <TextBlock Classes="Kicker" Margin="0,6,0,0" Text="SYNTAX"
+          <TextBlock Classes="Kicker" Margin="0,6,0,0" Text="{Localize Debugger.Commands.SyntaxHeading}"
                      IsVisible="{Binding Syntax, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <SelectableTextBlock Classes="Code" Text="{Binding Syntax}" TextWrapping="Wrap"
                                IsVisible="{Binding Syntax, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-          <TextBlock Classes="Kicker" Margin="0,6,0,0" Text="PARAMETERS"
+          <TextBlock Classes="Kicker" Margin="0,6,0,0" Text="{Localize Debugger.Commands.ParametersHeading}"
                      IsVisible="{Binding HasParameters}" />
           <ItemsControl ItemsSource="{Binding Parameters}">
             <ItemsControl.ItemTemplate>

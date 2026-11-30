@@ -22,7 +22,7 @@ public static class GameDetailFixtures
     {
         var detail = Fill(context.Shell.GameDetailViewModel, FixtureGames.Quake3);
         detail.ActionBar.IsRunning = true;
-        detail.ActionBar.LastPlayed = Localize("LastPlayedJustNow");
+        detail.ActionBar.LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.JustNow);
 
         detail.ActionBar.Relay.Apply(new Services.Interposer.RelaySnapshot(
             LANCommander.Interposer.RelayState.Connected,
@@ -172,7 +172,7 @@ public static class GameDetailFixtures
         {
             var detail = Fill(context.Shell.GameDetailViewModel, FixtureGames.Quake3);
             detail.ActionBar.IsRunning = true;
-            detail.ActionBar.LastPlayed = Localize("LastPlayedJustNow");
+            detail.ActionBar.LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.JustNow);
 
             return Show(context, detail);
         }),
@@ -224,8 +224,8 @@ public static class GameDetailFixtures
             detail.Title = game.Title;
             detail.ActionBar.GameId = game.Id;
             detail.ActionBar.Title = game.Title;
-            detail.ActionBar.PlayTime = Localize("PlayStatNone");
-            detail.ActionBar.LastPlayed = Localize("LastPlayedNever");
+            detail.ActionBar.PlayTime = Localize(Strings.Game.Statistics.None);
+            detail.ActionBar.LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.Never);
 
             return Show(context, detail);
         }),
@@ -313,16 +313,16 @@ public static class GameDetailFixtures
             // Spelled out rather than Path.Combine, which would use '/' on Linux.
             actionBar.InstallDirectory = $@"C:\Games\{game.Title}";
             actionBar.InstalledVersion = "1.2.0";
-            actionBar.PlayTime = Localize("PlayTimeHours", "14.5");
-            actionBar.LastPlayed = Localize("LastPlayedDaysAgo", 3);
+            actionBar.PlayTime = Localize(Strings.Game.Statistics.PlayTime.Hours, "14.5");
+            actionBar.LastPlayed = Localize(Strings.Common.RelativeTime.DaysAgo.Other, 3);
 
             // After the install folder, which starts a measurement of the real one if it exists.
             detail.SetSizeOnDiskForFixture("4.2 GB");
         }
         else
         {
-            actionBar.PlayTime = Localize("PlayStatNone");
-            actionBar.LastPlayed = Localize("LastPlayedNever");
+            actionBar.PlayTime = Localize(Strings.Game.Statistics.None);
+            actionBar.LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.Never);
         }
 
         return detail;

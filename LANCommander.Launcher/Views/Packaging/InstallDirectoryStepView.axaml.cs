@@ -24,7 +24,7 @@ public partial class InstallDirectoryStepView : UserControl
 
         var folders = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Choose the install folder",
+            Title = Localize(Strings.Packaging.InstallFolder.ChooseTitle),
             AllowMultiple = false,
         });
 

@@ -126,7 +126,7 @@ public partial class GameDetailViewModel : ViewModelBase
     /// <summary>Only collapse when it hides a few tags; "+1 more" costs as much room as the tag.</summary>
     public bool HasMoreTags  => TagList.Count() > TagsVisibleLimit + 2;
     public string ShowMoreTagsLabel =>
-        TagsExpanded ? "Show less" : $"+{TagList.Count() - TagsVisibleLimit} more";
+        TagsExpanded ? Localize(Strings.Game.Tags.ShowLess) : Localize(Strings.Game.Tags.ShowMore, TagList.Count() - TagsVisibleLimit);
 
     [RelayCommand]
     private void ToggleTagsExpanded() => TagsExpanded = !TagsExpanded;
@@ -167,7 +167,7 @@ public partial class GameDetailViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(BackLabel))]
     private bool _fromLibrary;
 
-    public string BackLabel => FromLibrary ? "Library" : "Depot";
+    public string BackLabel => FromLibrary ? Localize(Strings.Game.BackTo.Library) : Localize(Strings.Game.BackTo.Depot);
 
     /// <summary>Players row of the Details card: one line per mode, e.g. "Single-player" and "2–24 LAN".</summary>
     [ObservableProperty]
@@ -322,11 +322,11 @@ public partial class GameDetailViewModel : ViewModelBase
         var version = ++_loadVersion;
 
         Id = game.Id;
-        Title = game.Title ?? "Unknown";
+        Title = game.Title ?? Localize(Strings.Game.Unknown);
         Description = game.Description ?? string.Empty;
         Notes = game.Notes ?? string.Empty;
         ReleasedOn = game.ReleasedOn;
-        ReleaseYear = game.ReleasedOn.Year > 1 ? game.ReleasedOn.Year.ToString() : "Unknown";
+        ReleaseYear = game.ReleasedOn.Year > 1 ? game.ReleasedOn.Year.ToString() : Localize(Strings.Game.Unknown);
         Singleplayer = game.Singleplayer;
 
         // Reset media paths while loading
@@ -377,7 +377,7 @@ public partial class GameDetailViewModel : ViewModelBase
         var playerLines = new List<string>();
 
         if (game.Singleplayer)
-            playerLines.Add("Single-player");
+            playerLines.Add(Localize(Strings.Game.Players.SinglePlayer));
 
         foreach (var mode in game.MultiplayerModes ?? [])
             playerLines.Add(FormatPlayerCount(mode.Type, mode.MinPlayers, mode.MaxPlayers));
@@ -605,9 +605,9 @@ public partial class GameDetailViewModel : ViewModelBase
     {
         var typeLabel = type switch
         {
-            SDK.Enums.MultiplayerType.Local => "Local",
-            SDK.Enums.MultiplayerType.LAN => "LAN",
-            SDK.Enums.MultiplayerType.Online => "Online",
+            SDK.Enums.MultiplayerType.Local => Localize(Strings.Common.MultiplayerModes.Local),
+            SDK.Enums.MultiplayerType.LAN => Localize(Strings.Common.MultiplayerModes.Lan),
+            SDK.Enums.MultiplayerType.Online => Localize(Strings.Common.MultiplayerModes.Online),
             _ => type.ToString()
         };
 
@@ -615,8 +615,8 @@ public partial class GameDetailViewModel : ViewModelBase
             return typeLabel;
 
         return minPlayers > 1 && minPlayers < maxPlayers
-            ? $"{minPlayers}–{maxPlayers} {typeLabel}"
-            : $"up to {maxPlayers} {typeLabel}";
+            ? Localize(Strings.Game.Players.Range, minPlayers, maxPlayers, typeLabel)
+            : Localize(Strings.Game.Players.UpTo, maxPlayers, typeLabel);
     }
 
     private static string FormatMultiplayerMode(Data.Models.MultiplayerMode mode) =>
@@ -629,17 +629,17 @@ public partial class GameDetailViewModel : ViewModelBase
     {
         var typeLabel = type switch
         {
-            SDK.Enums.MultiplayerType.Local  => "Local Multiplayer",
-            SDK.Enums.MultiplayerType.LAN    => "LAN Multiplayer",
-            SDK.Enums.MultiplayerType.Online => "Online Multiplayer",
+            SDK.Enums.MultiplayerType.Local  => Localize(Strings.Game.Multiplayer.Local),
+            SDK.Enums.MultiplayerType.LAN    => Localize(Strings.Game.Multiplayer.Lan),
+            SDK.Enums.MultiplayerType.Online => Localize(Strings.Game.Multiplayer.Online),
             _                                => type.ToString()
         };
 
         if (maxPlayers > 0)
         {
             var range = minPlayers > 1 && minPlayers < maxPlayers
-                ? $"{minPlayers}–{maxPlayers} players"
-                : $"Up to {maxPlayers} players";
+                ? Localize(Strings.Game.Multiplayer.PlayersRange, minPlayers, maxPlayers)
+                : Localize(Strings.Game.Multiplayer.PlayersUpTo, maxPlayers);
             return $"{typeLabel} · {range}";
         }
 
@@ -786,7 +786,7 @@ public partial class GameDetailViewModel : ViewModelBase
         // before handing the file to the shell
         if (!SDK.Helpers.IssueAttachmentRules.IsAllowed(attachment.FileName))
         {
-            await Views.AlertOverlay.ShowAsync("Can't Open Attachment", $"{attachment.FileName} isn't a type of file the launcher opens.");
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Issues.Attachment.OpenFailed), Localize(Strings.Game.Issues.Attachment.TypeNotAllowed, attachment.FileName));
             return;
         }
 
@@ -825,7 +825,7 @@ public partial class GameDetailViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to open issue attachment {AttachmentId}", attachment.Id);
-            await Views.AlertOverlay.ShowAsync("Can't Open Attachment", ex.Message);
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Issues.Attachment.OpenFailed), ex.Message);
         }
     }
 
@@ -891,7 +891,7 @@ public partial class ToolItemViewModel : ViewModelBase
     public ToolItemViewModel(SDK.Models.Tool tool, bool isInstalled)
     {
         Id = tool.Id;
-        Name = tool.Name ?? "Unknown Tool";
+        Name = tool.Name ?? Localize(Strings.Game.Tools.Unknown);
         IsInstalled = isInstalled;
     }
 }
@@ -929,7 +929,7 @@ public partial class GameServerItemViewModel : ViewModelBase
         _connect = connect;
 
         Id = server.Id;
-        Name = string.IsNullOrWhiteSpace(server.Name) ? "Server" : server.Name;
+        Name = string.IsNullOrWhiteSpace(server.Name) ? Localize(Strings.Game.Servers.Unnamed) : server.Name;
         Host = server.Host ?? string.Empty;
         Port = server.Port;
 
@@ -941,10 +941,10 @@ public partial class GameServerItemViewModel : ViewModelBase
 
         StatusText = server.Status switch
         {
-            SDK.Models.GameServerStatus.Running  => "Running",
-            SDK.Models.GameServerStatus.Starting => "Starting",
-            _ when server.StartsOnPlayerActivity => "Starts when someone plays",
-            _                                    => "Stopped",
+            SDK.Models.GameServerStatus.Running  => Localize(Strings.Game.State.Running),
+            SDK.Models.GameServerStatus.Starting => Localize(Strings.Game.Actions.Starting),
+            _ when server.StartsOnPlayerActivity => Localize(Strings.Game.Servers.StartsOnPlayerActivity),
+            _                                    => Localize(Strings.Game.Servers.Stopped),
         };
     }
 
@@ -964,7 +964,7 @@ public class IssueItemViewModel
     public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
     public bool IsPinned { get; }
     public bool IsResolved { get; }
-    public string StatusText => IsResolved ? "Resolved" : "Unresolved";
+    public string StatusText => IsResolved ? Localize(Strings.Game.Issues.Resolved) : Localize(Strings.Game.Issues.Unresolved);
 
     /// <summary>Who reported it and when, plus when it was resolved.</summary>
     public string Details { get; }
@@ -986,16 +986,17 @@ public class IssueItemViewModel
         // Issues filed before titles existed fall back to the first line of their description
         Title = !string.IsNullOrWhiteSpace(issue.Title)
             ? issue.Title.Trim()
-            : Description.Split('\n', 2)[0].Trim() is { Length: > 0 } firstLine ? firstLine : "Untitled issue";
+            : Description.Split('\n', 2)[0].Trim() is { Length: > 0 } firstLine ? firstLine : Localize(Strings.Game.Issues.Untitled);
 
         if (string.IsNullOrWhiteSpace(issue.Title) && Description.StartsWith(Title))
             Description = Description[Title.Length..].Trim();
 
-        var reporter = string.IsNullOrWhiteSpace(issue.CreatedBy) ? "Reported" : $"Reported by {issue.CreatedBy}";
-        var details = $"{reporter} on {FormatDate(issue.CreatedOn)}";
+        var details = string.IsNullOrWhiteSpace(issue.CreatedBy)
+            ? Localize(Strings.Game.Issues.ReportedOn, FormatDate(issue.CreatedOn))
+            : Localize(Strings.Game.Issues.ReportedByOn, issue.CreatedBy, FormatDate(issue.CreatedOn));
 
         if (issue.ResolvedOn is { } resolvedOn)
-            details += $" · Resolved on {FormatDate(resolvedOn)}";
+            details += $" · {Localize(Strings.Game.Issues.ResolvedOn, FormatDate(resolvedOn))}";
 
         Details = details;
     }

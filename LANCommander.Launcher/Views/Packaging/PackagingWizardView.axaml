@@ -160,7 +160,7 @@
                                 Margin="0,0,8,0"
                                 Padding="16,6" />
 
-                        <Button Classes="Secondary" Content="Back"
+                        <Button Classes="Secondary" Content="{Localize Packaging.Wizard.Back}"
                                 Command="{Binding BackCommand}"
                                 IsEnabled="{Binding CanGoBack}"
                                 Padding="16,6" />

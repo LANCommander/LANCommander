@@ -23,6 +23,6 @@ public partial class MonitorStepView : UserControl
     /// Clipboard access hangs off the top level window, so this belongs in the view rather than
     /// the view model.
     /// </remarks>
-        await InstallerPicker.PickAndStartAsync(this, viewModel, "Choose an installer to monitor");
+        await InstallerPicker.PickAndStartAsync(this, viewModel, Localize(Strings.Packaging.Monitor.ChooseInstallerTitle));
     }
 }

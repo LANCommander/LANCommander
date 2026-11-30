@@ -104,7 +104,7 @@ public partial class EditProfileViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanSaveAlias))]
     private async Task SaveAliasAsync()
     {
-        var saved = await RunAsync("Alias saved", async profileService =>
+        var saved = await RunAsync(Localize(Strings.Profile.Alias.Saved), async profileService =>
         {
             await profileService.ChangeAlias((Alias ?? string.Empty).Trim());
 
@@ -123,13 +123,13 @@ public partial class EditProfileViewModel : ViewModelBase
 
     /// <summary>Uploads a picked image as the avatar. The view does the picking.</summary>
     public Task<bool> ChangeAvatarAsync(string path) =>
-        RunAsync("Avatar updated", profileService => profileService.ChangeAvatarAsync(path));
+        RunAsync(Localize(Strings.Profile.Avatar.Updated), profileService => profileService.ChangeAvatarAsync(path));
 
     private bool CanRemoveAvatar() => !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanRemoveAvatar))]
     private async Task RemoveAvatarAsync() =>
-        await RunAsync("Avatar removed", profileService => profileService.RemoveAvatarAsync());
+        await RunAsync(Localize(Strings.Profile.Avatar.Removed), profileService => profileService.RemoveAvatarAsync());
 
     /// <returns>Whether the change was made.</returns>
     private async Task<bool> RunAsync(string success, Func<ProfileService, Task> change)
@@ -165,7 +165,7 @@ public partial class EditProfileViewModel : ViewModelBase
         {
             _logger.LogError(ex, "Could not change the profile");
 
-            ErrorMessage = "Your profile could not be changed. Check the launcher log for details.";
+            ErrorMessage = Localize(Strings.Profile.Edit.ChangeFailed);
 
             return false;
         }

@@ -27,7 +27,7 @@ public partial class GamesListViewModel : GamesCollectionViewModel
     // clears _allGames before awaiting, so unserialized runs append both result sets.
     private readonly SemaphoreSlim _loadLock = new(1, 1);
 
-    public override string ViewTitle => "Depot — All Games";
+    public override string ViewTitle => Localize(Strings.Depot.AllGamesTitle);
     public override bool ShowInLibraryFilter => true;
     public override bool ShowInstalledFilter => false;
 
@@ -61,7 +61,7 @@ public partial class GamesListViewModel : GamesCollectionViewModel
     {
         IsLoading = true;
         HasError = false;
-        StatusMessage = IsOfflineMode ? "Loading local library..." : "Loading games...";
+        StatusMessage = IsOfflineMode ? Localize(Strings.Library.LoadingLocalLibrary) : Localize(Strings.Library.LoadingGames);
         Games.Clear();
         _allGames.Clear();
         AvailableGenres.Clear();
@@ -127,7 +127,7 @@ public partial class GamesListViewModel : GamesCollectionViewModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load games from depot");
-            StatusMessage = $"Failed to load games: {ex.Message}";
+            StatusMessage = Localize(Strings.Library.LoadGamesFailed, ex.Message);
             HasError = true;
         }
         finally
@@ -174,7 +174,7 @@ public partial class GamesListViewModel : GamesCollectionViewModel
                     var sdkGame = new SDK.Models.Game
                     {
                         Id          = localGame.Id,
-                        Title       = localGame.Title ?? "Unknown",
+                        Title       = localGame.Title ?? Localize(Strings.Library.UnknownTitle),
                         SortTitle   = localGame.SortTitle,
                         Notes       = localGame.Notes,
                         Description = localGame.Description,

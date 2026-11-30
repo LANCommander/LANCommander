@@ -80,7 +80,7 @@
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
                             Command="{Binding RefreshCommand}"
-                            ToolTip.Tip="Connected">
+                            ToolTip.Tip="{Localize Shell.Connection.ConnectedTooltip}">
                         <Button.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="!IsOfflineMode" />
@@ -98,7 +98,7 @@
                             Command="{Binding TryGoOnlineCommand}"
                             IsEnabled="{Binding CanGoOnline}"
                             IsVisible="{Binding IsOfflineMode}"
-                            ToolTip.Tip="Offline — click to reconnect">
+                            ToolTip.Tip="{Localize Shell.Connection.OfflineTooltip}">
                         <Icon Type="Regular" Value="CloudSlash" Width="18" Height="18"
                               Foreground="{DynamicResource WarningTextBrush}" />
                     </Button>
@@ -111,7 +111,7 @@
                                  Width="18" Height="18"
                                  HorizontalAlignment="Center"
                                  VerticalAlignment="Center"
-                                 ToolTip.Tip="Syncing library" />
+                                 ToolTip.Tip="{Localize Shell.Connection.SyncingLibrary}" />
                 </Panel>
 
                 <!-- Center: active download OR idle downloads button -->
@@ -204,7 +204,7 @@
                                 Classes="Text">
                             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                 <Icon Type="Regular" Value="DownloadSimple" Width="16" Height="16" VerticalAlignment="Center" />
-                                <TextBlock Text="Downloads" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Localize Downloads.Title}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" />
                                 <Border Background="{DynamicResource AccentFillBrush}"
                                         CornerRadius="{DynamicResource RadiusFull}"
                                         Padding="7,2"
@@ -231,7 +231,7 @@
                             Padding="0"
                             HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Stretch"
-                            ToolTip.Tip="Chat">
+                            ToolTip.Tip="{Localize Chat.Title}">
                         <Panel>
                             <Icon Type="Regular" Value="ChatCircle" Width="18" Height="18"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -31,9 +32,9 @@ public partial class OutputStepViewModel : PackagingStepViewModel
         _logger = serviceProvider.GetRequiredService<ILogger<OutputStepViewModel>>();
     }
 
-    public override string Title => "Finish";
+    public override string Title => Localize(Strings.Packaging.Wizard.Finish);
 
-    public override string NextLabel => "Finish";
+    public override string NextLabel => Localize(Strings.Packaging.Wizard.Finish);
 
     [ObservableProperty]
     private bool _saveToDisk = true;
@@ -50,13 +51,27 @@ public partial class OutputStepViewModel : PackagingStepViewModel
     [ObservableProperty]
     private CompressionLevel _compressionLevel = CompressionLevel.Optimal;
 
-    public CompressionLevel[] CompressionLevels { get; } =
+    public CompressionLevelOption[] CompressionLevelOptions { get; } =
     [
-        CompressionLevel.NoCompression,
-        CompressionLevel.Fastest,
-        CompressionLevel.Optimal,
-        CompressionLevel.SmallestSize,
+        new(CompressionLevel.NoCompression, Localize(Strings.Packaging.Output.Compression.NoCompression)),
+        new(CompressionLevel.Fastest, Localize(Strings.Packaging.Output.Compression.Fastest)),
+        new(CompressionLevel.Optimal, Localize(Strings.Packaging.Output.Compression.Optimal)),
+        new(CompressionLevel.SmallestSize, Localize(Strings.Packaging.Output.Compression.SmallestSize)),
     ];
+
+    /// <summary>The picker's view of <see cref="CompressionLevel"/>, carrying a display name.</summary>
+    public CompressionLevelOption? SelectedCompressionLevelOption
+    {
+        get => CompressionLevelOptions.FirstOrDefault(o => o.Level == CompressionLevel);
+        set
+        {
+            if (value != null)
+                CompressionLevel = value.Level;
+        }
+    }
+
+    partial void OnCompressionLevelChanged(CompressionLevel value) =>
+        OnPropertyChanged(nameof(SelectedCompressionLevelOption));
 
     [ObservableProperty]
     private bool _isBuilding;
@@ -168,7 +183,7 @@ public partial class OutputStepViewModel : PackagingStepViewModel
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
-            Status = "Packaging failed.";
+            Status = Localize(Strings.Packaging.Output.Failed);
 
             _logger.LogError(ex, "Could not build the package");
         }
@@ -187,17 +202,17 @@ public partial class OutputStepViewModel : PackagingStepViewModel
     private string BuildCompletionMessage(bool buildingToTemp)
     {
         if (PublishToServer && !buildingToTemp)
-            return $"Published to the server and saved to {OutputPath}.";
+            return Localize(Strings.Packaging.Output.PublishedAndSaved, OutputPath);
 
         if (PublishToServer)
-            return "Published to the server.";
+            return Localize(Strings.Packaging.Output.Published);
 
-        return $"Saved to {OutputPath}.";
+        return Localize(Strings.Packaging.Output.Saved, OutputPath);
     }
 
     private async Task PublishAsync(string packagePath)
     {
-        Status = "Uploading...";
+        Status = Localize(Strings.Packaging.Output.Uploading);
 
         var totalBytes = new FileInfo(packagePath).Length;
 
@@ -207,7 +222,7 @@ public partial class OutputStepViewModel : PackagingStepViewModel
             Dispatcher.UIThread.Post(() =>
             {
                 Progress = totalBytes > 0 ? uploaded * 100d / totalBytes : 0;
-                Status = $"Uploading... {Progress:0}%";
+                Status = Localize(Strings.Packaging.Output.UploadingProgress, Progress);
             }));
 
         var result = await _gameClient.ImportAsync(packagePath, uploadProgress: uploadProgress);
@@ -215,7 +230,7 @@ public partial class OutputStepViewModel : PackagingStepViewModel
         // The import itself is a single request with no streaming progress, so show that it is
         // working rather than pretending to know how far along it is.
         IsProgressIndeterminate = true;
-        Status = "Importing on the server...";
+        Status = Localize(Strings.Packaging.Output.Importing);
 
         PublishedGameId = result?.RecordId ?? Guid.Empty;
     }
@@ -232,4 +247,12 @@ public partial class OutputStepViewModel : PackagingStepViewModel
             _logger.LogDebug(ex, "Could not delete the temporary package at {Path}", path);
         }
     }
+}
+
+/// <summary>
+/// One entry of the compression picker: the level, and the name shown for it.
+/// </summary>
+public sealed record CompressionLevelOption(CompressionLevel Level, string Name)
+{
+    public override string ToString() => Name;
 }

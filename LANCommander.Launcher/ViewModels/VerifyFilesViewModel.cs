@@ -52,7 +52,7 @@ public partial class VerifyFilesViewModel : ViewModelBase
     private bool _isRepaired;
 
     [ObservableProperty]
-    private string _statusTitle = "Preparing…";
+    private string _statusTitle = Localize(Strings.Verify.Status.Preparing);
 
     [ObservableProperty]
     private string? _errorMessage;
@@ -93,9 +93,9 @@ public partial class VerifyFilesViewModel : ViewModelBase
     public int MatchedCount => Math.Max(0, CheckedFiles - MismatchCount - MissingCount);
     public string CountText => $"{CheckedFiles:N0} / {TotalFiles:N0}";
     public string PercentText => $"{Progress:P0}";
-    public string RepairLabel => Problems.Count == 1 ? "Repair 1 file" : $"Repair {Problems.Count:N0} files";
-    public string ProblemsNote => IsChecking ? "Still checking — more may appear"
-        : !IsCheckComplete && HasProblems ? "Check didn't finish — list may be incomplete"
+    public string RepairLabel => Problems.Count == 1 ? Localize(Strings.Verify.Repair.Button.One) : Localize(Strings.Verify.Repair.Button.Other, Problems.Count);
+    public string ProblemsNote => IsChecking ? Localize(Strings.Verify.Status.StillChecking)
+        : !IsCheckComplete && HasProblems ? Localize(Strings.Verify.Status.CheckIncomplete)
         : string.Empty;
 
     public string RepairNote
@@ -103,14 +103,14 @@ public partial class VerifyFilesViewModel : ViewModelBase
         get
         {
             if (IsRepaired)
-                return "The failed files were downloaded again. Check again to confirm the install matches.";
+                return Localize(Strings.Verify.Notes.Repaired);
 
             if (!IsChecking && !IsCheckComplete && HasProblems)
                 return Problems.Count == 1
-                    ? "The check didn't finish, so Repair fixes only the 1 file found so far. Check again to find the rest."
-                    : $"The check didn't finish, so Repair fixes only the {Problems.Count:N0} files found so far. Check again to find the rest.";
+                    ? Localize(Strings.Verify.Notes.PartialRepair.One)
+                    : Localize(Strings.Verify.Notes.PartialRepair.Other, Problems.Count);
 
-            return "Repair re-downloads only the files that failed. Save files are skipped, so local saves are left alone.";
+            return Localize(Strings.Verify.Notes.Repair);
         }
     }
 
@@ -150,7 +150,7 @@ public partial class VerifyFilesViewModel : ViewModelBase
         IsCheckComplete = false;
         IsRepaired = false;
         IsChecking = true;
-        StatusTitle = "Checking files against the installed archive";
+        StatusTitle = Localize(Strings.Verify.Status.Checking);
 
         _cts = new CancellationTokenSource();
         long redownloadBytes = 0;
@@ -190,17 +190,17 @@ public partial class VerifyFilesViewModel : ViewModelBase
 
             IsCheckComplete = true;
             CurrentFile = string.Empty;
-            StatusTitle = Problems.Count == 0 ? "All files match the archive" : "Check complete";
+            StatusTitle = Problems.Count == 0 ? Localize(Strings.Verify.Status.AllMatch) : Localize(Strings.Verify.Status.CheckComplete);
             _logger.LogInformation("File verification for {GameId} ({Title}) found {Count} problem(s)", GameId, Title, Problems.Count);
         }
         catch (OperationCanceledException)
         {
-            StatusTitle = "Check stopped";
+            StatusTitle = Localize(Strings.Verify.Status.CheckStopped);
             _logger.LogInformation("File verification for {GameId} ({Title}) stopped by the user", GameId, Title);
         }
         catch (Exception ex)
         {
-            StatusTitle = "Verification failed";
+            StatusTitle = Localize(Strings.Verify.Status.Failed);
             ErrorMessage = ex.Message;
             _logger.LogError(ex, "Failed to verify files for game {GameId} ({Title})", GameId, Title);
         }
@@ -229,7 +229,7 @@ public partial class VerifyFilesViewModel : ViewModelBase
         IsRepairing = true;
         ErrorMessage = null;
         CurrentFile = string.Empty;
-        StatusTitle = Problems.Count == 1 ? "Repairing 1 file" : $"Repairing {Problems.Count:N0} files";
+        StatusTitle = Problems.Count == 1 ? Localize(Strings.Verify.Repair.Repairing.One) : Localize(Strings.Verify.Repair.Repairing.Other, Problems.Count);
 
         try
         {
@@ -250,12 +250,12 @@ public partial class VerifyFilesViewModel : ViewModelBase
 
             RedownloadSizeText = "0 B";
             IsRepaired = true;
-            StatusTitle = Problems.Count == 1 ? "Repaired 1 file" : $"Repaired {Problems.Count:N0} files";
+            StatusTitle = Problems.Count == 1 ? Localize(Strings.Verify.Repair.Repaired.One) : Localize(Strings.Verify.Repair.Repaired.Other, Problems.Count);
             _logger.LogInformation("Repaired {Count} file(s) for game {GameId} ({Title})", Problems.Count, GameId, Title);
         }
         catch (Exception ex)
         {
-            StatusTitle = "Repair failed";
+            StatusTitle = Localize(Strings.Verify.Repair.Failed);
             ErrorMessage = ex.Message;
             _logger.LogError(ex, "Failed to repair files for game {GameId} ({Title})", GameId, Title);
         }
@@ -290,13 +290,13 @@ public partial class VerifyProblemViewModel : ObservableObject
     public bool ShowMissing => IsMissing && !IsRepaired;
     public bool ShowMismatch => !IsMissing && !IsRepaired;
     public string Path => Conflict.FullName.Replace('/', '\\');
-    public string TagText => IsMissing ? "MISSING" : "MISMATCH";
+    public string TagText => IsMissing ? Localize(Strings.Verify.Tags.Missing) : Localize(Strings.Verify.Tags.Mismatch);
     public string SizeText => Conflict.Length > 0 ? ByteSize.FromBytes(Conflict.Length).ToString("0.#") : string.Empty;
 
     /// <summary>"crc expected → actual" for a mismatch, "not on disk" when missing, "downloaded again" once repaired.</summary>
     public string Detail => IsRepaired
-        ? "downloaded again"
+        ? Localize(Strings.Verify.FileStatus.DownloadedAgain)
         : IsMissing
-        ? "not on disk"
-        : $"crc {Conflict.Crc32:x8} → {Conflict.LocalCrc32 ?? 0:x8}";
+        ? Localize(Strings.Verify.FileStatus.NotOnDisk)
+        : Localize(Strings.Verify.FileStatus.CrcDetail, Conflict.Crc32, Conflict.LocalCrc32 ?? 0);
 }

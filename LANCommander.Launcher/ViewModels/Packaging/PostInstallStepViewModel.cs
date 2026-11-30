@@ -42,16 +42,16 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
     {
     }
 
-    public override string Title => "Customize";
+    public override string Title => Localize(Strings.Packaging.Customize.StepTitle);
 
     /// <summary>Plenty of games need no patching at all, so the step is skippable.</summary>
     protected override bool CaptureIsOptional => true;
 
     protected override string MonitoringStatus =>
-        "Complete the patch or mod install, then stop monitoring.";
+        Localize(Strings.Packaging.Customize.Status.Monitoring);
 
     protected override string CaptureFinishedStatus =>
-        "Patch capture finished. Run another, make more changes by hand, or continue.";
+        Localize(Strings.Packaging.Customize.Status.Finished);
 
     public string InstallDirectory => Package.InstallDirectory;
 
@@ -142,7 +142,7 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
             return;
 
         IsScanning = true;
-        ScanSummary = "Taking a snapshot of the install folder...";
+        ScanSummary = Localize(Strings.Packaging.Customize.Baseline.Taking);
 
         try
         {
@@ -154,12 +154,12 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
             ClearDiff();
 
             ScanSummary = _baseline.RootExists
-                ? $"Baseline taken: {BaselineFileCount:N0} file(s) in {directory}."
-                : $"{directory} does not exist yet.";
+                ? Localize(Strings.Packaging.Customize.Baseline.Taken, BaselineFileCount, directory)
+                : Localize(Strings.Packaging.Customize.FolderMissing, directory);
         }
         catch (Exception ex)
         {
-            ScanSummary = $"Could not read the install folder: {ex.Message}";
+            ScanSummary = Localize(Strings.Packaging.Customize.ReadFolderFailed, ex.Message);
 
             Logger.LogError(ex, "Could not baseline the install directory {Directory}", directory);
         }
@@ -180,7 +180,7 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
             return;
 
         IsScanning = true;
-        ScanSummary = "Scanning for changes...";
+        ScanSummary = Localize(Strings.Packaging.Customize.Scan.Scanning);
 
         try
         {
@@ -193,7 +193,7 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
         }
         catch (Exception ex)
         {
-            ScanSummary = $"Could not scan the install folder: {ex.Message}";
+            ScanSummary = Localize(Strings.Packaging.Customize.Scan.Failed, ex.Message);
 
             Logger.LogError(ex, "Could not scan the install directory for changes");
         }
@@ -219,8 +219,8 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
         IsChangeListTruncated = diff.TotalCount > MaxListedChanges;
 
         ScanSummary = diff.IsEmpty
-            ? $"No changes since the install finished. ({BaselineFileCount:N0} file(s) in the folder.)"
-            : $"{diff.Added.Count:N0} added, {diff.Modified.Count:N0} changed, {diff.Removed.Count:N0} removed.";
+            ? Localize(Strings.Packaging.Customize.Scan.NoChanges, BaselineFileCount)
+            : Localize(Strings.Packaging.Customize.Scan.Summary, diff.Added.Count, diff.Modified.Count, diff.Removed.Count);
 
         OnPropertyChanged(nameof(HasChanges));
     }
@@ -261,7 +261,7 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
 
         if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
         {
-            ScanSummary = "The install folder could not be found.";
+            ScanSummary = Localize(Strings.Packaging.Customize.InstallFolderNotFound);
 
             return;
         }
@@ -276,7 +276,7 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
         }
         catch (Exception ex)
         {
-            ScanSummary = $"Could not open the install folder: {ex.Message}";
+            ScanSummary = Localize(Strings.Packaging.Customize.OpenFolderFailed, ex.Message);
 
             Logger.LogError(ex, "Could not open the install directory {Directory}", directory);
         }

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LANCommander.Launcher.ViewModels.Packaging"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
              x:Class="LANCommander.Launcher.Views.Packaging.CapturePanelView"
              x:DataType="vm:CaptureStepViewModel">
 
@@ -33,13 +34,13 @@
                 IsVisible="{Binding NeedsElevation}">
             <DockPanel>
                 <Button Classes="Secondary" DockPanel.Dock="Right"
-                        Content="Restart as administrator"
+                        Content="{Localize Packaging.Capture.RestartAsAdministrator}"
                         Command="{Binding ElevateCommand}"
                         Margin="12,0,0,0"
                         Padding="14,6" />
 
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Administrator rights required"
+                    <TextBlock Text="{Localize Packaging.Capture.AdministratorRightsRequired}"
                                FontSize="{DynamicResource FontSizeLabel}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource WarningTextBrush}" />
@@ -66,15 +67,15 @@
                                  HorizontalAlignment="Left"
                                  VerticalAlignment="Center">
                         <StackPanel>
-                            <TextBlock Text="FILES" Classes="Kicker" Margin="0,0,0,3" />
+                            <TextBlock Text="{Localize Packaging.Capture.Counters.Files}" Classes="Kicker" Margin="0,0,0,3" />
                             <TextBlock Text="{Binding FileCount}" Classes="Mono" FontSize="{DynamicResource FontSizeTitle}" FontWeight="Medium" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Text="REGISTRY" Classes="Kicker" Margin="0,0,0,3" />
+                            <TextBlock Text="{Localize Packaging.Capture.Counters.Registry}" Classes="Kicker" Margin="0,0,0,3" />
                             <TextBlock Text="{Binding RegistryCount}" Classes="Mono" FontSize="{DynamicResource FontSizeTitle}" FontWeight="Medium" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Text="PROCESSES" Classes="Kicker" Margin="0,0,0,3" />
+                            <TextBlock Text="{Localize Packaging.Capture.Counters.Processes}" Classes="Kicker" Margin="0,0,0,3" />
                             <TextBlock Text="{Binding ProcessCount}" Classes="Mono" FontSize="{DynamicResource FontSizeTitle}" FontWeight="Medium" />
                         </StackPanel>
                     </UniformGrid>
@@ -97,7 +98,7 @@
                                          Height="8"
                                          VerticalAlignment="Center"
                                          Fill="{DynamicResource ErrorTextBrush}" />
-                                <TextBlock Text="MONITORING" Classes="Kicker" VerticalAlignment="Center" />
+                                <TextBlock Text="{Localize Packaging.Capture.MonitoringIndicator}" Classes="Kicker" VerticalAlignment="Center" />
                             </StackPanel>
 
                             <TextBlock Text="{Binding InstallerName}"
@@ -110,8 +111,8 @@
 
                         <Button Classes="Text"
                                 Command="{Binding StopCommand}"
-                                ToolTip.Tip="Stop monitoring"
-                                AutomationProperties.Name="Stop monitoring"
+                                ToolTip.Tip="{Localize Packaging.Capture.StopMonitoring}"
+                                AutomationProperties.Name="{Localize Packaging.Capture.StopMonitoring}"
                                 VerticalAlignment="Center"
                                 Padding="8">
                             <Icon Type="Fill" Value="Stop" Width="18" Height="18" />
@@ -130,14 +131,26 @@
                 <TextBlock Foreground="{DynamicResource WarningTextBrush}"
                            FontSize="{DynamicResource FontSizeCaption}"
                            TextWrapping="Wrap"
-                           IsVisible="{Binding HasUninstrumentedProcesses}"
-                           Text="{Binding UninstrumentedProcessCount, StringFormat='{}{0} process(es) were seen but could not be monitored.'}" />
+                           IsVisible="{Binding HasUninstrumentedProcesses}">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                            <Binding Source="{Localize Packaging.Capture.UninstrumentedProcesses}" />
+                            <Binding Path="UninstrumentedProcessCount" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
 
                 <TextBlock Foreground="{DynamicResource WarningTextBrush}"
                            FontSize="{DynamicResource FontSizeCaption}"
                            TextWrapping="Wrap"
-                           IsVisible="{Binding HasDroppedEvents}"
-                           Text="{Binding DroppedEventCount, StringFormat='{}{0} event(s) were dropped because the installer produced them faster than they could be recorded.'}" />
+                           IsVisible="{Binding HasDroppedEvents}">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                            <Binding Source="{Localize Packaging.Capture.DroppedEvents}" />
+                            <Binding Path="DroppedEventCount" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
             </StackPanel>
         </Border>
 
@@ -146,11 +159,11 @@
         <Grid Grid.Row="2" RowDefinitions="Auto,*">
             <DockPanel Grid.Row="0" Margin="0,0,0,6">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                    <Button Classes="Secondary" Content="Copy log" Click="OnCopyLogClick" Padding="12,4" />
-                    <Button Classes="Secondary" Content="Save log..." Click="OnSaveLogClick" Padding="12,4" />
+                    <Button Classes="Secondary" Content="{Localize Packaging.Capture.Log.Copy}" Click="OnCopyLogClick" Padding="12,4" />
+                    <Button Classes="Secondary" Content="{Localize Packaging.Capture.Log.Save}" Click="OnSaveLogClick" Padding="12,4" />
                 </StackPanel>
 
-                <TextBlock Text="LOG" Classes="Kicker" VerticalAlignment="Center" />
+                <TextBlock Text="{Localize Packaging.Capture.Log.Heading}" Classes="Kicker" VerticalAlignment="Center" />
             </DockPanel>
 
             <TextBox Grid.Row="1"

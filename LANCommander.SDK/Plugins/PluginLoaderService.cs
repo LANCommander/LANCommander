@@ -75,6 +75,11 @@ public sealed class PluginLoaderService
     {
         _host = host;
 
+        // Every host offers IStringLocalizer<T>, so a plugin can look up its own translated strings
+        // the same way on the launcher and the server (see Plugins/Localization in the docs). Uses
+        // TryAdd, so a host that set localization up first keeps its options.
+        services.AddLocalization();
+
         if (!Directory.Exists(pluginsRoot))
         {
             logger.LogInformation("Plugins directory '{PluginsRoot}' does not exist; no plugins loaded", pluginsRoot);

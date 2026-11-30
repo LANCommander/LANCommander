@@ -25,12 +25,12 @@ public partial class OutputStepView : UserControl
 
         var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save package as",
+            Title = Localize(Strings.Packaging.Output.SaveTitle),
             SuggestedFileName = Path.GetFileName(viewModel.OutputPath),
             DefaultExtension = "lcx",
             FileTypeChoices =
             [
-                new FilePickerFileType("LANCommander package")
+                new FilePickerFileType(Localize(Strings.Packaging.Output.PackageFileType))
                 {
                     Patterns = ["*.lcx"],
                 },

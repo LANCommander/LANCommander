@@ -74,7 +74,7 @@ public partial class LightboxOverlay : UserControl
         ChromeTitle.Text = title ?? string.Empty;
         ChromeTitle.IsVisible = !string.IsNullOrEmpty(title);
         ChromeDivider.IsVisible = ChromeTitle.IsVisible;
-        ChromeSection.Text = isManuals ? (items.Count == 1 ? "Manual" : "Manuals") : "Media";
+        ChromeSection.Text = isManuals ? (items.Count == 1 ? Localize(Strings.Manuals.Heading.One) : Localize(Strings.Manuals.Heading.Other)) : Localize(Strings.Common.Media);
 
         // Reserve the caption line for the whole session if any item has one, so moving between
         // items never resizes the stage.

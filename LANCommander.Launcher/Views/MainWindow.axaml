@@ -96,10 +96,10 @@
                         BorderThickness="0"
                         Padding="10,4"
                         VerticalAlignment="Center"
-                        ToolTip.Tip="Offline Mode — click to reconnect">
+                        ToolTip.Tip="{Localize Shell.OfflineMode.Tooltip}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Icon Type="Regular" Value="Warning" Width="14" Height="14" Foreground="#FFA500" VerticalAlignment="Center" />
-                        <TextBlock Text="Offline Mode" Foreground="#FFA500" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Shell.OfflineMode.Label}" Foreground="#FFA500" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
 
@@ -118,50 +118,50 @@
                     <Button.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedRight">
                             <!-- Alias and avatar are kept on the server -->
-                            <MenuItem Header="Edit Profile..."
+                            <MenuItem Header="{Localize Shell.Menu.EditProfile}"
                                       Command="{Binding ShellViewModel.ShowEditProfileCommand}"
                                       IsVisible="{Binding !ShellViewModel.IsOfflineMode}" />
                             <!-- Only shown to accounts that may create games on the server, and
                                  only where packaging can actually run. -->
-                            <MenuItem Header="Package a Game..."
+                            <MenuItem Header="{Localize Shell.Menu.PackageGame}"
                                       Command="{Binding ShellViewModel.ShowPackagingCommand}"
                                       IsVisible="{Binding ShellViewModel.CanPackageGames}" />
                             <!-- What other players see in chat and game details while this one plays -->
-                            <MenuItem Header="Activity Status"
+                            <MenuItem Header="{Localize Shell.Menu.ActivityStatus.Heading}"
                                       IsVisible="{Binding ShellViewModel.Profile.HasPresenceVisibility}">
-                                <MenuItem Header="Share what I'm playing"
+                                <MenuItem Header="{Localize Shell.Menu.ActivityStatus.ShareEverything}"
                                           ToggleType="Radio" GroupName="PresenceVisibility"
                                           IsChecked="{Binding ShellViewModel.Profile.SharesEverything, Mode=TwoWay}" />
-                                <MenuItem Header="Share only the game"
+                                <MenuItem Header="{Localize Shell.Menu.ActivityStatus.ShareGameOnly}"
                                           ToggleType="Radio" GroupName="PresenceVisibility"
                                           IsChecked="{Binding ShellViewModel.Profile.SharesGameOnly, Mode=TwoWay}" />
-                                <MenuItem Header="Don't share what I'm playing"
+                                <MenuItem Header="{Localize Shell.Menu.ActivityStatus.ShareNothing}"
                                           ToggleType="Radio" GroupName="PresenceVisibility"
                                           IsChecked="{Binding ShellViewModel.Profile.SharesNothing, Mode=TwoWay}" />
                             </MenuItem>
                             <!-- Launcher-wide: whether LAN games join the server's network relay.
                                  Also connects or disconnects games already running on it. -->
-                            <MenuItem Header="Network Relay"
+                            <MenuItem Header="{Localize Shell.Menu.NetworkRelay}"
                                       ToggleType="CheckBox"
                                       IsChecked="{Binding ShellViewModel.IsNetworkRelayEnabled, Mode=TwoWay}"
                                       IsVisible="{Binding ShellViewModel.IsNetworkRelayAvailable}" />
-                            <MenuItem Header="Settings"
+                            <MenuItem Header="{Localize Settings.Title}"
                                       Command="{Binding ShellViewModel.ShowSettingsCommand}" />
-                            <MenuItem Header="Big Screen Mode"
+                            <MenuItem Header="{Localize Shell.Menu.BigScreenMode}"
                                       Command="{Binding EnterBigScreenModeCommand}"
                                       IsVisible="{Binding IsNotBigScreenMode}" />
-                            <MenuItem Header="Exit Big Screen Mode"
+                            <MenuItem Header="{Localize Shell.Menu.ExitBigScreenMode}"
                                       Command="{Binding ExitBigScreenModeCommand}"
                                       IsVisible="{Binding IsBigScreenMode}" />
-                            <MenuItem Header="Switch to Offline Mode"
+                            <MenuItem Header="{Localize Shell.Menu.SwitchToOfflineMode}"
                                       Command="{Binding ShellViewModel.GoOfflineCommand}"
                                       IsVisible="{Binding !ShellViewModel.IsOfflineMode}" />
-                            <MenuItem Header="Go Online"
+                            <MenuItem Header="{Localize Shell.Menu.GoOnline}"
                                       Command="{Binding ShellViewModel.TryGoOnlineCommand}"
                                       IsVisible="{Binding ShellViewModel.CanGoOnline}" />
-                            <MenuItem Header="Logout"
+                            <MenuItem Header="{Localize Shell.Menu.Logout}"
                                       Command="{Binding ShellViewModel.LogoutCommand}" />
-                            <MenuItem Header="Exit"
+                            <MenuItem Header="{Localize Shell.Menu.Exit}"
                                       Command="{Binding ExitLauncherCommand}" />
                         </MenuFlyout>
                     </Button.Flyout>
@@ -216,7 +216,7 @@
                         Padding="4,2"
                         VerticalAlignment="Center"
                         IsVisible="{Binding IsVolumeSupported}"
-                        ToolTip.Tip="Volume">
+                        ToolTip.Tip="{Localize Shell.Menu.Volume}">
                     <Button.Flyout>
                         <Flyout Placement="Bottom">
                             <StackPanel Spacing="8" Width="60">

@@ -20,7 +20,7 @@
                            FontWeight="SemiBold"
                            VerticalAlignment="Center" />
                 <Button Classes="Secondary" Grid.Column="1" 
-                        Content="Close" 
+                        Content="{Localize Common.Actions.Close}" 
                         Command="{Binding CloseCommand}"
                         Padding="16,8" />
             </Grid>

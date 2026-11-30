@@ -24,7 +24,7 @@ internal static class InstallerPicker
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Installers")
+                new FilePickerFileType(Localize(Strings.Packaging.Monitor.InstallersFileType))
                 {
                     Patterns = ["*.exe", "*.msi"],
                 },

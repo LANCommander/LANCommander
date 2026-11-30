@@ -10,7 +10,6 @@
         <ResourceInclude Source="avares://LANCommander.Launcher/Assets/Icons/Light.axaml" />
         <ResourceInclude Source="avares://LANCommander.Launcher/Assets/Icons/Regular.axaml" />
         <ResourceInclude Source="avares://LANCommander.Launcher/Assets/Icons/Thin.axaml" />
-        <ResourceInclude Source="avares://LANCommander.Launcher/Assets/Localization/en-US.axaml" />
         <ResourceInclude Source="avares://LANCommander.Launcher/Theme/ColorPalette.axaml" />
     </ResourceDictionary.MergedDictionaries>
 

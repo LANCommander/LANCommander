@@ -69,14 +69,14 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
     {
         if (string.IsNullOrWhiteSpace(ServerAddress))
         {
-            StatusMessage = "Please enter a server address";
+            StatusMessage = Localize(Strings.Authentication.Server.Address.Missing);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Testing connection...";
+        StatusMessage = Localize(Strings.Authentication.Server.TestingConnection);
 
         try
         {
@@ -86,12 +86,12 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
 
             ServerAddress = _connectionClient.GetServerAddress().ToString();
 
-            StatusMessage = "Connected!";
+            StatusMessage = Localize(Strings.Authentication.Server.Connected);
             ServerConnected?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Connection failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Server.ConnectionFailed, ex.Message);
             HasError = true;
         }
         finally

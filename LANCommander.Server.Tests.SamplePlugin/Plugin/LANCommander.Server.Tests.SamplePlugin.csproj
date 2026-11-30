@@ -14,4 +14,12 @@
     <ProjectReference Include="..\..\LANCommander.Server.Plugins\LANCommander.Server.Plugins.csproj" />
   </ItemGroup>
 
+  <!-- Generates Resources.Strings, the type its IStringLocalizer looks the strings up by -->
+  <ItemGroup>
+    <AdditionalFiles Include="Resources\Strings.resx" />
+    <ProjectReference Include="..\..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>

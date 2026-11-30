@@ -125,7 +125,7 @@ public static class TrayIconExtensions
         {
             var menu = new NativeMenu();
 
-            var depotItem = new NativeMenuItem("Depot");
+            var depotItem = new NativeMenuItem(Localize(Strings.Shell.Navigation.Depot));
             
             depotItem.Click += (_, _) =>
             {
@@ -135,7 +135,7 @@ public static class TrayIconExtensions
                     shell.ShowDepotCommand.Execute(null);
             };
             
-            var libraryItem = new NativeMenuItem("Library");
+            var libraryItem = new NativeMenuItem(Localize(Strings.Shell.Navigation.Library));
             
             libraryItem.Click += (_, _) =>
             {
@@ -145,7 +145,7 @@ public static class TrayIconExtensions
                     shell.ShowLibraryCommand.Execute(null);
             };
             
-            var settingsItem = new NativeMenuItem("Settings");
+            var settingsItem = new NativeMenuItem(Localize(Strings.Settings.Title));
             
             settingsItem.Click += (_, _) =>
             {
@@ -198,7 +198,7 @@ public static class TrayIconExtensions
 
             menu.Add(new NativeMenuItemSeparator());
 
-            var exitItem = new NativeMenuItem("Exit");
+            var exitItem = new NativeMenuItem(Localize(Strings.Shell.Menu.Exit));
             
             exitItem.Click += (_, _) => mainWindow.ExitApplication();
             

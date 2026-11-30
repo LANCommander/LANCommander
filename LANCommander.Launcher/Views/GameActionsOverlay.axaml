@@ -21,7 +21,7 @@
 
                 <!-- Header -->
                 <Border Classes="DialogHeader">
-                    <components:DialogTitleBar Title="Choose an action"
+                    <components:DialogTitleBar Title="{Localize Game.Actions.Choose}"
                                                Subtitle="{Binding GameTitle}"
                                                Margin="0,10"
                                                CloseRequested="TitleBar_CloseRequested" />
@@ -50,7 +50,7 @@
 
                 <!-- Footer -->
                 <Border Classes="DialogFooter DialogFooterBar">
-                    <Button Classes="Secondary" Content="Cancel"
+                    <Button Classes="Secondary" Content="{Localize Common.Actions.Cancel}"
                             HorizontalAlignment="Right"
                             Click="Cancel_Click" />
                 </Border>

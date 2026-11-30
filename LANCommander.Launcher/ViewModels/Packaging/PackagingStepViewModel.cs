@@ -57,7 +57,7 @@ public abstract partial class PackagingStepViewModel : ViewModelBase
     public virtual bool IsApplicable => true;
 
     /// <summary>Label for the forward button, so the last step can say "Finish".</summary>
-    public virtual string NextLabel => "Next";
+    public virtual string NextLabel => Localize(Strings.Packaging.Wizard.Next);
 
     /// <summary>
     /// Clears everything the step holds about the package that was just abandoned.

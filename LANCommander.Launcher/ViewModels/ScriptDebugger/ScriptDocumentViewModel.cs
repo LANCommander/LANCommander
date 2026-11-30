@@ -58,9 +58,9 @@ public sealed partial class ScriptDocumentViewModel : ObservableObject
 
     public string SourceLabel => Entry.Source switch
     {
-        ScriptSource.Installed => Entry.LocalPath ?? "Installed",
-        ScriptSource.Draft => "Draft (not installed yet); written into the game when this script first runs",
-        _ => "Server copy (not installed)",
+        ScriptSource.Installed => Entry.LocalPath ?? Localize(Strings.Debugger.Document.Installed),
+        ScriptSource.Draft => Localize(Strings.Debugger.Document.Draft),
+        _ => Localize(Strings.Debugger.Document.ServerCopy),
     };
 
     /// <summary>Replace the text wholesale and treat it as the saved state.</summary>

@@ -40,7 +40,7 @@ public partial class GameVersionItemViewModel : ViewModelBase
 {
     public SDK.Models.GameVersion Version { get; }
 
-    public string VersionLabel => string.IsNullOrWhiteSpace(Version.Version) ? "(unversioned)" : Version.Version;
+    public string VersionLabel => string.IsNullOrWhiteSpace(Version.Version) ? Localize(Strings.Game.Versions.Unversioned) : Version.Version;
 
     public string ChangelogText => Version.Changelog ?? string.Empty;
     public bool HasChangelog => !string.IsNullOrWhiteSpace(Version.Changelog);
@@ -49,6 +49,8 @@ public partial class GameVersionItemViewModel : ViewModelBase
         ? ByteSize.FromBytes(Version.CompressedSize).ToString("0.##")
         : string.Empty;
     public bool HasSize => Version.CompressedSize > 0;
+
+    public string DownloadSizeText => Localize(Strings.Game.Versions.DownloadSize, SizeText);
 
     public bool CreatedOnKnown => Version.CreatedOn != default;
     public string CreatedOnText => Version.CreatedOn.ToLocalTime().ToString("MMM d, yyyy");
@@ -74,7 +76,7 @@ public partial class GameVersionItemViewModel : ViewModelBase
     {
         Version = version;
         IsInstalled = isInstalled;
-        ButtonText = isNewerThanInstalled ? "Update" : "Roll Back";
+        ButtonText = isNewerThanInstalled ? Localize(Strings.Game.Actions.Update) : Localize(Strings.Game.Versions.RollBack);
     }
 
     [RelayCommand]

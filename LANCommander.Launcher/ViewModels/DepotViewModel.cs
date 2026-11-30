@@ -55,7 +55,7 @@ public partial class DepotViewModel : ViewModelBase
     [ObservableProperty] private int _multiplayerTitles;
     [ObservableProperty] private int _backlogTitles;
 
-    public string SearchWatermark => TotalTitles > 0 ? $"Search {TotalTitles:N0} titles…" : "Search games…";
+    public string SearchWatermark => TotalTitles > 0 ? Localize(Strings.Depot.Search.Placeholder, TotalTitles) : Localize(Strings.Depot.Search.GamesPlaceholder);
 
     // ── Genre chips: the most common genres first, the rest behind "See all" ──
 
@@ -72,7 +72,7 @@ public partial class DepotViewModel : ViewModelBase
         GenresExpanded ? GenreChips : GenreChips.Take(GenreChipLimit);
 
     public bool HasMoreGenres => GenreChips.Count > GenreChipLimit;
-    public string GenreToggleLabel => GenresExpanded ? "Show fewer" : "See all";
+    public string GenreToggleLabel => GenresExpanded ? Localize(Strings.Depot.Genres.ShowFewer) : Localize(Strings.Depot.Genres.SeeAll);
 
     [RelayCommand]
     private void ToggleGenres() => GenresExpanded = !GenresExpanded;
@@ -313,7 +313,7 @@ public partial class DepotViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load depot home");
-            StatusMessage = $"Failed to load: {ex.Message}";
+            StatusMessage = Localize(Strings.Depot.LoadFailed, ex.Message);
             HasError = true;
         }
         finally
@@ -383,7 +383,7 @@ public partial class DepotViewModel : ViewModelBase
                     GameSelected?.Invoke(this, new SDK.Models.Game
                     {
                         Id          = local.Id,
-                        Title       = local.Title ?? "Unknown",
+                        Title       = local.Title ?? Localize(Strings.Library.UnknownTitle),
                         SortTitle   = local.SortTitle,
                         Notes       = local.Notes,
                         Description = local.Description,

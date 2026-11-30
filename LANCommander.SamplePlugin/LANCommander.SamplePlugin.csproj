@@ -19,4 +19,16 @@
     <ProjectReference Include="..\LANCommander.Server.Plugins\LANCommander.Server.Plugins.csproj" Private="false" />
   </ItemGroup>
 
+  <!--
+    Generates the Strings class, with a constant for each key in Strings.resx. A plugin built against
+    the LANCommander.SDK package gets the generator from the package and only needs the
+    AdditionalFiles line; in this repository it's referenced directly.
+  -->
+  <ItemGroup>
+    <AdditionalFiles Include="Resources\Strings.resx" />
+    <ProjectReference Include="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>

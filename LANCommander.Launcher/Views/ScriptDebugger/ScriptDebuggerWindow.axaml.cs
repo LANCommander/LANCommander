@@ -11,7 +11,7 @@ public partial class ScriptDebuggerWindow : Window
         new FuncValueConverter<int, bool>(value => value > 0);
 
     public static readonly IValueConverter RunTip =
-        new FuncValueConverter<bool, string>(stopped => stopped ? "Continue (F5)" : "Run the selected script on its own (F5)");
+        new FuncValueConverter<bool, string>(stopped => stopped ? Localize(Strings.Debugger.Toolbar.Continue) : Localize(Strings.Debugger.Toolbar.Run));
 
     private ScriptDebuggerWindowViewModel? _model;
 

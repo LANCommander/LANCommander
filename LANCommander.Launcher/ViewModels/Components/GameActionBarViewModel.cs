@@ -145,10 +145,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
     // Stats
     [ObservableProperty]
-    private string _playTime = Localize("PlayStatNone");
+    private string _playTime = Localize(Strings.Game.Statistics.None);
 
     [ObservableProperty]
-    private string _lastPlayed = Localize("LastPlayedNever");
+    private string _lastPlayed = Localize(Strings.Game.Statistics.LastPlayed.Never);
 
     // Status
     [ObservableProperty]
@@ -237,7 +237,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     public bool HasPlayingNow => PlayingNow.Count > 0;
 
     /// <summary>"1 player", "3 players".</summary>
-    public string PlayingNowText => Localize(PlayingNow.Count == 1 ? "PlayingNowPlayer" : "PlayingNowPlayers", PlayingNow.Count);
+    public string PlayingNowText => Localize(PlayingNow.Count == 1 ? Strings.Game.Statistics.PlayingNow.One : Strings.Game.Statistics.PlayingNow.Other, PlayingNow.Count);
 
     partial void OnGameIdChanged(Guid value) => FollowPresence(value);
 
@@ -294,18 +294,18 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
     /// <summary>First half of the status line under the title: what state the install is in.</summary>
     public string InstallStateText =>
-        IsUninstalling ? Localize("GameStateUninstalling")
-        : IsRunning ? Localize("GameStateRunning")
-        : IsQueued ? Localize("InstallStatusQueued")
-        : IsInstalling || IsInstallInProgress ? Localize("GameStateInstalling")
-        : IsInstalled ? Localize("GameStateInstalled")
-        : Localize("GameStateNotInstalled");
+        IsUninstalling ? Localize(Strings.Game.State.Uninstalling)
+        : IsRunning ? Localize(Strings.Game.State.Running)
+        : IsQueued ? Localize(Strings.Downloads.Status.Queued)
+        : IsInstalling || IsInstallInProgress ? Localize(Strings.Game.State.Installing)
+        : IsInstalled ? Localize(Strings.Game.State.Installed)
+        : Localize(Strings.Game.State.NotInstalled);
 
     /// <summary>Second half of the status line: update state when installed, library state otherwise.</summary>
     public string InstallStateDetail =>
         IsInstalled
-            ? Localize(IsUpdateAvailable ? "GameStateUpdateAvailable" : "GameStateUpToDate")
-            : Localize(IsInLibrary ? "GameStateInLibrary" : "GameStateNotInLibrary");
+            ? Localize(IsUpdateAvailable ? Strings.Game.State.UpdateAvailable : Strings.Game.State.UpToDate)
+            : Localize(IsInLibrary ? Strings.Game.State.InLibrary : Strings.Game.State.NotInLibrary);
 
     // Timer for checking running state
     private System.Threading.Timer? _runningCheckTimer;
@@ -335,7 +335,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     public async Task LoadFromLocalGameAsync(Game game)
     {
         GameId = game.Id;
-        Title = game.Title ?? "Unknown";
+        Title = game.Title ?? Localize(Strings.Game.Unknown);
         IsInstalled = game.Installed;
         InstallDirectory = game.InstallDirectory;
         InstalledVersion = game.Installed ? game.InstalledVersion : null;
@@ -405,7 +405,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     public async Task LoadFromSdkGameAsync(SDK.Models.Game game)
     {
         GameId = game.Id;
-        Title = game.Title ?? "Unknown";
+        Title = game.Title ?? Localize(Strings.Game.Unknown);
 
         using var scope = _serviceProvider.CreateScope();
         var libraryService = scope.ServiceProvider.GetRequiredService<LibraryService>();
@@ -434,8 +434,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             InstalledVersion = null;
             OptionSchema = game.OptionSchema;
             IsUpdateAvailable = false;
-            PlayTime = Localize("PlayStatNone");
-            LastPlayed = Localize("LastPlayedNever");
+            PlayTime = Localize(Strings.Game.Statistics.None);
+            LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.Never);
             Manuals.Clear();
             HasManuals = false;
         }
@@ -516,7 +516,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                     var bridge = CompatibilityResolver.GetBridge(action.Platforms, shims);
 
-                    return bridge == null ? null : $"{action.Name} (via {bridge.Label})";
+                    return bridge == null ? null : Localize(Strings.Game.Launch.ViaRuntime, action.Name, bridge.Label);
                 }
 
                 IEnumerable<SDK.Models.Manifest.Action> Ordered(ActionType type) =>
@@ -573,7 +573,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 await LoadPlayStatsAsync(localGame.Id);
                 LoadManuals(localGame);
                 await LoadActionsAsync();
-                StatusMessage = IsInstalled ? "Installation complete!" : null;
+                StatusMessage = IsInstalled ? Localize(Strings.Game.Install.Complete) : null;
                 _logger.LogInformation("Refreshed action bar for {Title}: Installed={Installed}", Title, IsInstalled);
             }
         }
@@ -807,11 +807,11 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 .Sum(ts => ts.Ticks));
 
             if (totalTime.TotalMinutes < 1)
-                PlayTime = Localize("PlayStatNone");
+                PlayTime = Localize(Strings.Game.Statistics.None);
             else if (totalTime.TotalHours < 1)
-                PlayTime = Localize("PlayTimeMinutes", $"{totalTime.TotalMinutes:0}");
+                PlayTime = Localize(Strings.Game.Statistics.PlayTime.Minutes, $"{totalTime.TotalMinutes:0}");
             else
-                PlayTime = Localize("PlayTimeHours", $"{totalTime.TotalHours:0.#}");
+                PlayTime = Localize(Strings.Game.Statistics.PlayTime.Hours, $"{totalTime.TotalHours:0.#}");
 
             var lastSession = playSessions
                 .OrderByDescending(ps => ps.End)
@@ -822,9 +822,9 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
         else
         {
-            PlayTime = Localize("PlayStatNone");
+            PlayTime = Localize(Strings.Game.Statistics.None);
             _lastSessionEnd = null;
-            LastPlayed = Localize("LastPlayedNever");
+            LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.Never);
         }
     }
 
@@ -836,27 +836,27 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     {
         if (_lastSessionEnd is not { } end)
         {
-            LastPlayed = Localize("LastPlayedNever");
+            LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.Never);
             return;
         }
 
         var elapsed = DateTime.UtcNow - end;
         if (elapsed.TotalMinutes < 1)
-            LastPlayed = Localize("LastPlayedJustNow");
+            LastPlayed = Localize(Strings.Game.Statistics.LastPlayed.JustNow);
         else if (elapsed.TotalHours < 1)
         {
             var minutes = (int)elapsed.TotalMinutes;
-            LastPlayed = Localize(minutes == 1 ? "LastPlayedMinuteAgo" : "LastPlayedMinutesAgo", minutes);
+            LastPlayed = Localize(minutes == 1 ? Strings.Common.RelativeTime.MinutesAgo.One : Strings.Common.RelativeTime.MinutesAgo.Other, minutes);
         }
         else if (elapsed.TotalDays < 1)
         {
             var hours = (int)elapsed.TotalHours;
-            LastPlayed = Localize(hours == 1 ? "LastPlayedHourAgo" : "LastPlayedHoursAgo", hours);
+            LastPlayed = Localize(hours == 1 ? Strings.Common.RelativeTime.HoursAgo.One : Strings.Common.RelativeTime.HoursAgo.Other, hours);
         }
         else if (elapsed.TotalDays < 7)
         {
             var days = (int)elapsed.TotalDays;
-            LastPlayed = Localize(days == 1 ? "LastPlayedDayAgo" : "LastPlayedDaysAgo", days);
+            LastPlayed = Localize(days == 1 ? Strings.Common.RelativeTime.DaysAgo.One : Strings.Common.RelativeTime.DaysAgo.Other, days);
         }
         else
             LastPlayed = end.ToLocalTime().ToString("MMM d, yyyy");
@@ -984,7 +984,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         if (!IsInstalled || !IsUpdateAvailable || IsInstalling) return;
 
         IsInstalling = true;
-        StatusMessage = "Preparing to update...";
+        StatusMessage = Localize(Strings.Game.Update.Preparing);
 
         try
         {
@@ -994,20 +994,20 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
             var localGame = await gameService.GetAsync(GameId);
             if (localGame == null)
-                throw new InvalidOperationException("Game not found in local database");
+                throw new InvalidOperationException(Localize(Strings.Game.Errors.NotFoundInLocalDatabase));
 
             _logger.LogInformation("Adding game {GameId} ({Title}) to update queue", GameId, Title);
 
             await installService.Add(localGame, localGame.InstallDirectory);
 
-            StatusMessage = "Added to download queue";
+            StatusMessage = Localize(Strings.Game.Install.AddedToQueue);
             InstallRequested?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to start update for game {GameId} ({Title})", GameId, Title);
-            StatusMessage = $"Failed to update: {ex.Message}";
-            await Views.AlertOverlay.ShowAsync("Failed to Update", ex.Message);
+            StatusMessage = Localize(Strings.Game.Update.Failed.Message, ex.Message);
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Update.Failed.Title), ex.Message);
         }
         finally
         {
@@ -1048,7 +1048,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         // Fallback: load actions on demand and run the first primary one
         IsStarting = true;
         {
-            StatusMessage = "Starting...";
+            StatusMessage = Localize(Strings.Game.Launch.Starting);
 
             var discordClient = _serviceProvider.GetRequiredService<DiscordClient>();
 
@@ -1061,7 +1061,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 var localGame = await gameService.GetAsync(GameId);
                 if (localGame == null)
                 {
-                    throw new InvalidOperationException("Game not found in local database");
+                    throw new InvalidOperationException(Localize(Strings.Game.Errors.NotFoundInLocalDatabase));
                 }
 
                 // Get available actions
@@ -1069,8 +1069,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 if (actions == null || !actions.Any())
                 {
                     throw new InvalidOperationException(
-                        $"No actions compatible with {EnvironmentHelper.GetCurrentRuntime()} are available for this game. " +
-                        "Attach a compatibility runtime (e.g. umu/Proton) to run it.");
+                        Localize(Strings.Game.Launch.NoCompatibleActions, EnvironmentHelper.GetCurrentRuntime()));
                 }
 
                 // The primary action (the player's pick of several), else the first secondary one;
@@ -1084,7 +1083,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 }
 
                 if (primaryAction == null)
-                    throw new InvalidOperationException("This game has no action that plays it.");
+                    throw new InvalidOperationException(Localize(Strings.Game.Launch.NoPlayAction));
 
                 _logger.LogInformation("Running action {ActionName} for game {GameId}", primaryAction.Name, GameId);
 
@@ -1098,8 +1097,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to play game {GameId}", GameId);
-                StatusMessage = $"Failed to start: {ex.Message}";
-                await Views.AlertOverlay.ShowAsync("Failed to Launch", ex.Message);
+                StatusMessage = Localize(Strings.Game.Launch.Failed.Message, ex.Message);
+                await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Launch.Failed.Title), ex.Message);
             }
             finally
             {
@@ -1139,13 +1138,13 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             // Not the schema's default: LAN games join the relay only when it is turned on in Settings
             if (key == "NetworkRelay.Enabled")
                 return new(launch.JoinsRelayByDefault(localGame) ? "true" : "false",
-                    launch.SupportsRelay(localGame) ? "your launcher settings, for games with a LAN mode" : null);
+                    launch.SupportsRelay(localGame) ? Localize(Strings.Game.Interposer.InheritedFrom.LauncherSettingsLanMode) : null);
 
             if (options.Global.TryGetValue(key, out var global))
-                return new(global, "your launcher settings");
+                return new(global, Localize(Strings.Game.Interposer.InheritedFrom.LauncherSettings));
 
             if (options.Server.TryGetValue(key, out var server))
-                return new(server, "the server");
+                return new(server, Localize(Strings.Game.Interposer.InheritedFrom.Server));
 
             return new(InterposerOptions.GetDefault(key), null);
         }
@@ -1156,10 +1155,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         _ = vm.LoadDevicesAsync(_serviceProvider.GetRequiredService<Services.Platform.IDeviceCatalog>());
 
         vm.Notice = options.HasRedistributable
-            ? "This game installs the Interposer itself. What you set here is applied over the server's settings each time you play."
+            ? Localize(Strings.Game.Interposer.Notice.Redistributable)
             : launch.Settings.Interposer.Enabled
-                ? "The launcher adds its own copy of the Interposer to this game when something here needs it."
-                : "The launcher is set not to add the Interposer to games that don't include it, so nothing here applies. You can change that under Compatibility in Settings.";
+                ? Localize(Strings.Game.Interposer.Notice.Added)
+                : Localize(Strings.Game.Interposer.Notice.Disabled);
 
         return vm;
     }
@@ -1172,7 +1171,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         if (!IsInstalled || IsStarting || IsRunning) return;
 
         IsStarting = true;
-        StatusMessage = $"Starting {action.Name}...";
+        StatusMessage = Localize(Strings.Game.Launch.StartingAction, action.Name);
 
         var discordClient = _serviceProvider.GetRequiredService<DiscordClient>();
 
@@ -1184,7 +1183,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             var localGame = await gameService.GetAsync(GameId);
             if (localGame == null)
             {
-                throw new InvalidOperationException("Game not found in local database");
+                throw new InvalidOperationException(Localize(Strings.Game.Errors.NotFoundInLocalDatabase));
             }
 
             _logger.LogInformation("Running action {ActionName} for game {GameId}", action.Name, GameId);
@@ -1199,8 +1198,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to run action {ActionName} for game {GameId}", action.Name, GameId);
-            StatusMessage = $"Failed to start: {ex.Message}";
-            await Views.AlertOverlay.ShowAsync("Failed to Launch", ex.Message);
+            StatusMessage = Localize(Strings.Game.Launch.Failed.Message, ex.Message);
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Launch.Failed.Title), ex.Message);
         }
         finally
         {
@@ -1215,7 +1214,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         if (!IsRunning || IsStopping) return;
 
         IsStopping = true;
-        StatusMessage = "Stopping...";
+        StatusMessage = Localize(Strings.Game.Stop.Stopping);
 
         try
         {
@@ -1233,7 +1232,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to stop game {GameId}", GameId);
-            StatusMessage = $"Failed to stop: {ex.Message}";
+            StatusMessage = Localize(Strings.Game.Stop.Failed, ex.Message);
         }
         finally
         {
@@ -1255,7 +1254,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 #endif
 
         IsInstalling = true;
-        StatusMessage = "Preparing to install...";
+        StatusMessage = Localize(Strings.Game.Install.Preparing);
 
         try
         {
@@ -1271,7 +1270,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             if (!IsInLibrary)
             {
                 _logger.LogInformation("Game {GameId} ({Title}) not in library, adding first", GameId, Title);
-                StatusMessage = "Adding to library...";
+                StatusMessage = Localize(Strings.Game.Library.Adding);
 
                 await importService.ImportGameAsync(GameId);
                 await libraryService.AddToLibraryAsync(GameId);
@@ -1283,10 +1282,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
             var localGame = await gameService.GetAsync(GameId);
             if (localGame == null)
-                throw new InvalidOperationException("Game not found in local database after import");
+                throw new InvalidOperationException(Localize(Strings.Game.Errors.NotFoundInLocalDatabaseAfterImport));
 
             // ── Gather options ─────────────────────────────────────────────────
-            StatusMessage = "Checking available options...";
+            StatusMessage = Localize(Strings.Game.Install.CheckingOptions);
 
             var installDirectories = settingsProvider.CurrentValue.Games.InstallDirectories ?? [];
             var availableAddons    = Array.Empty<SDK.Models.Game>();
@@ -1321,9 +1320,9 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 optionsVm.InstallDirectories.Add(dir);
 
             optionsVm.SelectedInstallDirectory = installDirectories.FirstOrDefault() ?? string.Empty;
-            optionsVm.GameTitle = Title ?? "Game";
-            optionsVm.DialogTitle = $"Install {optionsVm.GameTitle}";
-            optionsVm.ConfirmButtonText = "Install";
+            optionsVm.GameTitle = Title ?? Localize(Strings.Game.FallbackTitle);
+            optionsVm.DialogTitle = Localize(Strings.Game.Install.Title, optionsVm.GameTitle);
+            optionsVm.ConfirmButtonText = Localize(Strings.Common.Actions.Install);
 
             // Fetch base game archive sizes
             try
@@ -1385,7 +1384,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             }
 
             // ── Queue the install ──────────────────────────────────────────────
-            StatusMessage = "Starting installation...";
+            StatusMessage = Localize(Strings.Game.Install.Starting);
             _logger.LogInformation("Adding game {GameId} ({Title}) to install queue", GameId, Title);
 
             await installService.Add(
@@ -1397,14 +1396,14 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             // Settle the button now rather than on the queue's posted notification, so it doesn't flash "Install"
             UpdateQueueState();
 
-            StatusMessage = "Added to download queue";
+            StatusMessage = Localize(Strings.Game.Install.AddedToQueue);
             InstallRequested?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to start installation for game {GameId} ({Title})", GameId, Title);
-            StatusMessage = $"Failed to install: {ex.Message}";
-            await Views.AlertOverlay.ShowAsync("Failed to Install", ex.Message);
+            StatusMessage = Localize(Strings.Game.Install.Failed.Message, ex.Message);
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Install.Failed.Title), ex.Message);
         }
         finally
         {
@@ -1430,11 +1429,11 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 .FirstOrDefaultAsync(g => g.Id == GameId);
 
             if (localGame == null)
-                throw new InvalidOperationException("Game not found in local database");
+                throw new InvalidOperationException(Localize(Strings.Game.Errors.NotFoundInLocalDatabase));
 
             var manageVm = new ManageOverlayViewModel
             {
-                DialogTitle = $"Manage {Title}",
+                DialogTitle = Localize(Strings.Game.Manage.Title, Title),
             };
 
             // ── Options section ────────────────────────────────────────────────
@@ -1443,16 +1442,16 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
             if (!string.IsNullOrWhiteSpace(optionSchema))
             {
-                var optionsVm = GameOptionsOverlayViewModel.Build(optionSchema, localGame.Options, Title ?? "Game");
+                var optionsVm = GameOptionsOverlayViewModel.Build(optionSchema, localGame.Options, Title ?? Localize(Strings.Game.FallbackTitle));
 
                 if (optionsVm != null)
                 {
                     var optionsSection = new ManageSectionViewModel
                     {
-                        Title = "Options",
+                        Title = Localize(Strings.Game.Manage.Tabs.Options),
                         IconValue = "SlidersHorizontal",
                         Content = optionsVm,
-                        ActionText = "Save",
+                        ActionText = Localize(Strings.Common.Actions.Save),
                     };
 
                     optionsSection.ActionAsync = async () =>
@@ -1462,7 +1461,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                         await gameService.UpdateAsync(localGame);
 
-                        optionsSection.Status = "Saved";
+                        optionsSection.Status = Localize(Strings.Game.Manage.Saved);
                         _logger.LogInformation("Saved game options for {GameId} ({Title})", GameId, Title);
                     };
 
@@ -1478,10 +1477,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 var compatibilitySection = new ManageSectionViewModel
                 {
-                    Title = "Compatibility",
+                    Title = Localize(Strings.Game.Manage.Tabs.Compatibility),
                     IconValue = "PuzzlePiece",
                     Content = interposerVm,
-                    ActionText = "Save",
+                    ActionText = Localize(Strings.Common.Actions.Save),
                 };
 
                 compatibilitySection.ActionAsync = async () =>
@@ -1491,7 +1490,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                     await gameService.UpdateAsync(localGame);
 
-                    compatibilitySection.Status = "Saved. Applies the next time you play.";
+                    compatibilitySection.Status = Localize(Strings.Game.Manage.CompatibilitySaved);
                     _logger.LogInformation("Saved Interposer settings for {GameId} ({Title})", GameId, Title);
                 };
 
@@ -1505,10 +1504,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 var modifySection = new ManageSectionViewModel
                 {
-                    Title = "Modify",
+                    Title = Localize(Strings.Game.Manage.Tabs.Modify),
                     IconValue = "Wrench",
                     Content = modifyVm,
-                    ActionText = "Apply",
+                    ActionText = Localize(Strings.Game.Actions.Apply),
                 };
 
                 modifySection.ActionAsync = async () =>
@@ -1522,7 +1521,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                         modifyVm.SelectedAddons.Length > 0 ? modifyVm.SelectedAddons : null,
                         modifyVm.SelectedTools.Length > 0 ? modifyVm.SelectedTools : null);
 
-                    StatusMessage = "Added to download queue";
+                    StatusMessage = Localize(Strings.Game.Install.AddedToQueue);
                     InstallRequested?.Invoke(this, EventArgs.Empty);
                     manageVm.Close();
                 };
@@ -1561,7 +1560,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 var versionsSection = new ManageSectionViewModel
                 {
-                    Title = "Versions",
+                    Title = Localize(Strings.Game.Manage.Tabs.Versions),
                     IconValue = "ClockCounterClockwise",
                     Content = versionsVm,
                 };
@@ -1573,7 +1572,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                         localGame.AutoUpdate = autoUpdate;
                         await gameService.UpdateAsync(localGame);
 
-                        versionsSection.Status = "Saved";
+                        versionsSection.Status = Localize(Strings.Game.Manage.Saved);
                         _logger.LogInformation("Automatic updates {State} for game {GameId} ({Title})", autoUpdate ? "enabled" : "disabled", GameId, Title);
 
                         if (autoUpdate)
@@ -1584,7 +1583,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Could not save automatic updates for game {GameId} ({Title})", GameId, Title);
-                        versionsSection.Status = $"Couldn't save: {ex.Message}";
+                        versionsSection.Status = Localize(Strings.Game.Manage.SaveFailed, ex.Message);
                     }
                 };
 
@@ -1598,7 +1597,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                         SwitchRequested = async chosen =>
                         {
                             IsInstalling = true;
-                            StatusMessage = $"Preparing to switch to version {chosen.Version.Version}...";
+                            StatusMessage = Localize(Strings.Game.Versions.PreparingToSwitch, chosen.Version.Version);
 
                             try
                             {
@@ -1606,7 +1605,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                                 await installService.AddVersionSwitchAsync(localGame, chosen.Version);
 
-                                StatusMessage = "Added to download queue";
+                                StatusMessage = Localize(Strings.Game.Install.AddedToQueue);
                                 InstallRequested?.Invoke(this, EventArgs.Empty);
                                 manageVm.Close();
                             }
@@ -1615,7 +1614,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                                 // Leave the dialog open so another version can be picked or it can be closed
                                 _logger.LogError(ex, "Could not queue switch of game {GameId} ({Title}) to version {Version}", GameId, Title, chosen.Version.Version);
 
-                                versionsSection.Status = $"Couldn't switch version: {ex.Message}";
+                                versionsSection.Status = Localize(Strings.Game.Manage.SwitchVersionFailed, ex.Message);
                                 StatusMessage = versionsSection.Status;
                             }
                             finally
@@ -1657,7 +1656,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                                 catch (Exception ex)
                                 {
                                     _logger.LogError(ex, "Failed to download save {SaveId} for game {GameId} ({Title})", downloaded.Save.Id, GameId, Title);
-                                    await Views.AlertOverlay.ShowAsync("Failed to Download Save", ex.Message);
+                                    await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Saves.DownloadFailed), ex.Message);
                                 }
                             };
 
@@ -1672,7 +1671,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                                 catch (Exception ex)
                                 {
                                     _logger.LogError(ex, "Failed to delete save {SaveId} for game {GameId} ({Title})", deleted.Save.Id, GameId, Title);
-                                    await Views.AlertOverlay.ShowAsync("Failed to Delete Save", ex.Message);
+                                    await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Saves.DeleteFailed), ex.Message);
                                 }
                             };
 
@@ -1688,10 +1687,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 var savesSection = new ManageSectionViewModel
                 {
-                    Title = "Saves",
+                    Title = Localize(Strings.Game.Manage.Tabs.Saves),
                     IconValue = "FloppyDisk",
                     Content = savesVm,
-                    ActionText = "Upload Current Save",
+                    ActionText = Localize(Strings.Game.Saves.UploadCurrent),
                 };
 
                 savesSection.ActionAsync = async () =>
@@ -1700,14 +1699,14 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                     {
                         await saveService.UploadAsync(installDir!, GameId);
                         await ReloadSavesAsync(savesVm);
-                        savesSection.Status = "Uploaded";
+                        savesSection.Status = Localize(Strings.Game.Saves.Uploaded);
                         _logger.LogInformation("Uploaded save for game {GameId} ({Title})", GameId, Title);
                     }
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Failed to upload save for game {GameId} ({Title})", GameId, Title);
-                        savesSection.Status = "Upload failed";
-                        await Views.AlertOverlay.ShowAsync("Failed to Upload Save", ex.Message);
+                        savesSection.Status = Localize(Strings.Game.Saves.UploadFailed.Status);
+                        await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Saves.UploadFailed.Title), ex.Message);
                     }
                 };
 
@@ -1726,7 +1725,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to open manage dialog for {GameId} ({Title})", GameId, Title);
-            StatusMessage = $"Failed to open manage dialog: {ex.Message}";
+            StatusMessage = Localize(Strings.Game.Manage.OpenFailed, ex.Message);
         }
     }
 
@@ -1837,9 +1836,9 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             optionsVm.SelectedInstallDirectory = installDirectories.FirstOrDefault() ?? string.Empty;
         }
 
-        optionsVm.GameTitle = Title ?? "Game";
-        optionsVm.DialogTitle = $"Modify {optionsVm.GameTitle}";
-        optionsVm.ConfirmButtonText = "Apply";
+        optionsVm.GameTitle = Title ?? Localize(Strings.Game.FallbackTitle);
+        optionsVm.DialogTitle = Localize(Strings.Game.Modify.Title, optionsVm.GameTitle);
+        optionsVm.ConfirmButtonText = Localize(Strings.Game.Actions.Apply);
         optionsVm.AlwaysShowDirectory = true;
         optionsVm.IsModify = true;
 
@@ -1880,7 +1879,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         var succeeded = false;
 
         IsUninstalling = true;
-        StatusMessage = "Uninstalling...";
+        StatusMessage = Localize(Strings.Game.Uninstall.Uninstalling);
 
         try
         {
@@ -1895,7 +1894,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
 
                 var localGame = await gameService.GetAsync(gameId)
-                    ?? throw new InvalidOperationException("Game not found in local database");
+                    ?? throw new InvalidOperationException(Localize(Strings.Game.Errors.NotFoundInLocalDatabase));
 
                 await gameService.UninstallAsync(localGame);
             });
@@ -1904,7 +1903,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             IsInstalled = false;
             InstallDirectory = null;
             InstalledVersion = null;
-            StatusMessage = "Uninstalled";
+            StatusMessage = Localize(Strings.Game.Uninstall.Uninstalled);
             _logger.LogInformation("Game {GameId} ({Title}) uninstalled", GameId, Title);
 
             // Notify that library has changed (install status changed)
@@ -1913,7 +1912,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to uninstall game {GameId} ({Title})", GameId, Title);
-            StatusMessage = $"Failed to uninstall: {ex.Message}";
+            StatusMessage = Localize(Strings.Game.Uninstall.Failed, ex.Message);
         }
         finally
         {
@@ -1944,7 +1943,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         if (IsInLibrary || IsAddingToLibrary) return;
 
         IsAddingToLibrary = true;
-        StatusMessage = "Adding to library...";
+        StatusMessage = Localize(Strings.Game.Library.Adding);
 
         try
         {
@@ -1957,7 +1956,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             await libraryService.RefreshItemsAsync();
 
             IsInLibrary = true;
-            StatusMessage = "Added to library";
+            StatusMessage = Localize(Strings.Game.Library.Added);
             _logger.LogInformation("Game {GameId} ({Title}) added to library", GameId, Title);
 
             LibraryChanged?.Invoke(this, EventArgs.Empty);
@@ -1965,8 +1964,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to add game {GameId} ({Title}) to library", GameId, Title);
-            StatusMessage = $"Failed to add: {ex.Message}";
-            await Views.AlertOverlay.ShowAsync("Failed to Add to Library", ex.Message);
+            StatusMessage = Localize(Strings.Game.Library.AddFailed.Message, ex.Message);
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Library.AddFailed.Title), ex.Message);
         }
         finally
         {
@@ -1980,7 +1979,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         if (!IsInLibrary || IsRemovingFromLibrary) return;
 
         IsRemovingFromLibrary = true;
-        StatusMessage = "Removing from library...";
+        StatusMessage = Localize(Strings.Game.Library.Removing);
 
         try
         {
@@ -1991,7 +1990,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             await libraryService.RefreshItemsAsync();
 
             IsInLibrary = false;
-            StatusMessage = "Removed from library";
+            StatusMessage = Localize(Strings.Game.Library.Removed);
             _logger.LogInformation("Game {GameId} ({Title}) removed from library", GameId, Title);
 
             LibraryChanged?.Invoke(this, EventArgs.Empty);
@@ -1999,8 +1998,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to remove game {GameId} ({Title}) from library", GameId, Title);
-            StatusMessage = $"Failed to remove: {ex.Message}";
-            await Views.AlertOverlay.ShowAsync("Failed to Remove from Library", ex.Message);
+            StatusMessage = Localize(Strings.Game.Library.RemoveFailed.Message, ex.Message);
+            await Views.AlertOverlay.ShowAsync(Localize(Strings.Game.Library.RemoveFailed.Title), ex.Message);
         }
         finally
         {
@@ -2013,7 +2012,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     {
         if (string.IsNullOrEmpty(InstallDirectory) || !Directory.Exists(InstallDirectory))
         {
-            StatusMessage = "Install directory not found";
+            StatusMessage = Localize(Strings.Game.Files.InstallDirectoryNotFound);
             return;
         }
 
@@ -2028,7 +2027,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to open install directory");
-            StatusMessage = $"Failed to open folder: {ex.Message}";
+            StatusMessage = Localize(Strings.Game.Files.OpenFolderFailed, ex.Message);
         }
     }
 
@@ -2054,7 +2053,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             var filePath = mediaService.GetImagePath(manual);
             if (File.Exists(filePath))
             {
-                var title = string.IsNullOrWhiteSpace(manual.Name) ? "Manual" : manual.Name;
+                var title = string.IsNullOrWhiteSpace(manual.Name) ? Localize(Strings.Game.Manuals.FallbackTitle) : manual.Name;
                 Manuals.Add(new ManualViewModel(title, filePath, OpenManual));
             }
         }
@@ -2087,7 +2086,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to open manual {Title}", manual.Title);
-            StatusMessage = $"Failed to open manual: {ex.Message}";
+            StatusMessage = Localize(Strings.Game.Manuals.OpenFailed, ex.Message);
         }
     }
 
@@ -2099,7 +2098,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     {
         if (string.IsNullOrEmpty(InstallDirectory) || !Directory.Exists(InstallDirectory))
         {
-            StatusMessage = "Game is not installed";
+            StatusMessage = Localize(Strings.Game.Errors.NotInstalled);
             return;
         }
 
@@ -2117,7 +2116,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to open PowerShell console for {Title}", Title);
-            StatusMessage = $"Failed to open console: {ex.Message}";
+            StatusMessage = Localize(Strings.Game.Errors.OpenConsoleFailed, ex.Message);
         }
     }
 
@@ -2135,7 +2134,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to open the script debugger for {Title}", Title);
-            StatusMessage = $"Failed to open the script debugger: {ex.Message}";
+            StatusMessage = Localize(Strings.Game.Errors.OpenScriptDebuggerFailed, ex.Message);
         }
     }
 
@@ -2183,7 +2182,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to report an issue for game {GameId} ({Title})", gameId, title);
-                return $"Could not send the report: {ex.Message}";
+                return Localize(Strings.Game.Issues.Report.SendFailed, ex.Message);
             }
         }, limits);
 
@@ -2192,7 +2191,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
         IssueReported?.Invoke(this, EventArgs.Empty);
 
-        await AlertOverlay.ShowAsync("Issue Reported", "Thanks. Your report has been sent and is listed on the game's Issues tab.");
+        await AlertOverlay.ShowAsync(Localize(Strings.Game.Issues.Report.Sent.Title), Localize(Strings.Game.Issues.Report.Sent.Message));
     }
 }
 

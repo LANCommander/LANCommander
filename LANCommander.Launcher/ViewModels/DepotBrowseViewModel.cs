@@ -49,9 +49,9 @@ public partial class DepotBrowseViewModel : GamesCollectionViewModel
 
     public string LockedFilterLabel => LockedFilterKind switch
     {
-        LockedFilterKind.Genre      => "Genre",
-        LockedFilterKind.Tag        => "Tag",
-        LockedFilterKind.Collection => "Collection",
+        LockedFilterKind.Genre      => Localize(Strings.Common.Fields.Genre),
+        LockedFilterKind.Tag        => Localize(Strings.Common.Fields.Tag),
+        LockedFilterKind.Collection => Localize(Strings.Browse.Collection),
         _                           => string.Empty
     };
 
@@ -59,7 +59,7 @@ public partial class DepotBrowseViewModel : GamesCollectionViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ViewTitle))]
-    private string _browseTitle = "All Games";
+    private string _browseTitle = Localize(Strings.Library.AllGames);
 
     public override string ViewTitle => BrowseTitle;
 
@@ -175,13 +175,13 @@ public partial class DepotBrowseViewModel : GamesCollectionViewModel
         BrowseTitle = !string.IsNullOrEmpty(preFilterGenre)     ? preFilterGenre
             : !string.IsNullOrEmpty(preFilterTag)               ? preFilterTag
             : !string.IsNullOrEmpty(preFilterCollection)        ? preFilterCollection
-            : !string.IsNullOrEmpty(preFilterSearch)            ? $"Search: {preFilterSearch}"
+            : !string.IsNullOrEmpty(preFilterSearch)            ? Localize(Strings.Depot.Search.Title, preFilterSearch)
             : preset switch
             {
-                DepotBrowsePreset.NewReleases  => "New Releases",
-                DepotBrowsePreset.PlayTogether => "Play Together",
-                DepotBrowsePreset.Backlog      => "Your Backlog",
-                _                              => "All Games",
+                DepotBrowsePreset.NewReleases  => Localize(Strings.Depot.Shelves.NewReleases),
+                DepotBrowsePreset.PlayTogether => Localize(Strings.Depot.Shelves.PlayTogether),
+                DepotBrowsePreset.Backlog      => Localize(Strings.Depot.Shelves.YourBacklog),
+                _                              => Localize(Strings.Library.AllGames),
             };
 
         ApplyFilters();
@@ -218,7 +218,7 @@ public partial class DepotBrowseViewModel : GamesCollectionViewModel
             return;
 
         _initialFilter = default;
-        BrowseTitle    = "All Games";
+        BrowseTitle    = Localize(Strings.Library.AllGames);
         RailSelection  = "All";
     }
 
@@ -240,7 +240,7 @@ public partial class DepotBrowseViewModel : GamesCollectionViewModel
                     RaiseGameSelected(new SDK.Models.Game
                     {
                         Id          = localGame.Id,
-                        Title       = localGame.Title ?? "Unknown",
+                        Title       = localGame.Title ?? Localize(Strings.Library.UnknownTitle),
                         SortTitle   = localGame.SortTitle,
                         Notes       = localGame.Notes,
                         Description = localGame.Description,

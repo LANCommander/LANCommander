@@ -21,7 +21,7 @@
 
                     <!-- Sort -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Sort" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Browse.Sort}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <Grid ColumnDefinitions="*,Auto">
                             <ComboBox Grid.Column="0"
                                       SelectedItem="{Binding SelectedSortBy}"
@@ -44,7 +44,7 @@
 
                     <!-- Group by -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Group By" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Browse.GroupBy}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{Binding AvailableGroupByOptions}"
                                   SelectedItem="{Binding SelectedGroupBy}"
                                   HorizontalAlignment="Stretch" />
@@ -52,10 +52,10 @@
 
                     <!-- Genre -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Genre" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Common.Fields.Genre}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{Binding AvailableGenres}"
                                   SelectedItem="{Binding SelectedGenre}"
-                                  PlaceholderText="Any"
+                                  PlaceholderText="{Localize Browse.Any}"
                                   HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
@@ -67,73 +67,73 @@
 
                     <!-- Collection -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Collection" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Browse.Collection}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{Binding AvailableCollections}"
                                   SelectedItem="{Binding SelectedCollection}"
-                                  PlaceholderText="Any"
+                                  PlaceholderText="{Localize Browse.Any}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 
                     <!-- Tags -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Tag" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Common.Fields.Tag}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{Binding AvailableTags}"
                                   SelectedItem="{Binding SelectedTag}"
-                                  PlaceholderText="Any"
+                                  PlaceholderText="{Localize Browse.Any}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 
                     <!-- Developer -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Developer" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Common.Fields.Developer}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{Binding AvailableDevelopers}"
                                   SelectedItem="{Binding SelectedDeveloper}"
-                                  PlaceholderText="Any"
+                                  PlaceholderText="{Localize Browse.Any}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 
                     <!-- Publisher -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Publisher" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Common.Fields.Publisher}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{Binding AvailablePublishers}"
                                   SelectedItem="{Binding SelectedPublisher}"
-                                  PlaceholderText="Any"
+                                  PlaceholderText="{Localize Browse.Any}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 
                     <!-- Multiplayer -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Multiplayer" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Common.Fields.Multiplayer}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{x:Static vm:GamesCollectionViewModel.AvailableMultiplayerTypes}"
                                   SelectedItem="{Binding SelectedMultiplayerType}"
-                                  PlaceholderText="Any"
+                                  PlaceholderText="{Localize Browse.Any}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 
                     <!-- Player Count -->
                     <StackPanel Spacing="4" Margin="0,0,12,8">
-                        <TextBlock Text="Min Players" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Library.Filters.MinimumPlayers}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ComboBox ItemsSource="{x:Static vm:GamesCollectionViewModel.AvailablePlayerCounts}"
                                   SelectedItem="{Binding SelectedMinPlayers}"
-                                  PlaceholderText="Any"
+                                  PlaceholderText="{Localize Browse.Any}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 
                     <!-- In Library (depot only) -->
                     <StackPanel Spacing="4" Margin="0,0,12,8"
                                 IsVisible="{Binding ShowInLibraryFilter}">
-                        <TextBlock Text="Ownership" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Library.Filters.Ownership}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ToggleButton IsChecked="{Binding ShowInLibraryOnly}"
-                                      Content="In Library Only"
+                                      Content="{Localize Library.Filters.InLibraryOnly}"
                                       HorizontalAlignment="Stretch" />
                     </StackPanel>
 
                     <!-- Installed (library only) -->
                     <StackPanel Spacing="4" Margin="0,0,12,8"
                                 IsVisible="{Binding ShowInstalledFilter}">
-                        <TextBlock Text="Status" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
+                        <TextBlock Text="{Localize Library.Filters.Status}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.6" />
                         <ToggleButton IsChecked="{Binding ShowInstalledOnly}"
-                                      Content="Installed Only"
+                                      Content="{Localize Library.Filters.InstalledOnly}"
                                       HorizontalAlignment="Stretch" />
                     </StackPanel>
 
@@ -145,7 +145,7 @@
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto">
 
                     <TextBox Grid.Column="0"
-                             Watermark="Search games..."
+                             Watermark="{Localize Library.Search.Placeholder}"
                              Text="{Binding SearchText}"
                              Margin="0,0,8,0" />
 
@@ -156,19 +156,19 @@
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <Button Classes="Segment"
                                     Classes.active="{Binding IsGridView}"
-                                    ToolTip.Tip="Grid view"
+                                    ToolTip.Tip="{Localize Browse.Layout.Grid}"
                                     Click="GridViewButton_Click">
                                 <Icon Type="Regular" Value="SquaresFour" Width="14" Height="14" />
                             </Button>
                             <Button Classes="Segment"
                                     Classes.active="{Binding IsListView}"
-                                    ToolTip.Tip="List view"
+                                    ToolTip.Tip="{Localize Browse.Layout.List}"
                                     Click="ListViewButton_Click">
                                 <Icon Type="Regular" Value="Rows" Width="14" Height="14" />
                             </Button>
                             <Button Classes="Segment"
                                     Classes.active="{Binding IsHorizontalView}"
-                                    ToolTip.Tip="Horizontal view"
+                                    ToolTip.Tip="{Localize Browse.Layout.Horizontal}"
                                     Click="HorizontalViewButton_Click">
                                 <Icon Type="Regular" Value="ArrowsHorizontal" Width="14" Height="14" />
                             </Button>
@@ -181,7 +181,7 @@
                                   IsChecked="{Binding IsAdvancedFilterOpen}"
                                   Padding="8,6"
                                   Margin="0,0,8,0"
-                                  ToolTip.Tip="Advanced filters">
+                                  ToolTip.Tip="{Localize Library.Filters.AdvancedTooltip}">
                         <Icon Type="Regular" Value="FunnelSimple" Width="14" Height="14" />
                     </ToggleButton>
 
@@ -226,8 +226,8 @@
                     </MultiBinding>
                 </StackPanel.IsVisible>
                 <Icon Type="Regular" Value="GameController" Width="32" Height="32" HorizontalAlignment="Center" Opacity="0.4" />
-                <TextBlock Text="No Games Found" FontSize="{DynamicResource FontSizeBody}" Opacity="0.5" HorizontalAlignment="Center" />
-                <TextBlock Text="Try adjusting your filters or search terms."
+                <TextBlock Text="{Localize Library.NoGamesFound.Title}" FontSize="{DynamicResource FontSizeBody}" Opacity="0.5" HorizontalAlignment="Center" />
+                <TextBlock Text="{Localize Library.NoGamesFound.Hint}"
                            FontSize="{DynamicResource FontSizeLabel}" Opacity="0.4" HorizontalAlignment="Center" />
             </StackPanel>
 
@@ -240,7 +240,7 @@
                     ZIndex="10">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <ProgressBar IsIndeterminate="{Binding IsLoading}" Width="120" Height="3" />
-                    <TextBlock Text="Loading..." VerticalAlignment="Center" Opacity="0.6" FontSize="{DynamicResource FontSizeLabel}" />
+                    <TextBlock Text="{Localize Common.Loading}" VerticalAlignment="Center" Opacity="0.6" FontSize="{DynamicResource FontSizeLabel}" />
                 </StackPanel>
             </Border>
         </Grid>

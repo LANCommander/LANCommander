@@ -65,6 +65,11 @@ public partial class App : Application
             
             _logger = Services.GetRequiredService<ILogger<App>>();
             _logger.LogInformation("LANCommander Avalonia Launcher starting...");
+
+            // Before any view exists: XAML resolves its strings once, as each view is created
+            var culture = Localization.Localizer.ApplyCulture(
+                Services.GetRequiredService<SettingsProvider<Settings.Settings>>().CurrentValue.Culture);
+            _logger.LogInformation("Using culture {Culture}", culture.Name);
             _logger.LogInformation("Render backend override: {Override}",
                 RenderingOptions.AppliedOverride ?? "none, using Avalonia defaults");
 

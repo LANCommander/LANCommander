@@ -47,7 +47,7 @@ public partial class PlayerPresenceViewModel : ViewModelBase
 
     /// <summary>"3 of 8", when the game reports a party.</summary>
     public string? PartyText => Presence?.Activity is { PartyMax: > 0 } activity
-        ? $"{activity.PartySize} of {activity.PartyMax}"
+        ? Localize(Strings.Presence.PartySize, activity.PartySize, activity.PartyMax)
         : null;
 
     public bool HasParty => PartyText != null;
@@ -96,14 +96,14 @@ public partial class PlayerPresenceViewModel : ViewModelBase
             return null;
 
         if (presence.Activity?.EndsOn is { } endsOn && endsOn > now)
-            return $"{Format(endsOn - now)} left";
+            return Localize(Strings.Presence.TimeLeft, Format(endsOn - now));
 
         var startedOn = presence.Activity?.StartsOn
             ?? new DateTimeOffset(DateTime.SpecifyKind(presence.StartedOn, DateTimeKind.Utc));
 
         var elapsed = now - startedOn;
 
-        return elapsed < TimeSpan.Zero ? null : $"{Format(elapsed)} elapsed";
+        return elapsed < TimeSpan.Zero ? null : Localize(Strings.Presence.TimeElapsed, Format(elapsed));
 
         static string Format(TimeSpan span) => span.TotalHours >= 1
             ? $"{(int)span.TotalHours}:{span.Minutes:00}:{span.Seconds:00}"

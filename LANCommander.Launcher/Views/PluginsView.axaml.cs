@@ -20,11 +20,11 @@ public partial class PluginsView : UserControl
 
         var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Install a Plugin",
+            Title = Localize(Strings.Plugins.InstallDialog.Title),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Plugin packages")
+                new FilePickerFileType(Localize(Strings.Plugins.InstallDialog.FileType))
                 {
                     Patterns = ["*.nupkg"],
                 },

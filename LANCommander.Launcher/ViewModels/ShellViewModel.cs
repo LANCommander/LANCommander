@@ -43,17 +43,17 @@ public partial class ShellViewModel : ViewModelBase
 
     public string ContentViewTitle => ContentView switch
     {
-        DepotViewModel _         => "Depot",
+        DepotViewModel _         => Localize(Strings.Shell.Navigation.Depot),
         DepotBrowseViewModel db  => db.BrowseTitle,
-        GamesListViewModel _     => "Depot",
-        LibraryViewModel _       => "My Library",
+        GamesListViewModel _     => Localize(Strings.Shell.Navigation.Depot),
+        LibraryViewModel _       => Localize(Strings.Shell.Navigation.MyLibrary),
         DepotGameDetailViewModel gd => !string.IsNullOrEmpty(gd.Title) ? gd.Title : string.Empty,
         GameDetailViewModel gd   => !string.IsNullOrEmpty(gd.Title) ? gd.Title : string.Empty,
-        SettingsViewModel _      => "Settings",
-        PluginsViewModel _       => "Plugins",
-        DownloadQueueViewModel _ => "Downloads",
-        VerifyFilesViewModel _   => "Verify Files",
-        PackagingWizardViewModel _ => "Package a Game",
+        SettingsViewModel _      => Localize(Strings.Settings.Title),
+        PluginsViewModel _       => Localize(Strings.Shell.Navigation.Plugins),
+        DownloadQueueViewModel _ => Localize(Strings.Downloads.Title),
+        VerifyFilesViewModel _   => Localize(Strings.Shell.Navigation.VerifyFiles),
+        PackagingWizardViewModel _ => Localize(Strings.Shell.Navigation.PackageGame),
         _ => string.Empty
     };
 
@@ -467,8 +467,12 @@ public partial class ShellViewModel : ViewModelBase
             var staged = await _serviceProvider.GetRequiredService<LauncherPluginService>().InstallRequiredAsync();
 
             if (staged.Count > 0)
-                await Views.AlertOverlay.ShowAsync("Plugins Installed",
-                    $"The server requires {string.Join(", ", staged.Select(p => p.Package.Title ?? p.Package.Id))}. Restart the launcher to start using {(staged.Count == 1 ? "it" : "them")}.");
+            {
+                var names = string.Join(", ", staged.Select(p => p.Package.Title ?? p.Package.Id));
+
+                await Views.AlertOverlay.ShowAsync(Localize(Strings.Shell.RequiredPlugins.Title),
+                    Localize(staged.Count == 1 ? Strings.Shell.RequiredPlugins.Message.One : Strings.Shell.RequiredPlugins.Message.Other, names));
+            }
         }
         catch (Exception ex)
         {

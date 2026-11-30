@@ -29,8 +29,9 @@ namespace LANCommander.Launcher.ViewModels.ScriptDebugger;
 /// </remarks>
 public sealed partial class CommandsViewModel : ObservableObject
 {
-    public const string AllModules = "All modules";
-    public const string AllTypes = "All types";
+    // Sentinel filter choices. Resolved once, so comparisons against them stay consistent.
+    public static readonly string AllModules = Localize(Strings.Debugger.Commands.AllModules);
+    public static readonly string AllTypes = Localize(Strings.Debugger.Commands.AllTypes);
 
     private static readonly TimeSpan FilterDebounce = TimeSpan.FromMilliseconds(150);
 
@@ -88,7 +89,7 @@ public sealed partial class CommandsViewModel : ObservableObject
     private bool _isLoadingDetail;
 
     [ObservableProperty]
-    private string _statusText = "Loading commands...";
+    private string _statusText = Localize(Strings.Debugger.Commands.Loading);
 
     /// <summary>
     /// True while the debugger is stopped and the list on screen does not yet come from it, i.e.
@@ -113,7 +114,7 @@ public sealed partial class CommandsViewModel : ObservableObject
             return;
 
         IsLoading = true;
-        StatusText = "Loading commands...";
+        StatusText = Localize(Strings.Debugger.Commands.Loading);
 
         try
         {
@@ -220,11 +221,13 @@ public sealed partial class CommandsViewModel : ObservableObject
 
         VisibleItems = filtered;
 
-        var origin = _source == CommandSource.Session ? "session" : "catalog";
+        var origin = _source == CommandSource.Session
+            ? Localize(Strings.Debugger.Commands.Source.Session)
+            : Localize(Strings.Debugger.Commands.Source.Catalog);
 
         StatusText = filtered.Count == _all.Count
-            ? $"{_all.Count:N0} commands ({origin})"
-            : $"{filtered.Count:N0} of {_all.Count:N0} commands ({origin})";
+            ? Localize(Strings.Debugger.Commands.Count.All, _all.Count.ToString("N0"), origin)
+            : Localize(Strings.Debugger.Commands.Count.Filtered, filtered.Count.ToString("N0"), _all.Count.ToString("N0"), origin);
     }
 
     [RelayCommand]

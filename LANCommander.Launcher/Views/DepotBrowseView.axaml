@@ -15,7 +15,7 @@
                 HorizontalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <ProgressBar IsIndeterminate="{Binding IsLoading}" Width="120" Height="3" />
-                <TextBlock Text="Loading..." VerticalAlignment="Center" Opacity="0.6" FontSize="{DynamicResource FontSizeLabel}" />
+                <TextBlock Text="{Localize Common.Loading}" VerticalAlignment="Center" Opacity="0.6" FontSize="{DynamicResource FontSizeLabel}" />
             </StackPanel>
         </Border>
 

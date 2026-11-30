@@ -19,7 +19,7 @@ public sealed partial class VariableNodeViewModel : ObservableObject
     {
         Name = "...",
         TypeName = string.Empty,
-        Value = "(loading)",
+        Value = Localize(Strings.Debugger.Variables.Loading),
     };
 
     private readonly DebugSessionController? _controller;
@@ -88,7 +88,7 @@ public sealed partial class VariableNodeViewModel : ObservableObject
             {
                 Name = string.Empty,
                 TypeName = string.Empty,
-                Value = "(no members)",
+                Value = Localize(Strings.Debugger.Variables.NoMembers),
             });
         }
     }

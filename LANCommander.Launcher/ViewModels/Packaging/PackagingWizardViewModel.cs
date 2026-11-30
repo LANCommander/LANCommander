@@ -112,7 +112,7 @@ public partial class PackagingWizardViewModel : ViewModelBase
     public string NextLabel => CurrentStep.NextLabel;
 
     /// <summary>Leaving from the last step is finishing up, not abandoning the package.</summary>
-    public string ExitLabel => IsLastStep ? "Close" : "Cancel";
+    public string ExitLabel => IsLastStep ? Localize(Strings.Packaging.Wizard.Close) : Localize(Strings.Common.Actions.Cancel);
 
     /// <summary>
     /// Prepares a brand new package. Called each time the wizard is opened.

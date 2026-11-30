@@ -28,21 +28,21 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
 
         <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
-            <TextBlock Text="How should the game be started?"
+            <TextBlock Text="{Localize Packaging.Actions.Heading}"
                        FontSize="{DynamicResource FontSizeSection}"
                        FontWeight="SemiBold" />
 
             <TextBlock FontSize="{DynamicResource FontSizeCaption}"
                        Opacity="0.7"
                        TextWrapping="Wrap"
-                       Text="Each action is an entry point the launcher offers. Most games need one; add more for a separate multiplayer executable, a dedicated server, or a configuration tool. The primary action is what the Play button runs." />
+                       Text="{Localize Packaging.Actions.Description}" />
         </StackPanel>
 
         <CheckBox Grid.Row="1"
                   Margin="0,0,0,8"
-                  Content="Show every executable"
+                  Content="{Localize Packaging.Actions.ShowAllExecutables.Label}"
                   IsChecked="{Binding ShowAllExecutables}"
-                  ToolTip.Tip="Installers, uninstallers and redistributables are hidden from the path lists by default" />
+                  ToolTip.Tip="{Localize Packaging.Actions.ShowAllExecutables.Tooltip}" />
 
         <Border Grid.Row="2"
                 CornerRadius="4"
@@ -57,13 +57,13 @@
                     <Grid Grid.Row="0"
                           ColumnDefinitions="140,*,150,150,56,126"
                           Margin="0,0,0,6">
-                        <TextBlock Grid.Column="0" Classes="columnHeader" Text="Name" />
-                        <TextBlock Grid.Column="1" Classes="columnHeader" Text="Path" />
-                        <TextBlock Grid.Column="2" Classes="columnHeader" Text="Arguments" />
-                        <TextBlock Grid.Column="3" Classes="columnHeader" Text="Working directory" />
+                        <TextBlock Grid.Column="0" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.Name}" />
+                        <TextBlock Grid.Column="1" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.Path}" />
+                        <TextBlock Grid.Column="2" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.Arguments}" />
+                        <TextBlock Grid.Column="3" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.WorkingDirectory}" />
                         <TextBlock Grid.Column="4"
                                    Classes="columnHeader"
-                                   Text="Primary"
+                                   Text="{Localize Packaging.Actions.Columns.Primary}"
                                    Margin="0"
                                    HorizontalAlignment="Center" />
                     </Grid>
@@ -77,7 +77,7 @@
                                     <TextBox Grid.Column="0"
                                              Margin="0,0,8,0"
                                              Text="{Binding Name}"
-                                             Watermark="Play" />
+                                             Watermark="{Localize Packaging.Actions.DefaultName}" />
 
                                     <!-- Editable rather than a plain list: an action can point at
                                          something the file step never offered, such as a shortcut
@@ -90,7 +90,7 @@
                                                          FilterMode="Contains"
                                                          MinimumPrefixLength="0"
                                                          GotFocus="OnExecutablePickerGotFocus"
-                                                         Watermark="Choose or type an executable" />
+                                                         Watermark="{Localize Packaging.Actions.ExecutablePlaceholder}" />
 
                                         <!-- Left to itself the picker only drops down on a
                                              keystroke, so there is no way to simply browse what
@@ -98,7 +98,7 @@
                                         <Button Grid.Column="1"
                                                 Classes="rowAction"
                                                 Click="OnBrowseExecutablesClick"
-                                                ToolTip.Tip="Show the executables in this package">
+                                                ToolTip.Tip="{Localize Packaging.Actions.ShowExecutablesTooltip}">
                                             <Icon Type="Regular" Value="CaretDown" Width="10" Height="10" />
                                         </Button>
 
@@ -110,26 +110,26 @@
                                               Margin="4,0,0,0"
                                               Foreground="{DynamicResource WarningTextBrush}"
                                               IsVisible="{Binding IsPathMissing}"
-                                              ToolTip.Tip="This path is not among the files going into the package." />
+                                              ToolTip.Tip="{Localize Packaging.Actions.PathMissingTooltip}" />
                                     </Grid>
 
                                     <TextBox Grid.Column="2"
                                              Margin="0,0,8,0"
                                              Text="{Binding Arguments}"
-                                             Watermark="Optional" />
+                                             Watermark="{Localize Packaging.Actions.Optional}" />
 
                                     <TextBox Grid.Column="3"
                                              Margin="0,0,8,0"
                                              Text="{Binding WorkingDirectory}"
                                              Watermark="{}{InstallDir}"
-                                             ToolTip.Tip="{}{InstallDir} expands to wherever the launcher installed the game." />
+                                             ToolTip.Tip="{Localize Packaging.Actions.WorkingDirectoryTooltip}" />
 
                                     <CheckBox Grid.Column="4"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
                                               MinWidth="0"
                                               IsChecked="{Binding IsPrimary}"
-                                              ToolTip.Tip="The action the Play button runs" />
+                                              ToolTip.Tip="{Localize Packaging.Actions.PrimaryTooltip}" />
 
                                     <StackPanel Grid.Column="5"
                                                 Orientation="Horizontal"
@@ -137,25 +137,25 @@
                                                 HorizontalAlignment="Left">
                                         <Button Classes="rowAction"
                                                 Command="{Binding TestCommand}"
-                                                ToolTip.Tip="Run this action now, to check the path and arguments">
+                                                ToolTip.Tip="{Localize Packaging.Actions.TestTooltip}">
                                             <Icon Type="Fill" Value="Play" Width="12" Height="12" Foreground="{DynamicResource SuccessTextBrush}" />
                                         </Button>
 
                                         <Button Classes="rowAction"
                                                 Command="{Binding MoveUpCommand}"
-                                                ToolTip.Tip="Move up">
+                                                ToolTip.Tip="{Localize Packaging.Actions.MoveUp}">
                                             <Icon Type="Regular" Value="ArrowUp" Width="12" Height="12" />
                                         </Button>
 
                                         <Button Classes="rowAction"
                                                 Command="{Binding MoveDownCommand}"
-                                                ToolTip.Tip="Move down">
+                                                ToolTip.Tip="{Localize Packaging.Actions.MoveDown}">
                                             <Icon Type="Regular" Value="ArrowDown" Width="12" Height="12" />
                                         </Button>
 
                                         <Button Classes="rowAction"
                                                 Command="{Binding RemoveCommand}"
-                                                ToolTip.Tip="Remove this action">
+                                                ToolTip.Tip="{Localize Packaging.Actions.Remove}">
                                             <Icon Type="Regular" Value="Trash" Width="12" Height="12" Foreground="{DynamicResource ErrorTextBrush}" />
                                         </Button>
                                     </StackPanel>
@@ -173,7 +173,7 @@
                 Classes="Primary"
                 Command="{Binding AddActionCommand}"
                 Padding="14,6"
-                Content="Add action" />
+                Content="{Localize Packaging.Actions.Add}" />
 
         <TextBlock Grid.Row="4"
                    Margin="0,8,0,0"

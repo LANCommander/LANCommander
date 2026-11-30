@@ -11,14 +11,14 @@
              typed path, so there is no separate Start button. -->
         <DockPanel Grid.Row="0" Margin="0,0,0,10">
             <Button Classes="Secondary" DockPanel.Dock="Right"
-                    Content="Browse..."
+                    Content="{Localize Packaging.Browse}"
                     Click="OnBrowseClick"
                     IsEnabled="{Binding !IsMonitoring}"
                     Margin="8,0,0,0"
                     Padding="14,6" />
 
             <TextBox Text="{Binding InstallerPath}"
-                     Watermark="Choose the installer to monitor"
+                     Watermark="{Localize Packaging.Monitor.InstallerPlaceholder}"
                      IsEnabled="{Binding !IsMonitoring}">
                 <TextBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding StartCommand}" />

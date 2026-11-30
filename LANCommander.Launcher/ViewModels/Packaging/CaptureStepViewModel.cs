@@ -173,12 +173,12 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
 
         if (!File.Exists(InstallerPath))
         {
-            Status = "That installer could not be found.";
+            Status = Localize(Strings.Packaging.Capture.InstallerNotFound);
 
             return;
         }
 
-        Append($"Starting capture of {Path.GetFileName(InstallerPath)}...");
+        Append(Localize(Strings.Packaging.Capture.Log.Starting, Path.GetFileName(InstallerPath)));
 
         try
         {
@@ -204,7 +204,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         {
             IsMonitoring = false;
             CanGoNext = CaptureIsOptional;
-            Status = $"Could not start monitoring: {ex.Message}";
+            Status = Localize(Strings.Packaging.Capture.StartFailed, ex.Message);
 
             Logger.LogError(ex, "Could not start a packaging session");
         }
@@ -221,7 +221,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
 
         try
         {
-            Append("Restarting capture with administrator rights...");
+            Append(Localize(Strings.Packaging.Capture.Log.RestartingElevated));
 
             await Session.RestartElevatedAsync();
 
@@ -236,7 +236,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         }
         catch (Exception ex)
         {
-            Append($"Could not restart with elevation: {ex.Message}");
+            Append(Localize(Strings.Packaging.Capture.Log.ElevationFailed, ex.Message));
 
             Logger.LogError(ex, "Could not restart the packaging session elevated");
         }
@@ -251,7 +251,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         if (!IsMonitoring)
             return;
 
-        Status = "Stopping...";
+        Status = Localize(Strings.Packaging.Capture.Stopping);
 
         try
         {
@@ -262,13 +262,13 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         }
         catch (TimeoutException)
         {
-            Append("The packaging workers did not shut down in time; continuing anyway.");
+            Append(Localize(Strings.Packaging.Capture.Log.StopTimedOut));
 
             Logger.LogWarning("Timed out stopping the packaging session");
         }
         catch (Exception ex)
         {
-            Append($"Error while stopping: {ex.Message}");
+            Append(Localize(Strings.Packaging.Capture.Log.StopError, ex.Message));
 
             Logger.LogError(ex, "Error stopping the packaging session");
         }
@@ -284,7 +284,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         // line that looked stale.
         Status = CaptureFinishedStatus;
 
-        Append($"Captured {snapshot.Files.Count} file(s) and {snapshot.Registry.Count} registry change(s).");
+        Append(Localize(Strings.Packaging.Capture.Log.Captured, snapshot.Files.Count, snapshot.Registry.Count));
 
         LogCaptureSummary(snapshot);
 
@@ -296,15 +296,17 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
     /// </summary>
     protected void LogCaptureSummary(PackagingSessionSnapshot snapshot)
     {
-        Append("Processes seen:");
+        Append(Localize(Strings.Packaging.Capture.Log.ProcessesSeen));
 
         foreach (var process in ProcessesForThisRun(snapshot).OrderBy(p => p.ProcessId))
         {
             var name = string.IsNullOrWhiteSpace(process.ImagePath)
-                ? "(unknown)"
+                ? Localize(Strings.Packaging.Capture.Log.UnknownProcess)
                 : Path.GetFileName(process.ImagePath);
 
-            var state = process.Instrumented ? "monitored" : $"NOT monitored: {process.InstrumentationError}";
+            var state = process.Instrumented
+                ? Localize(Strings.Packaging.Capture.Log.ProcessMonitored)
+                : Localize(Strings.Packaging.Capture.Log.ProcessNotMonitored, process.InstrumentationError);
 
             Append($"  PID {process.ProcessId}  {name}  [{process.Architecture}]  {state}");
         }
@@ -319,7 +321,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         if (byDirectory.Count == 0)
             return;
 
-        Append("Top directories by captured file count:");
+        Append(Localize(Strings.Packaging.Capture.Log.TopDirectories));
 
         foreach (var group in byDirectory)
             Append($"  {group.Count(),6}  {group.Key}");
@@ -327,7 +329,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         // The verb matters: a copy or an outright write is real evidence the installer put a
         // file there, whereas R/W only means it asked for write access when opening it.
         foreach (var verb in snapshot.Files.GroupBy(f => f.Verb).OrderByDescending(g => g.Count()))
-            Append($"  {verb.Count(),6}  files reported as {verb.Key}");
+            Append($"  {verb.Count(),6}  {Localize(Strings.Packaging.Capture.Log.FilesReportedAs, verb.Key)}");
     }
 
     protected IEnumerable<ProcessLedgerEntry> ProcessesForThisRun(PackagingSessionSnapshot snapshot)
@@ -396,13 +398,13 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
             if (!IsMonitoring)
                 return;
 
-            Append("The installer exited.");
+            Append(Localize(Strings.Packaging.Capture.Log.InstallerExited));
 
             var stillRunning = ProcessesForThisRun(Session.Snapshot()).Count(p => !p.HasExited);
 
             if (stillRunning > 0)
             {
-                Append($"{stillRunning} related process(es) still running; continuing to monitor.");
+                Append(Localize(Strings.Packaging.Capture.Log.StillRunning, stillRunning));
 
                 return;
             }
@@ -433,7 +435,7 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
             return;
 
         var name = string.IsNullOrWhiteSpace(InstallerPath)
-            ? "The installer"
+            ? Localize(Strings.Packaging.Capture.TheInstaller)
             : Path.GetFileName(InstallerPath);
 
         try

@@ -313,8 +313,9 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
 
         HasGames = Games.Count > 0;
 
-        var suffix = IsOfflineMode ? " (offline)" : string.Empty;
-        StatusMessage = $"{Games.Count} of {_allGames.Count} games{suffix}";
+        StatusMessage = IsOfflineMode
+            ? Localize(Strings.Library.GamesCount.Offline, Games.Count, _allGames.Count)
+            : Localize(Strings.Library.GamesCount.Online, Games.Count, _allGames.Count);
     }
 
     private void RebuildGroups(List<GameItemViewModel> items)
@@ -332,14 +333,14 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
                 .Select(gr => new GameGroupViewModel { Name = gr.Key, Items = new(gr) }),
 
             GroupBy.Genre => items
-                .SelectMany(g => SplitOrDefault(g.Genres, "Uncategorized")
+                .SelectMany(g => SplitOrDefault(g.Genres, Localize(Strings.Library.Collections.Uncategorized))
                     .Select(genre => (Key: genre, Game: g)))
                 .GroupBy(x => x.Key, x => x.Game)
                 .OrderBy(gr => gr.Key)
                 .Select(gr => new GameGroupViewModel { Name = gr.Key, Items = new(gr) }),
 
             GroupBy.Collection => items
-                .SelectMany(g => SplitOrDefault(g.Collections, "Uncategorized")
+                .SelectMany(g => SplitOrDefault(g.Collections, Localize(Strings.Library.Collections.Uncategorized))
                     .Select(col => (Key: col, Game: g)))
                 .GroupBy(x => x.Key, x => x.Game)
                 .OrderBy(gr => gr.Key)

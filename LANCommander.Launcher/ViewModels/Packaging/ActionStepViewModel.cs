@@ -60,7 +60,7 @@ public partial class ActionStepViewModel : PackagingStepViewModel
     {
     }
 
-    public override string Title => "Actions";
+    public override string Title => Localize(Strings.Packaging.Actions.StepTitle);
 
     /// <summary>The rows of the editor, in launch order.</summary>
     public ObservableCollection<ActionEntryViewModel> Actions { get; } = [];
@@ -144,7 +144,7 @@ public partial class ActionStepViewModel : PackagingStepViewModel
     {
         Actions.Add(new ActionEntryViewModel(this)
         {
-            Name = "Play",
+            Name = Localize(Strings.Packaging.Actions.DefaultName),
             Path = Executables.FirstOrDefault(),
             WorkingDirectory = InstallDirectoryVariable,
             IsPrimary = true,
@@ -174,7 +174,7 @@ public partial class ActionStepViewModel : PackagingStepViewModel
     {
         Actions.Add(new ActionEntryViewModel(this)
         {
-            Name = $"Action {Actions.Count + 1}",
+            Name = Localize(Strings.Packaging.Actions.NewName, Actions.Count + 1),
             WorkingDirectory = InstallDirectoryVariable,
             IsPrimary = Actions.Count == 0,
         });
@@ -287,7 +287,7 @@ public partial class ActionStepViewModel : PackagingStepViewModel
 
         if (!File.Exists(executable))
         {
-            TestStatus = $"Could not find {executable}.";
+            TestStatus = Localize(Strings.Packaging.Actions.Test.NotFound, executable);
 
             return;
         }
@@ -310,7 +310,7 @@ public partial class ActionStepViewModel : PackagingStepViewModel
         }
         catch (Exception ex)
         {
-            TestStatus = $"Could not start {Path.GetFileName(executable)}: {ex.Message}";
+            TestStatus = Localize(Strings.Packaging.Actions.Test.StartFailed, Path.GetFileName(executable), ex.Message);
         }
     }
 
@@ -329,7 +329,7 @@ public partial class ActionStepViewModel : PackagingStepViewModel
     {
         if (Actions.Count == 0)
         {
-            Summary = "Add at least one action so the launcher knows how to start the game.";
+            Summary = Localize(Strings.Packaging.Actions.Summary.None);
             CanGoNext = false;
 
             return;
@@ -339,7 +339,7 @@ public partial class ActionStepViewModel : PackagingStepViewModel
 
         if (incomplete > 0)
         {
-            Summary = $"{incomplete} action(s) still need a name and a path.";
+            Summary = Localize(Strings.Packaging.Actions.Summary.Incomplete, incomplete);
             CanGoNext = false;
 
             return;
@@ -350,8 +350,8 @@ public partial class ActionStepViewModel : PackagingStepViewModel
         // A path outside the package is a warning, not a blocker: it may point at something
         // installed by a script or a redistributable rather than by the archive.
         Summary = missing > 0
-            ? $"{Actions.Count} action(s). {missing} point at a file that is not in the package."
-            : $"{Actions.Count} action(s), {_allExecutables.Count} executable(s) found among the selected files.";
+            ? Localize(Strings.Packaging.Actions.Summary.PathsMissing, Actions.Count, missing)
+            : Localize(Strings.Packaging.Actions.Summary.Ready, Actions.Count, _allExecutables.Count);
 
         CanGoNext = true;
     }

@@ -10,7 +10,7 @@
                  Watermark="{Binding $parent[components:PathPicker].Watermark}" />
 
         <Button Grid.Column="1" Classes="Secondary"
-                Content="Browse..."
+                Content="{Localize Common.PathPicker.Browse}"
                 Click="OnBrowseClick"
                 Margin="8,0,0,0"
                 Padding="14,6"

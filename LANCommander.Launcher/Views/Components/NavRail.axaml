@@ -17,7 +17,7 @@
                         Command="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ShowLibraryCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <Icon Type="Regular" Value="Books" Width="16" Height="16" VerticalAlignment="Center" />
-                        <TextBlock Text="Library" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Shell.NavigationRail.Library}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button Classes="RailNav"
@@ -25,7 +25,7 @@
                         Command="{Binding $parent[views:ShellView].((vm:ShellViewModel)DataContext).ShowDepotCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <Icon Type="Regular" Value="Storefront" Width="16" Height="16" VerticalAlignment="Center" />
-                        <TextBlock Text="Depot" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Shell.NavigationRail.Depot}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button Classes="RailNav"
@@ -37,7 +37,7 @@
                         </Border>
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Icon Type="Regular" Value="DownloadSimple" Width="16" Height="16" VerticalAlignment="Center" />
-                            <TextBlock Text="Downloads" VerticalAlignment="Center" />
+                            <TextBlock Text="{Localize Shell.NavigationRail.Downloads}" VerticalAlignment="Center" />
                         </StackPanel>
                     </DockPanel>
                 </Button>

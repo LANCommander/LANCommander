@@ -28,7 +28,7 @@
         </Border>
 
         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-            <TextBlock Text="PLAYING" Classes="Kicker" Foreground="{DynamicResource SuccessTextBrush}" />
+            <TextBlock Text="{Localize Presence.PlayingHeading}" Classes="Kicker" Foreground="{DynamicResource SuccessTextBrush}" />
             <TextBlock Text="{Binding GameTitle}"
                        FontWeight="SemiBold"
                        FontSize="{DynamicResource FontSizeLabel}"

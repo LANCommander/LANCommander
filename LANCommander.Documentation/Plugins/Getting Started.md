@@ -226,7 +226,9 @@ because a loaded plugin's assemblies stay loaded until then.
 :::note
 Put assemblies directly in `lib/net10.0/`, not in subfolders. Without a `.deps.json` the loader
 resolves a plugin's assemblies from the top of its folder only, so assemblies under subfolders such as
-`runtimes/` are not found. Other files the plugin reads itself may sit in subfolders.
+`runtimes/` are not found. Other files the plugin reads itself may sit in subfolders. The exception is
+translations: satellite assemblies go in a folder per culture (`lib/net10.0/de/`), which `dotnet pack`
+does for you. See [Localization](/Plugins/Localization).
 :::
 
 ### Launcher plugins
@@ -264,4 +266,5 @@ an incompatible host version, a host it does not target, or an exception thrown 
 ## Next steps
 
 Now that your plugin loads, head to [Extension Points](/Plugins/Extension%20Points) to add real
-functionality, or browse the [API Reference](/Plugins/API%20Reference) for the complete surface.
+functionality, [Localization](/Plugins/Localization) to translate its text, or browse the
+[API Reference](/Plugins/API%20Reference) for the complete surface.

@@ -83,7 +83,7 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
             if (!ProtocolRequest.TryParse(url, out var request, out var error))
             {
                 logger.LogWarning("Could not open link {Url}: {Error}", url, error);
-                await AlertOverlay.ShowAsync("Couldn't Open Link", error!);
+                await AlertOverlay.ShowAsync(Localize(Strings.Protocol.CouldNotOpenLink), error!);
                 return;
             }
 
@@ -95,7 +95,7 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
         catch (Exception ex)
         {
             logger.LogError(ex, "Could not open link {Url}", url);
-            await AlertOverlay.ShowAsync("Failed to Launch", ex.Message);
+            await AlertOverlay.ShowAsync(Localize(Strings.Protocol.FailedToLaunch), ex.Message);
         }
     }
 
@@ -111,8 +111,10 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
         if (game is not { Installed: true })
         {
             // The game's page is already open, with its Install button
-            await AlertOverlay.ShowAsync("Not Installed",
-                $"{game?.Title ?? "This game"} isn't installed. Install it, then open the link again.");
+            await AlertOverlay.ShowAsync(Localize(Strings.Protocol.NotInstalled.Title),
+                game?.Title is { } title
+                    ? Localize(Strings.Protocol.NotInstalled.Game, title)
+                    : Localize(Strings.Protocol.NotInstalled.ThisGame));
             return;
         }
 
@@ -141,11 +143,11 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
         {
             var joining = request.Kind == ProtocolRequestKind.JoinGame;
 
-            await AlertOverlay.ShowAsync(joining ? "Couldn't Join Game" : "Couldn't Start Game", request.ActionId.HasValue
-                ? $"The link asks for {(joining ? "a Join action" : "an action")} {game.Title} doesn't have. It may have been made for another version of the game."
+            await AlertOverlay.ShowAsync(joining ? Localize(Strings.Protocol.CouldNotJoinGame) : Localize(Strings.Protocol.CouldNotStartGame), request.ActionId.HasValue
+                ? Localize(joining ? Strings.Protocol.LinkedActionMissing.Join : Strings.Protocol.LinkedActionMissing.Play, game.Title)
                 : joining
-                    ? $"{game.Title} has no Join action that can run on this computer."
-                    : $"{game.Title} has no action that can run on this computer.");
+                    ? Localize(Strings.Protocol.NoRunnableAction.Join, game.Title)
+                    : Localize(Strings.Protocol.NoRunnableAction.Play, game.Title));
             return;
         }
 

@@ -114,5 +114,5 @@ public sealed class DebugSessionController
         Session?.GetCommandDetailAsync(name, EvaluationTimeout) ?? Task.FromResult<CommandDetail?>(null);
 
     private static Task<EvaluationResult> NotStopped() =>
-        Task.FromResult(new EvaluationResult("No script is being debugged.", IsError: true, ResumeAction: null));
+        Task.FromResult(new EvaluationResult(Localize(Strings.Debugger.NoScriptDebugged), IsError: true, ResumeAction: null));
 }

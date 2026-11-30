@@ -323,13 +323,13 @@ public class CheckableTreeNode : INotifyPropertyChanged
                 current = node;
             }
 
-            var valueName = string.IsNullOrEmpty(entry.ValueName) ? "(Default)" : entry.ValueName;
+            var valueName = string.IsNullOrEmpty(entry.ValueName) ? Localize(Strings.Packaging.Registry.DefaultValue) : entry.ValueName;
 
             // The same key path written from a 32-bit process lands somewhere different under
             // WOW64, so both can legitimately appear. Label them so two same-named leaves under
             // one key are not just confusing.
             if (entry.SourceArchitecture == ProcessArchitecture.X86)
-                valueName += "  (32-bit)";
+                valueName = Localize(Strings.Packaging.Registry.Value32Bit, valueName);
 
             current.Children.Add(new CheckableTreeNode
             {

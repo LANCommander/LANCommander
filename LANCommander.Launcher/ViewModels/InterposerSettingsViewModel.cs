@@ -24,17 +24,16 @@ public sealed record InheritedOptionValue(string? Value, string? Source);
 /// </summary>
 public partial class InterposerSettingsViewModel : ViewModelBase
 {
-    /// <summary>The options shown first, with names a player recognises, in this order.</summary>
-    private static readonly (string Key, string Label, string Description)[] FeaturedOptions =
+    /// <summary>
+    /// The options shown first, with names a player recognises, in this order. The label and description
+    /// are resource keys, looked up when the editor is built.
+    /// </summary>
+    private static readonly (string Key, string LabelKey, string DescriptionKey)[] FeaturedOptions =
     [
-        ("NetworkRelay.Enabled", "Network relay",
-            "Play LAN modes with players on other networks, through the server's network relay. Other players see you under your alias."),
-        ("RichPresence.Discord.Enabled", "Discord rich presence from the game",
-            "Show the game in your Discord activity from inside the game, where plugins can add details such as the current map. The launcher's own presence stays off while this is on."),
-        ("OsVersion.Version", "Reported Windows version",
-            "For older games that check the Windows version and fail on anything newer than they know. Works like a compatibility mode, without running the game elevated."),
-        ("DirectInput.FixLegacyDeviceEnumeration", "Fix DirectInput startup hangs",
-            "For DirectInput 3 and 7 games that hang or crash while looking for controllers on startup."),
+        ("NetworkRelay.Enabled", Strings.Interposer.Options.NetworkRelay.Label, Strings.Interposer.Options.NetworkRelay.Description),
+        ("RichPresence.Discord.Enabled", Strings.Interposer.Options.DiscordPresence.Label, Strings.Interposer.Options.DiscordPresence.Description),
+        ("OsVersion.Version", Strings.Interposer.Options.ReportedWindowsVersion.Label, Strings.Interposer.Options.ReportedWindowsVersion.Description),
+        ("DirectInput.FixLegacyDeviceEnumeration", Strings.Interposer.Options.FixDirectInputHangs.Label, Strings.Interposer.Options.FixDirectInputHangs.Description),
     ];
 
     /// <summary>
@@ -92,10 +91,10 @@ public partial class InterposerSettingsViewModel : ViewModelBase
             !exclude.Contains(key) && !Hidden.Any(hidden =>
                 hidden.EndsWith('.') ? key.StartsWith(hidden, StringComparison.Ordinal) : key == hidden);
 
-        foreach (var (key, label, description) in FeaturedOptions)
+        foreach (var (key, labelKey, descriptionKey) in FeaturedOptions)
         {
             if (Offered(key) && definitions.TryGetValue(key, out var definition))
-                vm.Featured.Add(InterposerOptionRowViewModel.Create(key, label, description, definition, values, inherit(key)));
+                vm.Featured.Add(InterposerOptionRowViewModel.Create(key, Localize(labelKey), Localize(descriptionKey), definition, values, inherit(key)));
         }
 
         vm.Devices.Add(new InterposerNetworkAdapterFilterViewModel(values, inherit));
@@ -186,7 +185,7 @@ public abstract partial class InterposerOptionRowViewModel : ViewModelBase
     /// <summary>Where the inherited value comes from, for a caption under the option; null when it is built in.</summary>
     public string? InheritedSource { get; init; }
 
-    public string? InheritedSourceText => InheritedSource == null ? null : $"Default set by {InheritedSource}";
+    public string? InheritedSourceText => InheritedSource == null ? null : Localize(Strings.Interposer.Defaults.SetBy, InheritedSource);
 
     public bool HasInheritedSource => InheritedSource != null;
 
@@ -203,7 +202,7 @@ public abstract partial class InterposerOptionRowViewModel : ViewModelBase
         {
             case "bool":
                 return new InterposerChoiceRowViewModel(
-                    [new("true", "On"), new("false", "Off")], value, inherited, isBoolean: true)
+                    [new("true", Localize(Strings.Interposer.Values.On)), new("false", Localize(Strings.Interposer.Values.Off))], value, inherited, isBoolean: true)
                 {
                     Key = key, DisplayName = label, Description = description, InheritedSource = inherited.Source,
                 };
@@ -253,12 +252,12 @@ public partial class InterposerChoiceRowViewModel : InterposerOptionRowViewModel
         string Describe(string? stored)
         {
             if (isBoolean)
-                return bool.TryParse(stored, out var on) && on ? "On" : "Off";
+                return bool.TryParse(stored, out var on) && on ? Localize(Strings.Interposer.Values.On) : Localize(Strings.Interposer.Values.Off);
 
-            return choices.FirstOrDefault(c => c.Value == stored)?.Label ?? (string.IsNullOrEmpty(stored) ? "None" : stored);
+            return choices.FirstOrDefault(c => c.Value == stored)?.Label ?? (string.IsNullOrEmpty(stored) ? Localize(Strings.Interposer.Values.None) : stored);
         }
 
-        var defaultItem = new InterposerChoiceItem(null, $"Default ({Describe(inherited.Value)})");
+        var defaultItem = new InterposerChoiceItem(null, Localize(Strings.Interposer.Defaults.WithValue, Describe(inherited.Value)));
 
         Items = new ObservableCollection<InterposerChoiceItem>([defaultItem, .. choices]);
 
@@ -282,7 +281,7 @@ public partial class InterposerTextRowViewModel : InterposerOptionRowViewModel
     internal InterposerTextRowViewModel(string? value, InheritedOptionValue inherited)
     {
         _text = value ?? string.Empty;
-        Watermark = string.IsNullOrEmpty(inherited.Value) ? "Default" : $"Default: {inherited.Value}";
+        Watermark = string.IsNullOrEmpty(inherited.Value) ? Localize(Strings.Interposer.Defaults.Default) : Localize(Strings.Interposer.Defaults.Value, inherited.Value);
     }
 
     public override string? GetValue() => string.IsNullOrEmpty(Text) ? null : Text;
@@ -301,7 +300,7 @@ public partial class InterposerNumberRowViewModel : InterposerOptionRowViewModel
         if (decimal.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
             _value = number;
 
-        Watermark = string.IsNullOrEmpty(inherited.Value) ? "Default" : $"Default: {inherited.Value}";
+        Watermark = string.IsNullOrEmpty(inherited.Value) ? Localize(Strings.Interposer.Defaults.Default) : Localize(Strings.Interposer.Defaults.Value, inherited.Value);
     }
 
     public override string? GetValue() =>
@@ -330,9 +329,9 @@ public partial class InterposerListRowViewModel : InterposerOptionRowViewModel
 
         InheritedSummary = CountItems(inherited.Value) switch
         {
-            null => "Default: not set",
-            1 => "Default: 1 item",
-            var count => $"Default: {count} items",
+            null => Localize(Strings.Interposer.Defaults.NotSet),
+            1 => Localize(Strings.Interposer.Defaults.Items.One, 1),
+            var count => Localize(Strings.Interposer.Defaults.Items.Other, count),
         };
     }
 

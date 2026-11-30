@@ -34,7 +34,7 @@ public partial class InstallOptionsViewModel : ViewModelBase
 
     /// <summary>Label for the confirm button (e.g. "Install" or "Apply").</summary>
     [ObservableProperty]
-    private string _confirmButtonText = "Install";
+    private string _confirmButtonText = Localize(Strings.Common.Actions.Install);
 
     /// <summary>When true, always show the install directory picker (e.g. for Modify).</summary>
     [ObservableProperty]
@@ -83,12 +83,12 @@ public partial class InstallOptionsViewModel : ViewModelBase
 
     /// <summary>e.g. "218 GB free on D:".</summary>
     public string FreeSpaceText => SelectedDrive is { } drive
-        ? $"{ByteSize.FromBytes(drive.AvailableFreeSpace).ToString("0.#")} free on {drive.Name.TrimEnd('\\', '/')}"
+        ? Localize(Strings.InstallOptions.FreeSpace.Label, ByteSize.FromBytes(drive.AvailableFreeSpace).ToString("0.#"), drive.Name.TrimEnd('\\', '/'))
         : string.Empty;
 
     public bool HasEnoughSpace => SelectedDrive is not { } drive || drive.AvailableFreeSpace >= TotalSpaceRequired;
 
-    public string SpaceVerdictText => HasEnoughSpace ? "enough room" : "not enough room";
+    public string SpaceVerdictText => HasEnoughSpace ? Localize(Strings.InstallOptions.FreeSpace.Enough) : Localize(Strings.InstallOptions.FreeSpace.NotEnough);
 
     // ── Addons ────────────────────────────────────────────────────────────────
 
@@ -157,7 +157,7 @@ public partial class InstallToolItemViewModel : ViewModelBase
 {
     public SDK.Models.Tool Tool { get; }
 
-    public string Title => Tool.Name ?? "Unknown";
+    public string Title => Tool.Name ?? Localize(Strings.InstallOptions.Unknown);
 
     public long DownloadSize { get; }
     public long SpaceRequired { get; }
@@ -181,12 +181,12 @@ public partial class InstallAddonItemViewModel : ViewModelBase
 {
     public SDK.Models.Game Game { get; }
 
-    public string Title => Game.Title ?? "Unknown";
+    public string Title => Game.Title ?? Localize(Strings.InstallOptions.Unknown);
 
     public string TypeLabel => Game.Type switch
     {
-        GameType.Expansion => "Expansion",
-        GameType.Mod       => "Mod",
+        GameType.Expansion => Localize(Strings.InstallOptions.AddonTypes.Expansion),
+        GameType.Mod       => Localize(Strings.InstallOptions.AddonTypes.Mod),
         _                  => Game.Type.ToString()
     };
 

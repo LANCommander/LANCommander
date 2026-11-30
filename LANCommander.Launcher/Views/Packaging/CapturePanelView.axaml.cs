@@ -44,7 +44,7 @@ public partial class CapturePanelView : UserControl
 
         var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save capture log",
+            Title = Localize(Strings.Packaging.Capture.Log.SaveTitle),
             SuggestedFileName = "packaging-capture.log",
             DefaultExtension = "log",
         });

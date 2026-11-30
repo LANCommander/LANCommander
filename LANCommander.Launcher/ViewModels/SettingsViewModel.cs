@@ -3,9 +3,11 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Data.Converters;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LANCommander.Launcher.Localization;
 using LANCommander.Launcher.Services;
 using LANCommander.Launcher.Services.Interposer;
 using LANCommander.Launcher.Settings;
@@ -21,6 +23,17 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<SettingsViewModel> _logger;
     private readonly INavigationService _navigationService;
+
+    /// <summary>The culture the settings named when loaded; the running launcher keeps it until restarted.</summary>
+    private string? _loadedCultureCode;
+
+    /// <summary>Shows a sound theme by its localized name.</summary>
+    public static readonly FuncValueConverter<NotificationSoundTheme, string> SoundThemeNameConverter = new(theme => theme switch
+    {
+        NotificationSoundTheme.SystemDefault => Localize(Strings.Settings.Notifications.SoundTheme.SystemDefault),
+        NotificationSoundTheme.Silent => Localize(Strings.Settings.Notifications.SoundTheme.Silent),
+        _ => theme.ToString(),
+    });
 
     // Game Settings
     [ObservableProperty]
@@ -116,12 +129,7 @@ public partial class SettingsViewModel : ViewModelBase
         _navigationService = serviceProvider.GetRequiredService<INavigationService>();
 
         // Initialize available cultures
-        var cultures = new[]
-        {
-            "en-US", "de", "es", "fr", "it", "pt-BR", "nl", "ja", "zh", "ko", "uk"
-        };
-
-        foreach (var code in cultures)
+        foreach (var code in Localizer.SupportedCultures)
         {
             try
             {
@@ -167,6 +175,8 @@ public partial class SettingsViewModel : ViewModelBase
 
         // UI settings
         var cultureCode = settings.Culture ?? "en-US";
+
+        _loadedCultureCode = cultureCode;
         
         SelectedCultureItem = AvailableCultures.FirstOrDefault(c => c.Code == cultureCode) 
                               ?? AvailableCultures.First();
@@ -216,7 +226,7 @@ public partial class SettingsViewModel : ViewModelBase
             return;
 
         IsSaving = true;
-        StatusMessage = "Saving...";
+        StatusMessage = Localize(Strings.Settings.Saving);
 
         try
         {
@@ -259,7 +269,9 @@ public partial class SettingsViewModel : ViewModelBase
                 s.Debug.LogLevel = SelectedLogLevel;
             });
 
-            StatusMessage = "Settings saved!";
+            StatusMessage = SelectedCultureItem?.Code is { } savedCulture && savedCulture != _loadedCultureCode
+                ? Localize(Strings.Settings.UserInterface.Language.RestartRequired)
+                : Localize(Strings.Settings.Saved);
             _logger.LogInformation("Settings saved successfully");
             
             SettingsSaved?.Invoke(this, EventArgs.Empty);
@@ -267,7 +279,7 @@ public partial class SettingsViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to save settings");
-            StatusMessage = $"Failed to save: {ex.Message}";
+            StatusMessage = Localize(Strings.Settings.SaveFailed, ex.Message);
         }
         finally
         {
@@ -299,7 +311,7 @@ public partial class SettingsViewModel : ViewModelBase
         var updateService = _serviceProvider.GetRequiredService<UpdateService>();
 
         IsUpdateBusy = true;
-        UpdateStatus = "Checking for updates...";
+        UpdateStatus = Localize(Strings.Settings.Updates.Checking);
 
         try
         {
@@ -310,7 +322,7 @@ public partial class SettingsViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not check for launcher updates");
-            UpdateStatus = "Could not check for updates.";
+            UpdateStatus = Localize(Strings.Settings.Updates.CheckFailed);
         }
         finally
         {
@@ -328,10 +340,10 @@ public partial class SettingsViewModel : ViewModelBase
 
         UpdateStatus = updateService switch
         {
-            { IsSupported: false } => "This launcher can't update itself. Download new versions from the server's web page.",
-            { IsStaged: true } => $"Version {updateService.AvailableVersion} is downloaded and ready to install.",
-            { IsUpdateAvailable: true } => $"Version {updateService.AvailableVersion} is available.",
-            _ => "The launcher is up to date.",
+            { IsSupported: false } => Localize(Strings.Settings.Updates.NotSupported),
+            { IsStaged: true } => Localize(Strings.Settings.Updates.Staged, updateService.AvailableVersion),
+            { IsUpdateAvailable: true } => Localize(Strings.Settings.Updates.Available, updateService.AvailableVersion),
+            _ => Localize(Strings.Settings.Updates.UpToDate),
         };
     }
 

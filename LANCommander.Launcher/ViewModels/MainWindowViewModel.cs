@@ -45,7 +45,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public bool IsUpdateAvailable => AvailableUpdateVersion != null;
 
-    public string UpdateToolTip => $"LANCommander {AvailableUpdateVersion} is available. Click to update.";
+    public string UpdateToolTip => Localize(Strings.Updates.AvailableTooltip, AvailableUpdateVersion);
 
     /// <summary>Status items (battery/volume/time) shown in the title bar in big screen mode.</summary>
     public BigScreenStatusViewModel StatusBar { get; }
@@ -168,14 +168,14 @@ public partial class MainWindowViewModel : ViewModelBase
         if (IsBigScreenMode)
             StatusBar.Start();
 
-        SplashViewModel.UpdateStatus("Checking connection...");
+        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.CheckingConnection));
         
         // Check if we have a saved server address and valid token
         var settings = _settingsProvider.CurrentValue;
         
         if (settings.Authentication?.ServerAddress != null)
         {
-            SplashViewModel.UpdateStatus("Connecting to server...");
+            SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.ConnectingToServer));
             // Probe the saved address before discovery or RPC connection attempts.
             var serverOnline = await _connectionClient.PingAsync(settings.Authentication.ServerAddress);
 
@@ -201,13 +201,13 @@ public partial class MainWindowViewModel : ViewModelBase
                 {
                     try
                     {
-                        SplashViewModel.UpdateStatus("Authenticating...");
+                        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.Authenticating));
                         // Try to login with stored credentials
                         await _authenticationService.Login();
                         
                         if (!_requiresSignIn)
                         {
-                            SplashViewModel.UpdateStatus("Loading library...");
+                            SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
                             // Token is valid - go directly to shell in online mode
                             ShellViewModel.SetOfflineMode(false);
                             await ShellViewModel.InitializeAsync();
@@ -232,7 +232,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 {
                     // Server offline but we have stored credentials - go to shell in offline mode
                     _logger.LogInformation("Server unreachable, starting in offline mode with stored credentials");
-                    SplashViewModel.UpdateStatus("Server offline, starting in offline mode...");
+                    SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.StartingOffline));
                     ShellViewModel.SetOfflineMode(true);
                     await ShellViewModel.InitializeAsync();
                     CurrentView = ShellViewModel;
@@ -273,7 +273,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _requiresSignIn = false;
         // Show the splash screen with a loading message while initializing
-        SplashViewModel.UpdateStatus("Loading library...");
+        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
         CurrentView = SplashViewModel;
 
         // Initialize shell fully before switching view to avoid rendering uninitialized state
@@ -298,7 +298,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 LoginViewModel.IsRegistering = false;
                 LoginViewModel.IsServerOffline = false;
                 LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
-                LoginViewModel.StatusMessage = "Your session has expired. Please sign in again.";
+                LoginViewModel.StatusMessage = Localize(Strings.Shell.Startup.SessionExpired);
                 LoginViewModel.HasError = true;
                 CurrentView = LoginViewModel;
                 await _connectionClient.DisconnectAsync();

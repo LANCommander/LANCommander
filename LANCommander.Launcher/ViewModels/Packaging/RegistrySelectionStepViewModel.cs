@@ -16,7 +16,7 @@ public partial class RegistrySelectionStepViewModel : PackagingStepViewModel
     {
     }
 
-    public override string Title => "Registry";
+    public override string Title => Localize(Strings.Packaging.Registry.StepTitle);
 
     public ObservableCollection<CheckableTreeNode> Roots { get; } = [];
 
@@ -76,8 +76,7 @@ public partial class RegistrySelectionStepViewModel : PackagingStepViewModel
 
         // Value data is not captured by the hooks, so scripts recreate keys and values with
         // empty values. Stated inline rather than as a warning banner.
-        Summary = $"{selected} of {total} registry value(s) selected. " +
-                  "Values are recreated empty — fill in any that matter before publishing.";
+        Summary = Localize(Strings.Packaging.Registry.Selected, selected, total);
 
         // Deselecting everything is valid; the scripts are simply not generated.
         CanGoNext = true;

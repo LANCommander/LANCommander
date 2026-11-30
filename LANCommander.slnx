@@ -51,6 +51,8 @@
   <Project Path="LANCommander.AppHost\LANCommander.AppHost.csproj" />
   <Project Path="LANCommander.CompletionGenerator\LANCommander.CompletionGenerator.csproj" />
   <Project Path="LANCommander.Packaging\LANCommander.Packaging.csproj" />
+  <Project Path="LANCommander.Localization.SourceGenerators.Tests/LANCommander.Localization.SourceGenerators.Tests.csproj" />
+  <Project Path="LANCommander.Localization.SourceGenerators/LANCommander.Localization.SourceGenerators.csproj" />
   <Project Path="LANCommander.Packaging.Abstractions\LANCommander.Packaging.Abstractions.csproj" />
   <Project Path="LANCommander.Packaging.Worker\LANCommander.Packaging.Worker.csproj" />
   <Project Path="LANCommander.Packaging.Worker.Core\LANCommander.Packaging.Worker.Core.csproj" />

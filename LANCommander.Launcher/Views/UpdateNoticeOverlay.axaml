@@ -17,12 +17,12 @@
             <DockPanel>
                 <Border Classes="DialogHeader" DockPanel.Dock="Top">
                     <components:DialogTitleBar x:Name="TitleBar"
-                                               Title="What's New"
+                                               Title="{Localize Updates.Notice.WhatsNew}"
                                                CloseRequested="TitleBar_CloseRequested" />
                 </Border>
 
                 <Border Classes="DialogFooter DialogFooterBar" DockPanel.Dock="Bottom">
-                    <Button Content="OK"
+                    <Button Content="{Localize Common.Dialogs.Ok}"
                             Classes="Primary"
                             HorizontalAlignment="Right"
                             Click="OK_Click" />

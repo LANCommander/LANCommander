@@ -91,7 +91,7 @@ public partial class PathPicker : UserControl
             {
                 var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
                 {
-                    Title = DialogTitle ?? "Choose a file",
+                    Title = DialogTitle ?? Localize(Strings.Common.PathPicker.ChooseFile),
                     AllowMultiple = false,
                     FileTypeFilter = FileTypes,
                     SuggestedStartLocation = startLocation,
@@ -103,7 +103,7 @@ public partial class PathPicker : UserControl
             {
                 var folders = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
                 {
-                    Title = DialogTitle ?? "Choose a folder",
+                    Title = DialogTitle ?? Localize(Strings.Common.PathPicker.ChooseFolder),
                     AllowMultiple = false,
                     SuggestedStartLocation = startLocation,
                 });

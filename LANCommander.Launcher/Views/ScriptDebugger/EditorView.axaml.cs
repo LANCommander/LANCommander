@@ -150,7 +150,7 @@ public partial class EditorView : UserControl
 
         var caret = Editor.TextArea.Caret;
         _model.CaretLine = caret.Line;
-        _model.CaretText = "Ln " + caret.Line + ", Col " + caret.Column;
+        _model.CaretText = Localize(Strings.Debugger.Editor.CaretPosition, caret.Line, caret.Column);
     }
 
     /// <summary>Write a command name into the document at the caret, then hand focus back to the editor.</summary>

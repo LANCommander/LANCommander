@@ -33,6 +33,8 @@ public sealed class PluginLoadContext : AssemblyLoadContext
         "Microsoft.Extensions.Hosting",
         "Microsoft.Extensions.Options",
         "Microsoft.Extensions.Configuration",
+        // IStringLocalizer<T> is injected by the host; a plugin's own copy would be a different type
+        "Microsoft.Extensions.Localization",
         "Avalonia",
         "CommunityToolkit.Mvvm",
         "System.Management.Automation",

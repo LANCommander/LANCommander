@@ -17,10 +17,10 @@
                          HorizontalAlignment="Center" />
 
                 <StackPanel Spacing="8" Margin="0,20,0,20">
-                    <TextBlock Text="Server Address" FontWeight="SemiBold" />
+                    <TextBlock Text="{Localize Authentication.Server.Address.Label}" FontWeight="SemiBold" />
                     <TextBox x:Name="ServerAddressTextBox"
                              Classes="Glass"
-                             Watermark="e.g., 192.168.1.100:5000 or lancommander.local"
+                             Watermark="{Localize Authentication.Server.Address.Placeholder}"
                              Text="{Binding ServerAddress}"
                              IsEnabled="{Binding !IsLoading}">
                         <TextBox.KeyBindings>
@@ -36,8 +36,8 @@
                         Padding="12"
                         IsEnabled="{Binding !IsLoading}">
                     <Panel>
-                        <TextBlock Text="Connect" IsVisible="{Binding !IsLoading}" />
-                        <TextBlock Text="Connecting..." IsVisible="{Binding IsLoading}" />
+                        <TextBlock Text="{Localize Common.Actions.Connect}" IsVisible="{Binding !IsLoading}" />
+                        <TextBlock Text="{Localize Authentication.Server.Connecting}" IsVisible="{Binding IsLoading}" />
                     </Panel>
                 </Button>
 
@@ -62,7 +62,7 @@
                 <!-- Discovered Servers -->
                 <Border BorderBrush="White" BorderThickness="0,1,0,0" Opacity="0.3" Margin="0,4,0,0" />
 
-                <TextBlock Text="Discovered Servers"
+                <TextBlock Text="{Localize Authentication.Server.Discovered.Heading}"
                            HorizontalAlignment="Center"
                            Opacity="0.6"
                            FontSize="{DynamicResource FontSizeCaption}" />
@@ -104,7 +104,7 @@
                         HorizontalAlignment="Center"
                         HorizontalContentAlignment="Center"
                         Classes="Glass">
-                    <TextBlock Text="Rescan" />
+                    <TextBlock Text="{Localize Authentication.Server.Discovered.Rescan}" />
                 </Button>
             </StackPanel>
         </Border>

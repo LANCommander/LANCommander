@@ -7,7 +7,7 @@
 
   <DockPanel>
     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource HairlineBorderBrush}" BorderThickness="0,0,0,1">
-      <TextBlock Classes="Kicker PaneHeader" Text="CONSOLE" />
+      <TextBlock Classes="Kicker PaneHeader" Text="{Localize Debugger.Console.Heading}" />
     </Border>
 
     <Border DockPanel.Dock="Bottom" Padding="8" BorderBrush="{DynamicResource HairlineBorderBrush}" BorderThickness="0,1,0,0">
@@ -17,7 +17,7 @@
         <TextBox Grid.Column="1" Classes="Code" x:Name="Input"
                  Text="{Binding InputText, Mode=TwoWay}"
                  IsEnabled="{Binding IsInputEnabled}"
-                 Watermark="Evaluate while stopped, or answer Read-Host">
+                 Watermark="{Localize Debugger.Console.InputPlaceholder}">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
           </TextBox.KeyBindings>

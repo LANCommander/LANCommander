@@ -73,6 +73,20 @@
     <InternalsVisibleTo Include="LANCommander.Launcher.Tests" />
   </ItemGroup>
 
+  <!-- Strings.resx's keys become constants (Strings.Settings.Title), and every {Localize Key} in
+       the XAML is checked against them at build time. -->
+  <PropertyGroup>
+    <LocalizationMarkupExtension>Localize</LocalizationMarkupExtension>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="Resources\Strings.resx" />
+    <CompilerVisibleProperty Include="LocalizationMarkupExtension" />
+    <ProjectReference Include="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
   <!-- The Interposer's DLL and injector for both architectures go under Data\Libraries\Interposer\
        (see LauncherLibraries), not loose beside the executable. They stay real files because they
        are injected into and run as games. -->

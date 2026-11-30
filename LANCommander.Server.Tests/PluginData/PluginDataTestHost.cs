@@ -50,6 +50,15 @@ internal sealed class PluginDataTestHost : IAsyncDisposable
                 File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
         }
 
+        // Satellite assemblies go in a folder per culture, as a plugin package lays them out
+        foreach (var cultureDirectory in Directory.GetDirectories(Path.Combine(AppContext.BaseDirectory, "SamplePlugin")))
+        {
+            var target = Directory.CreateDirectory(Path.Combine(folder, Path.GetFileName(cultureDirectory)));
+
+            foreach (var file in Directory.GetFiles(cultureDirectory, "*.resources.dll"))
+                File.Copy(file, Path.Combine(target.FullName, Path.GetFileName(file)));
+        }
+
         DatabaseContext.Provider = provider;
         DatabaseContext.ConnectionString = ConnectionString;
 

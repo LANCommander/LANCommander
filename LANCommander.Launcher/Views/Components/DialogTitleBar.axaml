@@ -19,7 +19,7 @@
                     VerticalContentAlignment="Center"
                     VerticalAlignment="Center"
                     Foreground="{DynamicResource TextTertiaryBrush}"
-                    ToolTip.Tip="Close"
+                    ToolTip.Tip="{Localize Common.Actions.Close}"
                     Click="Close_Click" />
 
         <StackPanel Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">

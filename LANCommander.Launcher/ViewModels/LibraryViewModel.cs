@@ -21,7 +21,7 @@ public partial class LibraryViewModel : GamesCollectionViewModel
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<LibraryViewModel> _logger;
 
-    public override string ViewTitle => "My Library";
+    public override string ViewTitle => Localize(Strings.Library.Title);
     public override bool ShowInLibraryFilter => false;
     public override bool ShowInstalledFilter => true;
     public override bool IsLibraryContext => true;
@@ -52,7 +52,7 @@ public partial class LibraryViewModel : GamesCollectionViewModel
     {
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Loading library...";
+        StatusMessage = Localize(Strings.Library.LoadingLibrary);
 
         _logger.LogInformation("Loading library (offline: {IsOffline})...", IsOfflineMode);
 
@@ -192,7 +192,7 @@ public partial class LibraryViewModel : GamesCollectionViewModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load library");
-            StatusMessage = $"Failed to load library: {ex.Message}";
+            StatusMessage = Localize(Strings.Library.LoadLibraryFailed, ex.Message);
             HasError = true;
         }
         finally

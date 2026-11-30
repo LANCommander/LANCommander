@@ -72,7 +72,7 @@ public partial class ReportIssueOverlay : UserControl
     /// <param name="limits">The server's attachment limits; the defaults if not given.</param>
     public ReportIssueOverlay(string gameTitle, SubmitHandler submit, IssueAttachmentLimits? limits = null) : this()
     {
-        TitleBar.Title = string.IsNullOrWhiteSpace(gameTitle) ? "Report Issue" : $"Report Issue: {gameTitle}";
+        TitleBar.Title = string.IsNullOrWhiteSpace(gameTitle) ? Localize(Strings.Game.Issues.Report.Title) : Localize(Strings.Game.Issues.Report.TitleWithGame, gameTitle);
         _submit = submit;
         _limits = limits ?? IssueAttachmentLimits.Default;
 
@@ -84,9 +84,11 @@ public partial class ReportIssueOverlay : UserControl
     {
         AttachRow.IsVisible = _limits.Enabled;
 
-        var count = _limits.MaxFiles == 1 ? "1 file" : $"up to {_limits.MaxFiles} files";
+        var size = IssueAttachmentRules.FormatSize(_limits.MaxFileSize);
 
-        AttachHint.Text = $"Screenshots, logs or crash dumps: {count}, {IssueAttachmentRules.FormatSize(_limits.MaxFileSize)} each.";
+        AttachHint.Text = _limits.MaxFiles == 1
+            ? Localize(Strings.Game.Issues.Report.AttachHint.One, size)
+            : Localize(Strings.Game.Issues.Report.AttachHint.Other, _limits.MaxFiles, size);
 
         UpdateAttachEnabled();
     }
@@ -119,11 +121,11 @@ public partial class ReportIssueOverlay : UserControl
 
         var picked = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Attach Files",
+            Title = Localize(Strings.Game.Issues.Report.AttachFiles),
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Screenshots, logs and crash dumps")
+                new FilePickerFileType(Localize(Strings.Game.Issues.Report.AttachmentsFileType))
                 {
                     Patterns = IssueAttachmentRules.AllowedExtensions.Select(ext => $"*{ext}").ToList(),
                 },
@@ -235,8 +237,8 @@ public partial class ReportIssueOverlay : UserControl
         DescriptionBox.IsEnabled = !submitting;
         AttachmentList.IsEnabled = !submitting;
         SubmitButton.Content = submitting
-            ? (_attachments.Count > 0 ? "Uploading..." : "Submitting...")
-            : "Submit";
+            ? (_attachments.Count > 0 ? Localize(Strings.Game.Issues.Report.Uploading) : Localize(Strings.Game.Issues.Report.Submitting))
+            : Localize(Strings.Game.Issues.Report.Submit);
 
         UpdateSubmitEnabled();
         UpdateAttachEnabled();

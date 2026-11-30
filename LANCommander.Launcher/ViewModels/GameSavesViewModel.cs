@@ -37,7 +37,7 @@ public partial class GameSavesViewModel : ViewModelBase
             Saves[i].IsLatest = i == 0;
 
         var totalBytes = Saves.Sum(s => s.Save.Size);
-        TotalSizeText = totalBytes > 0 ? $"{ByteSize.FromBytes(totalBytes).ToString("0.#")} total" : string.Empty;
+        TotalSizeText = totalBytes > 0 ? Localize(Strings.Game.Saves.TotalSize, ByteSize.FromBytes(totalBytes).ToString("0.#")) : string.Empty;
     }
 }
 
@@ -61,16 +61,16 @@ public partial class GameSaveItemViewModel : ViewModelBase
 
     private static string ToRelative(TimeSpan age)
     {
-        if (age < TimeSpan.FromMinutes(1)) return "just now";
-        if (age < TimeSpan.FromHours(1)) return Plural((int)age.TotalMinutes, "minute");
-        if (age < TimeSpan.FromDays(1)) return Plural((int)age.TotalHours, "hour");
-        if (age < TimeSpan.FromDays(2)) return "yesterday";
-        if (age < TimeSpan.FromDays(7)) return Plural((int)age.TotalDays, "day");
-        if (age < TimeSpan.FromDays(30)) return Plural((int)(age.TotalDays / 7), "week");
-        if (age < TimeSpan.FromDays(365)) return Plural((int)(age.TotalDays / 30), "month");
-        return Plural((int)(age.TotalDays / 365), "year");
+        if (age < TimeSpan.FromMinutes(1)) return Localize(Strings.Game.Saves.Age.JustNow);
+        if (age < TimeSpan.FromHours(1)) return Plural((int)age.TotalMinutes, Strings.Common.RelativeTime.MinutesAgo.One, Strings.Common.RelativeTime.MinutesAgo.Other);
+        if (age < TimeSpan.FromDays(1)) return Plural((int)age.TotalHours, Strings.Common.RelativeTime.HoursAgo.One, Strings.Common.RelativeTime.HoursAgo.Other);
+        if (age < TimeSpan.FromDays(2)) return Localize(Strings.Game.Saves.Age.Yesterday);
+        if (age < TimeSpan.FromDays(7)) return Plural((int)age.TotalDays, Strings.Common.RelativeTime.DaysAgo.One, Strings.Common.RelativeTime.DaysAgo.Other);
+        if (age < TimeSpan.FromDays(30)) return Plural((int)(age.TotalDays / 7), Strings.Game.Saves.Age.WeeksAgo.One, Strings.Game.Saves.Age.WeeksAgo.Other);
+        if (age < TimeSpan.FromDays(365)) return Plural((int)(age.TotalDays / 30), Strings.Game.Saves.Age.MonthsAgo.One, Strings.Game.Saves.Age.MonthsAgo.Other);
+        return Plural((int)(age.TotalDays / 365), Strings.Game.Saves.Age.YearsAgo.One, Strings.Game.Saves.Age.YearsAgo.Other);
 
-        static string Plural(int n, string unit) => n == 1 ? $"1 {unit} ago" : $"{n} {unit}s ago";
+        static string Plural(int n, string oneKey, string otherKey) => Localize(n == 1 ? oneKey : otherKey, n);
     }
 
     public string SizeText => Save.Size > 0

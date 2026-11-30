@@ -1,1 +1,2 @@
-global using static LANCommander.Launcher.Helpers.Localization;
+global using static LANCommander.Launcher.Localization.Localizer;
+global using LANCommander.Launcher.Resources;

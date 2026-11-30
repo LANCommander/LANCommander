@@ -19,7 +19,7 @@ public partial class MonitorStepViewModel : CaptureStepViewModel
     {
     }
 
-    public override string Title => "Monitor";
+    public override string Title => Localize(Strings.Packaging.Monitor.StepTitle);
 
     public override void Reset()
     {
@@ -33,10 +33,10 @@ public partial class MonitorStepViewModel : CaptureStepViewModel
     public override bool CanGoBack => false;
 
     protected override string MonitoringStatus =>
-        "Complete the install, then stop monitoring.";
+        Localize(Strings.Packaging.Monitor.Status.Monitoring);
 
     protected override string CaptureFinishedStatus =>
-        "Capture finished. Continue to choose what goes into the package.";
+        Localize(Strings.Packaging.Monitor.Status.Finished);
 
     /// <summary>
     /// Records the installer on the package, so later steps and the capture summary can name

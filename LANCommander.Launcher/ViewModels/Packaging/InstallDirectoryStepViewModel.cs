@@ -15,7 +15,7 @@ public partial class InstallDirectoryStepViewModel : PackagingStepViewModel
     {
     }
 
-    public override string Title => "Install Folder";
+    public override string Title => Localize(Strings.Packaging.InstallFolder.StepTitle);
 
     [ObservableProperty]
     private string _installDirectory = string.Empty;
@@ -44,8 +44,8 @@ public partial class InstallDirectoryStepViewModel : PackagingStepViewModel
         }
 
         DetectionSummary = string.IsNullOrWhiteSpace(InstallDirectory)
-            ? "No install folder could be detected. Choose one to continue."
-            : $"Detected from {Package.FileChanges.Count} captured file(s).";
+            ? Localize(Strings.Packaging.InstallFolder.NotDetected)
+            : Localize(Strings.Packaging.InstallFolder.Detected, Package.FileChanges.Count);
 
         CanGoNext = !string.IsNullOrWhiteSpace(InstallDirectory);
 

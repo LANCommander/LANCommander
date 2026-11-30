@@ -5,24 +5,24 @@
              x:DataType="vm:InstallDirectoryStepViewModel">
 
     <StackPanel Spacing="10">
-        <TextBlock Text="Where was the game installed?"
+        <TextBlock Text="{Localize Packaging.InstallFolder.Heading}"
                    FontSize="{DynamicResource FontSizeSection}"
                    FontWeight="SemiBold" />
 
-        <TextBlock Text="Files in the package are stored relative to this folder."
+        <TextBlock Text="{Localize Packaging.InstallFolder.Description}"
                    FontSize="{DynamicResource FontSizeCaption}"
                    Opacity="0.7"
                    TextWrapping="Wrap" />
 
         <DockPanel>
             <Button Classes="Secondary" DockPanel.Dock="Right"
-                    Content="Browse..."
+                    Content="{Localize Packaging.Browse}"
                     Click="OnBrowseClick"
                     Margin="8,0,0,0"
                     Padding="14,6" />
 
             <TextBox Text="{Binding InstallDirectory}"
-                     Watermark="Install folder" />
+                     Watermark="{Localize Packaging.InstallFolder.Placeholder}" />
         </DockPanel>
 
         <TextBlock Text="{Binding DetectionSummary}"

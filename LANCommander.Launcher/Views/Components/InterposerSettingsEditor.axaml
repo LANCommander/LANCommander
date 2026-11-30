@@ -82,7 +82,7 @@
                            FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
                            TextWrapping="Wrap" />
                 <CheckBox IsChecked="{Binding IsSet}"
-                          Content="Set my own list" />
+                          Content="{Localize Interposer.Editor.SetOwnList}" />
                 <TextBlock IsVisible="{Binding !IsSet}"
                            FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45">
                     <Run Text="{Binding InheritedSummary}" />
@@ -132,12 +132,12 @@
                            FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45" />
 
                 <StackPanel Spacing="2" Margin="0,6,0,0" IsVisible="{Binding IsSelecting}">
-                    <TextBlock Text="Looking for network adapters..."
+                    <TextBlock Text="{Localize Interposer.NetworkAdapters.Looking}"
                                IsVisible="{Binding IsLoading}"
                                FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45" />
                     <ItemsControl ItemsSource="{Binding Adapters}" />
                     <StackPanel Spacing="2" Margin="0,4,0,0" IsVisible="{Binding HasOtherRules}">
-                        <TextBlock Text="Also kept, matching no adapter here:"
+                        <TextBlock Text="{Localize Interposer.NetworkAdapters.OtherRules}"
                                    FontSize="{DynamicResource FontSizeCaption}" Opacity="0.6" />
                         <ItemsControl ItemsSource="{Binding OtherRules}">
                             <ItemsControl.ItemTemplate>
@@ -173,7 +173,7 @@
                            FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45" />
 
                 <StackPanel Spacing="4" Margin="0,6,0,0" IsVisible="{Binding IsSelecting}">
-                    <TextBlock Text="Kinds of device" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Localize Interposer.Controllers.Kinds}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
                     <ItemsControl ItemsSource="{Binding Kinds}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -181,12 +181,12 @@
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
-                    <TextBlock Text="Controllers" Margin="0,6,0,0"
+                    <TextBlock Text="{Localize Interposer.Controllers.Label}" Margin="0,6,0,0"
                                FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
-                    <TextBlock Text="Looking for controllers..."
+                    <TextBlock Text="{Localize Interposer.Controllers.Looking}"
                                IsVisible="{Binding IsLoading}"
                                FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45" />
-                    <TextBlock Text="No game controllers are connected. Connect one to pick it here."
+                    <TextBlock Text="{Localize Interposer.Controllers.None}"
                                IsVisible="{Binding HasNoControllers}"
                                FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
                                TextWrapping="Wrap" />
@@ -234,7 +234,7 @@
                            FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45" />
 
                 <StackPanel Spacing="4" Margin="0,6,0,0" IsVisible="{Binding IsSelecting}">
-                    <TextBlock Text="Looking for audio devices..."
+                    <TextBlock Text="{Localize Interposer.AudioDevices.Looking}"
                                IsVisible="{Binding IsLoading}"
                                FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45" />
                     <ContentControl Content="{Binding Output}" />
@@ -259,7 +259,7 @@
             <StackPanel Spacing="4">
                 <ItemsControl ItemsSource="{Binding Rows}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Button Classes="Secondary" Content="Add Item"
+                    <Button Classes="Secondary" Content="{Localize Interposer.Editor.AddItem}"
                             IsEnabled="{Binding CanAdd}"
                             Command="{Binding AddRowCommand}" />
                     <TextBlock Text="{Binding BoundsHint}"
@@ -337,14 +337,14 @@
 
         <ItemsControl ItemsSource="{Binding Featured}" />
 
-        <TextBlock Text="DEVICES" Classes="Kicker" Margin="0,8,0,0" />
-        <TextBlock Text="Which of this computer's devices the game can see. A device left out is hidden from the game, not turned off."
+        <TextBlock Text="{Localize Interposer.Devices.Kicker}" Classes="Kicker" Margin="0,8,0,0" />
+        <TextBlock Text="{Localize Interposer.Devices.Description}"
                    FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
                    TextWrapping="Wrap" Margin="0,0,0,4" />
 
         <ItemsControl ItemsSource="{Binding Devices}" />
 
-        <TextBlock Text="ADVANCED" Classes="Kicker" Margin="0,8,0,4" />
+        <TextBlock Text="{Localize Interposer.Advanced.Kicker}" Classes="Kicker" Margin="0,8,0,4" />
 
         <ItemsControl ItemsSource="{Binding Advanced}" />
 

@@ -32,7 +32,7 @@
                                 HorizontalAlignment="Right"
                                 Spacing="8"
                                 Classes="DialogFooter">
-                        <Button Classes="Secondary" Content="Cancel"
+                        <Button Classes="Secondary" Content="{Localize Common.Actions.Cancel}"
                                 Click="Cancel_Click" />
                         <Button Content="{Binding ConfirmButtonText}"
                                 Classes="Primary"

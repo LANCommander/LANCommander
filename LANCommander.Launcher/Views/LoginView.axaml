@@ -3,6 +3,7 @@
             xmlns:vm="using:LANCommander.Launcher.ViewModels"
             xmlns:sdk="using:LANCommander.SDK.Models"
             xmlns:svg="using:Avalonia.Svg.Skia"
+            xmlns:converters="using:LANCommander.Launcher.Converters"
             x:Class="LANCommander.Launcher.Views.LoginView"
             x:DataType="vm:LoginViewModel">
 
@@ -62,7 +63,7 @@
                             </Transitions>
                         </Border.Transitions>
                         
-                        <Button Content="Change"
+                        <Button Content="{Localize Authentication.Login.ChangeServer}"
                                 Classes="Glass"
                                 Command="{Binding ChangeServerCommand}"
                                 HorizontalAlignment="Center"
@@ -71,9 +72,9 @@
                 </Grid>
 
                 <StackPanel Spacing="8" IsVisible="{Binding ShowCredentialFields}">
-                    <TextBlock Text="Username" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="{Localize Authentication.Login.Username.Label}" FontWeight="SemiBold" Foreground="White" />
                     <TextBox x:Name="UsernameTextBox"
-                             Watermark="Enter your username"
+                             Watermark="{Localize Authentication.Login.Username.Placeholder}"
                              Classes="Glass"
                              Text="{Binding Username}"
                              IsEnabled="{Binding !IsLoading}">
@@ -84,8 +85,8 @@
                 </StackPanel>
 
                 <StackPanel Spacing="8" IsVisible="{Binding ShowCredentialFields}">
-                    <TextBlock Text="Password" FontWeight="SemiBold" Foreground="White" />
-                    <TextBox Watermark="Enter your password"
+                    <TextBlock Text="{Localize Authentication.Login.Password.Label}" FontWeight="SemiBold" Foreground="White" />
+                    <TextBox Watermark="{Localize Authentication.Login.Password.Placeholder}"
                              Classes="Glass"
                              PasswordChar="•"
                              Text="{Binding Password}"
@@ -97,8 +98,8 @@
                 </StackPanel>
 
                 <StackPanel Spacing="8" IsVisible="{Binding ShowPasswordConfirmation}">
-                    <TextBlock Text="Confirm Password" FontWeight="SemiBold" Foreground="White" />
-                    <TextBox Watermark="Confirm your password"
+                    <TextBlock Text="{Localize Authentication.Register.ConfirmPassword.Label}" FontWeight="SemiBold" Foreground="White" />
+                    <TextBox Watermark="{Localize Authentication.Register.ConfirmPassword.Placeholder}"
                              Classes="Glass"
                              PasswordChar="•"
                              Text="{Binding PasswordConfirmation}"
@@ -123,7 +124,7 @@
                             Classes="Primary Large"
                             IsVisible="{Binding !IsRegistering}">
                         <Panel>
-                            <TextBlock Text="Sign In" />
+                            <TextBlock Text="{Localize Authentication.Login.SignIn}" />
                         </Panel>
                     </Button>
 
@@ -133,7 +134,7 @@
                             Classes="Primary Large"
                             IsVisible="{Binding IsRegistering}">
                         <Panel>
-                            <TextBlock Text="Register" />
+                            <TextBlock Text="{Localize Authentication.Register.Submit}" />
                         </Panel>
                     </Button>
                 </Panel>
@@ -164,13 +165,13 @@
                         IsVisible="{Binding ShowRegisterToggle}"
                         IsEnabled="{Binding !IsLoading}">
                     <Panel>
-                        <TextBlock Text="Don't have an account? Register"
+                        <TextBlock Text="{Localize Authentication.Login.RegisterInstead}"
                                    Foreground="White"
                                    Opacity="0.75"
                                    FontSize="{DynamicResource FontSizeCaption}"
                                    TextDecorations="Underline"
                                    IsVisible="{Binding !IsRegistering}" />
-                        <TextBlock Text="Already have an account? Sign In"
+                        <TextBlock Text="{Localize Authentication.Register.SignInInstead}"
                                    Foreground="White"
                                    Opacity="0.75"
                                    FontSize="{DynamicResource FontSizeCaption}"
@@ -183,7 +184,7 @@
                     <StackPanel IsVisible="{Binding ShowProviderButtons}" Spacing="12">
                         <Grid ColumnDefinitions="*,Auto,*" Margin="0,4" IsVisible="{Binding ShowProviderSeparator}">
                             <Separator Grid.Column="0" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="or" Foreground="White" Opacity="0.5" Margin="12,0" FontSize="{DynamicResource FontSizeCaption}" />
+                            <TextBlock Grid.Column="1" Text="{Localize Authentication.Login.Or}" Foreground="White" Opacity="0.5" Margin="12,0" FontSize="{DynamicResource FontSizeCaption}" />
                             <Separator Grid.Column="2" VerticalAlignment="Center" />
                         </Grid>
 
@@ -198,7 +199,12 @@
                                             Margin="0,0,0,4"
                                             IsEnabled="{Binding $parent[ItemsControl].((vm:LoginViewModel)DataContext).IsLoading, Converter={x:Static BoolConverters.Not}}">
                                         <TextBlock>
-                                            <Run Text="Sign in with " /><Run Text="{Binding Name}" />
+                                            <TextBlock.Text>
+                                                <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                                                    <Binding Source="{Localize Authentication.Login.SignInWithProvider}" />
+                                                    <Binding Path="Name" />
+                                                </MultiBinding>
+                                            </TextBlock.Text>
                                         </TextBlock>
                                     </Button>
                                 </DataTemplate>

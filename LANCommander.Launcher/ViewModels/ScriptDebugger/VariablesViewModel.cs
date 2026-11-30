@@ -20,7 +20,7 @@ public sealed partial class VariablesViewModel : ObservableObject
     public ObservableCollection<VariableNodeViewModel> Nodes { get; } = new();
 
     [ObservableProperty]
-    private string _emptyMessage = "Not stopped.";
+    private string _emptyMessage = Localize(Strings.Debugger.Variables.NotStopped);
 
     public bool IsEmpty => Nodes.Count == 0;
 
@@ -32,14 +32,14 @@ public sealed partial class VariablesViewModel : ObservableObject
         foreach (var variable in variables)
             Nodes.Add(new VariableNodeViewModel(variable, _controller));
 
-        EmptyMessage = variables.Count == 0 ? "No variables in this scope." : string.Empty;
+        EmptyMessage = variables.Count == 0 ? Localize(Strings.Debugger.Variables.None) : string.Empty;
         OnPropertyChanged(nameof(IsEmpty));
     }
 
     public void Clear()
     {
         Nodes.Clear();
-        EmptyMessage = "Not stopped.";
+        EmptyMessage = Localize(Strings.Debugger.Variables.NotStopped);
         OnPropertyChanged(nameof(IsEmpty));
     }
 }

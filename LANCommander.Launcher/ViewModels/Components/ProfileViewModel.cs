@@ -16,7 +16,7 @@ public partial class ProfileViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AliasInitial))]
-    private string _alias = "Player";
+    private string _alias = Localize(Strings.Profile.DefaultName);
 
     /// <summary>The account's username, which other players see when no alias is set.</summary>
     [ObservableProperty]
@@ -100,7 +100,7 @@ public partial class ProfileViewModel : ViewModelBase
         if (isOffline)
         {
             var userName = authService.GetCurrentUserName();
-            Alias = string.IsNullOrEmpty(userName) ? "Player" : userName;
+            Alias = string.IsNullOrEmpty(userName) ? Localize(Strings.Profile.DefaultName) : userName;
             PresenceVisibility = null;
             return;
         }
@@ -145,7 +145,7 @@ public partial class ProfileViewModel : ViewModelBase
             if (user != null)
             {
                 UserName = user.UserName ?? string.Empty;
-                Alias = string.IsNullOrWhiteSpace(user.Alias) ? user.UserName ?? "Player" : user.Alias;
+                Alias = string.IsNullOrWhiteSpace(user.Alias) ? user.UserName ?? Localize(Strings.Profile.DefaultName) : user.Alias;
 
                 if (user.Avatar != null && mediaService.FileExists(user.Avatar))
                 {

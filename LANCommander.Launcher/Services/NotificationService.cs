@@ -55,8 +55,8 @@ public class NotificationService(
 
         try
         {
-            var builder = NotificationBuilder.Create(Localize("InstallComplete"))
-                .WithBody(Localize("GameReadyToPlay", gameTitle));
+            var builder = NotificationBuilder.Create(Localize(Strings.Notifications.InstallComplete.Title))
+                .WithBody(Localize(Strings.Notifications.InstallComplete.Message, gameTitle));
 
             if (gridImagePath != null)
                 builder = builder.WithHeroImage(gridImagePath);
@@ -66,8 +66,8 @@ public class NotificationService(
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
             var request = builder
-                .AddButton(Localize("Play"), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateAndPlayAsync(gameId)))
-                .AddButton(Localize("ViewInLibrary"), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)))
+                .AddButton(Localize(Strings.Common.Actions.Play), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateAndPlayAsync(gameId)))
+                .AddButton(Localize(Strings.Notifications.ViewInLibrary), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)))
                 .Build();
 
             notificationService.ShowAsync(request);
@@ -86,9 +86,9 @@ public class NotificationService(
 
         try
         {
-            var builder = NotificationBuilder.Create(Localize("InstallFailed"))
-                .WithBody(Localize("GameInstallFailed", gameTitle))
-                .AddButton(Localize("ViewInLibrary"), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)));
+            var builder = NotificationBuilder.Create(Localize(Strings.Notifications.InstallFailed.Title))
+                .WithBody(Localize(Strings.Notifications.InstallFailed.Message, gameTitle))
+                .AddButton(Localize(Strings.Notifications.ViewInLibrary), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)));
 
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
@@ -128,7 +128,7 @@ public class NotificationService(
             // A one-to-one conversation is titled with the sender already
             var title = string.Equals(threadTitle, senderName, StringComparison.OrdinalIgnoreCase)
                 ? senderName
-                : $"{senderName} in {threadTitle}";
+                : Localize(Strings.Notifications.MessageInThread, senderName, threadTitle);
 
             var builder = NotificationBuilder.Create(title)
                 .WithBody(body)
@@ -142,7 +142,7 @@ public class NotificationService(
             if (onActivated != null)
                 builder = builder
                     .OnActivated(_ => Dispatcher.UIThread.InvokeAsync(onActivated))
-                    .AddButton(Localize("OpenChat"), _ => Dispatcher.UIThread.InvokeAsync(onActivated));
+                    .AddButton(Localize(Strings.Notifications.OpenChat), _ => Dispatcher.UIThread.InvokeAsync(onActivated));
 
             notificationService.ShowAsync(builder.Build());
         }
@@ -171,10 +171,10 @@ public class NotificationService(
 
         try
         {
-            var builder = NotificationBuilder.Create(Localize("ElevationRequired"))
-                .WithBody(Localize("ElevationRequiredBody", installerName))
+            var builder = NotificationBuilder.Create(Localize(Strings.Notifications.ElevationRequired.Title))
+                .WithBody(Localize(Strings.Notifications.ElevationRequired.Message, installerName))
                 .AddButton(
-                    Localize("RestartAsAdministrator"),
+                    Localize(Strings.Notifications.ElevationRequired.RestartAsAdministrator),
                     _ => Dispatcher.UIThread.InvokeAsync(() =>
                     {
                         ActivateMainWindow();

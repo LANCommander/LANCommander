@@ -76,7 +76,7 @@ public sealed partial class WatchItemViewModel : ObservableObject
 
     public void MarkUnavailable()
     {
-        Value = "(not stopped)";
+        Value = Localize(Strings.Debugger.Watch.NotStopped);
         IsError = false;
         IsEvaluating = false;
     }

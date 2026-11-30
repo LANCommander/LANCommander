@@ -2,6 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LANCommander.Launcher.ViewModels"
              xmlns:components="using:LANCommander.Launcher.Views.Components"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
+             xmlns:settings="using:LANCommander.Launcher.Settings"
              x:Class="LANCommander.Launcher.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
     
@@ -10,7 +12,7 @@
         <Border Grid.Row="0" Padding="24,56,24,16" Background="{DynamicResource SurfaceBrush}">
             <DockPanel>
                 <Button DockPanel.Dock="Left"
-                        Content="← Back"
+                        Content="{Localize Common.Navigation.BackLink}"
                         Classes="Glass"
                         Command="{Binding GoBackCommand}"
                         Padding="12,8"
@@ -22,12 +24,12 @@
                         Padding="16,8"
                         Classes="Primary">
                     <Panel>
-                        <TextBlock Text="Save" IsVisible="{Binding !IsSaving}" />
-                        <TextBlock Text="Saving..." IsVisible="{Binding IsSaving}" />
+                        <TextBlock Text="{Localize Common.Actions.Save}" IsVisible="{Binding !IsSaving}" />
+                        <TextBlock Text="{Localize Settings.Saving}" IsVisible="{Binding IsSaving}" />
                     </Panel>
                 </Button>
                 
-                <TextBlock Text="Settings" 
+                <TextBlock Text="{Localize Settings.Title}" 
                            FontSize="{DynamicResource FontSizeTitle}" 
                            FontWeight="Bold" 
                            VerticalAlignment="Center" />
@@ -46,10 +48,10 @@
                 <!-- Games Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Games" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Common.Games}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
                         
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Install Directories" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.Games.InstallDirectories.Heading}" Opacity="0.7" />
                             
                             <ItemsControl ItemsSource="{Binding InstallDirectories}">
                                 <ItemsControl.ItemTemplate>
@@ -57,9 +59,9 @@
                                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
                                             <components:PathPicker Grid.Column="0"
                                                                    Mode="Directory"
-                                                                   DialogTitle="Choose an install directory"
+                                                                   DialogTitle="{Localize Settings.Games.InstallDirectories.ChooseTitle}"
                                                                    Text="{Binding Path, Mode=TwoWay}"
-                                                                   Watermark="Enter install directory path..."
+                                                                   Watermark="{Localize Settings.Games.InstallDirectories.Placeholder}"
                                                                    Margin="0,0,8,0" />
                                             <Button Grid.Column="1"
                                                     Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveInstallDirectoryCommand}"
@@ -73,7 +75,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             
-                            <Button Content="+ Add Directory"
+                            <Button Content="{Localize Settings.Games.InstallDirectories.Add}"
                                     Command="{Binding AddInstallDirectoryCommand}"
                                     HorizontalAlignment="Left"
                                     Padding="12,8"
@@ -81,8 +83,8 @@
                         </StackPanel>
 
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Download Retry Attempts" Opacity="0.7" />
-                            <TextBlock Text="How many times to retry downloading and extracting a game before failing the install."
+                            <TextBlock Text="{Localize Settings.Games.DownloadRetryAttempts.Label}" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.Games.DownloadRetryAttempts.Description}"
                                        Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
                             <NumericUpDown Value="{Binding MaxInstallAttempts, Mode=TwoWay}"
                                            Minimum="1" Maximum="100" Increment="1"
@@ -95,14 +97,14 @@
                 <!-- Media Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Media" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Common.Media}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
                         
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Storage Path" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.Media.StoragePath.Label}" Opacity="0.7" />
                             <components:PathPicker Mode="Directory"
-                                                   DialogTitle="Choose where to store media"
+                                                   DialogTitle="{Localize Settings.Media.StoragePath.ChooseTitle}"
                                                    Text="{Binding MediaStoragePath, Mode=TwoWay}"
-                                                   Watermark="Path to store media files..." />
+                                                   Watermark="{Localize Settings.Media.StoragePath.Placeholder}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -110,10 +112,10 @@
                 <!-- UI Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="User Interface" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Settings.UserInterface.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
                         
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Language" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.UserInterface.Language.Label}" Opacity="0.7" />
                             <ComboBox ItemsSource="{Binding AvailableCultures}"
                                       SelectedItem="{Binding SelectedCultureItem}"
                                       HorizontalAlignment="Stretch"
@@ -131,25 +133,31 @@
                 <!-- Notifications Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Notifications" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Settings.Notifications.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
 
                         <StackPanel Spacing="4">
                             <CheckBox IsChecked="{Binding NotifyOnInstallComplete}"
-                                      Content="Game Installed" />
+                                      Content="{Localize Settings.Notifications.GameInstalled}" />
                             <CheckBox IsChecked="{Binding NotifyOnInstallFailed}"
-                                      Content="Game Install Failed" />
+                                      Content="{Localize Settings.Notifications.GameInstallFailed}" />
                             <CheckBox IsChecked="{Binding NotifyOnChatMessage}"
-                                      Content="Chat Message Received" />
+                                      Content="{Localize Settings.Notifications.ChatMessageReceived}" />
                             <CheckBox IsChecked="{Binding NotifyOnElevationRequired}"
-                                      Content="Packaging Needs Administrator Rights" />
+                                      Content="{Localize Settings.Notifications.ElevationRequired}" />
                         </StackPanel>
 
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Sound Theme" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.Notifications.SoundTheme.Label}" Opacity="0.7" />
                             <ComboBox ItemsSource="{Binding AvailableSoundThemes}"
                                       SelectedItem="{Binding SelectedSoundTheme}"
                                       HorizontalAlignment="Stretch"
-                                      MinWidth="200" />
+                                      MinWidth="200">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="settings:NotificationSoundTheme">
+                                        <TextBlock Text="{Binding Converter={x:Static vm:SettingsViewModel.SoundThemeNameConverter}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -157,25 +165,25 @@
                 <!-- Compatibility Section: the network relay and the Interposer (Windows only) -->
                 <Border Classes="Card" Padding="16" IsVisible="{Binding IsCompatibilityAvailable}">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Compatibility" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Settings.Compatibility.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
 
                         <StackPanel Spacing="4">
                             <CheckBox IsChecked="{Binding JoinNetworkRelay}"
-                                      Content="Join LAN games to the server's network relay" />
-                            <TextBlock Text="Lets you play a game's LAN modes with players on other networks, when the server runs a relay. A game's own Compatibility settings can turn it on or off for that game."
+                                      Content="{Localize Settings.Compatibility.JoinNetworkRelay.Label}" />
+                            <TextBlock Text="{Localize Settings.Compatibility.JoinNetworkRelay.Description}"
                                        Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Spacing="4">
                             <CheckBox IsChecked="{Binding AddInterposerToGames}"
-                                      Content="Add the Interposer to games that don't include it" />
-                            <TextBlock Text="The launcher starts a game with its own copy of the Interposer when one of these settings, or the game's, needs it. Games that include the Interposer always get your settings."
+                                      Content="{Localize Settings.Compatibility.AddInterposer.Label}" />
+                            <TextBlock Text="{Localize Settings.Compatibility.AddInterposer.Description}"
                                        Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Interposer settings for every game" Opacity="0.7" />
-                            <TextBlock Text="Each game can change these in its Manage dialog, under Compatibility."
+                            <TextBlock Text="{Localize Settings.Compatibility.InterposerDefaults.Label}" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.Compatibility.InterposerDefaults.Description}"
                                        Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
                         </StackPanel>
 
@@ -186,12 +194,12 @@
                 <!-- Plugins Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Plugins" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Plugins.Title}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
 
-                        <TextBlock Text="Install plugins from the server, from NuGet registries, or from a package file, and choose which registries to use."
+                        <TextBlock Text="{Localize Settings.Plugins.Description}"
                                    Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
 
-                        <Button Content="Manage Plugins"
+                        <Button Content="{Localize Settings.Plugins.Manage}"
                                 Command="{Binding ShowPluginsCommand}"
                                 HorizontalAlignment="Left"
                                 Padding="12,8"
@@ -202,11 +210,15 @@
                 <!-- Updates Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Updates" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Settings.Updates.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
 
                         <TextBlock Opacity="0.7">
-                            <Run Text="Version" />
-                            <Run Text="{Binding CurrentVersion, Mode=OneWay}" />
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                                    <Binding Source="{Localize Settings.Updates.Version}" />
+                                    <Binding Path="CurrentVersion" />
+                                </MultiBinding>
+                            </TextBlock.Text>
                         </TextBlock>
 
                         <TextBlock Text="{Binding UpdateStatus}"
@@ -214,14 +226,14 @@
                                    IsVisible="{Binding UpdateStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsUpdateSupported}">
-                            <Button Content="Check for Updates"
+                            <Button Content="{Localize Settings.Updates.CheckForUpdates}"
                                     Command="{Binding CheckForUpdatesCommand}"
                                     IsEnabled="{Binding !IsUpdateBusy}"
                                     Padding="12,8"
                                     Classes="Secondary" />
 
                             <!-- Closes the launcher; the update window downloads and installs it -->
-                            <Button Content="Update Now"
+                            <Button Content="{Localize Settings.Updates.UpdateNow}"
                                     Command="{Binding InstallUpdateCommand}"
                                     IsVisible="{Binding IsUpdateAvailable}"
                                     IsEnabled="{Binding !IsUpdateBusy}"
@@ -234,23 +246,23 @@
                 <!-- Debug Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Debug" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <TextBlock Text="{Localize Settings.Debug.Heading}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
                         
                         <StackPanel Spacing="4">
                             <CheckBox IsChecked="{Binding EnableScriptDebugging}" 
-                                      Content="Enable Script Debugging" />
+                                      Content="{Localize Settings.Debug.EnableScriptDebugging}" />
                         </StackPanel>
                         
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Logging Path" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.Debug.LoggingPath.Label}" Opacity="0.7" />
                             <components:PathPicker Mode="Directory"
-                                                   DialogTitle="Choose where to write log files"
+                                                   DialogTitle="{Localize Settings.Debug.LoggingPath.ChooseTitle}"
                                                    Text="{Binding LoggingPath, Mode=TwoWay}"
-                                                   Watermark="Path for log files..." />
+                                                   Watermark="{Localize Settings.Debug.LoggingPath.Placeholder}" />
                         </StackPanel>
                         
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Log Level" Opacity="0.7" />
+                            <TextBlock Text="{Localize Settings.Debug.LogLevel}" Opacity="0.7" />
                             <ComboBox ItemsSource="{Binding AvailableLogLevels}"
                                       SelectedItem="{Binding SelectedLogLevel}"
                                       HorizontalAlignment="Stretch"

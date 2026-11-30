@@ -59,7 +59,7 @@ public partial class GameOptionsOverlayViewModel : ViewModelBase
 
         var vm = new GameOptionsOverlayViewModel
         {
-            DialogTitle = $"{gameTitle} Options",
+            DialogTitle = Localize(Strings.Game.Options.Title, gameTitle),
         };
 
         foreach (var node in BuildNodes(schema.Options, string.Empty, values))
@@ -301,11 +301,12 @@ public partial class GameOptionListViewModel : GameOptionLeafViewModel
             if (!_definition.MinItems.HasValue && !_definition.MaxItems.HasValue)
                 return null;
 
-            var min = _definition.MinItems.HasValue ? $"min {_definition.MinItems.Value}" : string.Empty;
-            var max = _definition.MaxItems.HasValue ? $"max {_definition.MaxItems.Value}" : string.Empty;
-            var sep = _definition.MinItems.HasValue && _definition.MaxItems.HasValue ? ", " : string.Empty;
+            if (_definition.MinItems.HasValue && _definition.MaxItems.HasValue)
+                return Localize(Strings.Game.Options.Bounds.MinimumMaximum, _definition.MinItems.Value, _definition.MaxItems.Value);
 
-            return $"{min}{sep}{max}";
+            return _definition.MinItems.HasValue
+                ? Localize(Strings.Game.Options.Bounds.Minimum, _definition.MinItems.Value)
+                : Localize(Strings.Game.Options.Bounds.Maximum, _definition.MaxItems!.Value);
         }
     }
 

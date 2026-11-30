@@ -24,20 +24,20 @@
     <!-- The Depot's starting views. DataContext is the DepotViewModel (it holds the counts and raises the
          navigation); Selected names the row to light: All, NewReleases, PlayTogether or Backlog. -->
     <StackPanel Spacing="2" Margin="8,0">
-        <TextBlock Classes="Kicker" Text="BROWSE" Margin="8,0,8,6" />
+        <TextBlock Classes="Kicker" Text="{Localize Depot.Links.Heading}" Margin="8,0,8,6" />
 
         <Button Classes="RailNav RailBrowse"
                 Classes.active="{Binding Selected, ElementName=Root, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=All}"
                 Command="{Binding BrowseAllCommand}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Classes="Count Mono" Text="{Binding TotalTitles}" />
-                <TextBlock Text="All titles" VerticalAlignment="Center" />
+                <TextBlock Text="{Localize Depot.Links.AllTitles}" VerticalAlignment="Center" />
             </DockPanel>
         </Button>
         <Button Classes="RailNav RailBrowse"
                 Classes.active="{Binding Selected, ElementName=Root, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=NewReleases}"
                 Command="{Binding BrowseNewReleasesCommand}">
-            <TextBlock Text="New releases" VerticalAlignment="Center" />
+            <TextBlock Text="{Localize Depot.Links.NewReleases}" VerticalAlignment="Center" />
         </Button>
         <Button Classes="RailNav RailBrowse"
                 Classes.active="{Binding Selected, ElementName=Root, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=PlayTogether}"
@@ -45,7 +45,7 @@
                 IsVisible="{Binding !IsOfflineMode}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Classes="Count Mono" Text="{Binding MultiplayerTitles}" />
-                <TextBlock Text="Play together" VerticalAlignment="Center" />
+                <TextBlock Text="{Localize Depot.Links.PlayTogether}" VerticalAlignment="Center" />
             </DockPanel>
         </Button>
         <Button Classes="RailNav RailBrowse"
@@ -53,7 +53,7 @@
                 Command="{Binding BrowseBacklogCommand}">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Classes="Count Mono" Text="{Binding BacklogTitles}" />
-                <TextBlock Text="Your backlog" VerticalAlignment="Center" />
+                <TextBlock Text="{Localize Depot.Links.YourBacklog}" VerticalAlignment="Center" />
             </DockPanel>
         </Button>
     </StackPanel>

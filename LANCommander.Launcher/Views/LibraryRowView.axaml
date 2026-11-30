@@ -19,8 +19,8 @@
 
             <!-- ══ RECENTLY PLAYED ═══════════════════════════════════════════════ -->
             <CarouselControl x:Name="RecentlyPlayedCarousel"
-                             Title="Recently Played"
-                             Kicker="PICK UP WHERE YOU LEFT OFF"
+                             Title="{Localize Library.RecentlyPlayed.Title}"
+                             Kicker="{Localize Library.RecentlyPlayed.Kicker}"
                              ItemsSource="{Binding RecentlyPlayedGames}"
                              ItemWidth="160"
                              VisibleItems="5"
@@ -44,7 +44,7 @@
 
             <!-- ══ COLLECTIONS ═══════════════════════════════════════════════════ -->
             <CarouselControl x:Name="CollectionsCarousel"
-                             Title="Collections"
+                             Title="{Localize Library.Collections.Title}"
                              WrapItems="True"
                              ItemsSource="{Binding LibraryCollections}"
                              ItemWidth="200"
@@ -85,7 +85,7 @@
                             <Icon Type="Regular" Value="X" Width="14" Height="14" />
                         </Button>
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="All Games" Classes="Section" VerticalAlignment="Center"
+                            <TextBlock Text="{Localize Library.AllGames}" Classes="Section" VerticalAlignment="Center"
                                        IsVisible="{Binding !IsCollectionFiltered}" />
                             <TextBlock Text="{Binding FilteredCollectionName}" Classes="Section" VerticalAlignment="Center"
                                        IsVisible="{Binding IsCollectionFiltered}" />

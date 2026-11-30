@@ -8,14 +8,14 @@
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
 
         <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
-            <TextBlock Text="Additional Changes"
+            <TextBlock Text="{Localize Packaging.Customize.Heading}"
                        FontSize="{DynamicResource FontSizeSection}"
                        FontWeight="SemiBold" />
 
             <TextBlock FontSize="{DynamicResource FontSizeCaption}"
                        Opacity="0.7"
                        TextWrapping="Wrap"
-                       Text="Apply any additional changes to the game files now. When you're ready to continue packaging, click the rescan button." />
+                       Text="{Localize Packaging.Customize.Description}" />
 
             <TextBlock Text="{Binding InstallDirectory}"
                        FontSize="{DynamicResource FontSizeKicker}"
@@ -33,24 +33,24 @@
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
                         <!-- First in the row because it is the other way of making a change, not
                              a variation on rescanning. -->
-                        <Button Classes="Secondary" Content="Run &amp; Monitor"
+                        <Button Classes="Secondary" Content="{Localize Packaging.Customize.RunAndMonitor.Label}"
                                 Click="OnRunInstallerClick"
                                 IsVisible="{Binding !IsMonitoring}"
-                                ToolTip.Tip="Select another executable to run and monitor for additional file and registry changes"
+                                ToolTip.Tip="{Localize Packaging.Customize.RunAndMonitor.Tooltip}"
                                 Padding="12,5" />
 
-                        <Button Classes="Secondary" Content="Browse"
+                        <Button Classes="Secondary" Content="{Localize Packaging.Customize.BrowseInstallFolder.Label}"
                                 Command="{Binding BrowseInstallFolderCommand}"
-                                ToolTip.Tip="Open the install folder"
+                                ToolTip.Tip="{Localize Packaging.Customize.BrowseInstallFolder.Tooltip}"
                                 Padding="12,5" />
 
-                        <Button Classes="Secondary" Content="Reset"
+                        <Button Classes="Secondary" Content="{Localize Packaging.Customize.Reset.Label}"
                                 Command="{Binding ResetBaselineCommand}"
                                 IsEnabled="{Binding !IsScanning}"
-                                ToolTip.Tip="Treat the folder as it is now as the starting point, and forget the changes listed below."
+                                ToolTip.Tip="{Localize Packaging.Customize.Reset.Tooltip}"
                                 Padding="12,5" />
 
-                        <Button Content="Rescan"
+                        <Button Content="{Localize Packaging.Rescan}"
                                 Classes="Primary"
                                 Command="{Binding RescanCommand}"
                                 IsEnabled="{Binding !IsScanning}"
@@ -69,19 +69,19 @@
                              HorizontalAlignment="Left"
                              IsVisible="{Binding HasScanned}">
                     <StackPanel>
-                        <TextBlock Text="Baseline" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
+                        <TextBlock Text="{Localize Packaging.Customize.Changes.Baseline}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
                         <TextBlock Text="{Binding BaselineFileCount}" FontSize="{DynamicResource FontSizeSection}" FontWeight="Bold" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="Added" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
+                        <TextBlock Text="{Localize Packaging.Customize.Changes.Added}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
                         <TextBlock Text="{Binding AddedCount}" FontSize="{DynamicResource FontSizeSection}" FontWeight="Bold" Foreground="{DynamicResource SuccessTextBrush}" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="Changed" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
+                        <TextBlock Text="{Localize Packaging.Customize.Changes.Changed}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
                         <TextBlock Text="{Binding ModifiedCount}" FontSize="{DynamicResource FontSizeSection}" FontWeight="Bold" Foreground="{DynamicResource Primary4Brush}" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="Removed" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
+                        <TextBlock Text="{Localize Packaging.Customize.Changes.Removed}" FontSize="{DynamicResource FontSizeKicker}" Opacity="0.7" />
                         <TextBlock Text="{Binding RemovedCount}" FontSize="{DynamicResource FontSizeSection}" FontWeight="Bold" Foreground="{DynamicResource ErrorTextBrush}" />
                     </StackPanel>
                 </UniformGrid>
@@ -130,13 +130,13 @@
                         <DataTemplate x:DataType="vm:DirectoryChangeItem">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Border Classes="StatusTag Success" IsVisible="{Binding IsAdded}">
-                                    <TextBlock Text="ADDED" />
+                                    <TextBlock Text="{Localize Packaging.Tags.Added}" />
                                 </Border>
                                 <Border Classes="StatusTag" IsVisible="{Binding IsModified}">
-                                    <TextBlock Text="CHANGED" />
+                                    <TextBlock Text="{Localize Packaging.Tags.Changed}" />
                                 </Border>
                                 <Border Classes="StatusTag Error" IsVisible="{Binding IsRemoved}">
-                                    <TextBlock Text="REMOVED" />
+                                    <TextBlock Text="{Localize Packaging.Tags.Removed}" />
                                 </Border>
 
                                 <TextBlock Text="{Binding RelativePath}"
@@ -159,7 +159,7 @@
                            Foreground="{DynamicResource WarningTextBrush}"
                            TextWrapping="Wrap"
                            IsVisible="{Binding IsChangeListTruncated}"
-                           Text="Only the first 2,000 changes are listed. The counts above are complete, and every changed file is still included in the package." />
+                           Text="{Localize Packaging.Customize.Changes.Truncated}" />
             </Grid>
         </Border>
     </Grid>

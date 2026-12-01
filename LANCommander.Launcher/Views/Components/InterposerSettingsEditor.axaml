@@ -24,7 +24,7 @@
                           HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="vm:InterposerChoiceItem">
-                            <TextBlock Text="{Binding Label}" />
+                            <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
@@ -123,7 +123,7 @@
                           HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="vm:DeviceFilterModeItem">
-                            <TextBlock Text="{Binding Label}" />
+                            <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
@@ -164,7 +164,7 @@
                           HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="vm:DeviceFilterModeItem">
-                            <TextBlock Text="{Binding Label}" />
+                            <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
@@ -225,7 +225,7 @@
                           HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="vm:DeviceFilterModeItem">
-                            <TextBlock Text="{Binding Label}" />
+                            <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
@@ -272,6 +272,9 @@
 
         <DataTemplate DataType="vm:GameOptionListRowViewModel">
             <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource InputBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource RadiusMedium}"
                     Padding="8" Margin="0,0,0,6">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
@@ -343,6 +346,21 @@
                    TextWrapping="Wrap" Margin="0,0,0,4" />
 
         <ItemsControl ItemsSource="{Binding Devices}" />
+
+        <!-- Identity, the relay, logging: a heading each over its options -->
+        <ItemsControl ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:InterposerOptionSectionViewModel">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding Title}" Classes="Kicker" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding Description}"
+                                   FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
+                                   TextWrapping="Wrap" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Rows}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
 
         <TextBlock Text="{Localize Interposer.Advanced.Kicker}" Classes="Kicker" Margin="0,8,0,4" />
 

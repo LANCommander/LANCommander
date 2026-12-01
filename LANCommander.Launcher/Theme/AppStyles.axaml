@@ -34,8 +34,11 @@
          every item aligns. That column can't be removed from a style (the template
          sets the shared-size scope as a local value), so instead pull icon-less
          items' text left by the icon column width (icon 16 + 12 right margin = 28)
-         so they sit flush-left at the games' icon edge, not at the game titles. -->
-    <Style Selector="Window#AvaloniaTrayPopupRoot_LANCommander MenuItem:not(:icon) /template/ ContentPresenter#PART_HeaderPresenter">
+         so they sit flush-left at the games' icon edge, not at the game titles.
+         Fluent hides the icon presenter on items without an icon, so the column is
+         0 wide when no item has one; the HasIcons class (set in TrayIconExtensions)
+         limits the shift to menus that have the column, or it would clip the text. -->
+    <Style Selector="Window#AvaloniaTrayPopupRoot_LANCommander.HasIcons MenuItem:not(:icon) /template/ ContentPresenter#PART_HeaderPresenter">
         <Setter Property="Margin" Value="-28,0,0,0" />
     </Style>
     <!-- Make the section separators span the full menu width. -->

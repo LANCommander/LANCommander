@@ -2234,6 +2234,24 @@
   <data name="Interposer.Devices.Description" xml:space="preserve">
     <value>Les périphériques de cet ordinateur que le jeu peut voir. Un périphérique exclu est masqué au jeu, pas désactivé.</value>
   </data>
+  <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
+    <value>IDENTITÉ</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Description" xml:space="preserve">
+    <value>Intercepte la version de Windows signalée au jeu.</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Kicker" xml:space="preserve">
+    <value>RELAIS RÉSEAU</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Description" xml:space="preserve">
+    <value>Fait passer le trafic réseau du jeu par le relais réseau du serveur pour permettre la découverte LAN entre réseaux.</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Kicker" xml:space="preserve">
+    <value>JOURNALISATION</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Description" xml:space="preserve">
+    <value>Contrôle ce qui est consigné lorsque l'Interposer écrit dans son journal de session.</value>
+  </data>
   <data name="Interposer.Advanced.Kicker" xml:space="preserve">
     <value>AVANCÉ</value>
   </data>
@@ -3094,5 +3112,110 @@
   </data>
   <data name="Presence.TimeElapsed" xml:space="preserve">
     <value>{0} écoulé</value>
+  </data>
+  <data name="Settings.Sections.Games.Description" xml:space="preserve">
+    <value>Paramètres généraux des jeux.</value>
+  </data>
+  <data name="Settings.Sections.Interface.Title" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="Settings.Sections.Interface.Description" xml:space="preserve">
+    <value>Modifiez l'apparence du lanceur.</value>
+  </data>
+  <data name="Settings.Sections.Notifications.Description" xml:space="preserve">
+    <value>Configurez comment et quand les notifications s'affichent.</value>
+  </data>
+  <data name="Settings.Sections.Compatibility.Description" xml:space="preserve">
+    <value>Configurez les options de compatibilité de l'Interposer pour les jeux démarrés depuis le lanceur.</value>
+  </data>
+  <data name="Settings.Sections.Plugins.Description" xml:space="preserve">
+    <value>Gérez l'installation et la configuration des plugins.</value>
+  </data>
+  <data name="Settings.Sections.Updates.Description" xml:space="preserve">
+    <value>Recherchez et appliquez les mises à jour.</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Title" xml:space="preserve">
+    <value>Avancé</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Description" xml:space="preserve">
+    <value>Débogage des scripts et journalisation, pour diagnostiquer les problèmes.</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Description" xml:space="preserve">
+    <value>Lorsque plusieurs répertoires d'installation sont définis, la fenêtre d'installation demande dans quel répertoire installer le jeu. Le premier répertoire de la liste est sélectionné par défaut.</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Description" xml:space="preserve">
+    <value>Emplacement de stockage des jaquettes, arrière-plans, captures d'écran et autres médias de jeu synchronisés.</value>
+  </data>
+  <data name="Settings.Compatibility.WindowsOnly" xml:space="preserve">
+    <value>WINDOWS UNIQUEMENT</value>
+  </data>
+  <data name="Settings.Plugins.Manager.Label" xml:space="preserve">
+    <value>Plugins et registres</value>
+  </data>
+  <data name="Settings.Footer" xml:space="preserve">
+    <value />
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Title" xml:space="preserve">
+    <value>Vous êtes à jour</value>
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Description" xml:space="preserve">
+    <value>Il s'agit de la version la plus récente du lanceur disponible sur le serveur.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Title" xml:space="preserve">
+    <value>La version {0} est disponible</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Description" xml:space="preserve">
+    <value>La mise à jour télécharge cette version, ferme le lanceur et démarre la nouvelle version.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Title" xml:space="preserve">
+    <value>La version {0} est prête à être installée</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Description" xml:space="preserve">
+    <value>La mise à jour a été téléchargée et est prête à être installée. Redémarrez le lanceur pour continuer.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Title" xml:space="preserve">
+    <value>Mise à jour automatique impossible</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Description" xml:space="preserve">
+    <value>Téléchargez manuellement la dernière version pour mettre à jour le lanceur.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Title" xml:space="preserve">
+    <value>Impossible de vérifier les mises à jour</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Description" xml:space="preserve">
+    <value>Le serveur n'a pas répondu. Vérifiez la connexion et réessayez.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Checking.Description" xml:space="preserve">
+    <value>Recherche de mises à jour sur le serveur</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Label" xml:space="preserve">
+    <value>Version du lanceur</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Description" xml:space="preserve">
+    <value>La build actuelle du lanceur.</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Label" xml:space="preserve">
+    <value>Version du serveur</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Description" xml:space="preserve">
+    <value>La build actuelle du serveur connecté.</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Unknown" xml:space="preserve">
+    <value>Non connecté</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveUp" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveDown" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Label" xml:space="preserve">
+    <value>Tout le reste</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.One" xml:space="preserve">
+    <value>{0} option</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
+    <value>{0} options</value>
   </data>
 </root>

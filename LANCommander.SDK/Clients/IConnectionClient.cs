@@ -15,6 +15,12 @@ public interface IConnectionClient
     public bool IsOfflineMode();
     public bool HasServerAddress();
     public Uri GetServerAddress();
+
+    /// <summary>
+    /// The version the server reported (its <c>X-API-Version</c> header) when this client last connected,
+    /// or null before then or when it reported none.
+    /// </summary>
+    public string ServerVersion => null;
     
     /// <summary>
     /// Set the server address to use for all API requests. Address is validated and checked for validity.

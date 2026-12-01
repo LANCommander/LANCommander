@@ -22,7 +22,11 @@ public enum DeviceFilterMode
     Selected,
 }
 
-public sealed record DeviceFilterModeItem(DeviceFilterMode Mode, string Label);
+public sealed record DeviceFilterModeItem(DeviceFilterMode Mode, string Label)
+{
+    /// <summary>Whether this is the Default entry, drawn like an empty field's placeholder.</summary>
+    public bool IsDefault => Mode == DeviceFilterMode.Default;
+}
 
 /// <summary>A device, or a rule naming one, that a filter can let through.</summary>
 public partial class SelectableDeviceViewModel : ObservableObject
@@ -95,10 +99,13 @@ public abstract partial class InterposerDeviceFilterViewModel : ViewModelBase
     public ObservableCollection<DeviceFilterModeItem> Modes { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSelecting))]
+    [NotifyPropertyChangedFor(nameof(IsSelecting), nameof(IsChanged))]
     private DeviceFilterModeItem _selectedMode;
 
     public bool IsSelecting => SelectedMode.Mode == DeviceFilterMode.Selected;
+
+    /// <summary>Whether the player has set the filter, rather than leaving it at Default.</summary>
+    public bool IsChanged => SelectedMode.Mode != DeviceFilterMode.Default;
 
     public string? InheritedSource { get; }
 

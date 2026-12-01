@@ -1383,6 +1383,22 @@
   <Style Selector="ComboBox:focused:pressed /template/ ContentControl#ContentPresenter">
     <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
   </Style>
+  <!-- A dropdown's Default entry, the value the option inherits rather than one the player chose, is drawn
+       like an empty text box's placeholder. Item templates set the class from the item. -->
+  <Style Selector="TextBlock.Default">
+    <Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" />
+  </Style>
+  <!-- The placeholder it matches. Fluent's template halves the watermark's opacity, which a style can't
+       undo, and recolours it by state; at twice TextDisabled's alpha it comes out as TextDisabled in every state. -->
+  <Style Selector="TextBox /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="#CCFFFFFF" />
+  </Style>
+  <Style Selector="TextBox:pointerover /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="#CCFFFFFF" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="#CCFFFFFF" />
+  </Style>
   <Style Selector="ComboBox /template/ TextBlock#PlaceholderTextBlock">
     <Setter Property="Foreground" Value="{DynamicResource InputPlaceholderBrush}" />
   </Style>
@@ -1447,11 +1463,54 @@
   <!-- Kept after the TextBox styles: order wins here.      -->
   <!-- ===================================================== -->
 
+  <!-- Figures, so mono like every other number; centred, which Fluent leaves to stretch and so draws the
+       text at the top of a box taller than its line -->
+  <Style Selector="NumericUpDown">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- The spinner's buttons stack at the right edge inside the well, a small raised pair, rather than
+       Fluent's side-by-side chevrons. Replaced as a whole: the template's own values outrank styles. -->
   <Style Selector="NumericUpDown /template/ ButtonSpinner">
     <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ButtonSpinner">
+        <DataValidationErrors>
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  MinHeight="{TemplateBinding MinHeight}">
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Grid.Column="0"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <StackPanel Name="PART_SpinnerPanel"
+                          Grid.Column="1"
+                          Orientation="Vertical"
+                          Spacing="1"
+                          Margin="0,0,4,0"
+                          VerticalAlignment="Center"
+                          IsVisible="{TemplateBinding ShowButtonSpinner}">
+                <RepeatButton Name="PART_IncreaseButton" Classes="Spin" IsTabStop="{TemplateBinding IsTabStop}">
+                  <local:Icon Type="Regular" Value="CaretUp" Width="9" Height="9" />
+                </RepeatButton>
+                <RepeatButton Name="PART_DecreaseButton" Classes="Spin" IsTabStop="{TemplateBinding IsTabStop}">
+                  <local:Icon Type="Regular" Value="CaretDown" Width="9" Height="9" />
+                </RepeatButton>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
   </Style>
   <Style Selector="NumericUpDown:pointerover /template/ ButtonSpinner">
     <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBorderBrush}" />
@@ -1465,6 +1524,7 @@
 
   <Style Selector="NumericUpDown /template/ TextBox">
     <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="11,0,6,0" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
   <!-- One style per state: a pseudoclass style outranks a plain one regardless of order, so the
@@ -1496,26 +1556,31 @@
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 
-  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton">
-    <Setter Property="Background" Value="Transparent" />
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton.Spin">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="13" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource ButtonDefaultBgBrush}" />
     <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="Margin" Value="0,3" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <!-- Fluent's spinner RepeatButton template doesn't bind CornerRadius through -->
-  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton /template/ ContentPresenter">
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton.Spin /template/ ContentPresenter">
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
   </Style>
-  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton.Spin:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonDefaultHoverBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
-  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton.Spin:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonDefaultActiveBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
-  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton:disabled /template/ ContentPresenter">
-    <Setter Property="Background" Value="Transparent" />
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton.Spin:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonDefaultBgBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" />
   </Style>
   <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton:nth-last-child(1)">

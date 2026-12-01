@@ -11,7 +11,7 @@ public class InterposerSettingsViewModelTests
     private static InheritedOptionValue BuiltIn(string key) => new(InterposerOptions.GetDefault(key), null);
 
     private static IEnumerable<InterposerOptionRowViewModel> AllRows(InterposerSettingsViewModel vm) =>
-        vm.Featured.Concat(vm.Advanced.SelectMany(g => g.Rows));
+        vm.AllRows;
 
     [Fact]
     public void NothingIsStoredUntilThePlayerChangesSomething()
@@ -60,7 +60,7 @@ public class InterposerSettingsViewModelTests
         Assert.Equal("Default (On)", files.SelectedItem.Label);
         Assert.Equal("Default set by the server", files.InheritedSourceText);
 
-        var version = Assert.IsType<InterposerChoiceRowViewModel>(vm.Featured.Single(r => r.Key == "OsVersion.Version"));
+        var version = Assert.IsType<InterposerChoiceRowViewModel>(AllRows(vm).Single(r => r.Key == "OsVersion.Version"));
         Assert.StartsWith("Default (None", version.SelectedItem.Label);
     }
 
@@ -69,21 +69,39 @@ public class InterposerSettingsViewModelTests
     {
         var vm = InterposerSettingsViewModel.Build(new Dictionary<string, string> { ["OsVersion.Version"] = "Windows7" }, BuiltIn);
 
-        var version = Assert.IsType<InterposerChoiceRowViewModel>(vm.Featured.Single(r => r.Key == "OsVersion.Version"));
+        var version = Assert.IsType<InterposerChoiceRowViewModel>(AllRows(vm).Single(r => r.Key == "OsVersion.Version"));
         version.SelectedItem = version.Items[0];
 
         Assert.Empty(vm.CollectValues());
     }
 
     [Fact]
-    public void FeaturedOptionsAreNotRepeatedUnderAdvanced()
+    public void EachOptionIsOfferedOnce()
     {
         var vm = InterposerSettingsViewModel.Build(new Dictionary<string, string>(), BuiltIn);
 
-        var advanced = vm.Advanced.SelectMany(g => g.Rows).Select(r => r.Key).ToList();
+        var keys = AllRows(vm).Select(r => r.Key).ToList();
 
-        Assert.All(vm.Featured, featured => Assert.DoesNotContain(featured.Key, advanced));
-        Assert.Contains("NetworkRelay.Enabled", vm.Featured.Select(r => r.Key));
+        Assert.Equal(keys.Count, keys.Distinct().Count());
+    }
+
+    [Fact]
+    public void IdentityTheRelayAndLoggingHaveSectionsOfTheirOwn()
+    {
+        var vm = InterposerSettingsViewModel.Build(new Dictionary<string, string>(), BuiltIn);
+
+        Assert.Equal(["IDENTITY", "NETWORK RELAY", "LOGGING"], vm.Sections.Select(s => s.Title));
+
+        var identity = vm.Sections[0].Rows.Select(r => r.Key).ToList();
+        Assert.Equal("Player.ComputerName", identity[0]);
+        Assert.Equal("OsVersion.Version", identity[1]);
+        Assert.All(identity.Skip(1), key => Assert.StartsWith("OsVersion.", key));
+
+        Assert.Equal("NetworkRelay.Enabled", vm.Sections[1].Rows[0].Key);
+        Assert.All(vm.Sections[2].Rows, row => Assert.StartsWith("Logging.", row.Key));
+
+        var elsewhere = vm.Featured.Concat(vm.Advanced.SelectMany(g => g.Rows)).Select(r => r.Key).ToList();
+        Assert.DoesNotContain(elsewhere, key => key == "Player.ComputerName" || key.StartsWith("OsVersion.") || key.StartsWith("NetworkRelay.") || key.StartsWith("Logging."));
     }
 
     [Fact]

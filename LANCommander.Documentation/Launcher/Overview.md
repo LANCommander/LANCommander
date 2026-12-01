@@ -19,7 +19,7 @@ If the last server you used is unreachable, the launcher checks the saved addres
 Without stored credentials, the launcher shows the login screen with the server marked offline. You can change servers from there.
 
 ## Changing the Install Location
-By default, the launcher will install games to `C:\Games` on Windows. This can be changed in settings by hovering over your username in the top right and clicking **Settings** in the dropdown.
+By default, the launcher will install games to `C:\Games` on Windows. This can be changed in settings by hovering over your username in the top right and clicking **Settings** in the dropdown. Install directories are in the **Games** section.
 
 ![Launcher Settings](./_Assets/Settings.png)
 

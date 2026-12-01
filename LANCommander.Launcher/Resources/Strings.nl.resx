@@ -2234,6 +2234,24 @@
   <data name="Interposer.Devices.Description" xml:space="preserve">
     <value>Welke apparaten van deze computer het spel kan zien. Een weggelaten apparaat wordt voor het spel verborgen, niet uitgeschakeld.</value>
   </data>
+  <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
+    <value>IDENTITEIT</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Description" xml:space="preserve">
+    <value>Onderschep de Windows-versie die aan het spel wordt gemeld.</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Kicker" xml:space="preserve">
+    <value>NETWERKRELAY</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Description" xml:space="preserve">
+    <value>Leid het netwerkverkeer van het spel via de netwerkrelay van de server om LAN-detectie over netwerken heen mogelijk te maken.</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Kicker" xml:space="preserve">
+    <value>LOGBOEK</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Description" xml:space="preserve">
+    <value>Bepaal wat er wordt gelogd wanneer de Interposer naar zijn sessielogboek schrijft.</value>
+  </data>
   <data name="Interposer.Advanced.Kicker" xml:space="preserve">
     <value>GEAVANCEERD</value>
   </data>
@@ -3094,5 +3112,110 @@
   </data>
   <data name="Presence.TimeElapsed" xml:space="preserve">
     <value>{0} verstreken</value>
+  </data>
+  <data name="Settings.Sections.Games.Description" xml:space="preserve">
+    <value>Algemene instellingen voor spellen.</value>
+  </data>
+  <data name="Settings.Sections.Interface.Title" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="Settings.Sections.Interface.Description" xml:space="preserve">
+    <value>Wijzig het uiterlijk van de launcher.</value>
+  </data>
+  <data name="Settings.Sections.Notifications.Description" xml:space="preserve">
+    <value>Stel in hoe en wanneer meldingen worden getoond.</value>
+  </data>
+  <data name="Settings.Sections.Compatibility.Description" xml:space="preserve">
+    <value>Stel via de Interposer compatibiliteitsopties in voor spellen die via de launcher worden gestart.</value>
+  </data>
+  <data name="Settings.Sections.Plugins.Description" xml:space="preserve">
+    <value>Beheer de installatie en configuratie van plugins.</value>
+  </data>
+  <data name="Settings.Sections.Updates.Description" xml:space="preserve">
+    <value>Controleer op updates en installeer ze.</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Title" xml:space="preserve">
+    <value>Geavanceerd</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Description" xml:space="preserve">
+    <value>Scriptdebugging en logboek, voor het opsporen van problemen.</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Description" xml:space="preserve">
+    <value>Als er meerdere installatiemappen zijn ingesteld, vraagt het installatievenster in welke map het spel moet worden geïnstalleerd. De eerste map in de lijst is de standaardkeuze.</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Description" xml:space="preserve">
+    <value>Waar gesynchroniseerde covers, achtergronden, screenshots en andere spelmedia worden opgeslagen.</value>
+  </data>
+  <data name="Settings.Compatibility.WindowsOnly" xml:space="preserve">
+    <value>ALLEEN WINDOWS</value>
+  </data>
+  <data name="Settings.Plugins.Manager.Label" xml:space="preserve">
+    <value>Plugins en registers</value>
+  </data>
+  <data name="Settings.Footer" xml:space="preserve">
+    <value />
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Title" xml:space="preserve">
+    <value>Je bent helemaal bij</value>
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Description" xml:space="preserve">
+    <value>Dit is de nieuwste launcher die de server heeft.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Title" xml:space="preserve">
+    <value>Versie {0} is beschikbaar</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Description" xml:space="preserve">
+    <value>Bijwerken downloadt de update, sluit de launcher en start de nieuwe versie.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Title" xml:space="preserve">
+    <value>Versie {0} is klaar om te installeren</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Description" xml:space="preserve">
+    <value>De update is gedownload en klaar om te installeren. Start de launcher opnieuw om verder te gaan.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Title" xml:space="preserve">
+    <value>Automatisch bijwerken niet mogelijk</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Description" xml:space="preserve">
+    <value>Download de nieuwste versie handmatig om de launcher bij te werken.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Title" xml:space="preserve">
+    <value>Kan niet controleren op updates</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Description" xml:space="preserve">
+    <value>De server reageerde niet. Controleer de verbinding en probeer het opnieuw.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Checking.Description" xml:space="preserve">
+    <value>Bij de server controleren op updates</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Label" xml:space="preserve">
+    <value>Launcherversie</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Description" xml:space="preserve">
+    <value>De huidige build van de launcher.</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Label" xml:space="preserve">
+    <value>Serverversie</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Description" xml:space="preserve">
+    <value>De huidige build van de verbonden server.</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Unknown" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Label" xml:space="preserve">
+    <value>Al het andere</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.One" xml:space="preserve">
+    <value>{0} optie</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
+    <value>{0} opties</value>
   </data>
 </root>

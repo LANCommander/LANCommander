@@ -43,6 +43,9 @@ public class ConnectionClient(
 
     public Uri GetServerAddress() => serverAddressProvider.GetServerAddress();
 
+    /// <inheritdoc />
+    public string ServerVersion { get; private set; }
+
     public async Task UpdateServerAddressAsync(Uri address) => await UpdateServerAddressAsync(address?.ToString() ?? String.Empty);
 
     public async Task UpdateServerAddressAsync(string address)
@@ -131,6 +134,9 @@ public class ConnectionClient(
             }
 
             var serverRaw = values.FirstOrDefault();
+
+            ServerVersion = string.IsNullOrWhiteSpace(serverRaw) ? null : serverRaw;
+
             var clientVersion = VersionHelper.GetCurrentVersion();
 
             if (!SemVersion.TryParse(serverRaw, SemVersionStyles.Any, out var serverVersion))

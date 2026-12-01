@@ -2234,6 +2234,24 @@
   <data name="Interposer.Devices.Description" xml:space="preserve">
     <value>このコンピューターのどのデバイスをゲームから認識できるようにするかを設定します。除外したデバイスはゲームから隠されるだけで、無効にはなりません。</value>
   </data>
+  <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
+    <value>識別情報</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Description" xml:space="preserve">
+    <value>ゲームに報告される Windows のバージョンを置き換えます。</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Kicker" xml:space="preserve">
+    <value>ネットワークリレー</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Description" xml:space="preserve">
+    <value>ゲームのネットワーク通信をサーバーのネットワークリレー経由で中継し、異なるネットワーク間での LAN 検出を可能にします。</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Kicker" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Description" xml:space="preserve">
+    <value>Interposer がセッションログに書き込む内容を設定します。</value>
+  </data>
   <data name="Interposer.Advanced.Kicker" xml:space="preserve">
     <value>詳細設定</value>
   </data>
@@ -3094,5 +3112,110 @@
   </data>
   <data name="Presence.TimeElapsed" xml:space="preserve">
     <value>{0} 経過</value>
+  </data>
+  <data name="Settings.Sections.Games.Description" xml:space="preserve">
+    <value>ゲームの全般的な設定です。</value>
+  </data>
+  <data name="Settings.Sections.Interface.Title" xml:space="preserve">
+    <value>インターフェース</value>
+  </data>
+  <data name="Settings.Sections.Interface.Description" xml:space="preserve">
+    <value>ランチャーの外観を変更します。</value>
+  </data>
+  <data name="Settings.Sections.Notifications.Description" xml:space="preserve">
+    <value>通知を表示する方法とタイミングを設定します。</value>
+  </data>
+  <data name="Settings.Sections.Compatibility.Description" xml:space="preserve">
+    <value>ランチャーから起動するゲームの互換性オプションを Interposer で設定します。</value>
+  </data>
+  <data name="Settings.Sections.Plugins.Description" xml:space="preserve">
+    <value>プラグインのインストールと設定を管理します。</value>
+  </data>
+  <data name="Settings.Sections.Updates.Description" xml:space="preserve">
+    <value>アップデートを確認して適用します。</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Title" xml:space="preserve">
+    <value>詳細設定</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Description" xml:space="preserve">
+    <value>問題の診断に使用する、スクリプトのデバッグとログの設定です。</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Description" xml:space="preserve">
+    <value>インストール先ディレクトリが複数定義されている場合、インストールダイアログでゲームのインストール先を選択するよう求められます。一覧の最初のディレクトリが既定で選択されます。</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Description" xml:space="preserve">
+    <value>同期したカバー、背景、スクリーンショット、その他のゲームメディアの保存先です。</value>
+  </data>
+  <data name="Settings.Compatibility.WindowsOnly" xml:space="preserve">
+    <value>Windows のみ</value>
+  </data>
+  <data name="Settings.Plugins.Manager.Label" xml:space="preserve">
+    <value>プラグインとレジストリ</value>
+  </data>
+  <data name="Settings.Footer" xml:space="preserve">
+    <value />
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Title" xml:space="preserve">
+    <value>最新の状態です</value>
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Description" xml:space="preserve">
+    <value>これはサーバーにある最新のランチャーです。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Title" xml:space="preserve">
+    <value>バージョン {0} が利用可能です</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Description" xml:space="preserve">
+    <value>アップデートすると、新しいバージョンをダウンロードし、ランチャーを終了して新しいバージョンを起動します。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Title" xml:space="preserve">
+    <value>バージョン {0} をインストールする準備ができました</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Description" xml:space="preserve">
+    <value>アップデートはダウンロード済みで、インストールの準備ができています。続行するにはランチャーを再起動してください。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Title" xml:space="preserve">
+    <value>自動更新できません</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Description" xml:space="preserve">
+    <value>ランチャーを更新するには、最新バージョンを手動でダウンロードしてください。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Title" xml:space="preserve">
+    <value>アップデートを確認できませんでした</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Description" xml:space="preserve">
+    <value>サーバーが応答しませんでした。接続を確認して、もう一度お試しください。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Checking.Description" xml:space="preserve">
+    <value>サーバーのアップデートを確認しています</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Label" xml:space="preserve">
+    <value>ランチャーのバージョン</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Description" xml:space="preserve">
+    <value>ランチャーの現在のビルドです。</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Label" xml:space="preserve">
+    <value>サーバーのバージョン</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Description" xml:space="preserve">
+    <value>接続中のサーバーの現在のビルドです。</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Unknown" xml:space="preserve">
+    <value>未接続</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveUp" xml:space="preserve">
+    <value>上へ移動</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveDown" xml:space="preserve">
+    <value>下へ移動</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Label" xml:space="preserve">
+    <value>その他すべて</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.One" xml:space="preserve">
+    <value>{0} 個のオプション</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
+    <value>{0} 個のオプション</value>
   </data>
 </root>

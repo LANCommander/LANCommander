@@ -92,6 +92,9 @@
         <!-- list row → fields + remove -->
         <DataTemplate DataType="vm:GameOptionListRowViewModel">
             <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource InputBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource RadiusMedium}"
                     Padding="8" Margin="0,0,0,6">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"

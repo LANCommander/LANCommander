@@ -8,11 +8,13 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LANCommander.Launcher.Localization;
+using LANCommander.Launcher.Plugins.Extensions;
 using LANCommander.Launcher.Services;
 using LANCommander.Launcher.Services.Interposer;
 using LANCommander.Launcher.Settings;
 using LANCommander.SDK.Models;
 using LANCommander.SDK.Providers;
+using LANCommander.SDK.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -34,6 +36,12 @@ public partial class SettingsViewModel : ViewModelBase
         NotificationSoundTheme.Silent => Localize(Strings.Settings.Notifications.SoundTheme.Silent),
         _ => theme.ToString(),
     });
+
+    // Sections: the rail down the left, one shown at a time
+    public ObservableCollection<SettingsSectionItem> Sections { get; } = new();
+
+    [ObservableProperty]
+    private SettingsSectionItem? _selectedSection;
 
     // Game Settings
     [ObservableProperty]
@@ -102,17 +110,72 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _currentVersion = UpdateService.GetCurrentVersion().ToString();
 
+    /// <summary>The version the server reported when the launcher connected; null offline or before then.</summary>
     [ObservableProperty]
-    private bool _isUpdateSupported;
+    [NotifyPropertyChangedFor(nameof(ServerVersionText))]
+    private string? _serverVersion;
+
+    public string ServerVersionText => ServerVersion ?? Localize(Strings.Settings.Updates.ServerVersion.Unknown);
 
     [ObservableProperty]
-    private string? _updateStatus;
+    private bool _isUpdateSupported;
 
     [ObservableProperty]
     private bool _isUpdateBusy;
 
     [ObservableProperty]
     private bool _isUpdateAvailable;
+
+    /// <summary>What the notice at the top of the Updates section says.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateTitle), nameof(UpdateDescription), nameof(UpdateIcon), nameof(UpdateTone), nameof(CanInstallUpdate))]
+    private SettingsUpdateState _updateState = SettingsUpdateState.UpToDate;
+
+    /// <summary>The newer version the server offers, when there is one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateTitle))]
+    private string? _availableVersion;
+
+    public string UpdateTitle => UpdateState switch
+    {
+        SettingsUpdateState.Checking => Localize(Strings.Settings.Updates.Checking),
+        SettingsUpdateState.Available => Localize(Strings.Settings.Updates.Notice.Available.Title, AvailableVersion),
+        SettingsUpdateState.Staged => Localize(Strings.Settings.Updates.Notice.Staged.Title, AvailableVersion),
+        SettingsUpdateState.Unsupported => Localize(Strings.Settings.Updates.Notice.Unsupported.Title),
+        SettingsUpdateState.Failed => Localize(Strings.Settings.Updates.Notice.Failed.Title),
+        _ => Localize(Strings.Settings.Updates.Notice.UpToDate.Title),
+    };
+
+    public string UpdateDescription => UpdateState switch
+    {
+        SettingsUpdateState.Checking => Localize(Strings.Settings.Updates.Notice.Checking.Description),
+        SettingsUpdateState.Available => Localize(Strings.Settings.Updates.Notice.Available.Description),
+        SettingsUpdateState.Staged => Localize(Strings.Settings.Updates.Notice.Staged.Description),
+        SettingsUpdateState.Unsupported => Localize(Strings.Settings.Updates.Notice.Unsupported.Description),
+        SettingsUpdateState.Failed => Localize(Strings.Settings.Updates.Notice.Failed.Description),
+        _ => Localize(Strings.Settings.Updates.Notice.UpToDate.Description),
+    };
+
+    /// <summary>Phosphor icon for the notice.</summary>
+    public string UpdateIcon => UpdateState switch
+    {
+        SettingsUpdateState.Checking => "ArrowsClockwise",
+        SettingsUpdateState.Available or SettingsUpdateState.Staged => "ArrowCircleUp",
+        SettingsUpdateState.Unsupported => "Info",
+        SettingsUpdateState.Failed => "WarningCircle",
+        _ => "CheckCircle",
+    };
+
+    /// <summary>The notice's colour, as a style class: Success, Accent, Warning or Neutral.</summary>
+    public string UpdateTone => UpdateState switch
+    {
+        SettingsUpdateState.UpToDate => "Success",
+        SettingsUpdateState.Available or SettingsUpdateState.Staged => "Accent",
+        SettingsUpdateState.Failed => "Warning",
+        _ => "Neutral",
+    };
+
+    public bool CanInstallUpdate => UpdateState is SettingsUpdateState.Available or SettingsUpdateState.Staged;
 
     [ObservableProperty]
     private string? _statusMessage;
@@ -127,6 +190,8 @@ public partial class SettingsViewModel : ViewModelBase
         _serviceProvider = serviceProvider;
         _logger = serviceProvider.GetRequiredService<ILogger<SettingsViewModel>>();
         _navigationService = serviceProvider.GetRequiredService<INavigationService>();
+
+        InstallDirectories.CollectionChanged += UpdateInstallDirectoryPositions;
 
         // Initialize available cultures
         foreach (var code in Localizer.SupportedCultures)
@@ -149,6 +214,64 @@ public partial class SettingsViewModel : ViewModelBase
         // Initialize log levels
         foreach (var level in Enum.GetValues<LogLevel>())
             AvailableLogLevels.Add(level);
+
+        BuildSections();
+    }
+
+    /// <summary>
+    /// The built-in sections in their fixed order, then any a plugin adds, which always come last.
+    /// </summary>
+    private void BuildSections()
+    {
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.GamesKey, "GameController",
+            Localize(Strings.Common.Games), Localize(Strings.Settings.Sections.Games.Description)));
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.InterfaceKey, "Monitor",
+            Localize(Strings.Settings.Sections.Interface.Title), Localize(Strings.Settings.Sections.Interface.Description)));
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.NotificationsKey, "Bell",
+            Localize(Strings.Settings.Notifications.Heading), Localize(Strings.Settings.Sections.Notifications.Description)));
+
+        if (IsCompatibilityAvailable)
+            Sections.Add(new SettingsSectionItem(SettingsSectionItem.CompatibilityKey, "PuzzlePiece",
+                Localize(Strings.Settings.Compatibility.Heading), Localize(Strings.Settings.Sections.Compatibility.Description)));
+
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.PluginsKey, "Package",
+            Localize(Strings.Plugins.Title), Localize(Strings.Settings.Sections.Plugins.Description)));
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.UpdatesKey, "ArrowLineUp",
+            Localize(Strings.Settings.Updates.Heading), Localize(Strings.Settings.Sections.Updates.Description)));
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.AdvancedKey, "Bug",
+            Localize(Strings.Settings.Sections.Advanced.Title), Localize(Strings.Settings.Sections.Advanced.Description)));
+
+        var extensions = _serviceProvider.GetServices<ISettingsPageExtension>()
+            .OrderBy(e => e.Order)
+            .ToList();
+
+        for (var i = 0; i < extensions.Count; i++)
+            Sections.Add(new SettingsSectionItem($"Extension:{i}", "Plug", extensions[i].Title, null, extensions[i]));
+
+        SelectedSection = Sections[0];
+    }
+
+    partial void OnSelectedSectionChanged(SettingsSectionItem? oldValue, SettingsSectionItem? newValue)
+    {
+        if (oldValue != null)
+            oldValue.IsSelected = false;
+
+        if (newValue != null)
+            newValue.IsSelected = true;
+    }
+
+    partial void OnIsUpdateAvailableChanged(bool value)
+    {
+        foreach (var section in Sections)
+            if (section.Key == SettingsSectionItem.UpdatesKey)
+                section.HasIndicator = value;
+    }
+
+    [RelayCommand]
+    private void SelectSection(SettingsSectionItem? section)
+    {
+        if (section != null)
+            SelectedSection = section;
     }
 
     public void Load()
@@ -208,6 +331,8 @@ public partial class SettingsViewModel : ViewModelBase
         StatusMessage = null;
         
         // Updates
+        ServerVersion = _serviceProvider.GetService<IConnectionClient>()?.ServerVersion;
+
         var updateService = _serviceProvider.GetRequiredService<UpdateService>();
 
         IsUpdateSupported = updateService.IsSupported;
@@ -302,6 +427,37 @@ public partial class SettingsViewModel : ViewModelBase
         InstallDirectories.Remove(item);
     }
 
+    /// <summary>Moves a directory one place earlier; the first is where new installs go.</summary>
+    [RelayCommand]
+    private void MoveInstallDirectoryUp(InstallDirectoryItem? item) => MoveInstallDirectory(item, -1);
+
+    [RelayCommand]
+    private void MoveInstallDirectoryDown(InstallDirectoryItem? item) => MoveInstallDirectory(item, 1);
+
+    private void MoveInstallDirectory(InstallDirectoryItem? item, int offset)
+    {
+        if (item == null)
+            return;
+
+        var from = InstallDirectories.IndexOf(item);
+        var to = from + offset;
+
+        if (from < 0 || to < 0 || to >= InstallDirectories.Count)
+            return;
+
+        InstallDirectories.Move(from, to);
+    }
+
+    /// <summary>Keeps each directory's place in the list current, for the move buttons and the default tag.</summary>
+    private void UpdateInstallDirectoryPositions(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        for (var i = 0; i < InstallDirectories.Count; i++)
+        {
+            InstallDirectories[i].IsFirst = i == 0;
+            InstallDirectories[i].IsLast = i == InstallDirectories.Count - 1;
+        }
+    }
+
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
     {
@@ -311,7 +467,7 @@ public partial class SettingsViewModel : ViewModelBase
         var updateService = _serviceProvider.GetRequiredService<UpdateService>();
 
         IsUpdateBusy = true;
-        UpdateStatus = Localize(Strings.Settings.Updates.Checking);
+        UpdateState = SettingsUpdateState.Checking;
 
         try
         {
@@ -322,7 +478,7 @@ public partial class SettingsViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not check for launcher updates");
-            UpdateStatus = Localize(Strings.Settings.Updates.CheckFailed);
+            UpdateState = SettingsUpdateState.Failed;
         }
         finally
         {
@@ -337,13 +493,14 @@ public partial class SettingsViewModel : ViewModelBase
     private void RefreshUpdateState(UpdateService updateService)
     {
         IsUpdateAvailable = updateService.IsUpdateAvailable;
+        AvailableVersion = updateService.AvailableVersion;
 
-        UpdateStatus = updateService switch
+        UpdateState = updateService switch
         {
-            { IsSupported: false } => Localize(Strings.Settings.Updates.NotSupported),
-            { IsStaged: true } => Localize(Strings.Settings.Updates.Staged, updateService.AvailableVersion),
-            { IsUpdateAvailable: true } => Localize(Strings.Settings.Updates.Available, updateService.AvailableVersion),
-            _ => Localize(Strings.Settings.Updates.UpToDate),
+            { IsSupported: false } => SettingsUpdateState.Unsupported,
+            { IsStaged: true } => SettingsUpdateState.Staged,
+            { IsUpdateAvailable: true } => SettingsUpdateState.Available,
+            _ => SettingsUpdateState.UpToDate,
         };
     }
 
@@ -362,10 +519,76 @@ public partial class SettingsViewModel : ViewModelBase
     }
 }
 
+/// <summary>One entry in the settings rail: a built-in section, or one a plugin adds.</summary>
+public partial class SettingsSectionItem : ObservableObject
+{
+    public const string GamesKey = "Games";
+    public const string InterfaceKey = "Interface";
+    public const string NotificationsKey = "Notifications";
+    public const string CompatibilityKey = "Compatibility";
+    public const string PluginsKey = "Plugins";
+    public const string UpdatesKey = "Updates";
+    public const string AdvancedKey = "Advanced";
+
+    /// <summary>Names the section; the view shows the panel whose key matches.</summary>
+    public string Key { get; }
+
+    /// <summary>Phosphor icon name.</summary>
+    public string Icon { get; }
+
+    public string Title { get; }
+
+    public string? Description { get; }
+
+    public bool HasDescription => !string.IsNullOrEmpty(Description);
+
+    /// <summary>The plugin that adds this section, or null for a built-in one.</summary>
+    public ISettingsPageExtension? Extension { get; }
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    /// <summary>A dot beside the name, for something waiting in the section (an update ready to install).</summary>
+    [ObservableProperty]
+    private bool _hasIndicator;
+
+    public SettingsSectionItem(string key, string icon, string title, string? description, ISettingsPageExtension? extension = null)
+    {
+        Key = key;
+        Icon = icon;
+        Title = title;
+        Description = description;
+        Extension = extension;
+    }
+}
+
+public enum SettingsUpdateState
+{
+    Checking,
+    UpToDate,
+    Available,
+    Staged,
+    Unsupported,
+    Failed,
+}
+
 public partial class InstallDirectoryItem : ObservableObject
 {
     [ObservableProperty]
     private string _path;
+
+    /// <summary>Where new installs go, unless the player picks another while installing.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanMoveUp))]
+    private bool _isFirst;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanMoveDown))]
+    private bool _isLast;
+
+    public bool CanMoveUp => !IsFirst;
+
+    public bool CanMoveDown => !IsLast;
 
     public Guid Id { get; } = Guid.NewGuid();
 

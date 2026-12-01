@@ -82,6 +82,25 @@ public static class OverlayFixtures
             },
         },
 
+        new("Overlay.Manage.Compatibility.Sections", "A game's identity, relay and logging options, each under a heading of its own",
+            context => context.ShellWindow(GameDetailFixtures.Installed(context)))
+        {
+            Prepare = (_, window) =>
+            {
+                var overlay = Manage(1, compatibility: true);
+
+                AddToOverlayLayer(window, overlay);
+                window.UpdateLayout();
+
+                var heading = overlay.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "IDENTITY");
+                var scroller = heading.FindAncestorOfType<ScrollViewer>()!;
+                var top = Avalonia.VisualExtensions.TranslatePoint(heading, new Avalonia.Point(0, 0), (Avalonia.Visual)scroller.Content!)!.Value.Y;
+
+                scroller.Offset = new Avalonia.Vector(0, top);
+                window.UpdateLayout();
+            },
+        },
+
         Over("Overlay.Alert", "An error reported to the user",
             () => new AlertOverlay("Failed to Launch",
                 "The game could not be started because UT2004.exe is missing from C:\\Games\\Unreal Tournament 2004\\System. " +

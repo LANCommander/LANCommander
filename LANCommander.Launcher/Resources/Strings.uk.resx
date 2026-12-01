@@ -60,7 +60,7 @@
     <value>Адреса сервера</value>
   </data>
   <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
-    <value>напр., 192.168.1.100:5000 або lancommander.local</value>
+    <value>наприклад, 192.168.1.100:1337 або lancommander.local</value>
   </data>
   <data name="Common.Actions.Connect" xml:space="preserve">
     <value>Підключитися</value>
@@ -123,28 +123,22 @@
     <value>Каталоги встановлення</value>
   </data>
   <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
-    <value>+ Додати каталог</value>
+    <value>Додати каталог</value>
   </data>
   <data name="Common.Media" xml:space="preserve">
     <value>Медіа</value>
   </data>
   <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
-    <value>Шлях зберігання</value>
-  </data>
-  <data name="Settings.UserInterface.Heading" xml:space="preserve">
-    <value>Інтерфейс користувача</value>
+    <value>Сховище медіа</value>
   </data>
   <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
     <value>Мова</value>
-  </data>
-  <data name="Settings.Debug.Heading" xml:space="preserve">
-    <value>Налагодження</value>
   </data>
   <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
     <value>Увімкнути налагодження скриптів</value>
   </data>
   <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
-    <value>Шлях журналу</value>
+    <value>Шлях до журналів</value>
   </data>
   <data name="Settings.Debug.LogLevel" xml:space="preserve">
     <value>Рівень журналу</value>
@@ -237,7 +231,7 @@
     <value>Потрібні права адміністратора</value>
   </data>
   <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
-    <value>{0} потрібно запускати від імені адміністратора. Пакування має перезапустити захоплення, щоб продовжити відстеження.</value>
+    <value>{0} потрібно запустити від імені адміністратора. Перезапустіть інсталятор із підвищеними правами, щоб продовжити захоплення змін.</value>
   </data>
   <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
     <value>Перезапустити від імені адміністратора</value>
@@ -861,7 +855,7 @@
     <value>ГРАВЦІ</value>
   </data>
   <data name="Game.Relay.NoPlayers" xml:space="preserve">
-    <value>Ще ніхто не приєднався.</value>
+    <value>Більше ніхто не підключений.</value>
   </data>
   <data name="Game.Relay.Disconnect" xml:space="preserve">
     <value>Від'єднатися</value>
@@ -882,7 +876,7 @@
     <value>Автоматично оновлювати цю гру</value>
   </data>
   <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
-    <value>Вимкніть, щоб залишити гру на поточній версії. Відкат вимикає цей параметр.</value>
+    <value>Застосовує оновлення ігор щоразу, коли виявлено нову версію. Відкат до попередньої версії вимикає автоматичні оновлення.</value>
   </data>
   <data name="Game.Versions.NoneAvailable" xml:space="preserve">
     <value>Немає інших версій, доступних для встановлення.</value>
@@ -891,7 +885,7 @@
     <value>НА СЕРВЕРІ</value>
   </data>
   <data name="Game.Saves.None" xml:space="preserve">
-    <value>Для цієї гри ще немає хмарних збережень.</value>
+    <value>Для цієї гри не налаштовано шляхів збережень.</value>
   </data>
   <data name="Game.Saves.Latest" xml:space="preserve">
     <value>ОСТАННЄ</value>
@@ -972,7 +966,7 @@
     <value>Одиночна гра</value>
   </data>
   <data name="Game.Players.Range" xml:space="preserve">
-    <value>{0}–{1} {2}</value>
+    <value>{0}-{1} {2}</value>
   </data>
   <data name="Game.Players.UpTo" xml:space="preserve">
     <value>до {0} {1}</value>
@@ -987,7 +981,7 @@
     <value>Онлайн-мультиплеєр</value>
   </data>
   <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
-    <value>Гравців: {0}–{1}</value>
+    <value>{0}-{1} гравців</value>
   </data>
   <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
     <value>До {0} гравців</value>
@@ -1056,10 +1050,10 @@
     <value>Запуск...</value>
   </data>
   <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
-    <value>Для цієї гри немає дій, сумісних з {0}. Підключіть середовище сумісності (напр. umu/Proton), щоб її запустити.</value>
+    <value>Для цієї гри немає дій, сумісних з {0}.</value>
   </data>
   <data name="Game.Launch.NoPlayAction" xml:space="preserve">
-    <value>Ця гра не має дії для запуску.</value>
+    <value>Для цієї гри не визначено основної дії.</value>
   </data>
   <data name="Game.Launch.Failed.Message" xml:space="preserve">
     <value>Не вдалося запустити: {0}</value>
@@ -1077,13 +1071,13 @@
     <value>сервер</value>
   </data>
   <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
-    <value>Ця гра сама встановлює Interposer. Задані тут значення застосовуються поверх налаштувань сервера під час кожного запуску.</value>
+    <value>Для цієї гри задано власні налаштування сумісності через Interposer. За бажання їх можна перевизначити тут.</value>
   </data>
   <data name="Game.Interposer.Notice.Added" xml:space="preserve">
-    <value>Лаунчер додає до цієї гри власну копію Interposer, коли цього потребує якийсь із цих параметрів.</value>
+    <value>Лаунчер автоматично впроваджуватиме шар сумісності Interposer із заданими тут перевизначеннями.</value>
   </data>
   <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
-    <value>Лаунчер налаштовано не додавати Interposer до ігор, які його не містять, тому ці параметри не діють. Це можна змінити в розділі «Сумісність» у налаштуваннях.</value>
+    <value>Автоматичне впровадження шару сумісності Interposer вимкнено в налаштуваннях. Жоден із цих параметрів не застосовуватиметься.</value>
   </data>
   <data name="Game.Launch.StartingAction" xml:space="preserve">
     <value>Запуск {0}...</value>
@@ -1131,7 +1125,7 @@
     <value>Сумісність</value>
   </data>
   <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
-    <value>Збережено. Застосується під час наступного запуску.</value>
+    <value>Збережено! Зміни застосуються під час наступного запуску гри.</value>
   </data>
   <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
     <value>Змінити</value>
@@ -1470,7 +1464,7 @@
     <value>Як має запускатися гра?</value>
   </data>
   <data name="Packaging.Actions.Description" xml:space="preserve">
-    <value>Кожна дія — це точка входу, яку пропонує лаунчер. Більшості ігор потрібна одна; додайте більше для окремого виконуваного файлу мультиплеєра, виділеного сервера чи інструмента налаштування. Основну дію запускає кнопка «Грати».</value>
+    <value>Дії визначають, як можна запускати гру. Для запуску гри потрібна основна дія. Додаткові дії можна визначити для альтернативних профілів запуску або інструментів налаштування.</value>
   </data>
   <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
     <value>Показати всі виконувані файли</value>
@@ -1503,7 +1497,7 @@
     <value>Показати виконувані файли в цьому пакеті</value>
   </data>
   <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
-    <value>Цього шляху немає серед файлів, що потрапляють у пакет.</value>
+    <value>Вказаний шлях не є файлом, вибраним для включення до цього пакета.</value>
   </data>
   <data name="Packaging.Actions.Optional" xml:space="preserve">
     <value>Необов'язково</value>
@@ -1512,7 +1506,7 @@
     <value>{InstallDir} замінюється на місце, куди лаунчер встановив гру.</value>
   </data>
   <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
-    <value>Дія, яку запускає кнопка «Грати»</value>
+    <value>Основний профіль запуску гри.</value>
   </data>
   <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
     <value>Запустити цю дію зараз, щоб перевірити шлях і аргументи</value>
@@ -1653,7 +1647,7 @@
     <value>Додаткові зміни</value>
   </data>
   <data name="Packaging.Customize.Description" xml:space="preserve">
-    <value>Внесіть зараз будь-які додаткові зміни у файли гри. Коли будете готові продовжити пакування, натисніть кнопку повторного сканування.</value>
+    <value>Внесіть зараз будь-які додаткові зміни до файлів гри, як-от моди, зміни конфігурації, шаблонні профілі тощо. Коли будете готові продовжити створення пакета, натисніть кнопку повторного сканування.</value>
   </data>
   <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
     <value>Запустити й відстежити</value>
@@ -1929,7 +1923,7 @@
     <value>Введіть шлях до каталогу встановлення...</value>
   </data>
   <data name="Settings.Games.DownloadRetryAttempts.Label" xml:space="preserve">
-    <value>Спроби повторного завантаження</value>
+    <value>Кількість повторних спроб завантаження</value>
   </data>
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>Скільки разів повторювати завантаження й розпакування гри, перш ніж встановлення завершиться помилкою.</value>
@@ -1953,13 +1947,13 @@
     <value>Отримано повідомлення в чаті</value>
   </data>
   <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
-    <value>Пакуванню потрібні права адміністратора</value>
+    <value>Запити прав адміністратора під час створення пакета</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
     <value>Звукова тема</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.SystemDefault" xml:space="preserve">
-    <value>Системна</value>
+    <value>Системна за замовчуванням</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.Silent" xml:space="preserve">
     <value>Без звуку</value>
@@ -1971,34 +1965,31 @@
     <value>Підключати LAN-ігри до мережевого ретранслятора сервера</value>
   </data>
   <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
-    <value>Дає змогу грати в LAN-режимах ігор з гравцями з інших мереж, якщо на сервері працює ретранслятор. Власні налаштування сумісності гри можуть увімкнути або вимкнути це для неї.</value>
+    <value>Увімкніть, щоб використовувати мережевий ретранслятор сервера (якщо доступний). Трафік гри спрямовуватиметься через сервер, і гравці бачитимуть одне одного так, ніби перебувають в одній мережі.</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
-    <value>Додавати Interposer до ігор, які його не містять</value>
+    <value>Автоматично впроваджувати Interposer</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
-    <value>Лаунчер запускає гру з власною копією Interposer, коли вона потрібна для одного з цих параметрів або параметрів гри. Ігри, що містять Interposer, завжди отримують ваші налаштування.</value>
+    <value>Якщо ввімкнено, лаунчер автоматично впроваджуватиме шар сумісності Interposer. Це потрібно для роботи мережевого ретранслятора.</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
-    <value>Налаштування Interposer для всіх ігор</value>
+    <value>INTERPOSER</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
-    <value>Кожна гра може змінити їх у своєму вікні керування, у розділі «Сумісність».</value>
+    <value>Задає типові значення лаунчера. Їх можна перевизначити для кожної гри.</value>
   </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>Плагіни</value>
   </data>
   <data name="Settings.Plugins.Description" xml:space="preserve">
-    <value>Встановлюйте плагіни із сервера, з реєстрів NuGet або з файлу пакета та вибирайте, які реєстри використовувати.</value>
+    <value>Переглядайте й встановлюйте плагіни, керуйте джерелами плагінів.</value>
   </data>
   <data name="Settings.Plugins.Manage" xml:space="preserve">
     <value>Керувати плагінами</value>
   </data>
   <data name="Settings.Updates.Heading" xml:space="preserve">
     <value>Оновлення</value>
-  </data>
-  <data name="Settings.Updates.Version" xml:space="preserve">
-    <value>Версія {0}</value>
   </data>
   <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
     <value>Перевірити оновлення</value>
@@ -2015,23 +2006,8 @@
   <data name="Settings.Updates.Checking" xml:space="preserve">
     <value>Перевірка оновлень...</value>
   </data>
-  <data name="Settings.Updates.CheckFailed" xml:space="preserve">
-    <value>Не вдалося перевірити оновлення.</value>
-  </data>
-  <data name="Settings.Updates.NotSupported" xml:space="preserve">
-    <value>Цей лаунчер не може оновлюватися сам. Завантажуйте нові версії з веб-сторінки сервера.</value>
-  </data>
-  <data name="Settings.Updates.Staged" xml:space="preserve">
-    <value>Версію {0} завантажено, вона готова до встановлення.</value>
-  </data>
-  <data name="Settings.Updates.Available" xml:space="preserve">
-    <value>Доступна версія {0}.</value>
-  </data>
-  <data name="Settings.Updates.UpToDate" xml:space="preserve">
-    <value>У вас найновіша версія лаунчера.</value>
-  </data>
   <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
-    <value>Зміна мови набуде чинності після перезапуску лаунчера.</value>
+    <value>Щоб змінити мову інтерфейсу, потрібно перезапустити лаунчер.</value>
   </data>
   <data name="Common.PathPicker.Browse" xml:space="preserve">
     <value>Огляд...</value>
@@ -2109,7 +2085,7 @@
     <value>Реєстри</value>
   </data>
   <data name="Plugins.Registries.Description" xml:space="preserve">
-    <value>Звідки беруться плагіни. Плагіни, потрібні серверу, встановлюються незалежно від того, чи ввімкнено його тут. Інші реєстри — це канали NuGet: URL індексу служби v3 (зазвичай закінчується на index.json) або папка.</value>
+    <value>Реєстри NuGet, у яких індексуються плагіни.</value>
   </data>
   <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
     <value>Використовувати цей реєстр</value>
@@ -2160,7 +2136,7 @@
     <value>Кожному реєстру потрібен URL або папка.</value>
   </data>
   <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
-    <value>Кожному реєстру потрібна власна назва.</value>
+    <value>Реєстри мають бути унікальними.</value>
   </data>
   <data name="Plugins.Registries.Saved" xml:space="preserve">
     <value>Реєстри збережено</value>
@@ -2211,7 +2187,7 @@
     <value>Також збережено, не відповідають жодному адаптеру тут:</value>
   </data>
   <data name="Interposer.Controllers.Kinds" xml:space="preserve">
-    <value>Типи пристроїв</value>
+    <value>Типи контролерів</value>
   </data>
   <data name="Interposer.Controllers.Label" xml:space="preserve">
     <value>Контролери</value>
@@ -2220,7 +2196,7 @@
     <value>Пошук контролерів...</value>
   </data>
   <data name="Interposer.Controllers.None" xml:space="preserve">
-    <value>Ігрові контролери не підключено. Підключіть контролер, щоб вибрати його тут.</value>
+    <value>Контролерів не виявлено.</value>
   </data>
   <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
     <value>Пошук аудіопристроїв...</value>
@@ -2232,7 +2208,7 @@
     <value>ПРИСТРОЇ</value>
   </data>
   <data name="Interposer.Devices.Description" xml:space="preserve">
-    <value>Які пристрої цього комп'ютера бачить гра. Невибраний пристрій приховується від гри, а не вимикається.</value>
+    <value>Налаштуйте, які пристрої повідомляються грі під час запуску через лаунчер.</value>
   </data>
   <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
     <value>ІДЕНТИФІКАЦІЯ</value>
@@ -2259,13 +2235,13 @@
     <value>Мережевий ретранслятор</value>
   </data>
   <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
-    <value>Грайте в LAN-режимах з гравцями з інших мереж через мережевий ретранслятор сервера. Інші гравці бачать вас під вашим псевдонімом.</value>
+    <value>Дозволити цій грі спрямовувати трафік через мережевий ретранслятор сервера.</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
-    <value>Розширений статус Discord з гри</value>
+    <value>Розширений статус Discord</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
-    <value>Показувати гру у вашій активності Discord зсередини гри, де плагіни можуть додавати подробиці, як-от поточну мапу. Власний статус лаунчера вимикається, поки це ввімкнено.</value>
+    <value>Передавати розширений статус гри в Discord</value>
   </data>
   <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
     <value>Версія Windows, що повідомляється</value>
@@ -2274,7 +2250,7 @@
     <value>Для старих ігор, які перевіряють версію Windows і не працюють на новіших за відомі їм. Діє як режим сумісності, без запуску гри з підвищеними правами.</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
-    <value>Виправити зависання DirectInput під час запуску</value>
+    <value>Виправити зависання застарілого DirectInput під час запуску</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
     <value>Для ігор на DirectInput 3 і 7, які зависають або аварійно завершуються під час пошуку контролерів на старті.</value>
@@ -2322,10 +2298,10 @@
     <value>Мережеві адаптери</value>
   </data>
   <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
-    <value>Для ігор, які вибирають не той адаптер -- VPN чи віртуальної машини -- і тому не можуть знайти інших гравців у LAN або бути знайденими ними.</value>
+    <value>Фільтрувати мережеві адаптери, які повідомляються грі. Корисно для ігор, що прив'язуються лише до мережевого адаптера за замовчуванням.</value>
   </data>
   <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
-    <value>Показувати лише вибрані мною адаптери</value>
+    <value>Вибрати мережеві адаптери</value>
   </data>
   <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
     <value>від'єднано</value>
@@ -2373,13 +2349,13 @@
     <value>Доповнення, як-от педалі руля</value>
   </data>
   <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
-    <value>Усе інше</value>
+    <value>Інше</value>
   </data>
   <data name="Interposer.Controllers.Description" xml:space="preserve">
-    <value>Для ігор на DirectInput, які вибирають не той контролер.</value>
+    <value>Фільтрувати контролери, які може виявити гра.</value>
   </data>
   <data name="Interposer.Controllers.Selected" xml:space="preserve">
-    <value>Показувати лише вибрані мною типи та контролери</value>
+    <value>Вибрати контролери або типи контролерів</value>
   </data>
   <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
     <value>Не підключено</value>
@@ -2391,10 +2367,10 @@
     <value>Аудіопристрої</value>
   </data>
   <data name="Interposer.AudioDevices.Description" xml:space="preserve">
-    <value>Для ігор, які виводять звук не туди -- на монітор без динаміків, на карту захоплення -- або використовують не той мікрофон.</value>
+    <value>Фільтрувати аудіопристрої, які повідомляються грі. Корисно, щоб примусово використовувати певний пристрій вводу або виводу.</value>
   </data>
   <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
-    <value>Показувати лише вибрані мною пристрої</value>
+    <value>Вибрані пристрої</value>
   </data>
   <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
     <value>Пристрої відтворення</value>
@@ -2406,7 +2382,7 @@
     <value>Усі</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
-    <value>Лише вибрані мною</value>
+    <value>Вибрати аудіопристрої</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
     <value>Жодного</value>
@@ -2439,34 +2415,34 @@
     <value>Приєднання до мережевого ретранслятора сервера...</value>
   </data>
   <data name="Relay.Explanation.Connected" xml:space="preserve">
-    <value>У мережевому ретрансляторі сервера.</value>
+    <value>Підключено до ретранслятора.</value>
   </data>
   <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
-    <value>У мережевому ретрансляторі сервера. Інші гравці бачать вас за адресою {0}.</value>
+    <value>Підключено до ретранслятора. Ваша адреса: {0}</value>
   </data>
   <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
-    <value>Зв'язок із сервером ретрансляції втрачено, триває повторна спроба. Ваша адреса зберігається.</value>
+    <value>З'єднання втрачено, повторна спроба...</value>
   </data>
   <data name="Relay.Explanation.Failed" xml:space="preserve">
-    <value>Сервер не пустив цю гру до свого ретранслятора. Спробуйте перепідключитися.</value>
+    <value>Сервер ретрансляції відхилив з'єднання. Спробуйте перепідключитися.</value>
   </data>
   <data name="Relay.Explanation.Off" xml:space="preserve">
-    <value>Поза ретранслятором. Гравці з інших мереж не бачать вас, доки ви не перепідключитеся.</value>
+    <value>Не підключено до сервера ретрансляції.</value>
   </data>
   <data name="Relay.GameNotResponding" xml:space="preserve">
     <value>Гра не відповіла. Можливо, її закрито.</value>
   </data>
   <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
-    <value>Автономний режим — натисніть, щоб перепідключитися</value>
+    <value>Автономний режим - натисніть, щоб перепідключитися</value>
   </data>
   <data name="Shell.OfflineMode.Label" xml:space="preserve">
     <value>Автономний режим</value>
   </data>
   <data name="Shell.Menu.EditProfile" xml:space="preserve">
-    <value>Редагувати профіль...</value>
+    <value>Редагувати профіль</value>
   </data>
   <data name="Shell.Menu.PackageGame" xml:space="preserve">
-    <value>Запакувати гру...</value>
+    <value>Створити пакет гри</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
     <value>Статус активності</value>
@@ -2475,7 +2451,7 @@
     <value>Показувати, у що я граю</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
-    <value>Показувати лише гру</value>
+    <value>Показувати лише назву гри</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
     <value>Не показувати, у що я граю</value>
@@ -2499,7 +2475,7 @@
     <value>Підключено</value>
   </data>
   <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
-    <value>Офлайн — натисніть, щоб перепідключитися</value>
+    <value>Офлайн - натисніть, щоб перепідключитися</value>
   </data>
   <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
     <value>Синхронізація бібліотеки</value>
@@ -2586,7 +2562,7 @@
     <value>Черга порожня</value>
   </data>
   <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
-    <value>Встановіть гру з депо, щоб побачити її тут.</value>
+    <value>У черзі ще немає ігор.</value>
   </data>
   <data name="Downloads.Page.UpNext" xml:space="preserve">
     <value>ДАЛІ</value>
@@ -2625,7 +2601,7 @@
     <value>ВИПРАВЛЕНО</value>
   </data>
   <data name="Verify.AllFilesMatch" xml:space="preserve">
-    <value>Усі файли ({0:N0}) відповідають архіву. Виправляти нічого.</value>
+    <value>Перевірено файлів на відповідність серверу: {0:N0}. Виправляти нічого.</value>
   </data>
   <data name="Verify.Counters.FilesChecked" xml:space="preserve">
     <value>Перевірено файлів</value>
@@ -2643,7 +2619,7 @@
     <value>Завантажити повторно</value>
   </data>
   <data name="Verify.CheckAgain" xml:space="preserve">
-    <value>Перевірити ще раз</value>
+    <value>Сканувати повторно</value>
   </data>
   <data name="InstallOptions.InstallTo" xml:space="preserve">
     <value>Встановити до</value>
@@ -2706,7 +2682,7 @@
     <value>Псевдонім</value>
   </data>
   <data name="Profile.Alias.Hint" xml:space="preserve">
-    <value>Ім'я, яке бачать інші гравці. Залиште порожнім, щоб використовувати ім'я користувача.</value>
+    <value>Ім'я, яке бачать інші гравці. Замінює ваше ім'я користувача.</value>
   </data>
   <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
     <value>Виберіть аватар</value>
@@ -2946,16 +2922,16 @@
     <value>Перевірку не завершено — список може бути неповним</value>
   </data>
   <data name="Verify.Notes.Repaired" xml:space="preserve">
-    <value>Пошкоджені файли завантажено повторно. Перевірте ще раз, щоб переконатися, що встановлення відповідає архіву.</value>
+    <value>Відсутні або невідповідні файли виправлено.</value>
   </data>
   <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
-    <value>Перевірку не завершено, тому «Виправити» виправить лише 1 знайдений досі файл. Перевірте ще раз, щоб знайти решту.</value>
+    <value>Перевірку не завершено. Можна виправити лише один файл.</value>
   </data>
   <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
-    <value>Перевірку не завершено, тому «Виправити» виправить лише знайдені досі файли ({0:N0}). Перевірте ще раз, щоб знайти решту.</value>
+    <value>Перевірку не завершено. Можна виправити лише файли ({0:N0}).</value>
   </data>
   <data name="Verify.Notes.Repair" xml:space="preserve">
-    <value>«Виправити» повторно завантажує лише файли, що не пройшли перевірку. Файли збережень пропускаються, тож локальні збереження не зачіпаються.</value>
+    <value>З сервера буде повторно завантажено лише відсутні або невідповідні файли.</value>
   </data>
   <data name="Verify.Status.Checking" xml:space="preserve">
     <value>Перевірка файлів за встановленим архівом</value>
@@ -3060,10 +3036,10 @@
     <value>Триває встановлення</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
-    <value>{0} ще встановлюється або очікує встановлення. Оновлення закриє лаунчер і зупинить завантаження; після цього їх доведеться запустити знову.</value>
+    <value>{0} ще встановлюється або очікує встановлення. Оновлення скасує всі встановлення в черзі.</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
-    <value>Ігор, що ще встановлюються або очікують встановлення: {0}. Оновлення закриє лаунчер і зупинить завантаження; після цього їх доведеться запустити знову.</value>
+    <value>Ігор, що ще встановлюються або очікують встановлення: {0}. Оновлення скасує всі встановлення в черзі.</value>
   </data>
   <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
     <value>Усе одно оновити</value>

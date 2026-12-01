@@ -60,7 +60,7 @@
     <value>Server-Adresse</value>
   </data>
   <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
-    <value>z. B. 192.168.1.100:5000 oder lancommander.local</value>
+    <value>z. B. 192.168.1.100:1337 oder lancommander.local</value>
   </data>
   <data name="Common.Actions.Connect" xml:space="preserve">
     <value>Verbinden</value>
@@ -123,31 +123,25 @@
     <value>Installationsverzeichnisse</value>
   </data>
   <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
-    <value>+ Verzeichnis hinzufügen</value>
+    <value>Verzeichnis hinzufügen</value>
   </data>
   <data name="Common.Media" xml:space="preserve">
     <value>Medien</value>
   </data>
   <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
-    <value>Speicherpfad</value>
-  </data>
-  <data name="Settings.UserInterface.Heading" xml:space="preserve">
-    <value>Benutzeroberfläche</value>
+    <value>Medienspeicher</value>
   </data>
   <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
     <value>Sprache</value>
-  </data>
-  <data name="Settings.Debug.Heading" xml:space="preserve">
-    <value>Debug</value>
   </data>
   <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
     <value>Skript-Debugging aktivieren</value>
   </data>
   <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
-    <value>Protokollierungspfad</value>
+    <value>Protokollpfad</value>
   </data>
   <data name="Settings.Debug.LogLevel" xml:space="preserve">
-    <value>Protokollierungsebene</value>
+    <value>Protokollierungsstufe</value>
   </data>
   <data name="Depot.Search.GamesPlaceholder" xml:space="preserve">
     <value>Spiele durchsuchen…</value>
@@ -237,7 +231,7 @@
     <value>Administratorrechte erforderlich</value>
   </data>
   <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
-    <value>{0} muss als Administrator ausgeführt werden. Die Paketierung muss die Aufzeichnung neu starten, um es weiter zu überwachen.</value>
+    <value>{0} muss als Administrator ausgeführt werden. Starten Sie das Installationsprogramm mit erhöhten Rechten neu, um die Aufzeichnung von Änderungen fortzusetzen.</value>
   </data>
   <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
     <value>Als Administrator neu starten</value>
@@ -777,7 +771,7 @@
     <value>NOTIZEN</value>
   </data>
   <data name="Game.Issues.PinnedTooltip" xml:space="preserve">
-    <value>Von einem Administrator angeheftet</value>
+    <value>Von einem Admin angeheftet</value>
   </data>
   <data name="Game.Details.Heading" xml:space="preserve">
     <value>DETAILS</value>
@@ -861,7 +855,7 @@
     <value>SPIELER</value>
   </data>
   <data name="Game.Relay.NoPlayers" xml:space="preserve">
-    <value>Bisher ist noch niemand beigetreten.</value>
+    <value>Niemand sonst ist verbunden.</value>
   </data>
   <data name="Game.Relay.Disconnect" xml:space="preserve">
     <value>Trennen</value>
@@ -882,7 +876,7 @@
     <value>Dieses Spiel automatisch aktualisieren</value>
   </data>
   <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
-    <value>Deaktivieren, um dieses Spiel auf der aktuellen Version zu belassen. Ein Rollback deaktiviert diese Option.</value>
+    <value>Wendet Updates für Spiele an, sobald eine neue Version erkannt wird. Das Zurücksetzen auf eine frühere Version deaktiviert automatische Updates.</value>
   </data>
   <data name="Game.Versions.NoneAvailable" xml:space="preserve">
     <value>Es sind keine anderen Versionen zur Installation verfügbar.</value>
@@ -891,7 +885,7 @@
     <value>AUF DEM SERVER</value>
   </data>
   <data name="Game.Saves.None" xml:space="preserve">
-    <value>Für dieses Spiel gibt es noch keine Cloud-Spielstände.</value>
+    <value>Für dieses Spiel wurden keine Speicherpfade konfiguriert.</value>
   </data>
   <data name="Game.Saves.Latest" xml:space="preserve">
     <value>NEUESTER</value>
@@ -972,7 +966,7 @@
     <value>Einzelspieler</value>
   </data>
   <data name="Game.Players.Range" xml:space="preserve">
-    <value>{0}–{1} {2}</value>
+    <value>{0}-{1} {2}</value>
   </data>
   <data name="Game.Players.UpTo" xml:space="preserve">
     <value>bis zu {0} {1}</value>
@@ -987,7 +981,7 @@
     <value>Online-Mehrspieler</value>
   </data>
   <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
-    <value>{0}–{1} Spieler</value>
+    <value>{0}-{1} Spieler</value>
   </data>
   <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
     <value>Bis zu {0} Spieler</value>
@@ -1056,10 +1050,10 @@
     <value>Wird gestartet...</value>
   </data>
   <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
-    <value>Für dieses Spiel sind keine mit {0} kompatiblen Aktionen verfügbar. Fügen Sie eine Kompatibilitäts-Runtime (z. B. umu/Proton) hinzu, um es auszuführen.</value>
+    <value>Für dieses Spiel sind keine mit {0} kompatiblen Aktionen verfügbar.</value>
   </data>
   <data name="Game.Launch.NoPlayAction" xml:space="preserve">
-    <value>Dieses Spiel hat keine Aktion zum Spielen.</value>
+    <value>Für dieses Spiel wurde keine primäre Aktion festgelegt.</value>
   </data>
   <data name="Game.Launch.Failed.Message" xml:space="preserve">
     <value>Start fehlgeschlagen: {0}</value>
@@ -1077,13 +1071,13 @@
     <value>den Server</value>
   </data>
   <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
-    <value>Dieses Spiel installiert den Interposer selbst. Die Einstellungen hier werden bei jedem Spielstart über die Einstellungen des Servers gelegt.</value>
+    <value>Für dieses Spiel wurden über den Interposer eigene Kompatibilitätseinstellungen hinterlegt. Diese Einstellungen können Sie hier bei Bedarf überschreiben.</value>
   </data>
   <data name="Game.Interposer.Notice.Added" xml:space="preserve">
-    <value>Der Launcher fügt diesem Spiel seine eigene Kopie des Interposers hinzu, wenn eine Einstellung hier ihn benötigt.</value>
+    <value>Der Launcher injiziert die Interposer-Kompatibilitätsschicht automatisch mit den hier festgelegten Einstellungen.</value>
   </data>
   <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
-    <value>Der Launcher ist so eingestellt, dass er den Interposer nicht zu Spielen hinzufügt, die ihn nicht enthalten. Daher gilt hier nichts. Dies lässt sich unter Kompatibilität in den Einstellungen ändern.</value>
+    <value>Die automatische Injektion der Interposer-Kompatibilitätsschicht ist in den Einstellungen deaktiviert. Keine dieser Einstellungen wird angewendet.</value>
   </data>
   <data name="Game.Launch.StartingAction" xml:space="preserve">
     <value>{0} wird gestartet...</value>
@@ -1131,7 +1125,7 @@
     <value>Kompatibilität</value>
   </data>
   <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
-    <value>Gespeichert. Gilt ab dem nächsten Spielstart.</value>
+    <value>Gespeichert! Die Änderungen gelten ab dem nächsten Spielstart.</value>
   </data>
   <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
     <value>Ändern</value>
@@ -1470,7 +1464,7 @@
     <value>Wie soll das Spiel gestartet werden?</value>
   </data>
   <data name="Packaging.Actions.Description" xml:space="preserve">
-    <value>Jede Aktion ist ein Einstiegspunkt, den der Launcher anbietet. Die meisten Spiele benötigen nur eine; fügen Sie weitere für eine separate Mehrspieler-Datei, einen dedizierten Server oder ein Konfigurationstool hinzu. Die primäre Aktion wird über die Schaltfläche „Spielen“ ausgeführt.</value>
+    <value>Aktionen legen fest, wie das Spiel gestartet werden kann. Zum Starten des Spiels ist eine primäre Aktion erforderlich. Weitere Aktionen können für alternative Startprofile oder Konfigurationstools angelegt werden.</value>
   </data>
   <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
     <value>Alle ausführbaren Dateien anzeigen</value>
@@ -1503,7 +1497,7 @@
     <value>Die ausführbaren Dateien in diesem Paket anzeigen</value>
   </data>
   <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
-    <value>Dieser Pfad gehört nicht zu den Dateien, die in das Paket aufgenommen werden.</value>
+    <value>Der angegebene Pfad gehört zu keiner Datei, die für dieses Paket ausgewählt wurde.</value>
   </data>
   <data name="Packaging.Actions.Optional" xml:space="preserve">
     <value>Optional</value>
@@ -1512,7 +1506,7 @@
     <value>{InstallDir} wird zu dem Ordner erweitert, in dem der Launcher das Spiel installiert hat.</value>
   </data>
   <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
-    <value>Die Aktion, die die Schaltfläche „Spielen“ ausführt</value>
+    <value>Das primäre Startprofil, mit dem das Spiel gestartet wird.</value>
   </data>
   <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
     <value>Diese Aktion jetzt ausführen, um Pfad und Argumente zu prüfen</value>
@@ -1653,7 +1647,7 @@
     <value>Weitere Änderungen</value>
   </data>
   <data name="Packaging.Customize.Description" xml:space="preserve">
-    <value>Nehmen Sie jetzt weitere Änderungen an den Spieldateien vor. Wenn Sie mit der Paketierung fortfahren möchten, klicken Sie auf die Schaltfläche zum erneuten Scannen.</value>
+    <value>Nehmen Sie jetzt weitere Änderungen an den Spieldateien vor, z. B. Mods, Konfigurationsänderungen oder mitgelieferte Vorlagenprofile. Wenn Sie mit der Paketierung fortfahren möchten, klicken Sie auf die Schaltfläche zum erneuten Scannen.</value>
   </data>
   <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
     <value>Ausführen und überwachen</value>
@@ -1947,13 +1941,13 @@
     <value>Spiel installiert</value>
   </data>
   <data name="Settings.Notifications.GameInstallFailed" xml:space="preserve">
-    <value>Spielinstallation fehlgeschlagen</value>
+    <value>Fehlgeschlagene Spielinstallation</value>
   </data>
   <data name="Settings.Notifications.ChatMessageReceived" xml:space="preserve">
     <value>Chatnachricht empfangen</value>
   </data>
   <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
-    <value>Paketierung benötigt Administratorrechte</value>
+    <value>Administratorrechte-Anfragen der Paketierung</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
     <value>Soundschema</value>
@@ -1971,34 +1965,31 @@
     <value>LAN-Spiele mit dem Netzwerk-Relay des Servers verbinden</value>
   </data>
   <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
-    <value>Ermöglicht es, die LAN-Modi eines Spiels mit Spielern in anderen Netzwerken zu spielen, wenn der Server ein Relay betreibt. Die eigenen Kompatibilitätseinstellungen eines Spiels können dies für dieses Spiel ein- oder ausschalten.</value>
+    <value>Aktivieren, um das Netzwerk-Relay des Servers zu verwenden (falls verfügbar). Der Datenverkehr des Spiels wird dann über den Server geleitet, sodass die Spieler so erscheinen, als wären sie im selben Netzwerk.</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
-    <value>Den Interposer zu Spielen hinzufügen, die ihn nicht enthalten</value>
+    <value>Interposer automatisch injizieren</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
-    <value>Der Launcher startet ein Spiel mit seiner eigenen Kopie des Interposers, wenn eine dieser Einstellungen oder die des Spiels ihn benötigt. Spiele, die den Interposer enthalten, erhalten immer Ihre Einstellungen.</value>
+    <value>Wenn aktiviert, injiziert der Launcher die Interposer-Kompatibilitätsschicht automatisch. Dies ist für die Nutzung des Netzwerk-Relays erforderlich.</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
-    <value>Interposer-Einstellungen für alle Spiele</value>
+    <value>INTERPOSER</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
-    <value>Jedes Spiel kann diese in seinem Verwaltungsdialog unter „Kompatibilität“ ändern.</value>
+    <value>Legt die Standardwerte des Launchers fest. Kann pro Spiel überschrieben werden.</value>
   </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>Plugins</value>
   </data>
   <data name="Settings.Plugins.Description" xml:space="preserve">
-    <value>Plugins vom Server, aus NuGet-Registrys oder aus einer Paketdatei installieren und festlegen, welche Registrys verwendet werden.</value>
+    <value>Plugins durchsuchen und installieren, Plugin-Quellen verwalten.</value>
   </data>
   <data name="Settings.Plugins.Manage" xml:space="preserve">
     <value>Plugins verwalten</value>
   </data>
   <data name="Settings.Updates.Heading" xml:space="preserve">
     <value>Updates</value>
-  </data>
-  <data name="Settings.Updates.Version" xml:space="preserve">
-    <value>Version {0}</value>
   </data>
   <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
     <value>Nach Updates suchen</value>
@@ -2015,23 +2006,8 @@
   <data name="Settings.Updates.Checking" xml:space="preserve">
     <value>Es wird nach Updates gesucht...</value>
   </data>
-  <data name="Settings.Updates.CheckFailed" xml:space="preserve">
-    <value>Es konnte nicht nach Updates gesucht werden.</value>
-  </data>
-  <data name="Settings.Updates.NotSupported" xml:space="preserve">
-    <value>Dieser Launcher kann sich nicht selbst aktualisieren. Laden Sie neue Versionen von der Webseite des Servers herunter.</value>
-  </data>
-  <data name="Settings.Updates.Staged" xml:space="preserve">
-    <value>Version {0} wurde heruntergeladen und ist bereit zur Installation.</value>
-  </data>
-  <data name="Settings.Updates.Available" xml:space="preserve">
-    <value>Version {0} ist verfügbar.</value>
-  </data>
-  <data name="Settings.Updates.UpToDate" xml:space="preserve">
-    <value>Der Launcher ist auf dem neuesten Stand.</value>
-  </data>
   <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
-    <value>Sprachänderungen werden nach einem Neustart des Launchers wirksam.</value>
+    <value>Eine Änderung der Oberflächensprache erfordert einen Neustart des Launchers.</value>
   </data>
   <data name="Common.PathPicker.Browse" xml:space="preserve">
     <value>Durchsuchen...</value>
@@ -2109,7 +2085,7 @@
     <value>Registrys</value>
   </data>
   <data name="Plugins.Registries.Description" xml:space="preserve">
-    <value>Wo Plugins gefunden werden. Plugins, die der Server benötigt, werden installiert, unabhängig davon, ob er hier aktiviert ist. Andere Registrys sind NuGet-Feeds: eine v3-Dienstindex-URL (endet meist auf index.json) oder ein Ordner.</value>
+    <value>NuGet-Registrys, in denen Plugins indiziert sind.</value>
   </data>
   <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
     <value>Diese Registry verwenden</value>
@@ -2160,7 +2136,7 @@
     <value>Jede Registry benötigt eine URL oder einen Ordner.</value>
   </data>
   <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
-    <value>Jede Registry benötigt einen eigenen Namen.</value>
+    <value>Registrys müssen eindeutig sein.</value>
   </data>
   <data name="Plugins.Registries.Saved" xml:space="preserve">
     <value>Registrys gespeichert</value>
@@ -2211,7 +2187,7 @@
     <value>Ebenfalls beibehalten, ohne passenden Adapter hier:</value>
   </data>
   <data name="Interposer.Controllers.Kinds" xml:space="preserve">
-    <value>Gerätearten</value>
+    <value>Controller-Typen</value>
   </data>
   <data name="Interposer.Controllers.Label" xml:space="preserve">
     <value>Controller</value>
@@ -2220,7 +2196,7 @@
     <value>Controller werden gesucht...</value>
   </data>
   <data name="Interposer.Controllers.None" xml:space="preserve">
-    <value>Es sind keine Gamecontroller angeschlossen. Schließen Sie einen an, um ihn hier auszuwählen.</value>
+    <value>Es wurden keine Controller erkannt.</value>
   </data>
   <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
     <value>Audiogeräte werden gesucht...</value>
@@ -2232,7 +2208,7 @@
     <value>GERÄTE</value>
   </data>
   <data name="Interposer.Devices.Description" xml:space="preserve">
-    <value>Welche Geräte dieses Computers das Spiel sehen kann. Ein ausgelassenes Gerät wird vor dem Spiel verborgen, nicht deaktiviert.</value>
+    <value>Legen Sie fest, welche Geräte dem Spiel gemeldet werden, wenn es über den Launcher gestartet wird.</value>
   </data>
   <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
     <value>IDENTITÄT</value>
@@ -2259,13 +2235,13 @@
     <value>Netzwerk-Relay</value>
   </data>
   <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
-    <value>LAN-Modi über das Netzwerk-Relay des Servers mit Spielern in anderen Netzwerken spielen. Andere Spieler sehen Sie unter Ihrem Alias.</value>
+    <value>Diesem Spiel erlauben, seinen Datenverkehr über das Netzwerk-Relay des Servers zu leiten.</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
-    <value>Discord Rich Presence aus dem Spiel</value>
+    <value>Discord Rich Presence</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
-    <value>Das Spiel aus dem Spiel heraus in Ihrer Discord-Aktivität anzeigen, wobei Plugins Details wie die aktuelle Karte hinzufügen können. Die eigene Presence des Launchers bleibt deaktiviert, solange dies aktiv ist.</value>
+    <value>Die Rich Presence des Spiels an Discord melden</value>
   </data>
   <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
     <value>Gemeldete Windows-Version</value>
@@ -2274,7 +2250,7 @@
     <value>Für ältere Spiele, die die Windows-Version prüfen und bei allem Neueren als ihnen bekannt fehlschlagen. Funktioniert wie ein Kompatibilitätsmodus, ohne das Spiel mit erhöhten Rechten auszuführen.</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
-    <value>DirectInput-Hänger beim Start beheben</value>
+    <value>Startprobleme mit älterem DirectInput beheben</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
     <value>Für DirectInput-3- und -7-Spiele, die beim Start während der Controllersuche hängen bleiben oder abstürzen.</value>
@@ -2322,10 +2298,10 @@
     <value>Netzwerkadapter</value>
   </data>
   <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
-    <value>Für Spiele, die den falschen Adapter wählen -- den eines VPNs oder einer virtuellen Maschine -- und daher andere Spieler im LAN nicht finden oder von ihnen nicht gefunden werden können.</value>
+    <value>Die Netzwerkadapter filtern, die dem Spiel gemeldet werden. Nützlich für Spiele, die sich nur an den Standard-Netzwerkadapter binden.</value>
   </data>
   <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
-    <value>Nur die von mir gewählten Adapter anzeigen</value>
+    <value>Netzwerkadapter auswählen</value>
   </data>
   <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
     <value>getrennt</value>
@@ -2373,13 +2349,13 @@
     <value>Zusatzgeräte, z. B. Ruderpedale</value>
   </data>
   <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
-    <value>Alles andere</value>
+    <value>Sonstige</value>
   </data>
   <data name="Interposer.Controllers.Description" xml:space="preserve">
-    <value>Für DirectInput-Spiele, die den falschen Controller verwenden.</value>
+    <value>Die Controller filtern, die das Spiel erkennen kann.</value>
   </data>
   <data name="Interposer.Controllers.Selected" xml:space="preserve">
-    <value>Nur die von mir gewählten Arten und Controller anzeigen</value>
+    <value>Controller oder Controller-Typen auswählen</value>
   </data>
   <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
     <value>Nicht verbunden</value>
@@ -2391,10 +2367,10 @@
     <value>Audiogeräte</value>
   </data>
   <data name="Interposer.AudioDevices.Description" xml:space="preserve">
-    <value>Für Spiele, die über die falsche Ausgabe wiedergeben -- einen Monitor ohne Lautsprecher, eine Capture-Karte -- oder das falsche Mikrofon verwenden.</value>
+    <value>Die Audiogeräte filtern, die dem Spiel gemeldet werden. Nützlich, um ein bestimmtes Ein- oder Ausgabegerät zu erzwingen.</value>
   </data>
   <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
-    <value>Nur die von mir gewählten Geräte anzeigen</value>
+    <value>Ausgewählte Geräte</value>
   </data>
   <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
     <value>Wiedergabegeräte</value>
@@ -2406,7 +2382,7 @@
     <value>Alle</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
-    <value>Nur die von mir gewählten</value>
+    <value>Audiogeräte auswählen</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
     <value>Keine</value>
@@ -2439,34 +2415,34 @@
     <value>Beitritt zum Netzwerk-Relay des Servers...</value>
   </data>
   <data name="Relay.Explanation.Connected" xml:space="preserve">
-    <value>Mit dem Netzwerk-Relay des Servers verbunden.</value>
+    <value>Mit dem Relay verbunden.</value>
   </data>
   <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
-    <value>Mit dem Netzwerk-Relay des Servers verbunden. Andere Spieler sehen Sie unter {0}.</value>
+    <value>Mit dem Relay verbunden. Ihre Adresse: {0}</value>
   </data>
   <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
-    <value>Verbindung zum Relay-Server verloren, neuer Versuch läuft. Ihre Adresse bleibt erhalten.</value>
+    <value>Verbindung verloren, neuer Versuch...</value>
   </data>
   <data name="Relay.Explanation.Failed" xml:space="preserve">
-    <value>Der Server hat dieses Spiel nicht in sein Relay gelassen. Versuchen Sie, sich neu zu verbinden.</value>
+    <value>Der Relay-Server hat die Verbindung abgelehnt. Versuchen Sie, die Verbindung erneut herzustellen.</value>
   </data>
   <data name="Relay.Explanation.Off" xml:space="preserve">
-    <value>Nicht mit dem Relay verbunden. Spieler in anderen Netzwerken können Sie erst nach einer erneuten Verbindung sehen.</value>
+    <value>Nicht mit dem Relay-Server verbunden.</value>
   </data>
   <data name="Relay.GameNotResponding" xml:space="preserve">
     <value>Das Spiel hat nicht reagiert. Möglicherweise wurde es geschlossen.</value>
   </data>
   <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
-    <value>Offline-Modus — klicken, um neu zu verbinden</value>
+    <value>Offlinemodus - klicken, um erneut zu verbinden</value>
   </data>
   <data name="Shell.OfflineMode.Label" xml:space="preserve">
     <value>Offline-Modus</value>
   </data>
   <data name="Shell.Menu.EditProfile" xml:space="preserve">
-    <value>Profil bearbeiten...</value>
+    <value>Profil bearbeiten</value>
   </data>
   <data name="Shell.Menu.PackageGame" xml:space="preserve">
-    <value>Spiel paketieren...</value>
+    <value>Spiel paketieren</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
     <value>Aktivitätsstatus</value>
@@ -2475,7 +2451,7 @@
     <value>Teilen, was ich spiele</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
-    <value>Nur das Spiel teilen</value>
+    <value>Nur den Spieltitel teilen</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
     <value>Nicht teilen, was ich spiele</value>
@@ -2499,7 +2475,7 @@
     <value>Verbunden</value>
   </data>
   <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
-    <value>Offline — klicken, um neu zu verbinden</value>
+    <value>Offline - klicken, um erneut zu verbinden</value>
   </data>
   <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
     <value>Bibliothek wird synchronisiert</value>
@@ -2586,7 +2562,7 @@
     <value>Nichts in der Warteschlange</value>
   </data>
   <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
-    <value>Installieren Sie ein Spiel aus dem Depot, damit es hier angezeigt wird.</value>
+    <value>Es wurden noch keine Spiele in die Warteschlange gestellt.</value>
   </data>
   <data name="Downloads.Page.UpNext" xml:space="preserve">
     <value>ALS NÄCHSTES</value>
@@ -2625,7 +2601,7 @@
     <value>REPARIERT</value>
   </data>
   <data name="Verify.AllFilesMatch" xml:space="preserve">
-    <value>Alle {0:N0} Dateien stimmen mit dem Archiv überein. Nichts zu reparieren.</value>
+    <value>{0:N0} Dateien wurden mit dem Server abgeglichen. Nichts zu reparieren.</value>
   </data>
   <data name="Verify.Counters.FilesChecked" xml:space="preserve">
     <value>Geprüfte Dateien</value>
@@ -2643,7 +2619,7 @@
     <value>Erneut herunterzuladen</value>
   </data>
   <data name="Verify.CheckAgain" xml:space="preserve">
-    <value>Erneut prüfen</value>
+    <value>Erneut scannen</value>
   </data>
   <data name="InstallOptions.InstallTo" xml:space="preserve">
     <value>Installieren nach</value>
@@ -2706,7 +2682,7 @@
     <value>Alias</value>
   </data>
   <data name="Profile.Alias.Hint" xml:space="preserve">
-    <value>Der Name, den andere Spieler sehen. Leer lassen, um den Benutzernamen zu verwenden.</value>
+    <value>Ihr Name, den andere Spieler sehen. Ersetzt Ihren Benutzernamen.</value>
   </data>
   <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
     <value>Avatar auswählen</value>
@@ -2946,16 +2922,16 @@
     <value>Prüfung nicht abgeschlossen — Liste möglicherweise unvollständig</value>
   </data>
   <data name="Verify.Notes.Repaired" xml:space="preserve">
-    <value>Die fehlerhaften Dateien wurden erneut heruntergeladen. Prüfen Sie erneut, um zu bestätigen, dass die Installation übereinstimmt.</value>
+    <value>Die fehlenden oder abweichenden Dateien wurden repariert.</value>
   </data>
   <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
-    <value>Die Prüfung wurde nicht abgeschlossen, daher repariert „Reparieren“ nur die 1 bisher gefundene Datei. Prüfen Sie erneut, um den Rest zu finden.</value>
+    <value>Die Prüfung wurde nicht abgeschlossen. Es kann nur eine Datei repariert werden.</value>
   </data>
   <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
-    <value>Die Prüfung wurde nicht abgeschlossen, daher repariert „Reparieren“ nur die {0:N0} bisher gefundenen Dateien. Prüfen Sie erneut, um den Rest zu finden.</value>
+    <value>Die Prüfung wurde nicht abgeschlossen. Es können nur {0:N0} Dateien repariert werden.</value>
   </data>
   <data name="Verify.Notes.Repair" xml:space="preserve">
-    <value>„Reparieren“ lädt nur die fehlerhaften Dateien erneut herunter. Spielstanddateien werden übersprungen, lokale Spielstände bleiben also unverändert.</value>
+    <value>Nur fehlende oder abweichende Dateien werden erneut vom Server heruntergeladen.</value>
   </data>
   <data name="Verify.Status.Checking" xml:space="preserve">
     <value>Dateien werden mit dem installierten Archiv abgeglichen</value>
@@ -3060,10 +3036,10 @@
     <value>Installationen laufen</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
-    <value>{0} wird noch installiert oder wartet auf die Installation. Das Update schließt den Launcher und stoppt damit die Downloads; Sie müssen sie danach erneut starten.</value>
+    <value>{0} wird noch installiert oder wartet auf die Installation. Durch das Update werden alle Installationen in der Warteschlange abgebrochen.</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
-    <value>{0} Spiele werden noch installiert oder warten auf die Installation. Das Update schließt den Launcher und stoppt damit die Downloads; Sie müssen sie danach erneut starten.</value>
+    <value>{0} Spiele werden noch installiert oder warten auf die Installation. Durch das Update werden alle Installationen in der Warteschlange abgebrochen.</value>
   </data>
   <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
     <value>Trotzdem aktualisieren</value>

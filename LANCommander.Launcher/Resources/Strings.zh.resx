@@ -60,7 +60,7 @@
     <value>服务器地址</value>
   </data>
   <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
-    <value>例如：192.168.1.100:5000 或 lancommander.local</value>
+    <value>例如：192.168.1.100:1337 或 lancommander.local</value>
   </data>
   <data name="Common.Actions.Connect" xml:space="preserve">
     <value>连接</value>
@@ -123,22 +123,16 @@
     <value>安装目录</value>
   </data>
   <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
-    <value>+ 添加目录</value>
+    <value>添加目录</value>
   </data>
   <data name="Common.Media" xml:space="preserve">
     <value>媒体</value>
   </data>
   <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
-    <value>存储路径</value>
-  </data>
-  <data name="Settings.UserInterface.Heading" xml:space="preserve">
-    <value>用户界面</value>
+    <value>媒体存储</value>
   </data>
   <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
     <value>语言</value>
-  </data>
-  <data name="Settings.Debug.Heading" xml:space="preserve">
-    <value>调试</value>
   </data>
   <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
     <value>启用脚本调试</value>
@@ -237,7 +231,7 @@
     <value>需要管理员权限</value>
   </data>
   <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
-    <value>{0} 需要以管理员身份运行。打包需要重新启动捕获才能继续监视它。</value>
+    <value>{0} 需要以管理员身份运行。请以提升的权限重新启动安装程序，以继续捕获更改。</value>
   </data>
   <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
     <value>以管理员身份重新启动</value>
@@ -861,7 +855,7 @@
     <value>玩家</value>
   </data>
   <data name="Game.Relay.NoPlayers" xml:space="preserve">
-    <value>还没有其他人加入。</value>
+    <value>没有其他人连接。</value>
   </data>
   <data name="Game.Relay.Disconnect" xml:space="preserve">
     <value>断开连接</value>
@@ -882,7 +876,7 @@
     <value>自动更新此游戏</value>
   </data>
   <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
-    <value>关闭后此游戏将保持当前版本。回滚会关闭此选项。</value>
+    <value>检测到新版本时自动为游戏应用更新。回滚到之前的版本将禁用自动更新。</value>
   </data>
   <data name="Game.Versions.NoneAvailable" xml:space="preserve">
     <value>没有其他可安装的版本。</value>
@@ -891,7 +885,7 @@
     <value>服务器上</value>
   </data>
   <data name="Game.Saves.None" xml:space="preserve">
-    <value>此游戏还没有云存档。</value>
+    <value>此游戏未配置任何存档路径。</value>
   </data>
   <data name="Game.Saves.Latest" xml:space="preserve">
     <value>最新</value>
@@ -972,7 +966,7 @@
     <value>单人</value>
   </data>
   <data name="Game.Players.Range" xml:space="preserve">
-    <value>{2} {0}–{1} 人</value>
+    <value>{0}-{1} {2}</value>
   </data>
   <data name="Game.Players.UpTo" xml:space="preserve">
     <value>{1} 最多 {0} 人</value>
@@ -987,7 +981,7 @@
     <value>在线多人</value>
   </data>
   <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
-    <value>{0}–{1} 名玩家</value>
+    <value>{0}-{1} 名玩家</value>
   </data>
   <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
     <value>最多 {0} 名玩家</value>
@@ -1056,10 +1050,10 @@
     <value>正在启动...</value>
   </data>
   <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
-    <value>此游戏没有与 {0} 兼容的可用操作。请附加兼容性运行时（例如 umu/Proton）来运行它。</value>
+    <value>此游戏没有与 {0} 兼容的可用操作。</value>
   </data>
   <data name="Game.Launch.NoPlayAction" xml:space="preserve">
-    <value>此游戏没有可用于开始游戏的操作。</value>
+    <value>此游戏未定义主操作。</value>
   </data>
   <data name="Game.Launch.Failed.Message" xml:space="preserve">
     <value>启动失败：{0}</value>
@@ -1077,13 +1071,13 @@
     <value>服务器</value>
   </data>
   <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
-    <value>此游戏会自行安装 Interposer。每次游玩时，您在此处的设置都会覆盖服务器的设置。</value>
+    <value>此游戏已通过 Interposer 标记了自己的兼容性设置。如有需要，可在此处覆盖这些设置。</value>
   </data>
   <data name="Game.Interposer.Notice.Added" xml:space="preserve">
-    <value>当此处的某项设置需要时，启动器会将自带的 Interposer 副本添加到此游戏中。</value>
+    <value>启动器将使用此处定义的覆盖设置，自动注入 Interposer 兼容层。</value>
   </data>
   <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
-    <value>启动器已设置为不向未自带 Interposer 的游戏添加 Interposer，因此此处的设置均不生效。您可以在“设置”的“兼容性”中更改。</value>
+    <value>已在设置中禁用 Interposer 兼容层的自动注入。此处的设置均不会生效。</value>
   </data>
   <data name="Game.Launch.StartingAction" xml:space="preserve">
     <value>正在启动 {0}...</value>
@@ -1131,7 +1125,7 @@
     <value>兼容性</value>
   </data>
   <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
-    <value>已保存。将在下次游玩时生效。</value>
+    <value>已保存！更改将在下次启动游戏时生效。</value>
   </data>
   <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
     <value>修改</value>
@@ -1470,7 +1464,7 @@
     <value>应如何启动游戏？</value>
   </data>
   <data name="Packaging.Actions.Description" xml:space="preserve">
-    <value>每个操作都是启动器提供的一个入口。大多数游戏只需要一个；如有单独的多人游戏可执行文件、专用服务器或配置工具，可以再添加。主要操作就是“开始游戏”按钮所运行的操作。</value>
+    <value>操作定义了游戏的启动方式。启动游戏需要一个主操作。可以定义其他操作，用于备用启动配置或配置工具。</value>
   </data>
   <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
     <value>显示所有可执行文件</value>
@@ -1503,7 +1497,7 @@
     <value>显示此包中的可执行文件</value>
   </data>
   <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
-    <value>此路径不在要放入包中的文件之中。</value>
+    <value>指定的路径不是已选择包含在此包中的文件。</value>
   </data>
   <data name="Packaging.Actions.Optional" xml:space="preserve">
     <value>可选</value>
@@ -1512,7 +1506,7 @@
     <value>{InstallDir} 会展开为启动器安装游戏的位置。</value>
   </data>
   <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
-    <value>“开始游戏”按钮运行的操作</value>
+    <value>用于启动游戏的主启动配置。</value>
   </data>
   <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
     <value>立即运行此操作，以检查路径和参数</value>
@@ -1653,7 +1647,7 @@
     <value>其他更改</value>
   </data>
   <data name="Packaging.Customize.Description" xml:space="preserve">
-    <value>现在可以对游戏文件进行其他更改。准备好继续打包时，请点击“重新扫描”按钮。</value>
+    <value>现在对游戏文件进行任何其他更改，例如模组、配置更改、捆绑的模板配置文件等。准备好继续打包时，请点击“重新扫描”按钮。</value>
   </data>
   <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
     <value>运行并监视</value>
@@ -1953,7 +1947,7 @@
     <value>收到聊天消息</value>
   </data>
   <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
-    <value>打包需要管理员权限</value>
+    <value>打包管理员权限请求</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
     <value>声音主题</value>
@@ -1971,34 +1965,31 @@
     <value>将局域网游戏加入服务器的网络中继</value>
   </data>
   <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
-    <value>当服务器运行中继时，您可以在游戏的局域网模式中与其他网络上的玩家一起游玩。每个游戏自己的“兼容性”设置可以针对该游戏开启或关闭此功能。</value>
+    <value>启用后将使用服务器的网络中继（如可用）。游戏流量将通过服务器转发，使玩家如同处于同一网络中。</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
-    <value>为未自带 Interposer 的游戏添加 Interposer</value>
+    <value>自动注入 Interposer</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
-    <value>当以下某项设置或游戏自身的设置需要时，启动器会使用自带的 Interposer 副本启动游戏。自带 Interposer 的游戏始终会应用您的设置。</value>
+    <value>启用后，启动器将自动注入 Interposer 兼容层。使用网络中继时必须启用此项。</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
-    <value>适用于所有游戏的 Interposer 设置</value>
+    <value>INTERPOSER</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
-    <value>每个游戏都可以在其“管理”对话框的“兼容性”中更改这些设置。</value>
+    <value>设置启动器的默认值。可针对每个游戏单独覆盖。</value>
   </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>插件</value>
   </data>
   <data name="Settings.Plugins.Description" xml:space="preserve">
-    <value>从服务器、NuGet 源或包文件安装插件，并选择要使用的源。</value>
+    <value>浏览和安装插件，管理插件源。</value>
   </data>
   <data name="Settings.Plugins.Manage" xml:space="preserve">
     <value>管理插件</value>
   </data>
   <data name="Settings.Updates.Heading" xml:space="preserve">
     <value>更新</value>
-  </data>
-  <data name="Settings.Updates.Version" xml:space="preserve">
-    <value>版本 {0}</value>
   </data>
   <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
     <value>检查更新</value>
@@ -2015,23 +2006,8 @@
   <data name="Settings.Updates.Checking" xml:space="preserve">
     <value>正在检查更新...</value>
   </data>
-  <data name="Settings.Updates.CheckFailed" xml:space="preserve">
-    <value>无法检查更新。</value>
-  </data>
-  <data name="Settings.Updates.NotSupported" xml:space="preserve">
-    <value>此启动器无法自行更新。请从服务器的网页下载新版本。</value>
-  </data>
-  <data name="Settings.Updates.Staged" xml:space="preserve">
-    <value>版本 {0} 已下载，可以安装。</value>
-  </data>
-  <data name="Settings.Updates.Available" xml:space="preserve">
-    <value>版本 {0} 可用。</value>
-  </data>
-  <data name="Settings.Updates.UpToDate" xml:space="preserve">
-    <value>启动器已是最新版本。</value>
-  </data>
   <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
-    <value>语言更改将在重新启动启动器后生效。</value>
+    <value>更改界面语言需要重新启动启动器。</value>
   </data>
   <data name="Common.PathPicker.Browse" xml:space="preserve">
     <value>浏览...</value>
@@ -2109,7 +2085,7 @@
     <value>源</value>
   </data>
   <data name="Plugins.Registries.Description" xml:space="preserve">
-    <value>插件的来源。无论此处是否启用，服务器所需的插件都会被安装。其他源为 NuGet 源：v3 服务索引 URL（通常以 index.json 结尾）或文件夹。</value>
+    <value>为插件建立索引的 NuGet 源。</value>
   </data>
   <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
     <value>使用此源</value>
@@ -2160,7 +2136,7 @@
     <value>每个源都需要一个 URL 或文件夹。</value>
   </data>
   <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
-    <value>每个源都需要一个唯一的名称。</value>
+    <value>已定义的源必须唯一。</value>
   </data>
   <data name="Plugins.Registries.Saved" xml:space="preserve">
     <value>源已保存</value>
@@ -2211,7 +2187,7 @@
     <value>同样保留但不匹配此处任何适配器的规则：</value>
   </data>
   <data name="Interposer.Controllers.Kinds" xml:space="preserve">
-    <value>设备类型</value>
+    <value>控制器类型</value>
   </data>
   <data name="Interposer.Controllers.Label" xml:space="preserve">
     <value>控制器</value>
@@ -2220,7 +2196,7 @@
     <value>正在查找控制器...</value>
   </data>
   <data name="Interposer.Controllers.None" xml:space="preserve">
-    <value>未连接任何游戏控制器。连接一个后即可在此处选择。</value>
+    <value>未检测到控制器。</value>
   </data>
   <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
     <value>正在查找音频设备...</value>
@@ -2232,7 +2208,7 @@
     <value>设备</value>
   </data>
   <data name="Interposer.Devices.Description" xml:space="preserve">
-    <value>游戏可以看到此电脑上的哪些设备。未选中的设备只是对游戏隐藏，而不会被关闭。</value>
+    <value>配置通过启动器启动游戏时向游戏报告哪些设备。</value>
   </data>
   <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
     <value>身份信息</value>
@@ -2259,13 +2235,13 @@
     <value>网络中继</value>
   </data>
   <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
-    <value>通过服务器的网络中继，在局域网模式中与其他网络上的玩家一起游玩。其他玩家会看到您的别名。</value>
+    <value>允许此游戏通过服务器的网络中继转发其流量。</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
-    <value>来自游戏的 Discord 丰富状态</value>
+    <value>Discord 丰富状态</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
-    <value>在游戏内将游戏显示在您的 Discord 活动中，插件可以添加当前地图等详细信息。开启此项时，启动器自身的状态显示将保持关闭。</value>
+    <value>将游戏的丰富状态报告给 Discord</value>
   </data>
   <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
     <value>报告的 Windows 版本</value>
@@ -2274,7 +2250,7 @@
     <value>适用于会检查 Windows 版本、并在遇到比其已知版本更新的系统时出错的老游戏。作用类似兼容模式，但无需以提升的权限运行游戏。</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
-    <value>修复 DirectInput 启动卡死</value>
+    <value>修复旧版 DirectInput 启动卡死</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
     <value>适用于在启动时查找控制器过程中卡死或崩溃的 DirectInput 3 和 7 游戏。</value>
@@ -2322,10 +2298,10 @@
     <value>网络适配器</value>
   </data>
   <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
-    <value>适用于选错适配器（例如 VPN 或虚拟机的适配器），从而无法找到局域网中其他玩家或无法被其找到的游戏。</value>
+    <value>筛选向游戏报告的网络适配器。适用于只会绑定到默认网络适配器的游戏。</value>
   </data>
   <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
-    <value>仅显示我选择的适配器</value>
+    <value>选择网络适配器</value>
   </data>
   <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
     <value>已断开连接</value>
@@ -2373,13 +2349,13 @@
     <value>附加设备，例如方向舵踏板</value>
   </data>
   <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
-    <value>其他所有设备</value>
+    <value>其他</value>
   </data>
   <data name="Interposer.Controllers.Description" xml:space="preserve">
-    <value>适用于选错控制器的 DirectInput 游戏。</value>
+    <value>筛选游戏可以检测到的控制器。</value>
   </data>
   <data name="Interposer.Controllers.Selected" xml:space="preserve">
-    <value>仅显示我选择的类型和控制器</value>
+    <value>选择控制器或控制器类型</value>
   </data>
   <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
     <value>未连接</value>
@@ -2391,10 +2367,10 @@
     <value>音频设备</value>
   </data>
   <data name="Interposer.AudioDevices.Description" xml:space="preserve">
-    <value>适用于从错误的输出设备（例如没有扬声器的显示器、采集卡）播放声音，或选错麦克风的游戏。</value>
+    <value>筛选向游戏报告的音频设备。适用于强制使用特定的输入或输出设备。</value>
   </data>
   <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
-    <value>仅显示我选择的设备</value>
+    <value>已选设备</value>
   </data>
   <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
     <value>播放设备</value>
@@ -2406,7 +2382,7 @@
     <value>全部</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
-    <value>仅我选择的</value>
+    <value>选择音频设备</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
     <value>全部不显示</value>
@@ -2439,34 +2415,34 @@
     <value>正在加入服务器的网络中继...</value>
   </data>
   <data name="Relay.Explanation.Connected" xml:space="preserve">
-    <value>已加入服务器的网络中继。</value>
+    <value>已连接到中继。</value>
   </data>
   <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
-    <value>已加入服务器的网络中继。其他玩家看到您的地址为 {0}。</value>
+    <value>已连接到中继。您的地址：{0}</value>
   </data>
   <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
-    <value>与中继服务器的连接已断开，正在重试。您的地址将保持不变。</value>
+    <value>连接已断开，正在重试...</value>
   </data>
   <data name="Relay.Explanation.Failed" xml:space="preserve">
-    <value>服务器不允许此游戏加入其中继。请尝试重新连接。</value>
+    <value>中继服务器拒绝了连接。请尝试重新连接。</value>
   </data>
   <data name="Relay.Explanation.Off" xml:space="preserve">
-    <value>未连接中继。在您重新连接之前，其他网络上的玩家无法看到您。</value>
+    <value>未连接到中继服务器。</value>
   </data>
   <data name="Relay.GameNotResponding" xml:space="preserve">
     <value>游戏没有响应。它可能已经关闭。</value>
   </data>
   <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
-    <value>离线模式 — 点击以重新连接</value>
+    <value>离线模式 - 点击重新连接</value>
   </data>
   <data name="Shell.OfflineMode.Label" xml:space="preserve">
     <value>离线模式</value>
   </data>
   <data name="Shell.Menu.EditProfile" xml:space="preserve">
-    <value>编辑个人资料...</value>
+    <value>编辑个人资料</value>
   </data>
   <data name="Shell.Menu.PackageGame" xml:space="preserve">
-    <value>打包游戏...</value>
+    <value>打包游戏</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
     <value>活动状态</value>
@@ -2475,7 +2451,7 @@
     <value>分享我正在玩的内容</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
-    <value>仅分享游戏</value>
+    <value>仅分享游戏名称</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
     <value>不分享我正在玩的内容</value>
@@ -2499,7 +2475,7 @@
     <value>已连接</value>
   </data>
   <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
-    <value>离线 — 点击以重新连接</value>
+    <value>离线 - 点击重新连接</value>
   </data>
   <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
     <value>正在同步库</value>
@@ -2586,7 +2562,7 @@
     <value>队列为空</value>
   </data>
   <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
-    <value>从仓库安装游戏后，它会显示在这里。</value>
+    <value>尚未有游戏加入队列。</value>
   </data>
   <data name="Downloads.Page.UpNext" xml:space="preserve">
     <value>下一个</value>
@@ -2625,7 +2601,7 @@
     <value>已修复</value>
   </data>
   <data name="Verify.AllFilesMatch" xml:space="preserve">
-    <value>全部 {0:N0} 个文件均与归档一致。无需修复。</value>
+    <value>已根据服务器验证 {0:N0} 个文件。无需修复。</value>
   </data>
   <data name="Verify.Counters.FilesChecked" xml:space="preserve">
     <value>已检查文件</value>
@@ -2643,7 +2619,7 @@
     <value>需重新下载</value>
   </data>
   <data name="Verify.CheckAgain" xml:space="preserve">
-    <value>重新检查</value>
+    <value>重新扫描</value>
   </data>
   <data name="InstallOptions.InstallTo" xml:space="preserve">
     <value>安装到</value>
@@ -2706,7 +2682,7 @@
     <value>别名</value>
   </data>
   <data name="Profile.Alias.Hint" xml:space="preserve">
-    <value>其他玩家看到的名称。留空则使用您的用户名。</value>
+    <value>向其他玩家显示的名称。将覆盖您的用户名。</value>
   </data>
   <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
     <value>选择头像</value>
@@ -2946,16 +2922,16 @@
     <value>检查未完成 — 列表可能不完整</value>
   </data>
   <data name="Verify.Notes.Repaired" xml:space="preserve">
-    <value>失败的文件已重新下载。请再次检查以确认安装与归档一致。</value>
+    <value>缺失或不匹配的文件已修复。</value>
   </data>
   <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
-    <value>检查未完成，因此“修复”只会修复目前发现的 1 个文件。请再次检查以找出其余文件。</value>
+    <value>验证未完成。仅可修复 1 个文件。</value>
   </data>
   <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
-    <value>检查未完成，因此“修复”只会修复目前发现的 {0:N0} 个文件。请再次检查以找出其余文件。</value>
+    <value>验证未完成。仅可修复 {0:N0} 个文件。</value>
   </data>
   <data name="Verify.Notes.Repair" xml:space="preserve">
-    <value>“修复”只会重新下载失败的文件。存档文件会被跳过，因此本地存档不受影响。</value>
+    <value>只会从服务器重新下载缺失或不匹配的文件。</value>
   </data>
   <data name="Verify.Status.Checking" xml:space="preserve">
     <value>正在根据已安装的归档检查文件</value>
@@ -3060,10 +3036,10 @@
     <value>安装正在进行</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
-    <value>{0} 仍在安装或等待安装。更新会关闭启动器并停止下载；之后您需要重新开始下载。</value>
+    <value>{0} 仍在安装或等待安装。更新将取消队列中的所有安装。</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
-    <value>仍有 {0} 个游戏正在安装或等待安装。更新会关闭启动器并停止下载；之后您需要重新开始下载。</value>
+    <value>{0} 个游戏仍在安装或等待安装。更新将取消队列中的所有安装。</value>
   </data>
   <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
     <value>仍然更新</value>

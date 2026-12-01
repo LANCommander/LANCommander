@@ -60,7 +60,7 @@
     <value>Server Address</value>
   </data>
   <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
-    <value>e.g., 192.168.1.100:5000 or lancommander.local</value>
+    <value>e.g., 192.168.1.100:1337 or lancommander.local</value>
   </data>
   <data name="Common.Actions.Connect" xml:space="preserve">
     <value>Connect</value>
@@ -123,31 +123,25 @@
     <value>Install Directories</value>
   </data>
   <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
-    <value>+ Add Directory</value>
+    <value>Add directory</value>
   </data>
   <data name="Common.Media" xml:space="preserve">
     <value>Media</value>
   </data>
   <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
-    <value>Storage Path</value>
-  </data>
-  <data name="Settings.UserInterface.Heading" xml:space="preserve">
-    <value>User Interface</value>
+    <value>Media Storage</value>
   </data>
   <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
     <value>Language</value>
   </data>
-  <data name="Settings.Debug.Heading" xml:space="preserve">
-    <value>Debug</value>
-  </data>
   <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
-    <value>Enable Script Debugging</value>
+    <value>Enable script debugging</value>
   </data>
   <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
-    <value>Logging Path</value>
+    <value>Logging path</value>
   </data>
   <data name="Settings.Debug.LogLevel" xml:space="preserve">
-    <value>Log Level</value>
+    <value>Log level</value>
   </data>
   <data name="Depot.Search.GamesPlaceholder" xml:space="preserve">
     <value>Search games…</value>
@@ -237,7 +231,7 @@
     <value>Administrator Rights Required</value>
   </data>
   <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
-    <value>{0} needs to run as administrator. Packaging has to restart the capture to keep monitoring it.</value>
+    <value>{0} needs to run as administrator. Restart the installer with elevated privileges to continue capturing changes.</value>
   </data>
   <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
     <value>Restart as Administrator</value>
@@ -893,7 +887,7 @@
     <comment>Section heading, shown in capitals</comment>
   </data>
   <data name="Game.Issues.PinnedTooltip" xml:space="preserve">
-    <value>Pinned by an administrator</value>
+    <value>Pinned by an admin</value>
   </data>
   <data name="Game.Details.Heading" xml:space="preserve">
     <value>DETAILS</value>
@@ -999,7 +993,7 @@
     <comment>Heading over the relay's player list, shown in capitals</comment>
   </data>
   <data name="Game.Relay.NoPlayers" xml:space="preserve">
-    <value>No one else has joined yet.</value>
+    <value>No one else is connected.</value>
   </data>
   <data name="Game.Relay.Disconnect" xml:space="preserve">
     <value>Disconnect</value>
@@ -1025,7 +1019,7 @@
     <value>Automatically update this game</value>
   </data>
   <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
-    <value>Turn off to keep this game on its current version. Rolling back turns this off.</value>
+    <value>Applies updates for games whenever a new version is detected. Rolling back to a previous version disables automatic updates.</value>
   </data>
   <data name="Game.Versions.NoneAvailable" xml:space="preserve">
     <value>No other versions are available to install.</value>
@@ -1035,7 +1029,7 @@
     <comment>Heading over the list of cloud saves, shown in capitals</comment>
   </data>
   <data name="Game.Saves.None" xml:space="preserve">
-    <value>No cloud saves for this game yet.</value>
+    <value>No save paths have been configured for this game.</value>
   </data>
   <data name="Game.Saves.Latest" xml:space="preserve">
     <value>LATEST</value>
@@ -1142,7 +1136,7 @@
     <comment>Players row in the details card</comment>
   </data>
   <data name="Game.Players.Range" xml:space="preserve">
-    <value>{0}–{1} {2}</value>
+    <value>{0}-{1} {2}</value>
     <comment>Players row, e.g. "2–24 LAN". {0}: minimum players, {1}: maximum players, {2}: mode (Local/LAN/Online)</comment>
   </data>
   <data name="Game.Players.UpTo" xml:space="preserve">
@@ -1159,7 +1153,7 @@
     <value>Online Multiplayer</value>
   </data>
   <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
-    <value>{0}–{1} players</value>
+    <value>{0}-{1} players</value>
     <comment>{0}: minimum players, {1}: maximum players</comment>
   </data>
   <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
@@ -1248,11 +1242,11 @@
     <comment>Status while the game launches</comment>
   </data>
   <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
-    <value>No actions compatible with {0} are available for this game. Attach a compatibility runtime (e.g. umu/Proton) to run it.</value>
+    <value>No compatible actions for {0} are available for this game.</value>
     <comment>{0}: current platform/runtime name</comment>
   </data>
   <data name="Game.Launch.NoPlayAction" xml:space="preserve">
-    <value>This game has no action that plays it.</value>
+    <value>No primary action has been defined for this game.</value>
   </data>
   <data name="Game.Launch.Failed.Message" xml:space="preserve">
     <value>Failed to start: {0}</value>
@@ -1275,15 +1269,15 @@
     <comment>Inserted into "Default set by {0}"; lower case</comment>
   </data>
   <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
-    <value>This game installs the Interposer itself. What you set here is applied over the server's settings each time you play.</value>
+    <value>The game has been flagged with its own compatibility settings via Interposer. Override those settings here if desired.</value>
     <comment>Interposer is a product name</comment>
   </data>
   <data name="Game.Interposer.Notice.Added" xml:space="preserve">
-    <value>The launcher adds its own copy of the Interposer to this game when something here needs it.</value>
+    <value>The launcher will automatically inject the Interposer compatibility layer using the override settings defined here.</value>
     <comment>Interposer is a product name</comment>
   </data>
   <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
-    <value>The launcher is set not to add the Interposer to games that don't include it, so nothing here applies. You can change that under Compatibility in Settings.</value>
+    <value>Automatic injection of the Interposer compatibility layer is disabled in settings. None of these settings will apply.</value>
     <comment>Interposer is a product name; Compatibility and Settings are page names</comment>
   </data>
   <data name="Game.Launch.StartingAction" xml:space="preserve">
@@ -1343,7 +1337,7 @@
     <comment>Manage dialog section</comment>
   </data>
   <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
-    <value>Saved. Applies the next time you play.</value>
+    <value>Saved! Changes will apply on the next launch of the game.</value>
   </data>
   <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
     <value>Modify</value>
@@ -1778,7 +1772,7 @@
     <value>How should the game be started?</value>
   </data>
   <data name="Packaging.Actions.Description" xml:space="preserve">
-    <value>Each action is an entry point the launcher offers. Most games need one; add more for a separate multiplayer executable, a dedicated server, or a configuration tool. The primary action is what the Play button runs.</value>
+    <value>Actions define how the game can be launched. A primary action is required to start the game. Additional actions can be defined for alternate launch profiles or configuration tools.</value>
   </data>
   <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
     <value>Show every executable</value>
@@ -1818,7 +1812,7 @@
     <value>Show the executables in this package</value>
   </data>
   <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
-    <value>This path is not among the files going into the package.</value>
+    <value>The specified path is not a file that was selected to be included in this package.</value>
   </data>
   <data name="Packaging.Actions.Optional" xml:space="preserve">
     <value>Optional</value>
@@ -1829,7 +1823,7 @@
     <comment>{InstallDir} is a literal variable name; keep it untranslated</comment>
   </data>
   <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
-    <value>The action the Play button runs</value>
+    <value>The primary launch profile used to start the game.</value>
   </data>
   <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
     <value>Run this action now, to check the path and arguments</value>
@@ -2004,7 +1998,7 @@
     <comment>Step heading</comment>
   </data>
   <data name="Packaging.Customize.Description" xml:space="preserve">
-    <value>Apply any additional changes to the game files now. When you're ready to continue packaging, click the rescan button.</value>
+    <value>Apply any additional changes to the game files now such as mods, configuration changes, bundled template profiles, etc. When you're ready to continue packaging, click the rescan button.</value>
   </data>
   <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
     <value>Run &amp; Monitor</value>
@@ -2351,7 +2345,7 @@
     <value>Enter install directory path...</value>
   </data>
   <data name="Settings.Games.DownloadRetryAttempts.Label" xml:space="preserve">
-    <value>Download Retry Attempts</value>
+    <value>Download retry attempts</value>
   </data>
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>How many times to retry downloading and extracting a game before failing the install.</value>
@@ -2372,7 +2366,7 @@
     <comment>Checkbox: notify when a game finishes installing</comment>
   </data>
   <data name="Settings.Notifications.GameInstallFailed" xml:space="preserve">
-    <value>Game Install Failed</value>
+    <value>Game Installation Failure</value>
     <comment>Checkbox: notify when a game fails to install</comment>
   </data>
   <data name="Settings.Notifications.ChatMessageReceived" xml:space="preserve">
@@ -2380,14 +2374,14 @@
     <comment>Checkbox: notify when a chat message arrives</comment>
   </data>
   <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
-    <value>Packaging Needs Administrator Rights</value>
+    <value>Packaging Administrator Privilege Requests</value>
     <comment>Checkbox: notify when packaging needs to restart elevated</comment>
   </data>
   <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
     <value>Sound Theme</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.SystemDefault" xml:space="preserve">
-    <value>SystemDefault</value>
+    <value>System Default</value>
     <comment>Sound theme option: use the system's notification sound</comment>
   </data>
   <data name="Settings.Notifications.SoundTheme.Silent" xml:space="preserve">
@@ -2402,26 +2396,26 @@
     <value>Join LAN games to the server's network relay</value>
   </data>
   <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
-    <value>Lets you play a game's LAN modes with players on other networks, when the server runs a relay. A game's own Compatibility settings can turn it on or off for that game.</value>
+    <value>Enable to use the server's network relay (if available). This will route the game's traffic through the server and will expose players as if they were on the same network.</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
-    <value>Add the Interposer to games that don't include it</value>
+    <value>Automatically inject Interposer</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
-    <value>The launcher starts a game with its own copy of the Interposer when one of these settings, or the game's, needs it. Games that include the Interposer always get your settings.</value>
+    <value>When enabled, the launcher will automatically inject the Interposer compatibility layer. This is required for use with the network relay.</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
-    <value>Interposer settings for every game</value>
+    <value>INTERPOSER</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
-    <value>Each game can change these in its Manage dialog, under Compatibility.</value>
+    <value>Sets the launcher's defaults. Can be overridden per-game.</value>
   </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>Plugins</value>
     <comment>Heading of the Plugins settings section and the Plugins screen</comment>
   </data>
   <data name="Settings.Plugins.Description" xml:space="preserve">
-    <value>Install plugins from the server, from NuGet registries, or from a package file, and choose which registries to use.</value>
+    <value>Browse and install plugins, manage plugin sources.</value>
   </data>
   <data name="Settings.Plugins.Manage" xml:space="preserve">
     <value>Manage Plugins</value>
@@ -2430,10 +2424,6 @@
   <data name="Settings.Updates.Heading" xml:space="preserve">
     <value>Updates</value>
     <comment>Section heading: launcher updates</comment>
-  </data>
-  <data name="Settings.Updates.Version" xml:space="preserve">
-    <value>Version {0}</value>
-    <comment>{0}: the launcher's version number</comment>
   </data>
   <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
     <value>Check for Updates</value>
@@ -2453,25 +2443,8 @@
   <data name="Settings.Updates.Checking" xml:space="preserve">
     <value>Checking for updates...</value>
   </data>
-  <data name="Settings.Updates.CheckFailed" xml:space="preserve">
-    <value>Could not check for updates.</value>
-  </data>
-  <data name="Settings.Updates.NotSupported" xml:space="preserve">
-    <value>This launcher can't update itself. Download new versions from the server's web page.</value>
-  </data>
-  <data name="Settings.Updates.Staged" xml:space="preserve">
-    <value>Version {0} is downloaded and ready to install.</value>
-    <comment>{0}: the new launcher version</comment>
-  </data>
-  <data name="Settings.Updates.Available" xml:space="preserve">
-    <value>Version {0} is available.</value>
-    <comment>{0}: the new launcher version</comment>
-  </data>
-  <data name="Settings.Updates.UpToDate" xml:space="preserve">
-    <value>The launcher is up to date.</value>
-  </data>
   <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
-    <value>Language changes take effect after restarting the launcher.</value>
+    <value>Changing the interface's language requires a restart of the launcher.</value>
     <comment>Shown after saving when the language was changed</comment>
   </data>
   <data name="Common.PathPicker.Browse" xml:space="preserve">
@@ -2568,7 +2541,7 @@
     <comment>Section heading: NuGet feeds plugins come from</comment>
   </data>
   <data name="Plugins.Registries.Description" xml:space="preserve">
-    <value>Where plugins are found. Plugins the server requires are installed whether or not it is turned on here. Other registries are NuGet feeds: a v3 service index URL (usually ending in index.json), or a folder.</value>
+    <value>NuGet registries where plugins are indexed.</value>
   </data>
   <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
     <value>Use this registry</value>
@@ -2630,7 +2603,7 @@
     <value>Every registry needs a URL or folder.</value>
   </data>
   <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
-    <value>Each registry needs a name of its own.</value>
+    <value>Defined registries must be unique.</value>
   </data>
   <data name="Plugins.Registries.Saved" xml:space="preserve">
     <value>Registries saved</value>
@@ -2695,7 +2668,7 @@
     <comment>Heading over stored rules that match no adapter on this computer</comment>
   </data>
   <data name="Interposer.Controllers.Kinds" xml:space="preserve">
-    <value>Kinds of device</value>
+    <value>Controller Types</value>
     <comment>Heading over device kind checkboxes (mice, keyboards...)</comment>
   </data>
   <data name="Interposer.Controllers.Label" xml:space="preserve">
@@ -2706,7 +2679,7 @@
     <value>Looking for controllers...</value>
   </data>
   <data name="Interposer.Controllers.None" xml:space="preserve">
-    <value>No game controllers are connected. Connect one to pick it here.</value>
+    <value>No controllers were detected.</value>
   </data>
   <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
     <value>Looking for audio devices...</value>
@@ -2720,7 +2693,7 @@
     <comment>Section label, shown in capitals</comment>
   </data>
   <data name="Interposer.Devices.Description" xml:space="preserve">
-    <value>Which of this computer's devices the game can see. A device left out is hidden from the game, not turned off.</value>
+    <value>Configure which devices are reported to the game when started through the launcher.</value>
   </data>
   <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
     <value>IDENTITY</value>
@@ -2752,14 +2725,14 @@
     <comment>Interposer option name</comment>
   </data>
   <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
-    <value>Play LAN modes with players on other networks, through the server's network relay. Other players see you under your alias.</value>
+    <value>Allow this game to route its traffic through the server's network relay.</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
-    <value>Discord rich presence from the game</value>
+    <value>Discord rich presence</value>
     <comment>Interposer option name</comment>
   </data>
   <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
-    <value>Show the game in your Discord activity from inside the game, where plugins can add details such as the current map. The launcher's own presence stays off while this is on.</value>
+    <value>Report the game's rich presence to Discord</value>
   </data>
   <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
     <value>Reported Windows version</value>
@@ -2769,7 +2742,7 @@
     <value>For older games that check the Windows version and fail on anything newer than they know. Works like a compatibility mode, without running the game elevated.</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
-    <value>Fix DirectInput startup hangs</value>
+    <value>Fix legacy DirectInput startup hangs</value>
     <comment>Interposer option name</comment>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
@@ -2832,10 +2805,10 @@
     <comment>Device filter title</comment>
   </data>
   <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
-    <value>For games that pick the wrong adapter -- a VPN's, or a virtual machine's -- and so cannot find or be found by other players on the LAN.</value>
+    <value>Filter the network adapters that are reported to the game. Useful for games that will only bind to the default network adapter.</value>
   </data>
   <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
-    <value>Show only the adapters I pick</value>
+    <value>Select network adapters</value>
     <comment>Device filter choice</comment>
   </data>
   <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
@@ -2899,14 +2872,14 @@
     <comment>Kind of input device</comment>
   </data>
   <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
-    <value>Anything else</value>
+    <value>Other</value>
     <comment>Kind of input device: any other kind</comment>
   </data>
   <data name="Interposer.Controllers.Description" xml:space="preserve">
-    <value>For DirectInput games that take the wrong controller.</value>
+    <value>Filter the controllers that are detectable by the game.</value>
   </data>
   <data name="Interposer.Controllers.Selected" xml:space="preserve">
-    <value>Show only the kinds and controllers I pick</value>
+    <value>Select controllers or controller types</value>
     <comment>Device filter choice</comment>
   </data>
   <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
@@ -2922,10 +2895,10 @@
     <comment>Device filter title</comment>
   </data>
   <data name="Interposer.AudioDevices.Description" xml:space="preserve">
-    <value>For games that play through the wrong output -- a monitor with no speakers, a capture card -- or that pick up the wrong microphone.</value>
+    <value>Filter the audio devices that are reported to the game. Useful for forcing a specific input or output device.</value>
   </data>
   <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
-    <value>Show only the devices I pick</value>
+    <value>Selected devices</value>
     <comment>Device filter choice</comment>
   </data>
   <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
@@ -2939,7 +2912,7 @@
     <comment>Audio filter choice: the game sees every playback (or recording) device</comment>
   </data>
   <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
-    <value>Only the ones I pick</value>
+    <value>Select audio devices</value>
     <comment>Audio filter choice</comment>
   </data>
   <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
@@ -2982,35 +2955,35 @@
     <value>Joining the server's network relay...</value>
   </data>
   <data name="Relay.Explanation.Connected" xml:space="preserve">
-    <value>On the server's network relay.</value>
+    <value>Connected to the relay.</value>
   </data>
   <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
-    <value>On the server's network relay. Other players see you at {0}.</value>
+    <value>Connected to the relay. Your address: {0}</value>
     <comment>{0}: the game's virtual IP address</comment>
   </data>
   <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
-    <value>Lost the relay server and trying again. You keep your address.</value>
+    <value>Connection lost, retrying...</value>
   </data>
   <data name="Relay.Explanation.Failed" xml:space="preserve">
-    <value>The server would not let this game into its relay. Try reconnecting.</value>
+    <value>The relay server rejected the connection. Try reconnecting.</value>
   </data>
   <data name="Relay.Explanation.Off" xml:space="preserve">
-    <value>Off the relay. Players on other networks can't see you until you reconnect.</value>
+    <value>Not connected to the relay server.</value>
   </data>
   <data name="Relay.GameNotResponding" xml:space="preserve">
     <value>The game didn't respond. It may have closed.</value>
   </data>
   <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
-    <value>Offline Mode — click to reconnect</value>
+    <value>Offline Mode - click to reconnect</value>
   </data>
   <data name="Shell.OfflineMode.Label" xml:space="preserve">
     <value>Offline Mode</value>
   </data>
   <data name="Shell.Menu.EditProfile" xml:space="preserve">
-    <value>Edit Profile...</value>
+    <value>Edit Profile</value>
   </data>
   <data name="Shell.Menu.PackageGame" xml:space="preserve">
-    <value>Package a Game...</value>
+    <value>Package a Game</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
     <value>Activity Status</value>
@@ -3019,7 +2992,7 @@
     <value>Share what I'm playing</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
-    <value>Share only the game</value>
+    <value>Share only the game title</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
     <value>Don't share what I'm playing</value>
@@ -3044,7 +3017,7 @@
     <value>Connected</value>
   </data>
   <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
-    <value>Offline — click to reconnect</value>
+    <value>Offline - click to reconnect</value>
   </data>
   <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
     <value>Syncing library</value>
@@ -3140,7 +3113,7 @@
     <value>Nothing queued</value>
   </data>
   <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
-    <value>Install a game from the Depot to see it here.</value>
+    <value>No games have been queued yet.</value>
   </data>
   <data name="Downloads.Page.UpNext" xml:space="preserve">
     <value>UP NEXT</value>
@@ -3188,7 +3161,7 @@
     <comment>Tag on a file row (shown in capitals)</comment>
   </data>
   <data name="Verify.AllFilesMatch" xml:space="preserve">
-    <value>Every one of the {0:N0} files matches the archive. Nothing to repair.</value>
+    <value>{0:N0} were verified against the server. Nothing to repair.</value>
     <comment>{0}: number of files checked</comment>
   </data>
   <data name="Verify.Counters.FilesChecked" xml:space="preserve">
@@ -3207,7 +3180,7 @@
     <value>To re-download</value>
   </data>
   <data name="Verify.CheckAgain" xml:space="preserve">
-    <value>Check again</value>
+    <value>Rescan</value>
   </data>
   <data name="InstallOptions.InstallTo" xml:space="preserve">
     <value>Install to</value>
@@ -3280,7 +3253,7 @@
     <value>Alias</value>
   </data>
   <data name="Profile.Alias.Hint" xml:space="preserve">
-    <value>The name other players see. Leave it blank to go by your username.</value>
+    <value>Your name shown to other players. Overrides your username.</value>
   </data>
   <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
     <value>Choose an Avatar</value>
@@ -3558,11 +3531,11 @@
     <value>Preparing…</value>
   </data>
   <data name="Verify.Repair.Button.One" xml:space="preserve">
-    <value>Repair 1 file</value>
+    <value>Repair 1 File</value>
     <comment>Button</comment>
   </data>
   <data name="Verify.Repair.Button.Other" xml:space="preserve">
-    <value>Repair {0:N0} files</value>
+    <value>Repair {0:N0} Files</value>
     <comment>Button; {0}: number of files</comment>
   </data>
   <data name="Verify.Status.StillChecking" xml:space="preserve">
@@ -3572,18 +3545,18 @@
     <value>Check didn't finish — list may be incomplete</value>
   </data>
   <data name="Verify.Notes.Repaired" xml:space="preserve">
-    <value>The failed files were downloaded again. Check again to confirm the install matches.</value>
+    <value>The missing or mismatched files have been repaired.</value>
   </data>
   <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
-    <value>The check didn't finish, so Repair fixes only the 1 file found so far. Check again to find the rest.</value>
+    <value>Verification did not complete. Only one file can be repaired.</value>
     <comment>"Repair" is the button name</comment>
   </data>
   <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
-    <value>The check didn't finish, so Repair fixes only the {0:N0} files found so far. Check again to find the rest.</value>
+    <value>Verification did not complete. Only {0:N0} files can be repaired.</value>
     <comment>"Repair" is the button name; {0}: number of files</comment>
   </data>
   <data name="Verify.Notes.Repair" xml:space="preserve">
-    <value>Repair re-downloads only the files that failed. Save files are skipped, so local saves are left alone.</value>
+    <value>Only files found to be missing or mismatched will be redownloaded from the server.</value>
     <comment>"Repair" is the button name</comment>
   </data>
   <data name="Verify.Status.Checking" xml:space="preserve">
@@ -3714,11 +3687,11 @@
     <comment>Alert title</comment>
   </data>
   <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
-    <value>{0} is still installing or waiting to install. Updating closes the launcher, which stops the downloads; you will need to start them again afterwards.</value>
+    <value>{0} is still installing or waiting to install. Updating will cancel any installs in the queue.</value>
     <comment>{0}: game title</comment>
   </data>
   <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
-    <value>{0} games are still installing or waiting to install. Updating closes the launcher, which stops the downloads; you will need to start them again afterwards.</value>
+    <value>{0} games are still installing or waiting to install. Updating will cancel any installs in the queue.</value>
     <comment>{0}: number of games</comment>
   </data>
   <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">

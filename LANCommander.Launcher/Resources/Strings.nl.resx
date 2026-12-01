@@ -60,7 +60,7 @@
     <value>Serveradres</value>
   </data>
   <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
-    <value>bijv. 192.168.1.100:5000 of lancommander.local</value>
+    <value>bijv. 192.168.1.100:1337 of lancommander.local</value>
   </data>
   <data name="Common.Actions.Connect" xml:space="preserve">
     <value>Verbinden</value>
@@ -123,28 +123,22 @@
     <value>Installatiemappen</value>
   </data>
   <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
-    <value>+ Map toevoegen</value>
+    <value>Map toevoegen</value>
   </data>
   <data name="Common.Media" xml:space="preserve">
     <value>Media</value>
   </data>
   <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
-    <value>Opslagpad</value>
-  </data>
-  <data name="Settings.UserInterface.Heading" xml:space="preserve">
-    <value>Gebruikersinterface</value>
+    <value>Mediaopslag</value>
   </data>
   <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
     <value>Taal</value>
-  </data>
-  <data name="Settings.Debug.Heading" xml:space="preserve">
-    <value>Debug</value>
   </data>
   <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
     <value>Scriptdebugging inschakelen</value>
   </data>
   <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
-    <value>Loggingpad</value>
+    <value>Logpad</value>
   </data>
   <data name="Settings.Debug.LogLevel" xml:space="preserve">
     <value>Logniveau</value>
@@ -237,7 +231,7 @@
     <value>Beheerdersrechten vereist</value>
   </data>
   <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
-    <value>{0} moet als administrator worden uitgevoerd. Het verpakken moet de opname opnieuw starten om het te blijven volgen.</value>
+    <value>{0} moet als administrator worden uitgevoerd. Start het installatieprogramma opnieuw met verhoogde rechten om wijzigingen te blijven vastleggen.</value>
   </data>
   <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
     <value>Opnieuw starten als administrator</value>
@@ -861,7 +855,7 @@
     <value>SPELERS</value>
   </data>
   <data name="Game.Relay.NoPlayers" xml:space="preserve">
-    <value>Er heeft nog niemand anders meegedaan.</value>
+    <value>Er is verder niemand verbonden.</value>
   </data>
   <data name="Game.Relay.Disconnect" xml:space="preserve">
     <value>Verbreken</value>
@@ -882,7 +876,7 @@
     <value>Dit spel automatisch bijwerken</value>
   </data>
   <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
-    <value>Schakel uit om dit spel op de huidige versie te houden. Terugdraaien schakelt dit uit.</value>
+    <value>Past updates voor spellen toe zodra er een nieuwe versie wordt gevonden. Teruggaan naar een vorige versie schakelt automatische updates uit.</value>
   </data>
   <data name="Game.Versions.NoneAvailable" xml:space="preserve">
     <value>Er zijn geen andere versies beschikbaar om te installeren.</value>
@@ -891,7 +885,7 @@
     <value>OP DE SERVER</value>
   </data>
   <data name="Game.Saves.None" xml:space="preserve">
-    <value>Nog geen cloudspelstanden voor dit spel.</value>
+    <value>Er zijn geen spelstandpaden ingesteld voor dit spel.</value>
   </data>
   <data name="Game.Saves.Latest" xml:space="preserve">
     <value>NIEUWSTE</value>
@@ -972,7 +966,7 @@
     <value>Singleplayer</value>
   </data>
   <data name="Game.Players.Range" xml:space="preserve">
-    <value>{0}–{1} {2}</value>
+    <value>{0}-{1} {2}</value>
   </data>
   <data name="Game.Players.UpTo" xml:space="preserve">
     <value>tot {0} {1}</value>
@@ -987,7 +981,7 @@
     <value>Online multiplayer</value>
   </data>
   <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
-    <value>{0}–{1} spelers</value>
+    <value>{0}-{1} spelers</value>
   </data>
   <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
     <value>Tot {0} spelers</value>
@@ -1056,10 +1050,10 @@
     <value>Starten...</value>
   </data>
   <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
-    <value>Er zijn voor dit spel geen acties beschikbaar die compatibel zijn met {0}. Koppel een compatibiliteitsruntime (bijv. umu/Proton) om het uit te voeren.</value>
+    <value>Er zijn voor dit spel geen acties beschikbaar die compatibel zijn met {0}.</value>
   </data>
   <data name="Game.Launch.NoPlayAction" xml:space="preserve">
-    <value>Dit spel heeft geen actie om het te spelen.</value>
+    <value>Er is geen primaire actie ingesteld voor dit spel.</value>
   </data>
   <data name="Game.Launch.Failed.Message" xml:space="preserve">
     <value>Starten mislukt: {0}</value>
@@ -1077,13 +1071,13 @@
     <value>de server</value>
   </data>
   <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
-    <value>Dit spel installeert de Interposer zelf. Wat je hier instelt, wordt elke keer dat je speelt over de instellingen van de server heen toegepast.</value>
+    <value>Dit spel heeft via de Interposer eigen compatibiliteitsinstellingen meegekregen. Je kunt die instellingen hier desgewenst overschrijven.</value>
   </data>
   <data name="Game.Interposer.Notice.Added" xml:space="preserve">
-    <value>De launcher voegt een eigen kopie van de Interposer aan dit spel toe wanneer iets hier die nodig heeft.</value>
+    <value>De launcher injecteert automatisch de Interposer-compatibiliteitslaag met de overschrijvende instellingen die hier zijn ingesteld.</value>
   </data>
   <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
-    <value>De launcher is ingesteld om de Interposer niet toe te voegen aan spellen die hem niet bevatten, dus niets hier is van toepassing. Je kunt dat wijzigen onder Compatibiliteit in Instellingen.</value>
+    <value>Automatische injectie van de Interposer-compatibiliteitslaag is uitgeschakeld in de instellingen. Geen van deze instellingen wordt toegepast.</value>
   </data>
   <data name="Game.Launch.StartingAction" xml:space="preserve">
     <value>{0} starten...</value>
@@ -1131,7 +1125,7 @@
     <value>Compatibiliteit</value>
   </data>
   <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
-    <value>Opgeslagen. Wordt toegepast wanneer je de volgende keer speelt.</value>
+    <value>Opgeslagen! Wijzigingen worden toegepast wanneer het spel de volgende keer wordt gestart.</value>
   </data>
   <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
     <value>Wijzigen</value>
@@ -1470,7 +1464,7 @@
     <value>Hoe moet het spel worden gestart?</value>
   </data>
   <data name="Packaging.Actions.Description" xml:space="preserve">
-    <value>Elke actie is een startpunt dat de launcher aanbiedt. De meeste spellen hebben er één nodig; voeg er meer toe voor een apart multiplayer-uitvoerbaar bestand, een dedicated server of een configuratietool. De primaire actie is wat de knop Spelen uitvoert.</value>
+    <value>Acties bepalen hoe het spel kan worden gestart. Een primaire actie is vereist om het spel te starten. Je kunt extra acties toevoegen voor alternatieve startprofielen of configuratietools.</value>
   </data>
   <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
     <value>Alle uitvoerbare bestanden tonen</value>
@@ -1503,7 +1497,7 @@
     <value>De uitvoerbare bestanden in dit pakket tonen</value>
   </data>
   <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
-    <value>Dit pad hoort niet bij de bestanden die in het pakket gaan.</value>
+    <value>Het opgegeven pad is geen bestand dat is geselecteerd om in dit pakket op te nemen.</value>
   </data>
   <data name="Packaging.Actions.Optional" xml:space="preserve">
     <value>Optioneel</value>
@@ -1512,7 +1506,7 @@
     <value>{InstallDir} wordt vervangen door de map waarin de launcher het spel heeft geïnstalleerd.</value>
   </data>
   <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
-    <value>De actie die de knop Spelen uitvoert</value>
+    <value>Het primaire startprofiel waarmee het spel wordt gestart.</value>
   </data>
   <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
     <value>Deze actie nu uitvoeren om het pad en de argumenten te controleren</value>
@@ -1653,7 +1647,7 @@
     <value>Aanvullende wijzigingen</value>
   </data>
   <data name="Packaging.Customize.Description" xml:space="preserve">
-    <value>Breng nu eventuele aanvullende wijzigingen aan in de spelbestanden. Klik op de knop Opnieuw scannen wanneer je klaar bent om verder te gaan met verpakken.</value>
+    <value>Breng nu eventuele aanvullende wijzigingen aan in de spelbestanden, zoals mods, configuratiewijzigingen, meegeleverde sjabloonprofielen, enz. Klik op de knop Opnieuw scannen wanneer je klaar bent om verder te gaan met verpakken.</value>
   </data>
   <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
     <value>Uitvoeren en bewaken</value>
@@ -1953,7 +1947,7 @@
     <value>Chatbericht ontvangen</value>
   </data>
   <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
-    <value>Verpakken vereist beheerdersrechten</value>
+    <value>Verzoeken om beheerdersrechten bij verpakken</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
     <value>Geluidsthema</value>
@@ -1971,34 +1965,31 @@
     <value>LAN-spellen verbinden met de netwerkrelay van de server</value>
   </data>
   <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
-    <value>Hiermee kun je de LAN-modi van een spel spelen met spelers op andere netwerken, als de server een relay draait. De eigen Compatibiliteitsinstellingen van een spel kunnen dit voor dat spel in- of uitschakelen.</value>
+    <value>Schakel in om de netwerkrelay van de server te gebruiken (indien beschikbaar). Het verkeer van het spel wordt dan via de server geleid, zodat spelers elkaar zien alsof ze op hetzelfde netwerk zitten.</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
-    <value>De Interposer toevoegen aan spellen die hem niet bevatten</value>
+    <value>Interposer automatisch injecteren</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
-    <value>De launcher start een spel met een eigen kopie van de Interposer wanneer een van deze instellingen, of die van het spel, die nodig heeft. Spellen die de Interposer bevatten, krijgen altijd jouw instellingen.</value>
+    <value>Indien ingeschakeld injecteert de launcher automatisch de Interposer-compatibiliteitslaag. Dit is vereist voor gebruik van de netwerkrelay.</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
-    <value>Interposer-instellingen voor elk spel</value>
+    <value>INTERPOSER</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
-    <value>Elk spel kan deze wijzigen in het venster Beheren, onder Compatibiliteit.</value>
+    <value>Stelt de standaardwaarden van de launcher in. Kan per spel worden overschreven.</value>
   </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>Plugins</value>
   </data>
   <data name="Settings.Plugins.Description" xml:space="preserve">
-    <value>Installeer plugins vanaf de server, uit NuGet-registers of uit een pakketbestand, en kies welke registers je gebruikt.</value>
+    <value>Plugins zoeken en installeren, pluginbronnen beheren.</value>
   </data>
   <data name="Settings.Plugins.Manage" xml:space="preserve">
     <value>Plugins beheren</value>
   </data>
   <data name="Settings.Updates.Heading" xml:space="preserve">
     <value>Updates</value>
-  </data>
-  <data name="Settings.Updates.Version" xml:space="preserve">
-    <value>Versie {0}</value>
   </data>
   <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
     <value>Controleren op updates</value>
@@ -2015,23 +2006,8 @@
   <data name="Settings.Updates.Checking" xml:space="preserve">
     <value>Controleren op updates...</value>
   </data>
-  <data name="Settings.Updates.CheckFailed" xml:space="preserve">
-    <value>Kan niet controleren op updates.</value>
-  </data>
-  <data name="Settings.Updates.NotSupported" xml:space="preserve">
-    <value>Deze launcher kan zichzelf niet bijwerken. Download nieuwe versies vanaf de webpagina van de server.</value>
-  </data>
-  <data name="Settings.Updates.Staged" xml:space="preserve">
-    <value>Versie {0} is gedownload en klaar om te installeren.</value>
-  </data>
-  <data name="Settings.Updates.Available" xml:space="preserve">
-    <value>Versie {0} is beschikbaar.</value>
-  </data>
-  <data name="Settings.Updates.UpToDate" xml:space="preserve">
-    <value>De launcher is up-to-date.</value>
-  </data>
   <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
-    <value>Taalwijzigingen worden van kracht nadat de launcher opnieuw is gestart.</value>
+    <value>Voor het wijzigen van de interfacetaal moet de launcher opnieuw worden gestart.</value>
   </data>
   <data name="Common.PathPicker.Browse" xml:space="preserve">
     <value>Bladeren...</value>
@@ -2109,7 +2085,7 @@
     <value>Registers</value>
   </data>
   <data name="Plugins.Registries.Description" xml:space="preserve">
-    <value>Waar plugins worden gevonden. Plugins die de server vereist, worden geïnstalleerd, ongeacht of die hier is ingeschakeld. Andere registers zijn NuGet-feeds: een URL van een v3-service-index (meestal eindigend op index.json), of een map.</value>
+    <value>NuGet-registers waarin plugins worden geïndexeerd.</value>
   </data>
   <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
     <value>Dit register gebruiken</value>
@@ -2160,7 +2136,7 @@
     <value>Elk register heeft een URL of map nodig.</value>
   </data>
   <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
-    <value>Elk register heeft een eigen naam nodig.</value>
+    <value>Ingestelde registers moeten uniek zijn.</value>
   </data>
   <data name="Plugins.Registries.Saved" xml:space="preserve">
     <value>Registers opgeslagen</value>
@@ -2211,7 +2187,7 @@
     <value>Ook bewaard, zonder overeenkomende adapter hier:</value>
   </data>
   <data name="Interposer.Controllers.Kinds" xml:space="preserve">
-    <value>Soorten apparaten</value>
+    <value>Soorten controllers</value>
   </data>
   <data name="Interposer.Controllers.Label" xml:space="preserve">
     <value>Controllers</value>
@@ -2220,7 +2196,7 @@
     <value>Controllers zoeken...</value>
   </data>
   <data name="Interposer.Controllers.None" xml:space="preserve">
-    <value>Er zijn geen gamecontrollers aangesloten. Sluit er een aan om hem hier te kiezen.</value>
+    <value>Er zijn geen controllers gedetecteerd.</value>
   </data>
   <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
     <value>Audioapparaten zoeken...</value>
@@ -2232,7 +2208,7 @@
     <value>APPARATEN</value>
   </data>
   <data name="Interposer.Devices.Description" xml:space="preserve">
-    <value>Welke apparaten van deze computer het spel kan zien. Een weggelaten apparaat wordt voor het spel verborgen, niet uitgeschakeld.</value>
+    <value>Stel in welke apparaten aan het spel worden gemeld wanneer het via de launcher wordt gestart.</value>
   </data>
   <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
     <value>IDENTITEIT</value>
@@ -2259,13 +2235,13 @@
     <value>Netwerkrelay</value>
   </data>
   <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
-    <value>Speel LAN-modi met spelers op andere netwerken via de netwerkrelay van de server. Andere spelers zien je onder je alias.</value>
+    <value>Sta dit spel toe zijn verkeer via de netwerkrelay van de server te leiden.</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
-    <value>Discord Rich Presence vanuit het spel</value>
+    <value>Discord Rich Presence</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
-    <value>Toon het spel in je Discord-activiteit vanuit het spel zelf, waar plugins details kunnen toevoegen zoals de huidige map. De eigen presence van de launcher blijft uit zolang dit aan staat.</value>
+    <value>De Rich Presence van het spel aan Discord doorgeven</value>
   </data>
   <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
     <value>Gerapporteerde Windows-versie</value>
@@ -2274,7 +2250,7 @@
     <value>Voor oudere spellen die de Windows-versie controleren en vastlopen op alles wat nieuwer is dan ze kennen. Werkt als een compatibiliteitsmodus, zonder het spel met verhoogde rechten uit te voeren.</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
-    <value>DirectInput-vastlopers bij opstarten verhelpen</value>
+    <value>Vastlopers bij opstarten met oude DirectInput verhelpen</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
     <value>Voor DirectInput 3- en 7-spellen die bij het opstarten vastlopen of crashen tijdens het zoeken naar controllers.</value>
@@ -2322,10 +2298,10 @@
     <value>Netwerkadapters</value>
   </data>
   <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
-    <value>Voor spellen die de verkeerde adapter kiezen -- die van een VPN of een virtuele machine -- en daardoor andere spelers op het LAN niet kunnen vinden of door hen gevonden worden.</value>
+    <value>Filter de netwerkadapters die aan het spel worden gemeld. Handig voor spellen die alleen aan de standaardnetwerkadapter binden.</value>
   </data>
   <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
-    <value>Alleen de adapters tonen die ik kies</value>
+    <value>Netwerkadapters selecteren</value>
   </data>
   <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
     <value>niet verbonden</value>
@@ -2373,13 +2349,13 @@
     <value>Uitbreidingen, zoals roerpedalen</value>
   </data>
   <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
-    <value>Al het andere</value>
+    <value>Overig</value>
   </data>
   <data name="Interposer.Controllers.Description" xml:space="preserve">
-    <value>Voor DirectInput-spellen die de verkeerde controller nemen.</value>
+    <value>Filter de controllers die het spel kan detecteren.</value>
   </data>
   <data name="Interposer.Controllers.Selected" xml:space="preserve">
-    <value>Alleen de soorten en controllers tonen die ik kies</value>
+    <value>Controllers of soorten controllers selecteren</value>
   </data>
   <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
     <value>Niet aangesloten</value>
@@ -2391,10 +2367,10 @@
     <value>Audioapparaten</value>
   </data>
   <data name="Interposer.AudioDevices.Description" xml:space="preserve">
-    <value>Voor spellen die via de verkeerde uitvoer afspelen -- een monitor zonder luidsprekers, een capturekaart -- of die de verkeerde microfoon gebruiken.</value>
+    <value>Filter de audioapparaten die aan het spel worden gemeld. Handig om een specifiek invoer- of uitvoerapparaat af te dwingen.</value>
   </data>
   <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
-    <value>Alleen de apparaten tonen die ik kies</value>
+    <value>Geselecteerde apparaten</value>
   </data>
   <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
     <value>Afspeelapparaten</value>
@@ -2406,7 +2382,7 @@
     <value>Allemaal</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
-    <value>Alleen die ik kies</value>
+    <value>Audioapparaten selecteren</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
     <value>Geen enkele</value>
@@ -2439,34 +2415,34 @@
     <value>Verbinden met de netwerkrelay van de server...</value>
   </data>
   <data name="Relay.Explanation.Connected" xml:space="preserve">
-    <value>Op de netwerkrelay van de server.</value>
+    <value>Verbonden met de relay.</value>
   </data>
   <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
-    <value>Op de netwerkrelay van de server. Andere spelers zien je op {0}.</value>
+    <value>Verbonden met de relay. Je adres: {0}</value>
   </data>
   <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
-    <value>Verbinding met de relayserver verloren, opnieuw proberen. Je behoudt je adres.</value>
+    <value>Verbinding verbroken, opnieuw proberen...</value>
   </data>
   <data name="Relay.Explanation.Failed" xml:space="preserve">
-    <value>De server liet dit spel niet toe tot de relay. Probeer opnieuw te verbinden.</value>
+    <value>De relayserver heeft de verbinding geweigerd. Probeer opnieuw te verbinden.</value>
   </data>
   <data name="Relay.Explanation.Off" xml:space="preserve">
-    <value>Niet op de relay. Spelers op andere netwerken kunnen je pas zien wanneer je opnieuw verbindt.</value>
+    <value>Niet verbonden met de relayserver.</value>
   </data>
   <data name="Relay.GameNotResponding" xml:space="preserve">
     <value>Het spel reageerde niet. Mogelijk is het afgesloten.</value>
   </data>
   <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
-    <value>Offlinemodus — klik om opnieuw te verbinden</value>
+    <value>Offlinemodus - klik om opnieuw te verbinden</value>
   </data>
   <data name="Shell.OfflineMode.Label" xml:space="preserve">
     <value>Offlinemodus</value>
   </data>
   <data name="Shell.Menu.EditProfile" xml:space="preserve">
-    <value>Profiel bewerken...</value>
+    <value>Profiel bewerken</value>
   </data>
   <data name="Shell.Menu.PackageGame" xml:space="preserve">
-    <value>Een spel verpakken...</value>
+    <value>Een spel verpakken</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
     <value>Activiteitsstatus</value>
@@ -2475,7 +2451,7 @@
     <value>Delen wat ik speel</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
-    <value>Alleen het spel delen</value>
+    <value>Alleen de spelnaam delen</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
     <value>Niet delen wat ik speel</value>
@@ -2499,7 +2475,7 @@
     <value>Verbonden</value>
   </data>
   <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
-    <value>Offline — klik om opnieuw te verbinden</value>
+    <value>Offline - klik om opnieuw te verbinden</value>
   </data>
   <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
     <value>Bibliotheek synchroniseren</value>
@@ -2586,7 +2562,7 @@
     <value>Niets in de wachtrij</value>
   </data>
   <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
-    <value>Installeer een spel uit het depot om het hier te zien.</value>
+    <value>Er staan nog geen spellen in de wachtrij.</value>
   </data>
   <data name="Downloads.Page.UpNext" xml:space="preserve">
     <value>HIERNA</value>
@@ -2625,7 +2601,7 @@
     <value>HERSTELD</value>
   </data>
   <data name="Verify.AllFilesMatch" xml:space="preserve">
-    <value>Alle {0:N0} bestanden komen overeen met het archief. Er hoeft niets te worden hersteld.</value>
+    <value>{0:N0} bestanden zijn gecontroleerd tegen de server. Er hoeft niets te worden hersteld.</value>
   </data>
   <data name="Verify.Counters.FilesChecked" xml:space="preserve">
     <value>Gecontroleerde bestanden</value>
@@ -2643,7 +2619,7 @@
     <value>Opnieuw te downloaden</value>
   </data>
   <data name="Verify.CheckAgain" xml:space="preserve">
-    <value>Opnieuw controleren</value>
+    <value>Opnieuw scannen</value>
   </data>
   <data name="InstallOptions.InstallTo" xml:space="preserve">
     <value>Installeren in</value>
@@ -2706,7 +2682,7 @@
     <value>Alias</value>
   </data>
   <data name="Profile.Alias.Hint" xml:space="preserve">
-    <value>De naam die andere spelers zien. Laat leeg om je gebruikersnaam te gebruiken.</value>
+    <value>Je naam zoals andere spelers die zien. Vervangt je gebruikersnaam.</value>
   </data>
   <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
     <value>Kies een avatar</value>
@@ -2946,16 +2922,16 @@
     <value>Controle niet voltooid — lijst is mogelijk onvolledig</value>
   </data>
   <data name="Verify.Notes.Repaired" xml:space="preserve">
-    <value>De mislukte bestanden zijn opnieuw gedownload. Controleer opnieuw om te bevestigen dat de installatie overeenkomt.</value>
+    <value>De ontbrekende of afwijkende bestanden zijn hersteld.</value>
   </data>
   <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
-    <value>De controle is niet voltooid, dus Herstellen herstelt alleen het ene bestand dat tot nu toe is gevonden. Controleer opnieuw om de rest te vinden.</value>
+    <value>De controle is niet voltooid. Er kan maar één bestand worden hersteld.</value>
   </data>
   <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
-    <value>De controle is niet voltooid, dus Herstellen herstelt alleen de {0:N0} bestanden die tot nu toe zijn gevonden. Controleer opnieuw om de rest te vinden.</value>
+    <value>De controle is niet voltooid. Er kunnen maar {0:N0} bestanden worden hersteld.</value>
   </data>
   <data name="Verify.Notes.Repair" xml:space="preserve">
-    <value>Herstellen downloadt alleen de mislukte bestanden opnieuw. Spelstandbestanden worden overgeslagen, dus lokale spelstanden blijven ongemoeid.</value>
+    <value>Alleen bestanden die ontbreken of afwijken, worden opnieuw van de server gedownload.</value>
   </data>
   <data name="Verify.Status.Checking" xml:space="preserve">
     <value>Bestanden controleren aan de hand van het geïnstalleerde archief</value>
@@ -3060,10 +3036,10 @@
     <value>Installaties bezig</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
-    <value>{0} wordt nog geïnstalleerd of wacht op installatie. Bijwerken sluit de launcher, waardoor de downloads stoppen; je moet ze daarna opnieuw starten.</value>
+    <value>{0} wordt nog geïnstalleerd of wacht op installatie. Bijwerken annuleert alle installaties in de wachtrij.</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
-    <value>{0} spellen worden nog geïnstalleerd of wachten op installatie. Bijwerken sluit de launcher, waardoor de downloads stoppen; je moet ze daarna opnieuw starten.</value>
+    <value>{0} spellen worden nog geïnstalleerd of wachten op installatie. Bijwerken annuleert alle installaties in de wachtrij.</value>
   </data>
   <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
     <value>Toch bijwerken</value>

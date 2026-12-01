@@ -60,7 +60,7 @@
     <value>サーバーアドレス</value>
   </data>
   <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
-    <value>例: 192.168.1.100:5000 または lancommander.local</value>
+    <value>例: 192.168.1.100:1337 または lancommander.local</value>
   </data>
   <data name="Common.Actions.Connect" xml:space="preserve">
     <value>接続</value>
@@ -123,22 +123,16 @@
     <value>インストール先ディレクトリ</value>
   </data>
   <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
-    <value>+ ディレクトリを追加</value>
+    <value>ディレクトリを追加</value>
   </data>
   <data name="Common.Media" xml:space="preserve">
     <value>メディア</value>
   </data>
   <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
-    <value>ストレージパス</value>
-  </data>
-  <data name="Settings.UserInterface.Heading" xml:space="preserve">
-    <value>ユーザーインターフェース</value>
+    <value>メディアの保存先</value>
   </data>
   <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
     <value>言語</value>
-  </data>
-  <data name="Settings.Debug.Heading" xml:space="preserve">
-    <value>デバッグ</value>
   </data>
   <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
     <value>スクリプトデバッグを有効化</value>
@@ -237,7 +231,7 @@
     <value>管理者権限が必要です</value>
   </data>
   <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
-    <value>{0}は管理者として実行する必要があります。監視を続けるため、パッケージングはキャプチャを再起動します。</value>
+    <value>{0}は管理者として実行する必要があります。変更のキャプチャを続けるには、インストーラーを管理者権限で再起動してください。</value>
   </data>
   <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
     <value>管理者として再起動</value>
@@ -861,7 +855,7 @@
     <value>プレイヤー</value>
   </data>
   <data name="Game.Relay.NoPlayers" xml:space="preserve">
-    <value>まだ誰も参加していません。</value>
+    <value>他に接続しているプレイヤーはいません。</value>
   </data>
   <data name="Game.Relay.Disconnect" xml:space="preserve">
     <value>切断</value>
@@ -882,7 +876,7 @@
     <value>このゲームを自動的に更新する</value>
   </data>
   <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
-    <value>オフにすると、このゲームを現在のバージョンのまま維持します。ロールバックするとオフになります。</value>
+    <value>新しいバージョンが検出されるたびに、ゲームのアップデートを適用します。以前のバージョンにロールバックすると、自動更新は無効になります。</value>
   </data>
   <data name="Game.Versions.NoneAvailable" xml:space="preserve">
     <value>インストールできる他のバージョンはありません。</value>
@@ -891,7 +885,7 @@
     <value>サーバー上</value>
   </data>
   <data name="Game.Saves.None" xml:space="preserve">
-    <value>このゲームのクラウドセーブはまだありません。</value>
+    <value>このゲームにはセーブデータのパスが設定されていません。</value>
   </data>
   <data name="Game.Saves.Latest" xml:space="preserve">
     <value>最新</value>
@@ -972,7 +966,7 @@
     <value>シングルプレイヤー</value>
   </data>
   <data name="Game.Players.Range" xml:space="preserve">
-    <value>{0}–{1}人 ({2})</value>
+    <value>{0}-{1}人 ({2})</value>
   </data>
   <data name="Game.Players.UpTo" xml:space="preserve">
     <value>最大{0}人 ({1})</value>
@@ -987,7 +981,7 @@
     <value>オンラインマルチプレイヤー</value>
   </data>
   <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
-    <value>{0}–{1}人</value>
+    <value>{0}-{1}人</value>
   </data>
   <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
     <value>最大{0}人</value>
@@ -1056,10 +1050,10 @@
     <value>起動中...</value>
   </data>
   <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
-    <value>このゲームには {0} と互換性のあるアクションがありません。実行するには互換性ランタイム (umu/Proton など) を追加してください。</value>
+    <value>このゲームには {0} と互換性のあるアクションがありません。</value>
   </data>
   <data name="Game.Launch.NoPlayAction" xml:space="preserve">
-    <value>このゲームにはプレイ用のアクションがありません。</value>
+    <value>このゲームにはプライマリアクションが定義されていません。</value>
   </data>
   <data name="Game.Launch.Failed.Message" xml:space="preserve">
     <value>起動に失敗しました: {0}</value>
@@ -1077,13 +1071,13 @@
     <value>サーバー</value>
   </data>
   <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
-    <value>このゲームは Interposer を自身でインストールします。ここでの設定は、プレイするたびにサーバーの設定より優先して適用されます。</value>
+    <value>このゲームには、Interposer による独自の互換性設定が指定されています。必要に応じて、ここでその設定を上書きできます。</value>
   </data>
   <data name="Game.Interposer.Notice.Added" xml:space="preserve">
-    <value>ここでの設定に必要な場合、ランチャーは独自の Interposer をこのゲームに追加します。</value>
+    <value>ランチャーは、ここで定義した上書き設定を使用して、Interposer 互換性レイヤーを自動的に注入します。</value>
   </data>
   <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
-    <value>ランチャーは Interposer を含まないゲームに Interposer を追加しない設定になっているため、ここでの設定は適用されません。設定の「互換性」で変更できます。</value>
+    <value>Interposer 互換性レイヤーの自動注入は設定で無効になっています。ここでの設定はいずれも適用されません。</value>
   </data>
   <data name="Game.Launch.StartingAction" xml:space="preserve">
     <value>{0}を起動中...</value>
@@ -1131,7 +1125,7 @@
     <value>互換性</value>
   </data>
   <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
-    <value>保存しました。次回のプレイ時に適用されます。</value>
+    <value>保存しました。変更は次回ゲームを起動したときに適用されます。</value>
   </data>
   <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
     <value>変更</value>
@@ -1470,7 +1464,7 @@
     <value>ゲームをどのように起動しますか？</value>
   </data>
   <data name="Packaging.Actions.Description" xml:space="preserve">
-    <value>各アクションは、ランチャーが提供する起動方法です。ほとんどのゲームは 1 つで十分ですが、マルチプレイヤー用の別の実行ファイル、専用サーバー、設定ツールなどがある場合は追加してください。プライマリアクションは「プレイ」ボタンで実行されるものです。</value>
+    <value>アクションは、ゲームの起動方法を定義します。ゲームを開始するにはプライマリアクションが必要です。別の起動プロファイルや設定ツール用に、追加のアクションを定義することもできます。</value>
   </data>
   <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
     <value>すべての実行ファイルを表示</value>
@@ -1503,7 +1497,7 @@
     <value>このパッケージ内の実行ファイルを表示</value>
   </data>
   <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
-    <value>このパスはパッケージに含まれるファイルにありません。</value>
+    <value>指定されたパスは、このパッケージに含めるよう選択されたファイルではありません。</value>
   </data>
   <data name="Packaging.Actions.Optional" xml:space="preserve">
     <value>任意</value>
@@ -1512,7 +1506,7 @@
     <value>{InstallDir} は、ランチャーがゲームをインストールした場所に展開されます。</value>
   </data>
   <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
-    <value>「プレイ」ボタンで実行されるアクション</value>
+    <value>ゲームの開始に使用されるプライマリ起動プロファイル。</value>
   </data>
   <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
     <value>このアクションを今すぐ実行して、パスと引数を確認します</value>
@@ -1653,7 +1647,7 @@
     <value>追加の変更</value>
   </data>
   <data name="Packaging.Customize.Description" xml:space="preserve">
-    <value>ゲームファイルへの追加の変更があれば、今すぐ適用してください。パッケージングを続行する準備ができたら、再スキャンボタンをクリックします。</value>
+    <value>MOD、設定の変更、同梱するテンプレートプロファイルなど、ゲームファイルへの追加の変更があれば今すぐ適用してください。パッケージングを続行する準備ができたら、再スキャンボタンをクリックします。</value>
   </data>
   <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
     <value>実行して監視</value>
@@ -1953,7 +1947,7 @@
     <value>チャットメッセージの受信</value>
   </data>
   <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
-    <value>パッケージングに管理者権限が必要なとき</value>
+    <value>パッケージングの管理者権限の要求</value>
   </data>
   <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
     <value>サウンドテーマ</value>
@@ -1971,34 +1965,31 @@
     <value>LAN ゲームをサーバーのネットワークリレーに参加させる</value>
   </data>
   <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
-    <value>サーバーがリレーを実行している場合、他のネットワークのプレイヤーとゲームの LAN モードで遊べます。各ゲームの「互換性」設定で、ゲームごとにオン/オフを切り替えられます。</value>
+    <value>有効にすると、サーバーのネットワークリレーを使用します (利用可能な場合)。ゲームの通信がサーバー経由で中継され、プレイヤー同士が同じネットワーク上にいるかのように見えるようになります。</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
-    <value>Interposer を含まないゲームに Interposer を追加する</value>
+    <value>Interposer を自動的に注入する</value>
   </data>
   <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
-    <value>これらの設定またはゲーム側の設定で必要な場合、ランチャーは独自の Interposer を使ってゲームを起動します。Interposer を含むゲームには常にこの設定が適用されます。</value>
+    <value>有効にすると、ランチャーは Interposer 互換性レイヤーを自動的に注入します。ネットワークリレーを使用するにはこの設定が必要です。</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
-    <value>すべてのゲームの Interposer 設定</value>
+    <value>INTERPOSER</value>
   </data>
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
-    <value>各ゲームの「管理」ダイアログの「互換性」で、ゲームごとに変更できます。</value>
+    <value>ランチャーの既定値を設定します。ゲームごとに上書きできます。</value>
   </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>プラグイン</value>
   </data>
   <data name="Settings.Plugins.Description" xml:space="preserve">
-    <value>サーバー、NuGet レジストリ、またはパッケージファイルからプラグインをインストールし、使用するレジストリを選択します。</value>
+    <value>プラグインを参照してインストールし、プラグインの取得元を管理します。</value>
   </data>
   <data name="Settings.Plugins.Manage" xml:space="preserve">
     <value>プラグインを管理</value>
   </data>
   <data name="Settings.Updates.Heading" xml:space="preserve">
     <value>アップデート</value>
-  </data>
-  <data name="Settings.Updates.Version" xml:space="preserve">
-    <value>バージョン {0}</value>
   </data>
   <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
     <value>アップデートを確認</value>
@@ -2015,23 +2006,8 @@
   <data name="Settings.Updates.Checking" xml:space="preserve">
     <value>アップデートを確認中...</value>
   </data>
-  <data name="Settings.Updates.CheckFailed" xml:space="preserve">
-    <value>アップデートを確認できませんでした。</value>
-  </data>
-  <data name="Settings.Updates.NotSupported" xml:space="preserve">
-    <value>このランチャーは自動アップデートできません。新しいバージョンはサーバーの Web ページからダウンロードしてください。</value>
-  </data>
-  <data name="Settings.Updates.Staged" xml:space="preserve">
-    <value>バージョン {0} はダウンロード済みで、インストールの準備ができています。</value>
-  </data>
-  <data name="Settings.Updates.Available" xml:space="preserve">
-    <value>バージョン {0} が利用可能です。</value>
-  </data>
-  <data name="Settings.Updates.UpToDate" xml:space="preserve">
-    <value>ランチャーは最新です。</value>
-  </data>
   <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
-    <value>言語の変更はランチャーの再起動後に反映されます。</value>
+    <value>インターフェースの言語を変更するには、ランチャーの再起動が必要です。</value>
   </data>
   <data name="Common.PathPicker.Browse" xml:space="preserve">
     <value>参照...</value>
@@ -2109,7 +2085,7 @@
     <value>レジストリ</value>
   </data>
   <data name="Plugins.Registries.Description" xml:space="preserve">
-    <value>プラグインの検索先です。サーバーが必要とするプラグインは、ここでの有効/無効に関係なくインストールされます。その他のレジストリは NuGet フィード (v3 サービスインデックスの URL (通常は index.json で終わる)、またはフォルダー) です。</value>
+    <value>プラグインが登録されている NuGet レジストリです。</value>
   </data>
   <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
     <value>このレジストリを使用</value>
@@ -2160,7 +2136,7 @@
     <value>各レジストリには URL またはフォルダーが必要です。</value>
   </data>
   <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
-    <value>各レジストリには固有の名前が必要です。</value>
+    <value>レジストリはそれぞれ固有である必要があります。</value>
   </data>
   <data name="Plugins.Registries.Saved" xml:space="preserve">
     <value>レジストリを保存しました</value>
@@ -2211,7 +2187,7 @@
     <value>このコンピューターのどのアダプターにも一致しないが保持されるもの:</value>
   </data>
   <data name="Interposer.Controllers.Kinds" xml:space="preserve">
-    <value>デバイスの種類</value>
+    <value>コントローラーの種類</value>
   </data>
   <data name="Interposer.Controllers.Label" xml:space="preserve">
     <value>コントローラー</value>
@@ -2220,7 +2196,7 @@
     <value>コントローラーを検索中...</value>
   </data>
   <data name="Interposer.Controllers.None" xml:space="preserve">
-    <value>ゲームコントローラーが接続されていません。ここで選択するには接続してください。</value>
+    <value>コントローラーが検出されませんでした。</value>
   </data>
   <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
     <value>オーディオデバイスを検索中...</value>
@@ -2232,7 +2208,7 @@
     <value>デバイス</value>
   </data>
   <data name="Interposer.Devices.Description" xml:space="preserve">
-    <value>このコンピューターのどのデバイスをゲームから認識できるようにするかを設定します。除外したデバイスはゲームから隠されるだけで、無効にはなりません。</value>
+    <value>ランチャーから起動したときに、ゲームに報告するデバイスを設定します。</value>
   </data>
   <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
     <value>識別情報</value>
@@ -2259,13 +2235,13 @@
     <value>ネットワークリレー</value>
   </data>
   <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
-    <value>サーバーのネットワークリレーを通じて、他のネットワークのプレイヤーと LAN モードで遊べます。他のプレイヤーにはエイリアスで表示されます。</value>
+    <value>このゲームの通信をサーバーのネットワークリレー経由で中継することを許可します。</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
-    <value>ゲーム内からの Discord リッチプレゼンス</value>
+    <value>Discord リッチプレゼンス</value>
   </data>
   <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
-    <value>ゲーム内から Discord のアクティビティにゲームを表示します。プラグインによって現在のマップなどの詳細を追加できます。これがオンの間は、ランチャー自身のプレゼンスはオフになります。</value>
+    <value>ゲームのリッチプレゼンスを Discord に報告します</value>
   </data>
   <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
     <value>報告する Windows バージョン</value>
@@ -2274,7 +2250,7 @@
     <value>Windows のバージョンを確認し、想定より新しいバージョンでは失敗する古いゲーム向けです。ゲームを昇格して実行することなく、互換モードのように動作します。</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
-    <value>DirectInput の起動時フリーズを修正</value>
+    <value>旧式の DirectInput の起動時フリーズを修正</value>
   </data>
   <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
     <value>起動時にコントローラーを探す際にフリーズまたはクラッシュする DirectInput 3 および 7 のゲーム向けです。</value>
@@ -2322,10 +2298,10 @@
     <value>ネットワークアダプター</value>
   </data>
   <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
-    <value>誤ったアダプター (VPN や仮想マシンのものなど) を選択してしまい、LAN 上の他のプレイヤーを見つけられない、または見つけてもらえないゲーム向けです。</value>
+    <value>ゲームに報告するネットワークアダプターを絞り込みます。既定のネットワークアダプターにしかバインドしないゲームに便利です。</value>
   </data>
   <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
-    <value>選択したアダプターのみ表示</value>
+    <value>ネットワークアダプターを選択</value>
   </data>
   <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
     <value>未接続</value>
@@ -2373,13 +2349,13 @@
     <value>ラダーペダルなどの追加デバイス</value>
   </data>
   <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
-    <value>その他すべて</value>
+    <value>その他</value>
   </data>
   <data name="Interposer.Controllers.Description" xml:space="preserve">
-    <value>誤ったコントローラーを使用してしまう DirectInput ゲーム向けです。</value>
+    <value>ゲームが検出できるコントローラーを絞り込みます。</value>
   </data>
   <data name="Interposer.Controllers.Selected" xml:space="preserve">
-    <value>選択した種類とコントローラーのみ表示</value>
+    <value>コントローラーまたはコントローラーの種類を選択</value>
   </data>
   <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
     <value>未接続</value>
@@ -2391,10 +2367,10 @@
     <value>オーディオデバイス</value>
   </data>
   <data name="Interposer.AudioDevices.Description" xml:space="preserve">
-    <value>誤った出力先 (スピーカーのないモニターやキャプチャカードなど) で再生してしまう、または誤ったマイクを使用してしまうゲーム向けです。</value>
+    <value>ゲームに報告するオーディオデバイスを絞り込みます。特定の入力デバイスや出力デバイスを強制的に使用させたい場合に便利です。</value>
   </data>
   <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
-    <value>選択したデバイスのみ表示</value>
+    <value>選択したデバイス</value>
   </data>
   <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
     <value>再生デバイス</value>
@@ -2406,7 +2382,7 @@
     <value>すべて</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
-    <value>選択したもののみ</value>
+    <value>オーディオデバイスを選択</value>
   </data>
   <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
     <value>なし</value>
@@ -2439,34 +2415,34 @@
     <value>サーバーのネットワークリレーに参加中...</value>
   </data>
   <data name="Relay.Explanation.Connected" xml:space="preserve">
-    <value>サーバーのネットワークリレーに参加しています。</value>
+    <value>リレーに接続しました。</value>
   </data>
   <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
-    <value>サーバーのネットワークリレーに参加しています。他のプレイヤーからは {0} として見えます。</value>
+    <value>リレーに接続しました。あなたのアドレス: {0}</value>
   </data>
   <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
-    <value>リレーサーバーとの接続が切れたため、再試行しています。アドレスは維持されます。</value>
+    <value>接続が切れました。再試行しています...</value>
   </data>
   <data name="Relay.Explanation.Failed" xml:space="preserve">
-    <value>サーバーがこのゲームのリレーへの参加を許可しませんでした。再接続してみてください。</value>
+    <value>リレーサーバーが接続を拒否しました。再接続してみてください。</value>
   </data>
   <data name="Relay.Explanation.Off" xml:space="preserve">
-    <value>リレーから切断されています。再接続するまで、他のネットワークのプレイヤーからは見えません。</value>
+    <value>リレーサーバーに接続していません。</value>
   </data>
   <data name="Relay.GameNotResponding" xml:space="preserve">
     <value>ゲームが応答しませんでした。終了した可能性があります。</value>
   </data>
   <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
-    <value>オフラインモード — クリックして再接続</value>
+    <value>オフラインモード - クリックして再接続</value>
   </data>
   <data name="Shell.OfflineMode.Label" xml:space="preserve">
     <value>オフラインモード</value>
   </data>
   <data name="Shell.Menu.EditProfile" xml:space="preserve">
-    <value>プロフィールを編集...</value>
+    <value>プロフィールを編集</value>
   </data>
   <data name="Shell.Menu.PackageGame" xml:space="preserve">
-    <value>ゲームをパッケージ化...</value>
+    <value>ゲームをパッケージ化</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
     <value>アクティビティステータス</value>
@@ -2475,7 +2451,7 @@
     <value>プレイ中の内容を共有</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
-    <value>ゲームのみ共有</value>
+    <value>ゲームタイトルのみ共有</value>
   </data>
   <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
     <value>プレイ中の内容を共有しない</value>
@@ -2499,7 +2475,7 @@
     <value>接続済み</value>
   </data>
   <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
-    <value>オフライン — クリックして再接続</value>
+    <value>オフライン - クリックして再接続</value>
   </data>
   <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
     <value>ライブラリを同期中</value>
@@ -2586,7 +2562,7 @@
     <value>キューは空です</value>
   </data>
   <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
-    <value>デポからゲームをインストールすると、ここに表示されます。</value>
+    <value>キューに追加されたゲームはまだありません。</value>
   </data>
   <data name="Downloads.Page.UpNext" xml:space="preserve">
     <value>次に処理</value>
@@ -2625,7 +2601,7 @@
     <value>修復済み</value>
   </data>
   <data name="Verify.AllFilesMatch" xml:space="preserve">
-    <value>{0:N0} 個のファイルすべてがアーカイブと一致しています。修復は不要です。</value>
+    <value>{0:N0} 個のファイルをサーバーと照合して検証しました。修復は不要です。</value>
   </data>
   <data name="Verify.Counters.FilesChecked" xml:space="preserve">
     <value>確認したファイル</value>
@@ -2643,7 +2619,7 @@
     <value>再ダウンロード対象</value>
   </data>
   <data name="Verify.CheckAgain" xml:space="preserve">
-    <value>再確認</value>
+    <value>再スキャン</value>
   </data>
   <data name="InstallOptions.InstallTo" xml:space="preserve">
     <value>インストール先</value>
@@ -2706,7 +2682,7 @@
     <value>エイリアス</value>
   </data>
   <data name="Profile.Alias.Hint" xml:space="preserve">
-    <value>他のプレイヤーに表示される名前です。空欄にするとユーザー名が使用されます。</value>
+    <value>他のプレイヤーに表示される名前です。ユーザー名の代わりに使用されます。</value>
   </data>
   <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
     <value>アバターを選択</value>
@@ -2946,16 +2922,16 @@
     <value>確認が完了しませんでした — 一覧が不完全な可能性があります</value>
   </data>
   <data name="Verify.Notes.Repaired" xml:space="preserve">
-    <value>失敗したファイルを再ダウンロードしました。インストールが一致するか再確認してください。</value>
+    <value>欠落または不一致のファイルを修復しました。</value>
   </data>
   <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
-    <value>確認が完了しなかったため、「修復」はこれまでに見つかった 1 個のファイルのみを修正します。残りを見つけるには再確認してください。</value>
+    <value>検証が完了しませんでした。修復できるのは 1 個のファイルのみです。</value>
   </data>
   <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
-    <value>確認が完了しなかったため、「修復」はこれまでに見つかった {0:N0} 個のファイルのみを修正します。残りを見つけるには再確認してください。</value>
+    <value>検証が完了しませんでした。修復できるのは {0:N0} 個のファイルのみです。</value>
   </data>
   <data name="Verify.Notes.Repair" xml:space="preserve">
-    <value>「修復」は失敗したファイルのみを再ダウンロードします。セーブファイルはスキップされるため、ローカルのセーブデータはそのまま残ります。</value>
+    <value>欠落または不一致が見つかったファイルのみ、サーバーから再ダウンロードされます。</value>
   </data>
   <data name="Verify.Status.Checking" xml:space="preserve">
     <value>インストール済みのアーカイブとファイルを照合中</value>
@@ -3060,10 +3036,10 @@
     <value>インストールが進行中です</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
-    <value>{0} はまだインストール中、またはインストール待ちです。アップデートするとランチャーが終了し、ダウンロードが停止します。後でもう一度開始する必要があります。</value>
+    <value>{0}はまだインストール中、またはインストール待ちです。アップデートすると、キュー内のインストールはすべてキャンセルされます。</value>
   </data>
   <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
-    <value>{0} 個のゲームがまだインストール中、またはインストール待ちです。アップデートするとランチャーが終了し、ダウンロードが停止します。後でもう一度開始する必要があります。</value>
+    <value>{0} 個のゲームがまだインストール中、またはインストール待ちです。アップデートすると、キュー内のインストールはすべてキャンセルされます。</value>
   </data>
   <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
     <value>このまま更新</value>

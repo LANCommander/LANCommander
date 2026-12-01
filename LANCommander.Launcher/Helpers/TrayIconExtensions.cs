@@ -20,6 +20,9 @@ public static class TrayIconExtensions
     // (AppStyles.axaml styles it by this name too).
     private const string TrayPopupName = "AvaloniaTrayPopupRoot_" + TrayToolTip;
 
+    // Set on the tray popup when at least one menu item has an icon (styled in AppStyles.axaml).
+    private const string TrayPopupHasIconsClass = "HasIcons";
+
     private static bool _trayPopupFixupsRegistered;
 
     /// <summary>
@@ -49,6 +52,12 @@ public static class TrayIconExtensions
                 return;
 
             popup.CanResize = false;
+
+            // AppStyles pulls icon-less items left over the icon column, which only exists when
+            // some item has an icon; without one that shift clips the text and narrows the menu.
+            if (popup.Content is ItemsControl { ItemsSource: { } items }
+                && items.OfType<NativeMenuItem>().Any(item => item.Icon is not null))
+                popup.Classes.Add(TrayPopupHasIconsClass);
 
             var clickPoint = popup.Position;
 

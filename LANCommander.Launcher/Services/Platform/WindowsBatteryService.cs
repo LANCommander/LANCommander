@@ -25,7 +25,10 @@ public sealed class WindowsBatteryService : IBatteryService
         var isCharging = (status.BatteryFlag & BatteryFlagCharging) != 0;
         var percent = status.BatteryLifePercent == BatteryLifeUnknown ? 0 : status.BatteryLifePercent;
 
-        return new BatteryStatus(!noBattery, percent, isCharging, isOnAc);
+        // BatteryLifeTime is seconds, or -1 when unknown (always unknown on AC)
+        System.TimeSpan? remaining = !isOnAc && status.BatteryLifeTime > 0 ? System.TimeSpan.FromSeconds(status.BatteryLifeTime) : null;
+
+        return new BatteryStatus(!noBattery, percent, isCharging, isOnAc, remaining);
     }
 
     [StructLayout(LayoutKind.Sequential)]

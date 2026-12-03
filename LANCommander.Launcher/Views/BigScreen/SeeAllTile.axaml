@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.SeeAllTile"
+             x:DataType="bsvm:BigScreenSeeAll"
+             ClipToBounds="False">
+    <!-- The last tile in a shelf, cover-sized: everything the shelf was a taste of -->
+    <Button Classes="Bs BsCover" Command="{Binding Command}">
+        <Border CornerRadius="6" Background="#1F1F1F" BorderBrush="#24FFFFFF" BorderThickness="1">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
+                <Border Width="64" Height="64" CornerRadius="999" Background="#282828" HorizontalAlignment="Center">
+                    <Icon Type="Regular" Value="SquaresFour" Width="28" Height="28" Color="#D9D9D9" />
+                </Border>
+                <TextBlock Text="{Binding Label}" FontSize="{DynamicResource BsCoverTitleFont}" FontWeight="SemiBold"
+                           Foreground="#D9D9D9" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Classes="BsMono" Text="{Binding Count}" FontSize="{DynamicResource BsNoteFont}"
+                           Foreground="#8C8C8C" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Button>
+</UserControl>

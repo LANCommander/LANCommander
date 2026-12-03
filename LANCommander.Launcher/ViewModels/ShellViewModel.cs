@@ -892,6 +892,9 @@ public partial class ShellViewModel : ViewModelBase
             DepotBrowseViewModel.Reload(GamesListViewModel.GetAllGames());
     }
 
+    /// <summary>Reloads the library and depot after a game was added to or removed from the library elsewhere, as big screen mode does.</summary>
+    public void ReloadAfterLibraryChange() => OnLibraryChanged(this, EventArgs.Empty);
+
     private void OnInstallRequested(object? sender, EventArgs e) => DownloadQueue.Show();
 
     private async void OnInstallCompleted(object? sender, Guid gameId)

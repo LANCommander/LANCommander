@@ -51,10 +51,23 @@ public partial class ManageOverlay : UserControl
     }
 
     /// <summary>
+    /// Set by big screen mode: shows the dialog as one of its pages and completes when it's left, or
+    /// returns null when big screen mode isn't on screen.
+    /// </summary>
+    public static Func<ManageOverlayViewModel, Task?>? BigScreenPresenter { get; set; }
+
+    /// <summary>
     /// Shows the Manage dialog centered in the main window and waits for it to close.
     /// </summary>
     public static async Task ShowAsync(ManageOverlayViewModel viewModel)
     {
+        // Big screen mode shows it as a page of its own
+        if (BigScreenPresenter?.Invoke(viewModel) is { } page)
+        {
+            await page;
+            return;
+        }
+
         var tcs = new TaskCompletionSource<bool>();
 
         await global::Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>

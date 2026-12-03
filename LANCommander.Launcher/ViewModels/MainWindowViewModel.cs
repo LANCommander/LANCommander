@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LANCommander.Launcher.Services;
 using LANCommander.Launcher.Services.Platform;
+using LANCommander.Launcher.ViewModels.BigScreen;
 using LANCommander.SDK.Providers;
 using LANCommander.SDK.Exceptions;
 using LANCommander.SDK.Services;
@@ -23,8 +24,23 @@ public partial class MainWindowViewModel : ViewModelBase
     private volatile bool _requiresSignIn;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLogoVisible))]
+    [NotifyPropertyChangedFor(nameof(IsLogoVisible), nameof(DisplayedView), nameof(IsBigScreenShellActive))]
     private ViewModelBase _currentView;
+
+    private BigScreenShellViewModel? _bigScreen;
+
+    /// <summary>Big screen mode's own shell, over the same child view models as the desktop shell.</summary>
+    public BigScreenShellViewModel BigScreen => _bigScreen ??= new BigScreenShellViewModel(
+        _serviceProvider, ShellViewModel, StatusBar, () => ExitBigScreenModeCommand.Execute(null));
+
+    /// <summary>
+    /// What the window shows: the big screen shell in place of the desktop one while in big screen
+    /// mode; sign-in and server selection are the same in both.
+    /// </summary>
+    public ViewModelBase DisplayedView => IsBigScreenShellActive ? BigScreen : CurrentView;
+
+    /// <summary>Whether the big screen shell is showing, which draws its own top strip in place of the title bar.</summary>
+    public bool IsBigScreenShellActive => IsBigScreenMode && CurrentView is ShellViewModel;
 
     [ObservableProperty]
     private string _title = "LANCommander Launcher";
@@ -33,7 +49,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private bool _isShellActive;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotBigScreenMode))]
+    [NotifyPropertyChangedFor(nameof(IsNotBigScreenMode), nameof(DisplayedView), nameof(IsBigScreenShellActive))]
     private bool _isBigScreenMode;
 
     public bool IsNotBigScreenMode => !IsBigScreenMode;
@@ -89,6 +105,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnIsBigScreenModeChanged(bool value)
     {
+        UpdateSplashLayout();
+
         if (value)
             StatusBar.Start();
         else
@@ -150,6 +168,8 @@ public partial class MainWindowViewModel : ViewModelBase
         // Restore big screen mode from settings or command line
         if (settingsProvider.CurrentValue.Window.BigScreenMode)
             _isBigScreenMode = true;
+
+        UpdateSplashLayout();
     }
 
     /// <summary>
@@ -159,6 +179,14 @@ public partial class MainWindowViewModel : ViewModelBase
     public void SetBigScreenMode()
     {
         _isBigScreenMode = true;
+        UpdateSplashLayout();
+    }
+
+    /// <summary>The loading screen follows big screen mode, and its TV or handheld layout.</summary>
+    private void UpdateSplashLayout()
+    {
+        SplashViewModel.IsBigScreen = IsBigScreenMode;
+        SplashViewModel.DesignWidth = _settingsProvider.CurrentValue.BigScreen.Layout == Settings.BigScreenLayout.Handheld ? 1280 : 1920;
     }
 
     public async Task InitializeAsync()

@@ -3862,4 +3862,661 @@
   <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
     <value>{0} options</value>
   </data>
+  <data name="BigScreen.Actions.AddToLibrary" xml:space="preserve">
+    <value>Add to library</value>
+  </data>
+  <data name="BigScreen.Actions.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="BigScreen.Actions.Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="BigScreen.Actions.Manage" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="BigScreen.Actions.Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="BigScreen.Actions.Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="BigScreen.Actions.Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="BigScreen.Audio.NoOutput" xml:space="preserve">
+    <value>No output found</value>
+  </data>
+  <data name="BigScreen.Audio.SoundTheme.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="BigScreen.Battery.Charging" xml:space="preserve">
+    <value>{0}% · charging</value>
+  </data>
+  <data name="BigScreen.Battery.Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="BigScreen.Battery.Remaining" xml:space="preserve">
+    <value>{0}% · about {1} h {2} m left</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.One" xml:space="preserve">
+    <value>{0} device connected</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.Other" xml:space="preserve">
+    <value>{0} devices connected</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Computer" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Gamepad" xml:space="preserve">
+    <value>Gamepad</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Headset" xml:space="preserve">
+    <value>Headset</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Keyboard" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Mouse" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Other" xml:space="preserve">
+    <value>Device</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Speaker" xml:space="preserve">
+    <value>Speaker</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Pair" xml:space="preserve">
+    <value>Pair</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Searching" xml:space="preserve">
+    <value>Searching… {0} found</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.Connected" xml:space="preserve">
+    <value>connected</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.NotPaired" xml:space="preserve">
+    <value>not paired</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.PairedNotConnected" xml:space="preserve">
+    <value>paired, not connected</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Unavailable" xml:space="preserve">
+    <value>Not available on this device</value>
+  </data>
+  <data name="BigScreen.Controllers.Gamepad" xml:space="preserve">
+    <value>Gamepad</value>
+  </data>
+  <data name="BigScreen.Controllers.None" xml:space="preserve">
+    <value>None connected</value>
+  </data>
+  <data name="BigScreen.Controllers.Prompts.Automatic" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="BigScreen.Controllers.Wired" xml:space="preserve">
+    <value>USB · Gamepad</value>
+  </data>
+  <data name="BigScreen.Controllers.Wireless" xml:space="preserve">
+    <value>Wireless · Gamepad</value>
+  </data>
+  <data name="BigScreen.Depot.AllTitles" xml:space="preserve">
+    <value>All titles</value>
+  </data>
+  <data name="BigScreen.Depot.Backlog" xml:space="preserve">
+    <value>Your backlog</value>
+  </data>
+  <data name="BigScreen.Depot.Empty" xml:space="preserve">
+    <value>Nothing to show yet</value>
+  </data>
+  <data name="BigScreen.Depot.InLibrary" xml:space="preserve">
+    <value>IN LIBRARY</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleases" xml:space="preserve">
+    <value>New releases</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleasesKicker" xml:space="preserve">
+    <value>NEW RELEASES</value>
+  </data>
+  <data name="BigScreen.Depot.OnThisServer" xml:space="preserve">
+    <value>ON THIS SERVER</value>
+  </data>
+  <data name="BigScreen.Depot.PlayTogether" xml:space="preserve">
+    <value>Play together</value>
+  </data>
+  <data name="BigScreen.Depot.Popular" xml:space="preserve">
+    <value>Popular</value>
+  </data>
+  <data name="BigScreen.Depot.PopularOnThisServer" xml:space="preserve">
+    <value>POPULAR ON THIS SERVER</value>
+  </data>
+  <data name="BigScreen.Downloads.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="BigScreen.Downloads.ClearFinished" xml:space="preserve">
+    <value>Clear finished</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Description" xml:space="preserve">
+    <value>Queued installs and updates will display here.</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Title" xml:space="preserve">
+    <value>Nothing downloading</value>
+  </data>
+  <data name="BigScreen.Downloads.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="BigScreen.Game.MediaSummary" xml:space="preserve">
+    <value>· {0} screenshots, {1} videos</value>
+  </data>
+  <data name="BigScreen.Game.PlayWithoutServer" xml:space="preserve">
+    <value>Play without joining a server</value>
+  </data>
+  <data name="BigScreen.Game.Players" xml:space="preserve">
+    <value>Up to {0} players</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.One" xml:space="preserve">
+    <value>{0} player is in this game now</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.Other" xml:space="preserve">
+    <value>{0} players are in this game now</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Location" xml:space="preserve">
+    <value>LOCATION</value>
+  </data>
+  <data name="BigScreen.Game.Rail.OnDisk" xml:space="preserve">
+    <value>ON DISK</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Players" xml:space="preserve">
+    <value>PLAYERS</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Tools" xml:space="preserve">
+    <value>TOOLS</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Version" xml:space="preserve">
+    <value>VERSION</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Explanation" xml:space="preserve">
+    <value>Launch the game and connect directly to the server.</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Kicker" xml:space="preserve">
+    <value>RUNNING NOW</value>
+  </data>
+  <data name="BigScreen.Game.SinglePlayer" xml:space="preserve">
+    <value>Single-player</value>
+  </data>
+  <data name="BigScreen.Game.Stats.LastPlayed" xml:space="preserve">
+    <value>LAST PLAYED</value>
+  </data>
+  <data name="BigScreen.Game.Stats.NetworkRelay" xml:space="preserve">
+    <value>NETWORK RELAY</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayTime" xml:space="preserve">
+    <value>PLAY TIME</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayingNow" xml:space="preserve">
+    <value>PLAYING NOW</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Issues" xml:space="preserve">
+    <value>Issues</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.MediaKicker" xml:space="preserve">
+    <value>MEDIA</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="BigScreen.Hints.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="BigScreen.Hints.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="BigScreen.Hints.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="BigScreen.Hints.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="BigScreen.Hints.Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="BigScreen.Hints.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="BigScreen.Hints.OpenMedia" xml:space="preserve">
+    <value>Open media</value>
+  </data>
+  <data name="BigScreen.Hints.QuickSettings" xml:space="preserve">
+    <value>Quick settings</value>
+  </data>
+  <data name="BigScreen.Hints.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="BigScreen.Hints.Select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchSection" xml:space="preserve">
+    <value>Switch section</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchTab" xml:space="preserve">
+    <value>Switch tab</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Handheld" xml:space="preserve">
+    <value>Handheld</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Television" xml:space="preserve">
+    <value>TV</value>
+  </data>
+  <data name="BigScreen.Keyboard.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="BigScreen.Keyboard.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="BigScreen.Keyboard.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="BigScreen.Keyboard.Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="BigScreen.Keyboard.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="BigScreen.Library.AllGames" xml:space="preserve">
+    <value>ALL GAMES</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Description" xml:space="preserve">
+    <value>Games must be added to your library through the depot.</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Title" xml:space="preserve">
+    <value>Nothing in your library yet</value>
+  </data>
+  <data name="BigScreen.Library.RecentlyPlayed" xml:space="preserve">
+    <value>RECENTLY PLAYED</value>
+  </data>
+  <data name="BigScreen.Library.TitleCount" xml:space="preserve">
+    <value>· {0} titles in the library</value>
+  </data>
+  <data name="BigScreen.Navigation.Depot" xml:space="preserve">
+    <value>Depot</value>
+  </data>
+  <data name="BigScreen.Navigation.Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="BigScreen.Navigation.Library" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="BigScreen.Navigation.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="BigScreen.Network.Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="BigScreen.Network.Disconnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="BigScreen.Network.Ethernet" xml:space="preserve">
+    <value>Ethernet</value>
+  </data>
+  <data name="BigScreen.Network.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="BigScreen.Network.PassphrasePrompt" xml:space="preserve">
+    <value>Passphrase for {0}</value>
+  </data>
+  <data name="BigScreen.Network.Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="BigScreen.Network.Secured" xml:space="preserve">
+    <value>Secured</value>
+  </data>
+  <data name="BigScreen.Network.Title" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="BigScreen.Network.WiFi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="BigScreen.Power.LeaveBigScreen" xml:space="preserve">
+    <value>Leave big screen</value>
+  </data>
+  <data name="BigScreen.Power.QuitToDesktop" xml:space="preserve">
+    <value>Quit to desktop</value>
+  </data>
+  <data name="BigScreen.Power.Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="BigScreen.Power.ShutDown" xml:space="preserve">
+    <value>Shut down</value>
+  </data>
+  <data name="BigScreen.Power.Sleep" xml:space="preserve">
+    <value>Sleep</value>
+  </data>
+  <data name="BigScreen.QuickSettings.AllSettings" xml:space="preserve">
+    <value>All settings</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Battery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="BigScreen.QuickSettings.BrightnessUnavailable" xml:space="preserve">
+    <value>Controlling brightness isn't available on this platform.</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Output" xml:space="preserve">
+    <value>Output</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Power" xml:space="preserve">
+    <value>Power</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Title" xml:space="preserve">
+    <value>Quick settings</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="BigScreen.QuickSettings.VolumeCaption" xml:space="preserve">
+    <value>Control the master output volume on this system.</value>
+  </data>
+  <data name="BigScreen.Search.DepotPlaceholder" xml:space="preserve">
+    <value>Search everything on this server</value>
+  </data>
+  <data name="BigScreen.Search.LibraryPlaceholder" xml:space="preserve">
+    <value>Search your library</value>
+  </data>
+  <data name="BigScreen.Search.NoResults" xml:space="preserve">
+    <value>No titles match</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Description" xml:space="preserve">
+    <value>Manage primary audio devices and their levels.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.InUse" xml:space="preserve">
+    <value>IN USE</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Note" xml:space="preserve">
+    <value>The default output audio device for this system.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.OutputKicker" xml:space="preserve">
+    <value>OUTPUT</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundTheme" xml:space="preserve">
+    <value>Sound theme</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundThemeDescription" xml:space="preserve">
+    <value>The sounds the launcher itself makes.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundVolume" xml:space="preserve">
+    <value>Sound theme volume</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.TestSound" xml:space="preserve">
+    <value>Test sound</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Title" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.UseOutput" xml:space="preserve">
+    <value>Use this output</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Description" xml:space="preserve">
+    <value>Headsets, speakers and controllers paired with this machine.</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Handoff" xml:space="preserve">
+    <value>This device cannot be added through the launcher. Use the system's settings.</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Kicker" xml:space="preserve">
+    <value>BLUETOOTH</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Search" xml:space="preserve">
+    <value>Search for devices</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Title" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="BigScreen.Settings.Caption" xml:space="preserve">
+    <value />
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Description" xml:space="preserve">
+    <value>Configure default settings for Interposer</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Interposer" xml:space="preserve">
+    <value>Add the Interposer to games</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.InterposerDescription" xml:space="preserve">
+    <value>Needed for the relay, presence, and per-game device filters.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Note" xml:space="preserve">
+    <value>Per-device options live in the desktop launcher's Settings, under Compatibility.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Relay" xml:space="preserve">
+    <value>Join the network relay</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.RelayDescription" xml:space="preserve">
+    <value>Lets LAN games reach players on other networks through the server.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Title" xml:space="preserve">
+    <value>Compatibility</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPrompts" xml:space="preserve">
+    <value>Button prompts</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPromptsDescription" xml:space="preserve">
+    <value>Which glyphs the hint bar draws. Auto follows the controller used last.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Caption" xml:space="preserve">
+    <value>Controllers maintain their assigned player with disconnects.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Connected" xml:space="preserve">
+    <value>CONNECTED</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Description" xml:space="preserve">
+    <value>Configure controllers connected to this system.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Identify" xml:space="preserve">
+    <value>Identify</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.NoneConnected" xml:space="preserve">
+    <value>No controllers connected.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.PairingNote" xml:space="preserve">
+    <value>Put the controller into pairing mode. If the device cannot be paired, try using the system's bluetooth settings .</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.SwapPlayerOrder" xml:space="preserve">
+    <value>Swap player order</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Title" xml:space="preserve">
+    <value>Controllers</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Vibration" xml:space="preserve">
+    <value>Enable vibration</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.VibrationDescription" xml:space="preserve">
+    <value>A short pulse when something finishes installing.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.BrightnessUnavailable" xml:space="preserve">
+    <value>Brightness control is not supported on this system. Use system settings.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Description" xml:space="preserve">
+    <value>Configure display settings on this system.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.PowerKicker" xml:space="preserve">
+    <value>POWER</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Title" xml:space="preserve">
+    <value>Display &amp; power</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AddDirectory" xml:space="preserve">
+    <value>Add a directory</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Attempts" xml:space="preserve">
+    <value>Install attempts</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AttemptsDescription" xml:space="preserve">
+    <value>How many times an install should be retried before marking as failed.</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Description" xml:space="preserve">
+    <value>Configure game settings.</value>
+  </data>
+  <data name="BigScreen.Settings.Games.InstallDirectories" xml:space="preserve">
+    <value>INSTALL DIRECTORIES</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Title" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Description" xml:space="preserve">
+    <value>The launcher's language and layout.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LanguageDescription" xml:space="preserve">
+    <value>Takes effect the next time the launcher starts.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Layout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LayoutDescription" xml:space="preserve">
+    <value>Optimize the launcher for either a TV or handheld system.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LeaveDescription" xml:space="preserve">
+    <value>Exit big screen mode.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Title" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Description" xml:space="preserve">
+    <value>How this machine is connected, and the Wi-Fi networks in range.</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Handoff" xml:space="preserve">
+    <value>For networks that need more than a passphrase, such as a captive portal or a work login, use the system's own settings.</value>
+  </data>
+  <data name="BigScreen.Settings.Network.InRange" xml:space="preserve">
+    <value>IN RANGE</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Join" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scanning" xml:space="preserve">
+    <value>Scanning…</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Title" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ChatMessage" xml:space="preserve">
+    <value>When a chat message arrives</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Description" xml:space="preserve">
+    <value>What the launcher tells you about, and how it sounds.</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>When an install needs administrator rights</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallComplete" xml:space="preserve">
+    <value>When an install finishes</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallFailed" xml:space="preserve">
+    <value>When an install fails</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Sound" xml:space="preserve">
+    <value>Notification sound</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Title" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="BigScreen.Settings.OpenSystemSettings" xml:space="preserve">
+    <value>Open system settings</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Check" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Description" xml:space="preserve">
+    <value>The launcher's version, and the one the server offers.</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Launcher" xml:space="preserve">
+    <value>This launcher</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Title" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="BigScreen.Library.SeeAll" xml:space="preserve">
+    <value>All games</value>
+  </data>
+  <data name="BigScreen.Library.BrowseTitle" xml:space="preserve">
+    <value>Your library</value>
+  </data>
+  <data name="BigScreen.Depot.SeeAll" xml:space="preserve">
+    <value>All titles</value>
+  </data>
+  <data name="BigScreen.Depot.BrowseTitle" xml:space="preserve">
+    <value>Everything on this server</value>
+  </data>
+  <data name="BigScreen.Manage.Working" xml:space="preserve">
+    <value>Working…</value>
+  </data>
+  <data name="BigScreen.Manage.Devices" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="BigScreen.Manage.AllOptions" xml:space="preserve">
+    <value>All options</value>
+  </data>
+  <data name="BigScreen.Manage.InstallDirectory" xml:space="preserve">
+    <value>Install location</value>
+  </data>
+  <data name="BigScreen.Manage.Addons" xml:space="preserve">
+    <value>Add-ons</value>
+  </data>
+  <data name="BigScreen.Manage.Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="BigScreen.Keyboard.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="BigScreen.Keyboard.TwoSticks" xml:space="preserve">
+    <value>Two sticks</value>
+  </data>
+  <data name="BigScreen.Keyboard.OneCursor" xml:space="preserve">
+    <value>One cursor</value>
+  </data>
+  <data name="BigScreen.Keyboard.MoveCaret" xml:space="preserve">
+    <value>Move cursor</value>
+  </data>
+  <data name="BigScreen.Keyboard.Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="BigScreen.Keyboard.CannotType" xml:space="preserve">
+    <value>Typing into other windows isn't available on this system. On Linux, install xdotool (X11), or wtype or ydotool (Wayland).</value>
+  </data>
+  <data name="BigScreen.Search.ToResults" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotion" xml:space="preserve">
+    <value>Gyro support</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
+    <value>Enable support for input using the gyro on compatible controllers.</value>
+  </data>
 </root>

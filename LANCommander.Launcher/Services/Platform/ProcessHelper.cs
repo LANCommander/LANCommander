@@ -49,6 +49,67 @@ internal static class ProcessHelper
         }
     }
 
+    /// <summary>
+    /// As <see cref="Run(string, string, int)"/>, passing each argument separately so values with spaces
+    /// or quotes (a Wi-Fi network's name, a passphrase) reach the tool intact.
+    /// </summary>
+    public static string? RunArguments(string fileName, int timeoutMs, params string[] arguments)
+    {
+        try
+        {
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = fileName,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+
+            foreach (var argument in arguments)
+                startInfo.ArgumentList.Add(argument);
+
+            using var process = new Process { StartInfo = startInfo };
+
+            if (!process.Start())
+                return null;
+
+            var output = process.StandardOutput.ReadToEndAsync();
+
+            if (!process.WaitForExit(timeoutMs))
+            {
+                try { process.Kill(entireProcessTree: true); } catch { /* ignore */ }
+                return null;
+            }
+
+            return process.ExitCode == 0 ? output.Result.Trim() : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Starts <paramref name="fileName"/> without waiting for it, as for opening a settings app.</summary>
+    public static bool Launch(string fileName, params string[] arguments)
+    {
+        try
+        {
+            var startInfo = new ProcessStartInfo { FileName = fileName, UseShellExecute = false };
+
+            foreach (var argument in arguments)
+                startInfo.ArgumentList.Add(argument);
+
+            using var process = Process.Start(startInfo);
+
+            return process != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     /// <summary>Whether <paramref name="fileName"/> resolves to an executable on PATH.</summary>
     public static bool CommandExists(string fileName)
     {

@@ -9,6 +9,7 @@
     <Project Path="LANCommander.Launcher.Services\LANCommander.Launcher.Services.csproj" />
     <Project Path="LANCommander.Launcher.Settings\LANCommander.Launcher.Settings.csproj" />
     <Project Path="LANCommander.Launcher/LANCommander.Launcher.csproj" />
+    <Project Path="LANCommander.OnScreenKeyboard/LANCommander.OnScreenKeyboard.csproj" />
   </Folder>
   <Folder Name="/LANCommander.Server/">
     <Project Path="LANCommander.Server.ImportExport\LANCommander.Server.ImportExport.csproj" />

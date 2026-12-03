@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.HintView"
+             x:DataType="bsvm:ButtonHint">
+    <!-- One hint: the button's glyph (or a pair, as LB RB) and what it does. A mouse can click it. -->
+    <Button Classes="Bs BsHint" Command="{Binding ClickCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <bs:ButtonGlyph Button="{Binding Button}" />
+                <bs:ButtonGlyph Button="{Binding PairedGlyph}" IsVisible="{Binding HasPairedButton}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+        </StackPanel>
+    </Button>
+</UserControl>

@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vmComponents="using:LANCommander.Launcher.ViewModels.Components"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             x:Class="LANCommander.Launcher.Views.BigScreen.CoverTile"
+             x:DataType="vmComponents:GameItemViewModel"
+             ClipToBounds="False">
+    <!-- A cover in a shelf. Pressing it raises Button.Click, which the page turns into its primary
+         action; focusing it tells the page which game to describe. -->
+    <Button Classes="Bs BsCover">
+        <Panel>
+            <components:Cover Source="{Binding CoverPath}"
+                              MimeType="{Binding CoverMimeType}"
+                              Title="{Binding Title}"
+                              IsHitTestVisible="False" />
+
+            <!-- Update waiting -->
+            <Border IsVisible="{Binding IsUpdateAvailable}"
+                    Width="28" Height="28" CornerRadius="4" Background="#177DDC"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                <Icon Type="Bold" Value="DownloadSimple" Width="16" Height="16" Color="White" />
+            </Border>
+
+            <!-- In the depot, games already in the library say so -->
+            <Border Classes="BsTag" Background="#E6000000"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10">
+                <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="InLibrary" />
+                        <Binding Path="ShowInLibraryBadge" />
+                        <Binding Path="!IsUpdateAvailable" />
+                    </MultiBinding>
+                </Border.IsVisible>
+                <TextBlock Text="{Localize BigScreen.Depot.InLibrary}" Foreground="#D9D9D9" />
+            </Border>
+        </Panel>
+    </Button>
+</UserControl>

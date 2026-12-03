@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             xmlns:controls="using:LANCommander.Launcher.Controls"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenLibraryView"
+             x:DataType="bsvm:BigScreenLibraryViewModel">
+
+    <Panel>
+        <!-- Hero art runs full bleed behind the strip, as it does under the desktop title bar -->
+        <Panel Height="{DynamicResource BsHeroHeight}" VerticalAlignment="Top">
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,80%">
+                        <GradientStop Color="#24323E" Offset="0" />
+                        <GradientStop Color="#0C1116" Offset="0.7" />
+                        <GradientStop Color="#000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Image controls:AsyncImage.Source="{Binding Focus.Game.HeroPath}" Stretch="UniformToFill" Opacity="0.7" />
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Color="#00000000" Offset="0.55" />
+                        <GradientStop Color="#000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                        <GradientStop Color="#B3000000" Offset="0" />
+                        <GradientStop Color="#00000000" Offset="0.6" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+        </Panel>
+
+        <DockPanel Margin="0,0,0,0">
+            <Border DockPanel.Dock="Top" Height="{DynamicResource BsStripHeight}" />
+
+            <!-- ── Whatever has focus in the shelf below is described here, on a TV and a handheld alike ── -->
+            <Grid DockPanel.Dock="Top" Margin="{DynamicResource BsHeroMargin}" MinHeight="{DynamicResource BsHeroMinHeight}">
+                <StackPanel Grid.Column="0" VerticalAlignment="Bottom" Spacing="0">
+                    <!-- The game's logo where it has one, its title where it doesn't -->
+                    <Panel HorizontalAlignment="Left" MinHeight="{DynamicResource BsHeroLogoHeight}">
+                        <Image controls:AsyncImage.Source="{Binding Focus.Game.LogoPath}" Stretch="Uniform"
+                               Height="{DynamicResource BsHeroLogoHeight}" MaxWidth="760"
+                               HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                               IsVisible="{Binding Focus.Game.LogoPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Text="{Binding Focus.Game.Title}" FontSize="{DynamicResource BsHeroTitleFont}" FontWeight="Bold"
+                                   LetterSpacing="-2" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom"
+                                   IsVisible="{Binding Focus.ShowTitle}" />
+                    </Panel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,18,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Ellipse Width="11" Height="11" VerticalAlignment="Center"
+                                     Fill="{Binding Focus.ActionBar.IsInstalled, Converter={x:Static bs:BigScreenConverters.OnlineBrush}}" />
+                            <TextBlock Text="{Binding Focus.ActionBar.InstallStateText}" FontSize="{DynamicResource BsHeroMetaFont}" Foreground="#D9D9D9" />
+                        </StackPanel>
+                        <Rectangle Width="1" Height="20" Fill="#2EFFFFFF" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Focus.ActionBar.InstallStateDetail}" FontSize="{DynamicResource BsHeroMetaFont}" Foreground="#A6A6A6" />
+                        <Rectangle Width="1" Height="20" Fill="#2EFFFFFF" VerticalAlignment="Center"
+                                   IsVisible="{Binding Focus.PlayersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Text="{Binding Focus.PlayersText}" FontSize="{DynamicResource BsHeroMetaFont}" Foreground="#A6A6A6" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,30,0,0">
+                        <Button x:Name="PrimaryButton" Classes="Bs BsHero" Classes.Play="{Binding Focus.IsPrimaryPlay}"
+                                Command="{Binding Focus.PrimaryCommand}" IsVisible="{Binding Focus.HasGame}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <bs:ButtonGlyph Button="South" />
+                                <TextBlock Text="{Binding Focus.PrimaryLabel}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="Bs BsHero Secondary" Command="{Binding Focus.SecondaryCommand}" IsVisible="{Binding Focus.CanManage}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <bs:ButtonGlyph Button="North" />
+                                <TextBlock Text="{Binding Focus.SecondaryLabel}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <StackPanel Orientation="Horizontal" Spacing="44" Margin="26,0,0,0" VerticalAlignment="Center">
+                            <StackPanel Spacing="5" IsVisible="{Binding Focus.ActionBar.IsInLibrary}">
+                                <TextBlock Classes="BsKicker" FontSize="{DynamicResource BsStatLabelFont}" Text="{Localize BigScreen.Game.Stats.PlayTime}" />
+                                <TextBlock Classes="BsMono" Text="{Binding Focus.ActionBar.PlayTime}" FontSize="{DynamicResource BsStatValueFont}" FontWeight="Medium" />
+                            </StackPanel>
+                            <StackPanel Spacing="5" IsVisible="{Binding Focus.ActionBar.HasPlayingNow}">
+                                <TextBlock Classes="BsKicker" FontSize="{DynamicResource BsStatLabelFont}" Text="{Localize BigScreen.Game.Stats.PlayingNow}" />
+                                <TextBlock Classes="BsMono" Text="{Binding Focus.ActionBar.PlayingNowText}" FontSize="{DynamicResource BsStatValueFont}" FontWeight="Medium" />
+                            </StackPanel>
+                            <StackPanel Spacing="5" IsVisible="{Binding Focus.ActionBar.Relay.IsVisible}">
+                                <TextBlock Classes="BsKicker" FontSize="{DynamicResource BsStatLabelFont}" Text="{Localize BigScreen.Game.Stats.NetworkRelay}" />
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Ellipse Width="10" Height="10" VerticalAlignment="Center"
+                                             Fill="{Binding Focus.ActionBar.Relay.IsConnected, Converter={x:Static bs:BigScreenConverters.OnlineBrush}}" />
+                                    <TextBlock Classes="BsMono" Text="{Binding Focus.ActionBar.Relay.Summary}" FontSize="{DynamicResource BsStatValueFont}" FontWeight="Medium" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+            </Grid>
+
+            <!-- ── Shelves ── -->
+            <ScrollViewer x:Name="ShelfScroller" Classes="BsFadeTop" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="ShelfList" ItemsSource="{Binding Shelves}" Margin="0,40,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="bsvm:BigScreenShelf">
+                            <views:BigScreenShelfView />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- Nothing in the library yet -->
+        <StackPanel IsVisible="{Binding !HasGames}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+            <TextBlock Text="{Localize BigScreen.Library.Empty.Title}" FontSize="{DynamicResource BsSettingsTitleFont}" FontWeight="Bold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Localize BigScreen.Library.Empty.Description}" FontSize="{DynamicResource BsBodyFont}" Foreground="#A6A6A6" HorizontalAlignment="Center" />
+        </StackPanel>
+    </Panel>
+</UserControl>

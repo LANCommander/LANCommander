@@ -3194,4 +3194,661 @@
   <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
     <value>{0} opties</value>
   </data>
+  <data name="BigScreen.Actions.AddToLibrary" xml:space="preserve">
+    <value>Aan bibliotheek toevoegen</value>
+  </data>
+  <data name="BigScreen.Actions.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="BigScreen.Actions.Install" xml:space="preserve">
+    <value>Installeren</value>
+  </data>
+  <data name="BigScreen.Actions.Manage" xml:space="preserve">
+    <value>Beheren</value>
+  </data>
+  <data name="BigScreen.Actions.Play" xml:space="preserve">
+    <value>Spelen</value>
+  </data>
+  <data name="BigScreen.Actions.Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="BigScreen.Actions.Update" xml:space="preserve">
+    <value>Bijwerken</value>
+  </data>
+  <data name="BigScreen.Audio.NoOutput" xml:space="preserve">
+    <value>Geen uitvoer gevonden</value>
+  </data>
+  <data name="BigScreen.Audio.SoundTheme.None" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="BigScreen.Battery.Charging" xml:space="preserve">
+    <value>{0}% · wordt opgeladen</value>
+  </data>
+  <data name="BigScreen.Battery.Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="BigScreen.Battery.Remaining" xml:space="preserve">
+    <value>{0}% · nog ongeveer {1} u {2} min</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.One" xml:space="preserve">
+    <value>{0} apparaat verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.Other" xml:space="preserve">
+    <value>{0} apparaten verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Disconnect" xml:space="preserve">
+    <value>Verbreken</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Computer" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Gamepad" xml:space="preserve">
+    <value>Gamepad</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Headset" xml:space="preserve">
+    <value>Headset</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Keyboard" xml:space="preserve">
+    <value>Toetsenbord</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Mouse" xml:space="preserve">
+    <value>Muis</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Other" xml:space="preserve">
+    <value>Apparaat</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Phone" xml:space="preserve">
+    <value>Telefoon</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Speaker" xml:space="preserve">
+    <value>Luidspreker</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Off" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Pair" xml:space="preserve">
+    <value>Koppelen</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Searching" xml:space="preserve">
+    <value>Zoeken… {0} gevonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.Connected" xml:space="preserve">
+    <value>verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.NotPaired" xml:space="preserve">
+    <value>niet gekoppeld</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.PairedNotConnected" xml:space="preserve">
+    <value>gekoppeld, niet verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Unavailable" xml:space="preserve">
+    <value>Niet beschikbaar op dit apparaat</value>
+  </data>
+  <data name="BigScreen.Controllers.Gamepad" xml:space="preserve">
+    <value>Gamepad</value>
+  </data>
+  <data name="BigScreen.Controllers.None" xml:space="preserve">
+    <value>Geen verbonden</value>
+  </data>
+  <data name="BigScreen.Controllers.Prompts.Automatic" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="BigScreen.Controllers.Wired" xml:space="preserve">
+    <value>USB · Gamepad</value>
+  </data>
+  <data name="BigScreen.Controllers.Wireless" xml:space="preserve">
+    <value>Draadloos · Gamepad</value>
+  </data>
+  <data name="BigScreen.Depot.AllTitles" xml:space="preserve">
+    <value>Alle titels</value>
+  </data>
+  <data name="BigScreen.Depot.Backlog" xml:space="preserve">
+    <value>Je backlog</value>
+  </data>
+  <data name="BigScreen.Depot.Empty" xml:space="preserve">
+    <value>Nog niets om te tonen</value>
+  </data>
+  <data name="BigScreen.Depot.InLibrary" xml:space="preserve">
+    <value>IN BIBLIOTHEEK</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleases" xml:space="preserve">
+    <value>Nieuwe releases</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleasesKicker" xml:space="preserve">
+    <value>NIEUWE RELEASES</value>
+  </data>
+  <data name="BigScreen.Depot.OnThisServer" xml:space="preserve">
+    <value>OP DEZE SERVER</value>
+  </data>
+  <data name="BigScreen.Depot.PlayTogether" xml:space="preserve">
+    <value>Samen spelen</value>
+  </data>
+  <data name="BigScreen.Depot.Popular" xml:space="preserve">
+    <value>Populair</value>
+  </data>
+  <data name="BigScreen.Depot.PopularOnThisServer" xml:space="preserve">
+    <value>POPULAIR OP DEZE SERVER</value>
+  </data>
+  <data name="BigScreen.Downloads.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="BigScreen.Downloads.ClearFinished" xml:space="preserve">
+    <value>Voltooide wissen</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Description" xml:space="preserve">
+    <value>Installaties en updates in de wachtrij worden hier weergegeven.</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Title" xml:space="preserve">
+    <value>Niets aan het downloaden</value>
+  </data>
+  <data name="BigScreen.Downloads.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="BigScreen.Game.MediaSummary" xml:space="preserve">
+    <value>· {0} screenshots, {1} video's</value>
+  </data>
+  <data name="BigScreen.Game.PlayWithoutServer" xml:space="preserve">
+    <value>Spelen zonder met een server te verbinden</value>
+  </data>
+  <data name="BigScreen.Game.Players" xml:space="preserve">
+    <value>Tot {0} spelers</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.One" xml:space="preserve">
+    <value>{0} speler zit nu in dit spel</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.Other" xml:space="preserve">
+    <value>{0} spelers zitten nu in dit spel</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Location" xml:space="preserve">
+    <value>LOCATIE</value>
+  </data>
+  <data name="BigScreen.Game.Rail.OnDisk" xml:space="preserve">
+    <value>OP SCHIJF</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Players" xml:space="preserve">
+    <value>SPELERS</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Tools" xml:space="preserve">
+    <value>HULPMIDDELEN</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Version" xml:space="preserve">
+    <value>VERSIE</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Explanation" xml:space="preserve">
+    <value>Start het spel en maak direct verbinding met de server.</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Kicker" xml:space="preserve">
+    <value>NU ACTIEF</value>
+  </data>
+  <data name="BigScreen.Game.SinglePlayer" xml:space="preserve">
+    <value>Singleplayer</value>
+  </data>
+  <data name="BigScreen.Game.Stats.LastPlayed" xml:space="preserve">
+    <value>LAATST GESPEELD</value>
+  </data>
+  <data name="BigScreen.Game.Stats.NetworkRelay" xml:space="preserve">
+    <value>NETWERKRELAY</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayTime" xml:space="preserve">
+    <value>SPEELTIJD</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayingNow" xml:space="preserve">
+    <value>NU AAN HET SPELEN</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Issues" xml:space="preserve">
+    <value>Problemen</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.MediaKicker" xml:space="preserve">
+    <value>MEDIA</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Overview" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="BigScreen.Hints.Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="BigScreen.Hints.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="BigScreen.Hints.Change" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="BigScreen.Hints.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="BigScreen.Hints.Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="BigScreen.Hints.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="BigScreen.Hints.OpenMedia" xml:space="preserve">
+    <value>Media openen</value>
+  </data>
+  <data name="BigScreen.Hints.QuickSettings" xml:space="preserve">
+    <value>Snelle instellingen</value>
+  </data>
+  <data name="BigScreen.Hints.Search" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="BigScreen.Hints.Select" xml:space="preserve">
+    <value>Selecteren</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchSection" xml:space="preserve">
+    <value>Sectie wisselen</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchTab" xml:space="preserve">
+    <value>Tabblad wisselen</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Handheld" xml:space="preserve">
+    <value>Handheld</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Television" xml:space="preserve">
+    <value>Tv</value>
+  </data>
+  <data name="BigScreen.Keyboard.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Done" xml:space="preserve">
+    <value>Klaar</value>
+  </data>
+  <data name="BigScreen.Keyboard.Space" xml:space="preserve">
+    <value>Spatie</value>
+  </data>
+  <data name="BigScreen.Keyboard.Type" xml:space="preserve">
+    <value>Typen</value>
+  </data>
+  <data name="BigScreen.Library.AllGames" xml:space="preserve">
+    <value>ALLE SPELLEN</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Description" xml:space="preserve">
+    <value>Games moeten via het depot aan je bibliotheek worden toegevoegd.</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Title" xml:space="preserve">
+    <value>Je bibliotheek is nog leeg</value>
+  </data>
+  <data name="BigScreen.Library.RecentlyPlayed" xml:space="preserve">
+    <value>RECENT GESPEELD</value>
+  </data>
+  <data name="BigScreen.Library.TitleCount" xml:space="preserve">
+    <value>· {0} titels in de bibliotheek</value>
+  </data>
+  <data name="BigScreen.Navigation.Depot" xml:space="preserve">
+    <value>Depot</value>
+  </data>
+  <data name="BigScreen.Navigation.Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="BigScreen.Navigation.Library" xml:space="preserve">
+    <value>Bibliotheek</value>
+  </data>
+  <data name="BigScreen.Navigation.Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="BigScreen.Network.Connected" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="BigScreen.Network.Disconnected" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="BigScreen.Network.Ethernet" xml:space="preserve">
+    <value>Ethernet</value>
+  </data>
+  <data name="BigScreen.Network.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="BigScreen.Network.PassphrasePrompt" xml:space="preserve">
+    <value>Wachtwoord voor {0}</value>
+  </data>
+  <data name="BigScreen.Network.Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
+  <data name="BigScreen.Network.Secured" xml:space="preserve">
+    <value>Beveiligd</value>
+  </data>
+  <data name="BigScreen.Network.Title" xml:space="preserve">
+    <value>Netwerk</value>
+  </data>
+  <data name="BigScreen.Network.WiFi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="BigScreen.Power.LeaveBigScreen" xml:space="preserve">
+    <value>Groot scherm verlaten</value>
+  </data>
+  <data name="BigScreen.Power.QuitToDesktop" xml:space="preserve">
+    <value>Afsluiten naar bureaublad</value>
+  </data>
+  <data name="BigScreen.Power.Restart" xml:space="preserve">
+    <value>Opnieuw opstarten</value>
+  </data>
+  <data name="BigScreen.Power.ShutDown" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="BigScreen.Power.Sleep" xml:space="preserve">
+    <value>Slaapstand</value>
+  </data>
+  <data name="BigScreen.QuickSettings.AllSettings" xml:space="preserve">
+    <value>Alle instellingen</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Battery" xml:space="preserve">
+    <value>Batterij</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Brightness" xml:space="preserve">
+    <value>Helderheid</value>
+  </data>
+  <data name="BigScreen.QuickSettings.BrightnessUnavailable" xml:space="preserve">
+    <value>Helderheid regelen is op dit platform niet beschikbaar.</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Output" xml:space="preserve">
+    <value>Uitvoer</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Power" xml:space="preserve">
+    <value>Energie</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Title" xml:space="preserve">
+    <value>Snelle instellingen</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="BigScreen.QuickSettings.VolumeCaption" xml:space="preserve">
+    <value>Regel het hoofdvolume van dit systeem.</value>
+  </data>
+  <data name="BigScreen.Search.DepotPlaceholder" xml:space="preserve">
+    <value>Alles op deze server doorzoeken</value>
+  </data>
+  <data name="BigScreen.Search.LibraryPlaceholder" xml:space="preserve">
+    <value>Je bibliotheek doorzoeken</value>
+  </data>
+  <data name="BigScreen.Search.NoResults" xml:space="preserve">
+    <value>Geen titels gevonden</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Description" xml:space="preserve">
+    <value>Beheer de primaire audioapparaten en hun niveaus.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.InUse" xml:space="preserve">
+    <value>IN GEBRUIK</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Note" xml:space="preserve">
+    <value>Het standaardapparaat voor audio-uitvoer van dit systeem.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.OutputKicker" xml:space="preserve">
+    <value>UITVOER</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundTheme" xml:space="preserve">
+    <value>Geluidsthema</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundThemeDescription" xml:space="preserve">
+    <value>De geluiden die de launcher zelf maakt.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundVolume" xml:space="preserve">
+    <value>Volume van geluidsthema</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.TestSound" xml:space="preserve">
+    <value>Testgeluid</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Title" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.UseOutput" xml:space="preserve">
+    <value>Deze uitvoer gebruiken</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Description" xml:space="preserve">
+    <value>Headsets, luidsprekers en controllers die met deze machine zijn gekoppeld.</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Handoff" xml:space="preserve">
+    <value>Dit apparaat kan niet via de launcher worden toegevoegd. Gebruik de systeeminstellingen.</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Kicker" xml:space="preserve">
+    <value>BLUETOOTH</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Search" xml:space="preserve">
+    <value>Naar apparaten zoeken</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Title" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="BigScreen.Settings.Caption" xml:space="preserve">
+    <value />
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Description" xml:space="preserve">
+    <value>Standaardinstellingen voor de Interposer configureren</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Interposer" xml:space="preserve">
+    <value>Interposer aan spellen toevoegen</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.InterposerDescription" xml:space="preserve">
+    <value>Nodig voor de relay, aanwezigheid en apparaatfilters per spel.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Note" xml:space="preserve">
+    <value>Opties per apparaat staan in de instellingen van de desktoplauncher, onder Compatibiliteit.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Relay" xml:space="preserve">
+    <value>Netwerkrelay joinen</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.RelayDescription" xml:space="preserve">
+    <value>Laat LAN-spellen via de server spelers op andere netwerken bereiken.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Title" xml:space="preserve">
+    <value>Compatibiliteit</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPrompts" xml:space="preserve">
+    <value>Knopsymbolen</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPromptsDescription" xml:space="preserve">
+    <value>Welke symbolen de hintbalk toont. Auto volgt de laatst gebruikte controller.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Caption" xml:space="preserve">
+    <value>Controllers behouden hun spelernummer, ook als de verbinding wegvalt.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Connected" xml:space="preserve">
+    <value>VERBONDEN</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Description" xml:space="preserve">
+    <value>Controllers configureren die met dit systeem zijn verbonden.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Identify" xml:space="preserve">
+    <value>Identificeren</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.NoneConnected" xml:space="preserve">
+    <value>Geen controllers verbonden.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.PairingNote" xml:space="preserve">
+    <value>Zet de controller in koppelmodus. Lukt het koppelen niet, probeer dan de Bluetooth-instellingen van het systeem.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.SwapPlayerOrder" xml:space="preserve">
+    <value>Spelervolgorde wisselen</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Title" xml:space="preserve">
+    <value>Controllers</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Vibration" xml:space="preserve">
+    <value>Trillen inschakelen</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.VibrationDescription" xml:space="preserve">
+    <value>Een korte puls wanneer een installatie klaar is.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.BrightnessUnavailable" xml:space="preserve">
+    <value>Helderheid regelen wordt op dit systeem niet ondersteund. Gebruik de systeeminstellingen.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Description" xml:space="preserve">
+    <value>Weergave-instellingen van dit systeem configureren.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.PowerKicker" xml:space="preserve">
+    <value>ENERGIE</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Title" xml:space="preserve">
+    <value>Beeldscherm &amp; energie</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AddDirectory" xml:space="preserve">
+    <value>Een map toevoegen</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Attempts" xml:space="preserve">
+    <value>Installatiepogingen</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AttemptsDescription" xml:space="preserve">
+    <value>Hoe vaak een installatie opnieuw wordt geprobeerd voordat deze als mislukt wordt gemarkeerd.</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Description" xml:space="preserve">
+    <value>Game-instellingen configureren.</value>
+  </data>
+  <data name="BigScreen.Settings.Games.InstallDirectories" xml:space="preserve">
+    <value>INSTALLATIEMAPPEN</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Title" xml:space="preserve">
+    <value>Spellen</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Description" xml:space="preserve">
+    <value>De taal en indeling van de launcher.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Language" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LanguageDescription" xml:space="preserve">
+    <value>Wordt van kracht wanneer de launcher de volgende keer start.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Layout" xml:space="preserve">
+    <value>Indeling</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LayoutDescription" xml:space="preserve">
+    <value>De launcher optimaliseren voor een tv of een handheld.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LeaveDescription" xml:space="preserve">
+    <value>De modus Groot scherm verlaten.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Title" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Description" xml:space="preserve">
+    <value>Hoe deze machine verbonden is, en de Wi-Fi-netwerken binnen bereik.</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Handoff" xml:space="preserve">
+    <value>Gebruik voor netwerken die meer dan een wachtwoord vragen, zoals een captive portal of een werkaanmelding, de systeeminstellingen.</value>
+  </data>
+  <data name="BigScreen.Settings.Network.InRange" xml:space="preserve">
+    <value>BINNEN BEREIK</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Join" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scan" xml:space="preserve">
+    <value>Scannen</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scanning" xml:space="preserve">
+    <value>Scannen…</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Title" xml:space="preserve">
+    <value>Netwerk</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ChatMessage" xml:space="preserve">
+    <value>Wanneer er een chatbericht binnenkomt</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Description" xml:space="preserve">
+    <value>Waarover de launcher je informeert, en hoe dat klinkt.</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>Wanneer een installatie beheerdersrechten nodig heeft</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallComplete" xml:space="preserve">
+    <value>Wanneer een installatie klaar is</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallFailed" xml:space="preserve">
+    <value>Wanneer een installatie mislukt</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Sound" xml:space="preserve">
+    <value>Meldingsgeluid</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Title" xml:space="preserve">
+    <value>Meldingen</value>
+  </data>
+  <data name="BigScreen.Settings.OpenSystemSettings" xml:space="preserve">
+    <value>Systeeminstellingen openen</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Check" xml:space="preserve">
+    <value>Controleren op updates</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Description" xml:space="preserve">
+    <value>De versie van de launcher, en die de server aanbiedt.</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Install" xml:space="preserve">
+    <value>Installeren</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Launcher" xml:space="preserve">
+    <value>Deze launcher</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Title" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="BigScreen.Library.SeeAll" xml:space="preserve">
+    <value>Alle games</value>
+  </data>
+  <data name="BigScreen.Library.BrowseTitle" xml:space="preserve">
+    <value>Je bibliotheek</value>
+  </data>
+  <data name="BigScreen.Depot.SeeAll" xml:space="preserve">
+    <value>Alle titels</value>
+  </data>
+  <data name="BigScreen.Depot.BrowseTitle" xml:space="preserve">
+    <value>Alles op deze server</value>
+  </data>
+  <data name="BigScreen.Manage.Working" xml:space="preserve">
+    <value>Bezig…</value>
+  </data>
+  <data name="BigScreen.Manage.Devices" xml:space="preserve">
+    <value>Apparaten</value>
+  </data>
+  <data name="BigScreen.Manage.AllOptions" xml:space="preserve">
+    <value>Alle opties</value>
+  </data>
+  <data name="BigScreen.Manage.InstallDirectory" xml:space="preserve">
+    <value>Installatielocatie</value>
+  </data>
+  <data name="BigScreen.Manage.Addons" xml:space="preserve">
+    <value>Add-ons</value>
+  </data>
+  <data name="BigScreen.Manage.Tools" xml:space="preserve">
+    <value>Hulpmiddelen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="BigScreen.Keyboard.TwoSticks" xml:space="preserve">
+    <value>Twee sticks</value>
+  </data>
+  <data name="BigScreen.Keyboard.OneCursor" xml:space="preserve">
+    <value>Eén cursor</value>
+  </data>
+  <data name="BigScreen.Keyboard.MoveCaret" xml:space="preserve">
+    <value>Cursor verplaatsen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="BigScreen.Keyboard.CannotType" xml:space="preserve">
+    <value>Typen in andere vensters is op dit systeem niet beschikbaar. Installeer op Linux xdotool (X11), of wtype of ydotool (Wayland).</value>
+  </data>
+  <data name="BigScreen.Search.ToResults" xml:space="preserve">
+    <value>Resultaten</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotion" xml:space="preserve">
+    <value>Gyro-ondersteuning</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
+    <value>Invoer via de gyroscoop van compatibele controllers inschakelen.</value>
+  </data>
 </root>

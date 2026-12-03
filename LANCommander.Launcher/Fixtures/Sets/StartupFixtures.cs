@@ -21,6 +21,19 @@ public static class StartupFixtures
             return context.MainWindow(splash);
         }),
 
+        new("Startup.Splash.BigScreen", "Splash screen in big screen mode, laid out for a TV", context =>
+        {
+            var splash = context.Main.SplashViewModel;
+            splash.UpdateStatus("Connecting to server...");
+            splash.IsBigScreen = true;
+
+            return context.MainWindow(splash);
+        })
+        {
+            Width = 1920,
+            Height = 1080,
+        },
+
         ServerSelection("Startup.ServerSelection", "Choosing a server, none found on the network", servers =>
             servers.ServerAddress = string.Empty),
 

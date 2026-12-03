@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.SystemSettingsHandoff"
+             x:Name="Root">
+    <!-- For what the launcher can't do on this platform: a line saying so, and the system's own page -->
+    <StackPanel Spacing="16" IsVisible="{Binding #Root.CanOpen}">
+        <TextBlock Text="{Binding #Root.Message}" FontSize="{DynamicResource BsNoteFont}" Foreground="#8C8C8C"
+                   TextWrapping="Wrap" MaxWidth="780" HorizontalAlignment="Left" LineHeight="28" />
+        <Button Classes="Bs BsAction" HorizontalAlignment="Left" Click="Open_Click">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Icon Type="Regular" Value="ArrowSquareOut" Width="20" Height="20" Color="#D9D9D9" VerticalAlignment="Center" />
+                <TextBlock Text="{Localize BigScreen.Settings.OpenSystemSettings}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

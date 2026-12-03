@@ -8,6 +8,8 @@ using LANCommander.Launcher.Services;
 using LANCommander.Launcher.Services.Extensions;
 using LANCommander.Launcher.Services.Platform;
 using LANCommander.Launcher.Services.Plugins;
+using LANCommander.Launcher.Services.Sound;
+using LANCommander.Launcher.Input;
 using LANCommander.PluginManagement;
 using LANCommander.SDK.Plugins;
 using LANCommander.Launcher.Plugins;
@@ -173,6 +175,16 @@ public sealed class FixtureContext : IDisposable
         services.AddSingleton<IBatteryService, NullBatteryService>();
         services.AddSingleton<IVolumeService, NullVolumeService>();
         services.AddSingleton<IDeviceCatalog, NullDeviceCatalog>();
+
+        // Big screen mode: fixed controllers and system settings, and no sound
+        services.AddSingleton<IControllerService, FixtureControllerService>();
+        services.AddSingleton<IUiSoundService, SilentUiSoundService>();
+        services.AddSingleton<IAudioOutputService, FixtureAudioOutputService>();
+        services.AddSingleton<IBrightnessService>(new FixtureBrightnessService(supported: false));
+        services.AddSingleton<IBluetoothService, FixtureBluetoothService>();
+        services.AddSingleton<INetworkService>(new FixtureNetworkService(wireless: false));
+        services.AddSingleton<IPowerService, NullPowerService>();
+        services.AddSingleton<ISystemSettingsLauncher, NullSystemSettingsLauncher>();
         services.AddSingleton<INotificationService, FixtureNotificationService>();
         services.AddSingleton<ITaskbarProgressService, FixtureTaskbarProgressService>();
         services.AddSingleton<NotificationService>();

@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenTextEntryView"
+             x:DataType="bsvm:BigScreenTextEntryViewModel">
+    <!-- A line of text on the on-screen keyboard, such as a Wi-Fi passphrase -->
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="{DynamicResource BsStripHeight}" BorderBrush="#12FFFFFF" BorderThickness="0,0,0,1" />
+
+        <StackPanel Margin="{DynamicResource BsSafePadding}" Spacing="28">
+            <TextBlock Text="{Binding Prompt}" Margin="0,40,0,0" FontSize="{DynamicResource BsSettingsTitleFont}" FontWeight="Bold" Foreground="#FFFFFF" />
+            <views:BigScreenTextField DataContext="{Binding Keyboard}" HorizontalAlignment="Left" Width="{Binding #Keyboard.Bounds.Width}" />
+            <views:BigScreenKeyboardView x:Name="Keyboard" DataContext="{Binding Keyboard}" />
+        </StackPanel>
+    </DockPanel>
+</UserControl>

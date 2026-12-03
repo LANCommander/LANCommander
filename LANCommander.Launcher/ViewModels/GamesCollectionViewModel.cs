@@ -23,6 +23,9 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
     // Store all games before filtering
     protected List<GameItemViewModel> _allGames = new();
 
+    /// <summary>Every game, before the search and filters narrow them to <see cref="Games"/>.</summary>
+    public IReadOnlyList<GameItemViewModel> AllGames => _allGames;
+
     // ── Data ──────────────────────────────────────────────────────────────────
 
     /// <summary>Flat, filtered list — used by Grid and List view types when not grouped.</summary>

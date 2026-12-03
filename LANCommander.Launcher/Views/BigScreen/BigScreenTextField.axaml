@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenTextField"
+             x:DataType="bsvm:BigScreenKeyboard">
+    <!-- What's been typed, with the caret where LB and RB have put it -->
+    <Border Height="72" CornerRadius="8" Background="#1F1F1F" BorderBrush="#24FFFFFF" BorderThickness="1" Padding="28,0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{Binding TextBeforeCaret}" FontSize="{DynamicResource BsBodyFont}" Foreground="#FFFFFF" VerticalAlignment="Center" />
+            <Border Width="3" Height="34" Margin="2,0" Background="#4096FF" CornerRadius="1" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding TextAfterCaret}" FontSize="{DynamicResource BsBodyFont}" Foreground="#FFFFFF" VerticalAlignment="Center" />
+        </StackPanel>
+    </Border>
+</UserControl>

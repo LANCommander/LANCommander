@@ -73,6 +73,14 @@
     <InternalsVisibleTo Include="LANCommander.Launcher.Tests" />
   </ItemGroup>
 
+  <!-- Big screen mode's sound themes: each folder under Assets/Sounds/Themes ships beside the launcher
+       as Sounds/Themes/<name>, where SdlUiSoundService finds it. See the README there. -->
+  <ItemGroup>
+    <Content Include="Assets\Sounds\Themes\**\*.wav"
+             Link="Sounds\Themes\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Strings.resx's keys become constants (Strings.Settings.Title), and every {Localize Key} in
        the XAML is checked against them at build time. -->
   <PropertyGroup>
@@ -82,6 +90,7 @@
   <ItemGroup>
     <AdditionalFiles Include="Resources\Strings.resx" />
     <CompilerVisibleProperty Include="LocalizationMarkupExtension" />
+    <ProjectReference Include="..\LANCommander.OnScreenKeyboard\LANCommander.OnScreenKeyboard.csproj" />
     <ProjectReference Include="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />

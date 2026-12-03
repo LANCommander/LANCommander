@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenPickerView"
+             x:DataType="bsvm:BigScreenPickerViewModel">
+    <!-- One of a list, in place of a dropdown: the current choice ticked, A picks -->
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="{DynamicResource BsStripHeight}" BorderBrush="#12FFFFFF" BorderThickness="0,0,0,1" />
+
+        <ScrollViewer x:Name="Scroller" Classes="BsFadeTop" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="{DynamicResource BsSafePadding}" MaxWidth="1100" HorizontalAlignment="Left" Spacing="10">
+                <TextBlock Text="{Binding Title}" Margin="0,40,0,0" FontSize="{DynamicResource BsSettingsTitleFont}" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap" />
+                <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" Margin="0,0,0,8" />
+
+                <Border Classes="BsCard" ClipToBounds="True" Margin="0,14,0,0">
+                    <ItemsControl x:Name="List" ItemsSource="{Binding Options}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="bsvm:BigScreenPickerItem">
+                                <Button Classes="Bs BsRow Set" Command="{Binding PickCommand}">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Panel Width="22" Height="22" Margin="0,0,24,0" VerticalAlignment="Center">
+                                            <Ellipse Stroke="#595959" StrokeThickness="2" IsVisible="{Binding !IsSelected}" />
+                                            <Ellipse Fill="#177DDC" IsVisible="{Binding IsSelected}" />
+                                            <Ellipse Width="8" Height="8" Fill="#FFFFFF" IsVisible="{Binding IsSelected}" />
+                                        </Panel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Classes="SetLabel" Text="{Binding Label}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="SetCaption" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

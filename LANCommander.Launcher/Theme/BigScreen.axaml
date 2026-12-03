@@ -1,0 +1,678 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen">
+
+    <!-- Big screen mode's controls. Included by BigScreenShellView only, so nothing here reaches the
+         desktop UI. Sizes come from BigScreenTelevision.axaml or BigScreenHandheld.axaml, which the
+         shell merges by layout.
+
+         Focus is drawn on :focus rather than :focus-visible: on a TV there's no pointer, and the ring
+         is the only way to tell where you are. Buttons draw their own ring (PART_Ring) outside their
+         bounds, as the design's outline-offset does, so FocusAdorner is off and ClipToBounds is too. -->
+
+    <Styles.Resources>
+        <SolidColorBrush x:Key="BsRingBrush" Color="#4096FF" />
+        <SolidColorBrush x:Key="BsTextBrush" Color="#D9D9D9" />
+        <SolidColorBrush x:Key="BsTextStrongBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BsTextMutedBrush" Color="#A6A6A6" />
+        <SolidColorBrush x:Key="BsTextFaintBrush" Color="#8C8C8C" />
+        <SolidColorBrush x:Key="BsTextDimBrush" Color="#666666" />
+        <SolidColorBrush x:Key="BsHairlineBrush" Color="#12FFFFFF" />
+        <SolidColorBrush x:Key="BsHairlineStrongBrush" Color="#1AFFFFFF" />
+        <SolidColorBrush x:Key="BsBorderBrush" Color="#24FFFFFF" />
+        <SolidColorBrush x:Key="BsSurfaceBrush" Color="#1F1F1F" />
+        <SolidColorBrush x:Key="BsRaisedBrush" Color="#282828" />
+        <SolidColorBrush x:Key="BsBarBrush" Color="#141414" />
+        <SolidColorBrush x:Key="BsPlayBrush" Color="#49AA19" />
+        <SolidColorBrush x:Key="BsPlayHoverBrush" Color="#52C41A" />
+        <SolidColorBrush x:Key="BsAccentBrush" Color="#177DDC" />
+        <SolidColorBrush x:Key="BsAccentHoverBrush" Color="#1668DC" />
+        <SolidColorBrush x:Key="BsOnlineBrush" Color="#52C41A" />
+        <SolidColorBrush x:Key="BsOfflineBrush" Color="#595959" />
+        <SolidColorBrush x:Key="BsGlassBrush" Color="#80000000" />
+        <SolidColorBrush x:Key="BsPillBrush" Color="#73000000" />
+        <BoxShadows x:Key="BsLiftShadow">0 16 40 0 #B3000000</BoxShadows>
+        <BoxShadows x:Key="BsPanelShadow">-18 0 48 0 #C7000000</BoxShadows>
+        <BoxShadows x:Key="BsInsetHighlight">inset 0 1 0 0 #12FFFFFF</BoxShadows>
+    </Styles.Resources>
+
+    <!-- ── Text ──────────────────────────────────────────────────────────────────────────────────── -->
+
+    <Style Selector="TextBlock.BsKicker">
+        <Setter Property="FontSize" Value="{DynamicResource BsKickerFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextFaintBrush}" />
+        <Setter Property="LetterSpacing" Value="1.4" />
+    </Style>
+
+    <Style Selector="TextBlock.BsNote">
+        <Setter Property="FontSize" Value="{DynamicResource BsNoteFont}" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextDimBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.BsMono">
+        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+    </Style>
+
+    <!-- ── Glyphs ────────────────────────────────────────────────────────────────────────────────── -->
+
+    <Style Selector="bs|ButtonGlyph">
+        <Setter Property="Background" Value="{StaticResource BsSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="#38FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Size" Value="{DynamicResource BsGlyph}" />
+        <Setter Property="GlyphFontSize" Value="{DynamicResource BsGlyphFont}" />
+        <Setter Property="WordFontSize" Value="{DynamicResource BsGlyphWordFont}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource BsTextBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Inside a filled button the glyph is a darker disc on the fill -->
+    <Style Selector="Button.BsHero bs|ButtonGlyph">
+        <Setter Property="Background" Value="#47000000" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.BsHero.Secondary bs|ButtonGlyph">
+        <Setter Property="Background" Value="#14FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource BsTextBrush}" />
+    </Style>
+
+    <!-- ── Buttons: a template with its own ring ─────────────────────────────────────────────────── -->
+
+    <Style Selector="Button.Bs">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Ring"
+                            Margin="{DynamicResource BsRingMargin}"
+                            BorderBrush="{StaticResource BsRingBrush}"
+                            BorderThickness="{DynamicResource BsRingThickness}"
+                            CornerRadius="10"
+                            IsVisible="False"
+                            IsHitTestVisible="False" />
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Foreground="{TemplateBinding Foreground}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.Bs:focus /template/ Border#PART_Ring">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- Fluent paints its own fill on a hovered or pressed button's presenter; big screen buttons keep
+         theirs, which their own :pointerover styles change through Background -->
+    <Style Selector="Button.Bs:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{TemplateBinding Background}" />
+        <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+        <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    </Style>
+    <Style Selector="Button.Bs:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{TemplateBinding Background}" />
+        <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+        <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    </Style>
+    <Style Selector="Button.Bs:pressed">
+        <Setter Property="RenderTransform" Value="scale(0.98)" />
+    </Style>
+
+    <!-- Focus moves are scrolled into view by the shell with room to spare (see BigScreenShellView), so
+         a focused cover keeps the safe margin beside it and its shelf's heading above it -->
+    <Style Selector="ScrollViewer">
+        <Setter Property="BringIntoViewOnFocusChange" Value="False" />
+    </Style>
+
+    <!-- Once scrolled, content going up under a hero or a heading fades out rather than ending on a
+         hard line: clear for the first 28 pixels, keeping it apart from the bar above, then a 64 pixel
+         fade. Absolute points, so the fade is the same height whatever the viewport. The shell scrolls
+         a focused item clear of it (RoomAbove). -->
+    <Style Selector="ScrollViewer.BsFadeTop.Scrolled">
+        <Setter Property="OpacityMask">
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,92">
+                <GradientStop Color="#00000000" Offset="0" />
+                <GradientStop Color="#00000000" Offset="0.3" />
+                <GradientStop Color="#FF000000" Offset="1" />
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <Style Selector="Button.Bs:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <!-- Fluent repaints a disabled button's presenter; big screen buttons only fade -->
+    <Style Selector="Button.Bs:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{TemplateBinding Background}" />
+        <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+        <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    </Style>
+    <!-- Under the quick settings panel the page is disabled only to keep focus in the panel; the scrim dims it -->
+    <Style Selector="Panel.Underlay:disabled Button.Bs">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Top strip tabs -->
+    <Style Selector="Button.BsTab">
+        <Setter Property="Height" Value="{DynamicResource BsTabHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource BsTabPadding}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource BsTabRadius}" />
+        <Setter Property="FontSize" Value="{DynamicResource BsTabFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.BsTab:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource BsTextBrush}" />
+    </Style>
+    <Style Selector="Button.BsTab.Selected">
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.BsTab.Selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{StaticResource BsInsetHighlight}" />
+    </Style>
+    <Style Selector="Button.BsTab /template/ Border#PART_Ring">
+        <Setter Property="Margin" Value="-4" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+
+    <!-- Hero buttons: Play (green), Install (blue), and the dark secondary one beside them -->
+    <Style Selector="Button.BsHero">
+        <Setter Property="Height" Value="{DynamicResource BsHeroButtonHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource BsHeroButtonPadding}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="{DynamicResource BsHeroButtonFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="Background" Value="{StaticResource BsAccentBrush}" />
+    </Style>
+    <Style Selector="Button.BsHero /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #24FFFFFF" />
+    </Style>
+    <Style Selector="Button.BsHero:pointerover">
+        <Setter Property="Background" Value="{StaticResource BsAccentHoverBrush}" />
+    </Style>
+    <Style Selector="Button.BsHero.Play">
+        <Setter Property="Background" Value="{StaticResource BsPlayBrush}" />
+    </Style>
+    <Style Selector="Button.BsHero.Play:pointerover">
+        <Setter Property="Background" Value="{StaticResource BsPlayHoverBrush}" />
+    </Style>
+    <Style Selector="Button.BsHero.Secondary">
+        <Setter Property="Background" Value="{StaticResource BsGlassBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BsBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextBrush}" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.BsHero.Secondary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
+    </Style>
+    <Style Selector="Button.BsHero.Secondary:pointerover">
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+    </Style>
+
+    <!-- Pills: depot browse rows, tags -->
+    <Style Selector="Button.BsPill">
+        <Setter Property="Height" Value="{DynamicResource BsPillHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource BsPillPadding}" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="FontSize" Value="{DynamicResource BsPillFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Background" Value="{StaticResource BsPillBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BsHairlineStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.BsPill:pointerover">
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+    </Style>
+    <Style Selector="Button.BsPill.Selected">
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="#734096FF" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.BsPill /template/ Border#PART_Ring">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Margin" Value="-5" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+
+    <!-- Small action buttons: Identify, Test sound, Sleep -->
+    <Style Selector="Button.BsAction">
+        <Setter Property="MinHeight" Value="{DynamicResource BsButtonHeight}" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="{DynamicResource BsButtonFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BsBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.BsAction /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{StaticResource BsInsetHighlight}" />
+    </Style>
+    <Style Selector="Button.BsAction:pointerover">
+        <Setter Property="Background" Value="#303030" />
+    </Style>
+    <Style Selector="Button.BsAction.Accent">
+        <Setter Property="Background" Value="{StaticResource BsAccentBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.BsAction /template/ Border#PART_Ring">
+        <Setter Property="Margin" Value="-4" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+
+    <!-- Rows: a whole line is the target, focus drawn inside it -->
+    <Style Selector="Button.BsRow">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="{DynamicResource BsRowMinHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource BsRowPadding}" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontSize" Value="{DynamicResource BsRowTitleFont}" />
+    </Style>
+    <Style Selector="Button.BsRow:pointerover">
+        <Setter Property="Background" Value="#0AFFFFFF" />
+    </Style>
+    <Style Selector="Button.BsRow /template/ Border#PART_Ring">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+    <Style Selector="Button.BsRow.Rounded /template/ Border#PART_Ring">
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <!-- A row that stands on its own as a card (an issue, a save): a BsCard that takes focus, ringed outside -->
+    <Style Selector="Button.BsRow.Card">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="{StaticResource BsSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="#14FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Button.BsRow.Card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+    </Style>
+    <Style Selector="Button.BsRow.Card:focus /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+    </Style>
+    <Style Selector="Button.BsRow.Card /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{StaticResource BsInsetHighlight}" />
+    </Style>
+    <Style Selector="Button.BsRow.Card /template/ Border#PART_Ring">
+        <Setter Property="Margin" Value="-5" />
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+
+    <!-- A row that is a switch: the whole line toggles, and the switch drawn in it follows -->
+    <Style Selector="ToggleButton.BsToggleRow">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="{DynamicResource BsRowMinHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource BsRowPadding}" />
+        <Setter Property="FontSize" Value="{DynamicResource BsRowTitleFont}" />
+        <Setter Property="BorderBrush" Value="#12FFFFFF" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Foreground="{TemplateBinding Foreground}" />
+                    <Border Name="PART_Ring" BorderBrush="{StaticResource BsRingBrush}" BorderThickness="3"
+                            IsVisible="False" IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.BsToggleRow:focus /template/ Border#PART_Ring">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ToggleButton.BsToggleRow:pointerover">
+        <Setter Property="Background" Value="#0AFFFFFF" />
+    </Style>
+    <!-- Fluent fills a checked toggle; here the switch drawn in the row shows the state -->
+    <Style Selector="ToggleButton.BsToggleRow /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{TemplateBinding Background}" />
+        <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+        <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    </Style>
+    <Style Selector="ToggleButton.BsToggleRow:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{TemplateBinding Background}" />
+        <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+        <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    </Style>
+    <Style Selector="ToggleButton.BsToggleRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#0AFFFFFF" />
+        <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+        <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    </Style>
+    <Style Selector="ToggleButton.BsToggleRow:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#14FFFFFF" />
+        <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    </Style>
+
+    <!-- The hint bar stops at the quick settings panel, so its caption stays in view -->
+    <Style Selector="Border.BsHintBar.QuickSettingsOpen">
+        <Setter Property="Margin" Value="{DynamicResource BsPanelOffset}" />
+    </Style>
+    <Style Selector="ToggleButton.BsToggleRow:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- Segmented choices (Auto / Xbox / PlayStation / Nintendo) -->
+    <Style Selector="Button.BsSegment">
+        <Setter Property="Height" Value="{DynamicResource BsButtonHeight}" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontSize" Value="{DynamicResource BsButtonFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.BsSegment.Selected">
+        <Setter Property="Background" Value="#303030" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextStrongBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.BsSegment /template/ Border#PART_Ring">
+        <Setter Property="Margin" Value="-3" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+
+    <!-- Settings rail -->
+    <Style Selector="Button.BsNav">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Height" Value="{DynamicResource BsSettingsNavHeight}" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontSize" Value="{DynamicResource BsSettingsNavFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.BsNav.Selected">
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextStrongBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.BsNav /template/ Border#PART_Ring">
+        <Setter Property="Margin" Value="-3" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+
+    <!-- Page tabs (Overview, Media, Servers): text over an underline -->
+    <Style Selector="Button.BsPageTab">
+        <Setter Property="Padding" Value="0,0,0,14" />
+        <Setter Property="FontSize" Value="{DynamicResource BsPageTabFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextFaintBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0,0,0,3" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.BsPageTab.Selected">
+        <Setter Property="Foreground" Value="{StaticResource BsTextStrongBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BsRingBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.BsPageTab:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource BsTextBrush}" />
+    </Style>
+    <!-- The ring stands well clear of the text, so focus reads as a frame rather than a tight box -->
+    <Style Selector="Button.BsPageTab /template/ Border#PART_Ring">
+        <Setter Property="Margin" Value="-16,-10,-16,-4" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+
+    <!-- Hint bar entries: drawn as text, but clickable for a mouse -->
+    <Style Selector="Button.BsHint">
+        <Setter Property="Focusable" Value="False" />
+        <!-- Padded for the hover fill; the negative margin keeps the bar's spacing as drawn -->
+        <Setter Property="Padding" Value="10,6,14,6" />
+        <Setter Property="Margin" Value="-10,-6,-14,-6" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="FontSize" Value="{DynamicResource BsHintFont}" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.BsHint:pointerover">
+        <Setter Property="Background" Value="#14FFFFFF" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextBrush}" />
+    </Style>
+
+    <!-- ── Covers ────────────────────────────────────────────────────────────────────────────────── -->
+
+    <Style Selector="Button.BsCover">
+        <Setter Property="Width" Value="{DynamicResource BsCoverWidth}" />
+        <Setter Property="Height" Value="{DynamicResource BsCoverHeight}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="RenderTransform" Value="translateY(0px)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.BsCover:focus">
+        <Setter Property="RenderTransform" Value="translateY(-6px)" />
+    </Style>
+    <Style Selector="Button.BsCover:focus /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{StaticResource BsLiftShadow}" />
+    </Style>
+    <Style Selector="Button.BsCover:pointerover">
+        <Setter Property="RenderTransform" Value="translateY(-6px)" />
+    </Style>
+
+    <!-- ── Switch: a ToggleButton drawn as a track and knob ──────────────────────────────────────── -->
+
+    <Style Selector="ToggleButton.BsSwitch">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Width" Value="{DynamicResource BsSwitchWidth}" />
+        <Setter Property="Height" Value="{DynamicResource BsSwitchHeight}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Ring" Margin="-5" CornerRadius="999" BorderThickness="3"
+                            BorderBrush="{StaticResource BsRingBrush}" IsVisible="False" IsHitTestVisible="False" />
+                    <Border Name="Track" CornerRadius="999" Background="#424242" />
+                    <Ellipse Name="Knob" Fill="#FFFFFF" Margin="3" HorizontalAlignment="Left"
+                             Width="{Binding $parent[ToggleButton].Bounds.Height, Converter={x:Static bs:BigScreenConverters.KnobSize}}"
+                             Height="{Binding $parent[ToggleButton].Bounds.Height, Converter={x:Static bs:BigScreenConverters.KnobSize}}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.BsSwitch:checked /template/ Border#Track">
+        <Setter Property="Background" Value="{StaticResource BsAccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.BsSwitch:checked /template/ Ellipse#Knob">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="ToggleButton.BsSwitch:focus /template/ Border#PART_Ring">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ToggleButton.BsSwitch:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- ── Slider: a thin track, a white knob; the D-pad moves it ────────────────────────────────── -->
+
+    <Style Selector="Slider.Bs">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="SmallChange" Value="2" />
+        <Setter Property="LargeChange" Value="10" />
+        <Setter Property="IsSnapToTickEnabled" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Height="28" Background="Transparent">
+                    <Border Height="6" CornerRadius="3" Background="#000000" VerticalAlignment="Center" />
+                    <Track Name="PART_Track"
+                           Orientation="Horizontal"
+                           Minimum="{TemplateBinding Minimum}"
+                           Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}"
+                           IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_DecreaseButton" Focusable="False" Background="Transparent" Padding="0" Margin="0" Height="28">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Height="6" CornerRadius="3" Background="#4096FF" VerticalAlignment="Center" />
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_IncreaseButton" Focusable="False" Background="Transparent" Height="28">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" />
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Thumb Name="thumb" Width="22" Height="22">
+                            <Thumb.Template>
+                                <ControlTemplate>
+                                    <Ellipse Fill="#FFFFFF" />
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- A row holding a slider takes the focus ring when the slider has focus -->
+    <Style Selector="Border.BsSliderRow">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="3" />
+    </Style>
+    <Style Selector="Border.BsSliderRow:focus-within">
+        <Setter Property="BorderBrush" Value="{StaticResource BsRingBrush}" />
+    </Style>
+
+    <!-- ── Settings-style forms: Settings and Manage ─────────────────────────────────────────────── -->
+
+    <Style Selector="TextBlock.SetLabel">
+        <Setter Property="FontSize" Value="{DynamicResource BsRowTitleFont}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="#D9D9D9" />
+    </Style>
+    <Style Selector="TextBlock.SetCaption">
+        <Setter Property="FontSize" Value="{DynamicResource BsRowSubFont}" />
+        <Setter Property="Foreground" Value="#8C8C8C" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.SetNote">
+        <Setter Property="FontSize" Value="{DynamicResource BsNoteFont}" />
+        <Setter Property="Foreground" Value="#8C8C8C" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxWidth" Value="780" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="LineHeight" Value="28" />
+    </Style>
+    <Style Selector="StackPanel.Section">
+        <Setter Property="Spacing" Value="22" />
+    </Style>
+    <Style Selector="Border.SetRow">
+        <Setter Property="Padding" Value="{DynamicResource BsRowPadding}" />
+        <Setter Property="MinHeight" Value="{DynamicResource BsRowMinHeight}" />
+        <Setter Property="BorderBrush" Value="#12FFFFFF" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Button.BsRow.Set">
+        <Setter Property="BorderBrush" Value="#12FFFFFF" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+
+    <!-- ── Cards and tags ────────────────────────────────────────────────────────────────────────── -->
+
+    <Style Selector="Border.BsCard">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="{StaticResource BsSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="#14FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BoxShadow" Value="{StaticResource BsInsetHighlight}" />
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+
+    <Style Selector="Border.BsTag">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Background" Value="#303030" />
+        <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="9,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.BsTag > TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextMutedBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.BsTag.Accent">
+        <Setter Property="Background" Value="#26177DDC" />
+        <Setter Property="BorderBrush" Value="#80177DDC" />
+    </Style>
+    <Style Selector="Border.BsTag.Accent > TextBlock">
+        <Setter Property="Foreground" Value="#69B1FF" />
+    </Style>
+
+    <!-- The count beside a kicker or a tab -->
+    <Style Selector="Border.BsCount">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Background" Value="{StaticResource BsRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="#14FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="9,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.BsCount > TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource BsKickerFont}" />
+        <Setter Property="Foreground" Value="{StaticResource BsTextMutedBrush}" />
+    </Style>
+</Styles>

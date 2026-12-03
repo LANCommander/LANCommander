@@ -19,6 +19,7 @@ using LANCommander.Launcher.Services.Extensions;
 using LANCommander.Launcher.Services.Platform;
 using LANCommander.Launcher.Services.Plugins;
 using LANCommander.Launcher.Services.Protocol;
+using LANCommander.Launcher.Services.Sound;
 using LANCommander.SDK;
 using LANCommander.SDK.Extensions;
 using LANCommander.SDK.Providers;
@@ -181,6 +182,9 @@ public partial class App : Application
                 var gamepadService = Services.GetRequiredService<GamepadService>();
                 mainWindow.Closed += (_, _) => gamepadService.Stop();
                 gamepadService.Start();
+
+                // Guide + X over a game: the on-screen keyboard, typing into it
+                Services.GetRequiredService<SystemKeyboardService>().Start();
 
                 _logger.LogInformation("Main window created and shown, IsVisible={IsVisible}", mainWindow.IsVisible);
             }
@@ -423,8 +427,12 @@ public partial class App : Application
         // One script debugger window per game, opened from the game's action bar or context menu.
         services.AddSingleton<ScriptDebuggerWindowService>();
 
-        // Input
+        // Input. The gamepad service also tracks the controllers themselves, for big screen mode.
         services.AddSingleton<GamepadService>();
+        services.AddSingleton<IControllerService>(sp => sp.GetRequiredService<GamepadService>());
+
+        // Big screen mode's interface sounds; silent until a sound theme is chosen
+        services.AddSingleton<IUiSoundService, SdlUiSoundService>();
 
         // Big screen status bar (battery/volume) — platform backend selected by OS. Only invoked
         // while in big screen mode.
@@ -448,6 +456,58 @@ public partial class App : Application
             services.AddSingleton<IBatteryService, NullBatteryService>();
             services.AddSingleton<IVolumeService, NullVolumeService>();
         }
+
+        // The system settings big screen mode owns when the launcher is the shell. Whatever a platform
+        // can't do reports itself unsupported, and the UI offers the system's own settings instead.
+        services.AddSingleton<INetworkService>(sp => OperatingSystem.IsWindows()
+            ? ActivatorUtilities.CreateInstance<WindowsNetworkService>(sp)
+            : OperatingSystem.IsLinux() ? ActivatorUtilities.CreateInstance<LinuxNetworkService>(sp)
+            : new GenericNetworkService());
+
+        if (OperatingSystem.IsWindows())
+        {
+            services.AddSingleton<IAudioOutputService, WindowsAudioOutputService>();
+            services.AddSingleton<IBrightnessService, WindowsBrightnessService>();
+            services.AddSingleton<IBluetoothService, WindowsBluetoothService>();
+            services.AddSingleton<IPowerService, WindowsPowerService>();
+            services.AddSingleton<ISystemSettingsLauncher, WindowsSystemSettingsLauncher>();
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            services.AddSingleton<IAudioOutputService, LinuxAudioOutputService>();
+            services.AddSingleton<IBrightnessService, LinuxBrightnessService>();
+            services.AddSingleton<IBluetoothService, LinuxBluetoothService>();
+            services.AddSingleton<IPowerService, LinuxPowerService>();
+            services.AddSingleton<ISystemSettingsLauncher, LinuxSystemSettingsLauncher>();
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.AddSingleton<IAudioOutputService, NullAudioOutputService>();
+            services.AddSingleton<IBrightnessService, NullBrightnessService>();
+            services.AddSingleton<IBluetoothService, NullBluetoothService>();
+            services.AddSingleton<IPowerService, MacPowerService>();
+            services.AddSingleton<ISystemSettingsLauncher, MacSystemSettingsLauncher>();
+        }
+        else
+        {
+            services.AddSingleton<IAudioOutputService, NullAudioOutputService>();
+            services.AddSingleton<IBrightnessService, NullBrightnessService>();
+            services.AddSingleton<IBluetoothService, NullBluetoothService>();
+            services.AddSingleton<IPowerService, NullPowerService>();
+            services.AddSingleton<ISystemSettingsLauncher, NullSystemSettingsLauncher>();
+        }
+
+        // Typing into other windows, for the on-screen keyboard over a game
+        if (OperatingSystem.IsWindows())
+            services.AddSingleton<IKeystrokeInjector, WindowsKeystrokeInjector>();
+        else if (OperatingSystem.IsLinux())
+            services.AddSingleton<IKeystrokeInjector, LinuxKeystrokeInjector>();
+        else if (OperatingSystem.IsMacOS())
+            services.AddSingleton<IKeystrokeInjector, MacKeystrokeInjector>();
+        else
+            services.AddSingleton<IKeystrokeInjector, NullKeystrokeInjector>();
+
+        services.AddSingleton<SystemKeyboardService>();
 
         // The devices a game's Interposer settings can show or hide. The Interposer is Windows only.
         if (OperatingSystem.IsWindows())
@@ -499,6 +559,7 @@ public partial class App : Application
         registry.Register<ServerSelectionViewModel>(() => new ServerSelectionView());
         registry.Register<LoginViewModel>(() => new LoginView());
         registry.Register<ShellViewModel>(() => new ShellView());
+        registry.Register<LANCommander.Launcher.ViewModels.BigScreen.BigScreenShellViewModel>(() => new LANCommander.Launcher.Views.BigScreen.BigScreenShellView());
 
         // Shell content hosted in ShellView's TransitioningContentControl
         registry.Register<DepotViewModel>(() => new DepotView());

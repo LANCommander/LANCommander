@@ -40,12 +40,30 @@ public sealed class LinuxBatteryService : IBatteryService
             if (!isOnAc)
                 isOnAc = isCharging || string.Equals(statusText, "Full", StringComparison.OrdinalIgnoreCase);
 
-            return new BatteryStatus(true, Math.Clamp(percent, 0, 100), isCharging, isOnAc);
+            return new BatteryStatus(true, Math.Clamp(percent, 0, 100), isCharging, isOnAc,
+                isOnAc ? null : ReadTimeRemaining(battery));
         }
         catch
         {
             return new BatteryStatus(false, 0, false, true);
         }
+    }
+
+    /// <summary>
+    /// Charge left over the present draw. Drivers report either energy (ÂµWh over ÂµW) or charge
+    /// (ÂµAh over ÂµA); some report neither, or zero while the rate settles.
+    /// </summary>
+    private static TimeSpan? ReadTimeRemaining(string battery)
+    {
+        var (remaining, rate) = (ReadInt(Path.Combine(battery, "energy_now")), ReadInt(Path.Combine(battery, "power_now")));
+
+        if (remaining is null || rate is null)
+            (remaining, rate) = (ReadInt(Path.Combine(battery, "charge_now")), ReadInt(Path.Combine(battery, "current_now")));
+
+        if (remaining is not > 0 || rate is not > 0)
+            return null;
+
+        return TimeSpan.FromHours((double)remaining.Value / rate.Value);
     }
 
     private static string? ReadType(string dir)

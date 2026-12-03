@@ -33,24 +33,30 @@ public sealed record NetworkAdapterDevice(
     /// self-assigned 169.254 address too: every unconnected adapter has one, so as a rule it would let
     /// through every other unconnected adapter as well.
     /// </summary>
-    public string? Subnet
+    public string? Subnet => IPv4Address != null && PrefixLength != null ? NetworkMath.Subnet(IPv4Address, PrefixLength.Value) : null;
+}
+
+public static class NetworkMath
+{
+    /// <summary>
+    /// <paramref name="ipv4Address"/>'s subnet in CIDR form, such as <c>192.168.1.0/24</c>, or null. Null
+    /// for a self-assigned 169.254 address too.
+    /// </summary>
+    public static string? Subnet(string ipv4Address, int prefixLength)
     {
-        get
-        {
-            if (IPv4Address == null || PrefixLength is not (>= 0 and <= 32) || !System.Net.IPAddress.TryParse(IPv4Address, out var address))
-                return null;
+        if (prefixLength is not (>= 0 and <= 32) || !System.Net.IPAddress.TryParse(ipv4Address, out var address))
+            return null;
 
-            var bytes = address.GetAddressBytes();
+        var bytes = address.GetAddressBytes();
 
-            if (bytes.Length != 4 || bytes[0] == 169 && bytes[1] == 254)
-                return null;
+        if (bytes.Length != 4 || bytes[0] == 169 && bytes[1] == 254)
+            return null;
 
-            var value = (uint)(bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3]);
-            var mask = PrefixLength == 0 ? 0u : uint.MaxValue << (32 - PrefixLength.Value);
-            var network = value & mask;
+        var value = (uint)(bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3]);
+        var mask = prefixLength == 0 ? 0u : uint.MaxValue << (32 - prefixLength);
+        var network = value & mask;
 
-            return $"{network >> 24}.{(network >> 16) & 0xFF}.{(network >> 8) & 0xFF}.{network & 0xFF}/{PrefixLength}";
-        }
+        return $"{network >> 24}.{(network >> 16) & 0xFF}.{(network >> 8) & 0xFF}.{network & 0xFF}/{prefixLength}";
     }
 }
 

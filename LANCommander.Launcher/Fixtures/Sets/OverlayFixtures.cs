@@ -303,7 +303,11 @@ public static class OverlayFixtures
     /// fixtures, whose baselines predate it and are rendered on Linux, where the app leaves it out too.
     /// </param>
     /// <param name="interposer">The Compatibility section's settings, when not the usual ones.</param>
-    private static ManageOverlay Manage(int section, bool compatibility = false, InterposerSettingsViewModel? interposer = null)
+    private static ManageOverlay Manage(int section, bool compatibility = false, InterposerSettingsViewModel? interposer = null) =>
+        new() { DataContext = ManageModel(section, compatibility, interposer) };
+
+    /// <summary>The Manage dialog's sections for UT2004, for the dialog and for big screen mode's Manage page.</summary>
+    internal static ManageOverlayViewModel ManageModel(int section, bool compatibility = false, InterposerSettingsViewModel? interposer = null)
     {
         var title = FixtureGames.UnrealTournament2004.Title;
 
@@ -357,7 +361,7 @@ public static class OverlayFixtures
 
         manage.SelectedSection = manage.Sections[section];
 
-        return new ManageOverlay { DataContext = manage };
+        return manage;
     }
 
     /// <summary>
@@ -368,7 +372,7 @@ public static class OverlayFixtures
     /// The player has also picked devices: the wired LAN adapter, mice, keyboards and their Xbox
     /// controller, their speakers, and no microphone at all.
     /// </param>
-    private static InterposerSettingsViewModel InterposerSettings(bool pickDevices = false)
+    internal static InterposerSettingsViewModel InterposerSettings(bool pickDevices = false)
     {
         var server = new Dictionary<string, string> { ["Logging.Files"] = "true" };
 

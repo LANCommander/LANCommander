@@ -25,6 +25,7 @@ public static class FixtureCatalog
         .. PackagingFixtures.All,
         .. WindowFixtures.All,
         .. ComponentFixtures.All,
+        .. Sets.BigScreenFixtures.All,
     ];
 
     public static ViewFixture? Find(string name) =>

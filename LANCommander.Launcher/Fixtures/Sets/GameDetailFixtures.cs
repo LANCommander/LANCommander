@@ -355,7 +355,7 @@ public static class GameDetailFixtures
         return detail;
     }
 
-    private static IEnumerable<IssueItemViewModel> Issues()
+    internal static IEnumerable<IssueItemViewModel> Issues()
     {
         var game = FixtureGames.UnrealTournament2004;
 
@@ -402,7 +402,7 @@ public static class GameDetailFixtures
             new SDK.Models.Manifest.Action { Name = name, Path = "System/UT2004.exe" },
             _ => Task.CompletedTask));
 
-    private static GameMediaItemViewModel Screenshot(string title, int index)
+    internal static GameMediaItemViewModel Screenshot(string title, int index)
     {
         var path = FixtureArt.Screenshot(title, index);
 

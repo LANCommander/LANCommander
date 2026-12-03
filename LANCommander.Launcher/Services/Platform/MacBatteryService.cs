@@ -27,9 +27,18 @@ public sealed partial class MacBatteryService : IBatteryService
                      || output.Contains("charged", StringComparison.OrdinalIgnoreCase)
                      || isCharging;
 
-        return new BatteryStatus(true, percent, isCharging, isOnAc);
+        TimeSpan? remaining = null;
+        var time = RemainingRegex().Match(output);
+        if (!isOnAc && time.Success)
+            remaining = new TimeSpan(int.Parse(time.Groups[1].Value), int.Parse(time.Groups[2].Value), 0);
+
+        return new BatteryStatus(true, percent, isCharging, isOnAc, remaining);
     }
 
     [GeneratedRegex(@"(\d{1,3})%")]
     private static partial Regex PercentRegex();
+
+    // "4:12 remaining"; pmset prints "(no estimate)" while it works one out
+    [GeneratedRegex(@"(\d+):(\d{2}) remaining")]
+    private static partial Regex RemainingRegex();
 }

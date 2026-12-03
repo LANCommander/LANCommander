@@ -119,7 +119,7 @@ public static class DepotFixtures
 
     private static bool IsMultiplayer(FixtureGame game) => game.LocalPlayers > 0 || game.LanPlayers > 0 || game.OnlinePlayers > 0;
 
-    private static void FillHome(DepotViewModel depot)
+    internal static void FillHome(DepotViewModel depot)
     {
         var games = MainGames.ToList();
 

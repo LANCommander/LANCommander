@@ -1,0 +1,625 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:models="using:LANCommander.SDK.Models"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenManageView"
+             x:DataType="bsvm:BigScreenManageViewModel">
+
+    <!-- The desktop dialog's sections, drawn for a TV. A dropdown becomes a row that opens a picker
+         (Pick), a text or number box a row that opens the keyboard (Type), a checkbox a switch row. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.SetValue">
+            <Setter Property="FontSize" Value="{DynamicResource BsRowTitleFont}" />
+            <Setter Property="Foreground" Value="#BFBFBF" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="MaxWidth" Value="520" />
+        </Style>
+        <Style Selector="TextBlock.SetValue.Default">
+            <Setter Property="Foreground" Value="#8C8C8C" />
+        </Style>
+        <Style Selector="TextBlock.SetInherited">
+            <Setter Property="FontSize" Value="{DynamicResource BsNoteFont}" />
+            <Setter Property="Foreground" Value="#69B1FF" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+        <Style Selector="TextBlock.Heading">
+            <Setter Property="FontSize" Value="{DynamicResource BsRowTitleFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Margin" Value="0,18,0,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+
+        <!-- ══ A game's options (its option schema) ═══════════════════════════════════════════════ -->
+
+        <DataTemplate DataType="vm:GameOptionsOverlayViewModel">
+            <StackPanel Classes="Section">
+                <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding HasRootLeaves}">
+                    <ItemsControl ItemsSource="{Binding RootLeaves}" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Tabs}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="22" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:GameOptionGroupViewModel">
+            <StackPanel Spacing="12">
+                <TextBlock Classes="BsKicker" Text="{Binding DisplayName}" />
+                <Border Classes="BsCard" ClipToBounds="True">
+                    <ItemsControl ItemsSource="{Binding Children}" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:BoolOptionViewModel">
+            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Value}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                  IsChecked="{Binding Value, Mode=OneWay}" VerticalAlignment="Center" />
+                </Grid>
+            </ToggleButton>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:ChoiceOptionViewModel">
+            <Button Classes="Bs BsRow Set Pick">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                        <TextBlock Classes="SetValue" Text="{Binding SelectedChoice.Label, FallbackValue=''}" />
+                        <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:IntOptionViewModel">
+            <Button Classes="Bs BsRow Set Type">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                        <TextBlock Classes="SetValue BsMono" Text="{Binding Value, StringFormat='{}{0:0}', TargetNullValue='—'}" />
+                        <Icon Type="Regular" Value="Keyboard" Width="20" Height="20" Color="#8C8C8C" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:StringOptionViewModel">
+            <Button Classes="Bs BsRow Set Type">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                        <TextBlock Classes="SetValue" Text="{Binding Value}" />
+                        <Icon Type="Regular" Value="Keyboard" Width="20" Height="20" Color="#8C8C8C" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <!-- A list option: its rows as cards of their own fields, then Add -->
+        <DataTemplate DataType="vm:GameOptionListViewModel">
+            <Border Classes="SetRow">
+                <StackPanel Spacing="14">
+                    <StackPanel>
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" IsVisible="{Binding HasLabel}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="12" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <Button Classes="Bs BsAction" IsEnabled="{Binding CanAdd}" Command="{Binding AddRowCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Icon Type="Regular" Value="Plus" Width="18" Height="18" Color="#D9D9D9" VerticalAlignment="Center" />
+                                <TextBlock Text="{Localize Game.Options.AddItem}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Classes="SetCaption" Text="{Binding BoundsHint}" IsVisible="{Binding HasBoundsHint}" VerticalAlignment="Center" Margin="0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:GameOptionListRowViewModel">
+            <Border Classes="BsCard" ClipToBounds="True" Background="#262626">
+                <Grid ColumnDefinitions="*,Auto">
+                    <ItemsControl ItemsSource="{Binding Fields}" />
+                    <Button Grid.Column="1" Classes="Bs BsAction" Margin="16" VerticalAlignment="Center"
+                            IsEnabled="{Binding CanRemove}" Command="{Binding RemoveCommand}">
+                        <Icon Type="Regular" Value="Trash" Width="20" Height="20" Color="#D9D9D9" />
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- ══ Compatibility: the game's Interposer settings ══════════════════════════════════════ -->
+
+        <DataTemplate DataType="vm:InterposerSettingsViewModel">
+            <StackPanel Classes="Section">
+                <TextBlock Classes="SetNote" Text="{Binding Notice}" IsVisible="{Binding HasNotice}" />
+
+                <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding !!Featured.Count}">
+                    <ItemsControl ItemsSource="{Binding Featured}" />
+                </Border>
+
+                <StackPanel Spacing="12" IsVisible="{Binding !!Devices.Count}">
+                    <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Manage.Devices}" />
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <ItemsControl ItemsSource="{Binding Devices}" />
+                    </Border>
+                </StackPanel>
+
+                <ItemsControl ItemsSource="{Binding Sections}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="22" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InterposerOptionSectionViewModel">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="BsKicker" Text="{Binding Title}" />
+                                    <TextBlock Classes="SetCaption" Text="{Binding Description}" Margin="0" />
+                                </StackPanel>
+                                <Border Classes="BsCard" ClipToBounds="True">
+                                    <ItemsControl ItemsSource="{Binding Rows}" />
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Everything else, folded away until asked for -->
+                <StackPanel Spacing="12" IsVisible="{Binding !!AdvancedOptionCount}">
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <ToggleButton Classes="BsToggleRow" IsChecked="{Binding IsAdvancedExpanded}" BorderThickness="0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Manage.AllOptions}" />
+                                    <TextBlock Classes="SetCaption" Text="{Binding AdvancedOptionCountText}" />
+                                </StackPanel>
+                                <Icon Grid.Column="1" Type="Regular" Width="20" Height="20" Color="#8C8C8C" VerticalAlignment="Center"
+                                      Value="{Binding IsAdvancedExpanded, Converter={x:Static views:BigScreenManageView.ExpandIcon}}" />
+                            </Grid>
+                        </ToggleButton>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Advanced}" IsVisible="{Binding IsAdvancedExpanded}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="22" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:InterposerOptionGroupViewModel">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Classes="BsKicker" Text="{Binding DisplayName}" />
+                                    <Border Classes="BsCard" ClipToBounds="True">
+                                        <ItemsControl ItemsSource="{Binding Rows}" />
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerChoiceRowViewModel">
+            <Button Classes="Bs BsRow Set Pick">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                        <TextBlock Classes="SetInherited" Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                        <TextBlock Classes="SetValue" Classes.Default="{Binding SelectedItem.IsDefault, FallbackValue=True}" Text="{Binding SelectedItem.Label, FallbackValue=''}" />
+                        <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerTextRowViewModel">
+            <Button Classes="Bs BsRow Set Type">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                        <TextBlock Classes="SetInherited" Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                        <Panel VerticalAlignment="Center">
+                            <TextBlock Classes="SetValue" Text="{Binding Text}" />
+                            <TextBlock Classes="SetValue Default" Text="{Binding Watermark}"
+                                       IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                        </Panel>
+                        <Icon Type="Regular" Value="Keyboard" Width="20" Height="20" Color="#8C8C8C" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerNumberRowViewModel">
+            <Button Classes="Bs BsRow Set Type">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                        <TextBlock Classes="SetInherited" Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                        <Panel VerticalAlignment="Center">
+                            <TextBlock Classes="SetValue BsMono" Text="{Binding Value}" />
+                            <TextBlock Classes="SetValue Default" Text="{Binding Watermark}"
+                                       IsVisible="{Binding Value, Converter={x:Static ObjectConverters.IsNull}}" />
+                        </Panel>
+                        <Icon Type="Regular" Value="Keyboard" Width="20" Height="20" Color="#8C8C8C" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerListRowViewModel">
+            <StackPanel>
+                <ToggleButton Classes="BsToggleRow" IsChecked="{Binding IsSet}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="SetLabel" Text="{Binding DisplayName}" />
+                            <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                            <TextBlock Classes="SetCaption" Text="{Binding InheritedSummary}" IsVisible="{Binding !IsSet}" />
+                            <TextBlock Classes="SetInherited" Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                      IsChecked="{Binding IsSet, Mode=OneWay}" VerticalAlignment="Center" />
+                    </Grid>
+                </ToggleButton>
+                <ContentControl Content="{Binding List}" IsVisible="{Binding IsSet}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- A device filter: which of this machine's adapters, pads or audio devices the game sees -->
+        <DataTemplate DataType="vm:InterposerNetworkAdapterFilterViewModel">
+            <StackPanel>
+                <Button Classes="Bs BsRow Set Pick">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="SetLabel" Text="{Binding Title}" />
+                            <TextBlock Classes="SetCaption" Text="{Binding Description}" />
+                            <TextBlock Classes="SetInherited" Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                            <TextBlock Classes="SetValue" Classes.Default="{Binding SelectedMode.IsDefault}" Text="{Binding SelectedMode.Label}" />
+                            <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <StackPanel IsVisible="{Binding IsSelecting}" Margin="36,0,0,0">
+                    <TextBlock Classes="SetCaption" Text="{Localize Interposer.NetworkAdapters.Looking}" IsVisible="{Binding IsLoading}" Margin="0,12" />
+                    <ItemsControl ItemsSource="{Binding Adapters}" />
+                    <ItemsControl ItemsSource="{Binding OtherRules}" IsVisible="{Binding HasOtherRules}" Margin="0,8,0,12">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Classes="SetCaption BsMono" Text="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerControllerFilterViewModel">
+            <StackPanel>
+                <Button Classes="Bs BsRow Set Pick">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="SetLabel" Text="{Binding Title}" />
+                            <TextBlock Classes="SetCaption" Text="{Binding Description}" />
+                            <TextBlock Classes="SetInherited" Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                            <TextBlock Classes="SetValue" Classes.Default="{Binding SelectedMode.IsDefault}" Text="{Binding SelectedMode.Label}" />
+                            <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <StackPanel IsVisible="{Binding IsSelecting}" Margin="36,0,0,0">
+                    <TextBlock Classes="SetCaption" Text="{Localize Interposer.Controllers.Kinds}" Margin="0,14,0,4" />
+                    <ItemsControl ItemsSource="{Binding Kinds}" />
+                    <TextBlock Classes="SetCaption" Text="{Localize Interposer.Controllers.Label}" Margin="0,14,0,4" />
+                    <TextBlock Classes="SetCaption" Text="{Localize Interposer.Controllers.Looking}" IsVisible="{Binding IsLoading}" />
+                    <TextBlock Classes="SetCaption" Text="{Localize Interposer.Controllers.None}" IsVisible="{Binding HasNoControllers}" />
+                    <ItemsControl ItemsSource="{Binding Controllers}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerAudioFilterViewModel">
+            <StackPanel>
+                <Button Classes="Bs BsRow Set Pick">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="SetLabel" Text="{Binding Title}" />
+                            <TextBlock Classes="SetCaption" Text="{Binding Description}" />
+                            <TextBlock Classes="SetInherited" Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                            <TextBlock Classes="SetValue" Classes.Default="{Binding SelectedMode.IsDefault}" Text="{Binding SelectedMode.Label}" />
+                            <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <StackPanel IsVisible="{Binding IsSelecting}" Margin="36,0,0,0">
+                    <TextBlock Classes="SetCaption" Text="{Localize Interposer.AudioDevices.Looking}" IsVisible="{Binding IsLoading}" Margin="0,12" />
+                    <ContentControl Content="{Binding Output}" />
+                    <ContentControl Content="{Binding Input}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:AudioDirectionFilterViewModel">
+            <StackPanel>
+                <Button Classes="Bs BsRow Set Pick">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="SetLabel" Text="{Binding Title}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="24,0,0,0">
+                            <TextBlock Classes="SetValue" Text="{Binding SelectedMode.Label}" />
+                            <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <ItemsControl ItemsSource="{Binding Devices}" IsVisible="{Binding IsSelecting}" Margin="36,0,0,0" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:SelectableDeviceViewModel">
+            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding IsSelected}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="SetLabel" Text="{Binding Label}" TextWrapping="Wrap" />
+                        <TextBlock Classes="SetCaption BsMono" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                    </StackPanel>
+                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                  IsChecked="{Binding IsSelected, Mode=OneWay}" VerticalAlignment="Center" />
+                </Grid>
+            </ToggleButton>
+        </DataTemplate>
+
+        <!-- ══ Modify: where it's installed, and its add-ons and tools ════════════════════════════ -->
+
+        <DataTemplate DataType="vm:InstallOptionsViewModel">
+            <StackPanel Classes="Section">
+                <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding SelectedInstallDirectory, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <StackPanel>
+                        <Button Classes="Bs BsRow Set Pick" IsEnabled="{Binding ShowInstallDirectory}" BorderThickness="0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Manage.InstallDirectory}" />
+                                    <TextBlock Classes="SetCaption BsMono" Text="{Binding SelectedInstallDirectory}" />
+                                    <TextBlock Classes="SetCaption BsMono" IsVisible="{Binding HasFreeSpaceInfo}">
+                                        <Run Text="{Binding FreeSpaceText}" /><Run Text=" · " /><Run Text="{Binding SpaceVerdictText}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <Icon Grid.Column="1" Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center"
+                                      IsVisible="{Binding ShowInstallDirectory}" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Spacing="12" IsVisible="{Binding HasAddons}">
+                    <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Manage.Addons}" />
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <ItemsControl ItemsSource="{Binding Addons}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:InstallAddonItemViewModel">
+                                    <ToggleButton Classes="BsToggleRow" IsChecked="{Binding IsSelected}">
+                                        <Grid ColumnDefinitions="*,Auto,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="SetLabel" Text="{Binding Title}" />
+                                                <TextBlock Classes="SetCaption" Text="{Binding TypeLabel}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Classes="SetValue BsMono" Text="{Binding SizeText}" Margin="24,0" />
+                                            <ToggleButton Grid.Column="2" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                                          IsChecked="{Binding IsSelected, Mode=OneWay}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="12" IsVisible="{Binding HasTools}">
+                    <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Manage.Tools}" />
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <ItemsControl ItemsSource="{Binding Tools}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:InstallToolItemViewModel">
+                                    <ToggleButton Classes="BsToggleRow" IsChecked="{Binding IsSelected}">
+                                        <Grid ColumnDefinitions="*,Auto,Auto">
+                                            <TextBlock Classes="SetLabel" Text="{Binding Title}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="SetValue BsMono" Text="{Binding SizeText}" Margin="24,0" />
+                                            <ToggleButton Grid.Column="2" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                                          IsChecked="{Binding IsSelected, Mode=OneWay}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ══ Versions: stay up to date, or switch to another ════════════════════════════════════ -->
+
+        <DataTemplate DataType="vm:GameVersionsViewModel">
+            <StackPanel Classes="Section">
+                <Border Classes="BsCard" ClipToBounds="True">
+                    <ToggleButton Classes="BsToggleRow" IsChecked="{Binding AutomaticallyUpdate}" BorderThickness="0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="SetLabel" Text="{Localize Game.Versions.AutomaticallyUpdate.Label}" />
+                                <TextBlock Classes="SetCaption" Text="{Localize Game.Versions.AutomaticallyUpdate.Description}" />
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                          IsChecked="{Binding AutomaticallyUpdate, Mode=OneWay}" VerticalAlignment="Center" />
+                        </Grid>
+                    </ToggleButton>
+                </Border>
+
+                <TextBlock Classes="SetNote" Text="{Localize Game.Versions.NoneAvailable}" IsVisible="{Binding !HasVersions}" />
+
+                <ItemsControl ItemsSource="{Binding Versions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GameVersionItemViewModel">
+                            <Button Classes="Bs BsRow Card" Margin="0,0,0,14" Padding="26,22" Command="{Binding SwitchCommand}" IsEnabled="{Binding IsInstallable}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="14">
+                                            <TextBlock Text="{Binding VersionLabel}" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                            <Border Classes="BsTag Accent" IsVisible="{Binding IsInstalled}">
+                                                <TextBlock Text="{Localize Game.State.Installed}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock FontSize="{DynamicResource BsRowSubFont}" Foreground="#8C8C8C">
+                                            <Run Text="{Binding CreatedOnText}" /><Run Text="{Binding DownloadSizeText, StringFormat=' · {0}', FallbackValue=''}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding ChangelogText}" IsVisible="{Binding HasChangelog}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"
+                                                   FontSize="{DynamicResource BsRowSubFont}" Foreground="#BFBFBF" LineHeight="28" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" CornerRadius="6" Background="#177DDC" Padding="18,10" Margin="24,0,0,0" VerticalAlignment="Center"
+                                            IsVisible="{Binding IsInstallable}">
+                                        <TextBlock Text="{Binding ButtonText}" Foreground="#FFFFFF" FontWeight="SemiBold" />
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ══ Saves: on the server, newest first ════════════════════════════════════════════════ -->
+
+        <DataTemplate DataType="vm:GameSavesViewModel">
+            <StackPanel Classes="Section">
+                <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasSaves}">
+                    <TextBlock Classes="BsKicker" Text="{Localize Game.Saves.OnServerHeading}" VerticalAlignment="Center" />
+                    <Border Classes="BsCount">
+                        <TextBlock Text="{Binding Saves.Count}" />
+                    </Border>
+                    <TextBlock Classes="SetCaption BsMono" Text="{Binding TotalSizeText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                </StackPanel>
+
+                <TextBlock Classes="SetNote" Text="{Localize Game.Saves.None}" IsVisible="{Binding IsEmpty}" />
+
+                <ItemsControl ItemsSource="{Binding Saves}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GameSaveItemViewModel">
+                            <Border Classes="BsCard" Margin="0,0,0,14" Padding="26,18" ClipToBounds="False">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="6" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="14">
+                                            <TextBlock Classes="BsMono" Text="{Binding TimestampText}" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                            <Border Classes="BsTag Accent" IsVisible="{Binding IsLatest}">
+                                                <TextBlock Text="{Localize Game.Saves.Latest}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock FontSize="{DynamicResource BsRowSubFont}" Foreground="#8C8C8C">
+                                            <Run Text="{Binding RelativeText}" /><Run Text="{Binding SizeText, StringFormat=' · {0}', FallbackValue=''}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                        <Button Classes="Bs BsAction" IsEnabled="{Binding !IsBusy}" Command="{Binding DownloadCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Icon Type="Regular" Value="DownloadSimple" Width="20" Height="20" Color="#D9D9D9" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Localize Game.Saves.Download}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="Bs BsAction" IsEnabled="{Binding !IsBusy}" Command="{Binding DeleteCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Icon Type="Regular" Value="Trash" Width="20" Height="20" Color="#FF7875" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Localize Game.Saves.Delete}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+    </UserControl.DataTemplates>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="{DynamicResource BsStripHeight}" BorderBrush="#12FFFFFF" BorderThickness="0,0,0,1" />
+
+        <!-- ── Sections ── -->
+        <Border DockPanel.Dock="Left" Width="{DynamicResource BsSettingsRailWidth}" BorderBrush="#12FFFFFF" BorderThickness="0,0,1,0" Classes="BsNavGroup">
+            <ScrollViewer VerticalScrollBarVisibility="Hidden">
+                <ItemsControl x:Name="Rail" ItemsSource="{Binding Sections}" Padding="16,34,16,34">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="bsvm:BigScreenManageSection">
+                            <Button Classes="Bs BsNav" Classes.Selected="{Binding IsSelected}" Margin="0,0,0,2" Command="{Binding SelectCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Icon Type="Regular" Value="{Binding Icon}" Width="22" Height="22" Color="#D9D9D9" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ── The selected section ── -->
+        <ScrollViewer x:Name="ContentScroller" Classes="BsFadeTop" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="ContentGroup" Classes="BsNavGroup BsNavEntryFirst" Margin="44,30,64,40" Spacing="10">
+                <TextBlock Text="{Binding SelectedSection.Title, FallbackValue=''}" FontSize="{DynamicResource BsSettingsTitleFont}" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,18" />
+
+                <ContentControl Content="{Binding SelectedSection.Content, FallbackValue={x:Null}}" />
+
+                <!-- The section's action, for a pointer; X does it from anywhere -->
+                <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,22,0,0" IsVisible="{Binding SelectedSection.Section.HasAction, FallbackValue=False}">
+                    <Button Classes="Bs BsAction Accent" Command="{Binding RunActionCommand}" IsEnabled="{Binding !SelectedSection.Section.IsBusy, FallbackValue=True}">
+                        <TextBlock Text="{Binding SelectedSection.Section.ActionText, FallbackValue=''}" />
+                    </Button>
+                    <TextBlock Classes="SetCaption" Text="{Binding SelectedSection.Section.Status, FallbackValue=''}" VerticalAlignment="Center" Margin="0" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

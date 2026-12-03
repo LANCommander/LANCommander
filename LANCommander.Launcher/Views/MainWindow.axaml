@@ -42,10 +42,11 @@
 
         <!-- Main Content (fills full window height). Data templates are supplied in code-behind from
              the IViewRegistry so plugins can add view mappings. -->
-        <ContentControl x:Name="MainContent" Content="{Binding CurrentView}" ZIndex="0" />
+        <ContentControl x:Name="MainContent" Content="{Binding DisplayedView}" ZIndex="0" />
 
-        <!-- Floating Title Bar (overlays content) -->
+        <!-- Floating Title Bar (overlays content). Big screen mode's shell draws its own top strip. -->
         <Grid VerticalAlignment="Top"
+              IsVisible="{Binding !IsBigScreenShellActive}"
               Height="40"
               ZIndex="10"
               ColumnDefinitions="Auto,Auto,*,Auto,Auto">

@@ -1,0 +1,101 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Big screen mode's sizes for a TV across the room, in design pixels at 1920 wide. The shell scales
+         the page to the screen's width, so these are the sizes on a 1080p TV. BigScreenHandheld.axaml
+         holds the same keys for a 1280-wide handheld; the shell merges one or the other. -->
+
+    <!-- The TV safe area: nothing within it can be cropped by overscan -->
+    <x:Double x:Key="BsSafe">64</x:Double>
+    <Thickness x:Key="BsSafePadding">64,0</Thickness>
+
+    <!-- Top strip -->
+    <x:Double x:Key="BsStripHeight">84</x:Double>
+    <x:Double x:Key="BsTabHeight">56</x:Double>
+    <x:Double x:Key="BsTabFont">22</x:Double>
+    <Thickness x:Key="BsTabPadding">22,0</Thickness>
+    <CornerRadius x:Key="BsTabRadius">6</CornerRadius>
+    <x:Double x:Key="BsStatusFont">20</x:Double>
+    <x:Double x:Key="BsClockFont">22</x:Double>
+    <x:Double x:Key="BsDot">10</x:Double>
+    <x:Double x:Key="BsBadgeSize">28</x:Double>
+    <x:Double x:Key="BsBadgeFont">16</x:Double>
+
+    <!-- Hint bar -->
+    <x:Double x:Key="BsHintBarHeight">88</x:Double>
+    <x:Double x:Key="BsHintFont">20</x:Double>
+    <x:Double x:Key="BsGlyph">34</x:Double>
+    <x:Double x:Key="BsGlyphFont">16</x:Double>
+    <x:Double x:Key="BsGlyphWordFont">14</x:Double>
+    <x:Double x:Key="BsHintGap">40</x:Double>
+
+    <!-- Type -->
+    <x:Double x:Key="BsKickerFont">16</x:Double>
+    <x:Double x:Key="BsNoteFont">18</x:Double>
+    <x:Double x:Key="BsBodyFont">22</x:Double>
+
+    <!-- Covers -->
+    <x:Double x:Key="BsCoverWidth">200</x:Double>
+    <x:Double x:Key="BsCoverHeight">300</x:Double>
+    <x:Double x:Key="BsCoverGap">22</x:Double>
+    <x:Double x:Key="BsGridRowGap">30</x:Double>
+    <x:Double x:Key="BsCoverTitleFont">18</x:Double>
+    <Thickness x:Key="BsCoverPadding">16</Thickness>
+    <x:Double x:Key="BsCoverLift">-6</x:Double>
+    <Thickness x:Key="BsRingMargin">-8</Thickness>
+    <Thickness x:Key="BsRingThickness">4</Thickness>
+
+    <!-- Shelves keep room around the covers for the focus ring and lift -->
+    <Thickness x:Key="BsShelfPadding">64,26,64,30</Thickness>
+
+    <!-- Hero -->
+    <x:Double x:Key="BsHeroHeight">620</x:Double>
+    <x:Double x:Key="BsHeroTitleFont">72</x:Double>
+    <x:Double x:Key="BsHeroLogoHeight">170</x:Double>
+    <Thickness x:Key="BsHeroMargin">64,36,64,0</Thickness>
+    <x:Double x:Key="BsHeroMinHeight">380</x:Double>
+    <x:Double x:Key="BsHeroMetaFont">22</x:Double>
+    <x:Double x:Key="BsHeroButtonHeight">72</x:Double>
+    <x:Double x:Key="BsHeroButtonFont">26</x:Double>
+    <Thickness x:Key="BsHeroButtonPadding">36,0</Thickness>
+    <x:Double x:Key="BsStatLabelFont">14</x:Double>
+    <x:Double x:Key="BsStatValueFont">24</x:Double>
+    <x:Double x:Key="BsHeroCoverWidth">260</x:Double>
+    <x:Double x:Key="BsHeroCoverHeight">390</x:Double>
+    <x:Double x:Key="BsDetailCoverWidth">240</x:Double>
+    <x:Double x:Key="BsDetailCoverHeight">360</x:Double>
+    <x:Double x:Key="BsStatGap">44</x:Double>
+    <x:Double x:Key="BsBodyLineHeight">36</x:Double>
+
+    <!-- Pills and tabs on a page -->
+    <x:Double x:Key="BsPillHeight">52</x:Double>
+    <x:Double x:Key="BsPillFont">20</x:Double>
+    <Thickness x:Key="BsPillPadding">24,0</Thickness>
+    <x:Double x:Key="BsPageTabFont">24</x:Double>
+
+    <!-- Rows: quick settings, settings, lists -->
+    <x:Double x:Key="BsRowTitleFont">22</x:Double>
+    <x:Double x:Key="BsRowSubFont">18</x:Double>
+    <x:Double x:Key="BsRowMinHeight">82</x:Double>
+    <Thickness x:Key="BsRowPadding">24,12</Thickness>
+    <x:Double x:Key="BsRowIcon">22</x:Double>
+    <x:Double x:Key="BsButtonHeight">52</x:Double>
+    <x:Double x:Key="BsButtonFont">20</x:Double>
+    <x:Double x:Key="BsSwitchWidth">56</x:Double>
+    <x:Double x:Key="BsSwitchHeight">30</x:Double>
+
+    <!-- Quick settings panel -->
+    <x:Double x:Key="BsPanelWidth">620</x:Double>
+    <Thickness x:Key="BsPanelOffset">0,0,620,0</Thickness>
+    <x:Double x:Key="BsPanelTitleFont">28</x:Double>
+    <x:Double x:Key="BsPanelHeaderHeight">104</x:Double>
+
+    <!-- Settings -->
+    <x:Double x:Key="BsSettingsRailWidth">420</x:Double>
+    <x:Double x:Key="BsSettingsTitleFont">40</x:Double>
+    <x:Double x:Key="BsSettingsNavFont">22</x:Double>
+    <x:Double x:Key="BsSettingsNavHeight">62</x:Double>
+
+    <!-- On-screen keyboard -->
+    <x:Double x:Key="BsKeySize">72</x:Double>
+    <x:Double x:Key="BsKeyFont">24</x:Double>
+</ResourceDictionary>

@@ -50,6 +50,10 @@ public partial class BigScreenStatusViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(VolumeIcon))]
     private bool _isMuted;
 
+    /// <summary>How long the charge lasts at the present rate, when on battery and the system can tell.</summary>
+    [ObservableProperty]
+    private TimeSpan? _batteryTimeRemaining;
+
     public string BatteryIcon
     {
         get
@@ -117,6 +121,7 @@ public partial class BigScreenStatusViewModel : ObservableObject
         HasBattery = battery.HasBattery;
         BatteryPercent = battery.Percent;
         IsCharging = battery.IsCharging;
+        BatteryTimeRemaining = battery.TimeRemaining;
 
         if (IsVolumeSupported)
         {

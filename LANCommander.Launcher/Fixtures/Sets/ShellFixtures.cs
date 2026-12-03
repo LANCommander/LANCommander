@@ -36,7 +36,7 @@ public static class ShellFixtures
             return context.ShellWindow(Library(context), shell => shell.Profile.Alias = "Pat");
         }),
 
-        new("Shell.BigScreen", "Big screen mode, with battery, volume and clock in the title bar", context =>
+        new("Shell.BigScreen", "Big screen mode before signing in: battery, volume and clock in the title bar", context =>
         {
             var main = context.Main;
 
@@ -49,7 +49,9 @@ public static class ShellFixtures
             main.StatusBar.IsVolumeSupported = true;
             main.StatusBar.Volume = 40;
 
-            return context.ShellWindow(Library(context));
+            // Signed in, big screen mode has its own shell (BigScreenFixtures); the title bar's status
+            // items show on the screens before it
+            return context.MainWindow(main.LoginViewModel);
         })
         {
             // The main window goes full screen in big screen mode; keep the fixture's size instead.

@@ -125,6 +125,24 @@ namespace LANCommander.SDK.Helpers
             return destination;
         }
 
+        /// <summary>
+        /// Copies the player's own option values (game options and redistributable options) from the manifest
+        /// already on disk onto one freshly fetched from the server. The server never sends these, so writing
+        /// the fetched manifest as-is would drop them until the launcher writes them again before the next launch,
+        /// leaving scripts that read them in the meantime with nothing.
+        /// </summary>
+        public static void CarryOverLocalOptions(Models.Manifest.Game incoming, Models.Manifest.Game existing)
+        {
+            if (incoming == null || existing == null)
+                return;
+
+            if (existing.Options is { Count: > 0 })
+                incoming.Options = new Dictionary<string, string>(existing.Options);
+
+            if (existing.RedistributableOptions is { Count: > 0 })
+                incoming.RedistributableOptions = new Dictionary<Guid, Dictionary<string, string>>(existing.RedistributableOptions);
+        }
+
         public static bool TryDeserialize<T>(string serializedManifest, out T manifest)
         {
             try

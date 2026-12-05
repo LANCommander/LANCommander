@@ -137,10 +137,6 @@ public class GameImporter(
             await gameService.UpdateAsync(existing);
             await UpdateRelationships(importItemInfo.Record, existing);
 
-            // Only an install already on the imported (latest) version takes its manifest; older installs
-            // keep their own version's config
-            if (isOnImportedVersion)
-                await ManifestHelper.WriteAsync(importItemInfo.Record, existing.InstallDirectory);
 
             return true;
         }

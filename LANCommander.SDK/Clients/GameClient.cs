@@ -2484,7 +2484,12 @@ namespace LANCommander.SDK.Services
 
         private async Task WriteScriptsAsync(string installDirectory, Game game)
         {
-            var scripts = await GetScriptsAsync(game.Id);
+            // Scripts belong to a version; fetch the ones for the version whose manifest was just written
+            var versionId = GetInstalledVersionId(installDirectory, game.Id);
+
+            var scripts = versionId is Guid installedVersionId
+                ? await GetScriptsAsync(game.Id, installedVersionId)
+                : await GetScriptsAsync(game.Id);
 
             if (scripts != null && scripts.Any())
             {

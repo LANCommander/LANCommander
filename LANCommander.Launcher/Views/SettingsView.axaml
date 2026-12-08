@@ -424,6 +424,38 @@
                                                        Width="120" />
                                     </Grid>
                                 </Border>
+
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding PeerToPeerEnabled}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.PeerToPeer.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.PeerToPeer.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+
+                                <Border Classes="SettingRow" IsVisible="{Binding PeerToPeerEnabled}">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding PeerToPeerSeed}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.PeerToPeerSeed.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.PeerToPeerSeed.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+
+                                <Border Classes="SettingRow" IsVisible="{Binding PeerToPeerEnabled}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.PeerToPeerPort.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.PeerToPeerPort.Description}" />
+                                        </StackPanel>
+                                        <NumericUpDown Grid.Column="1" Classes="SettingControl"
+                                                       Value="{Binding PeerToPeerPort, Mode=TwoWay}"
+                                                       Minimum="0" Maximum="65535" Increment="1"
+                                                       FormatString="0"
+                                                       Width="120" />
+                                    </Grid>
+                                </Border>
                             </StackPanel>
                         </Border>
                     </StackPanel>

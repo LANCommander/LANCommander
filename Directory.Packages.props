@@ -113,6 +113,7 @@
     <PackageVersion Include="RestSharp" Version="112.1.0" />
     <PackageVersion Include="rix0rrr.BeaconLib" Version="1.0.2" />
     <PackageVersion Include="Semver" Version="3.0.0" />
+    <PackageVersion Include="MonoTorrent" Version="3.0.2" />
     <PackageVersion Include="SharpCompress" Version="0.50.0" />
     <PackageVersion Include="SteamWebAPI2" Version="5.0.0" />
   </ItemGroup>

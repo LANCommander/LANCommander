@@ -26,7 +26,7 @@ public class MainMenuComponentTests : BUnitTestContext
             ["Dashboards", "Chat", "-", "Games", "Metadata", "Redistributables", "Tools", "Servers", "Scripting", "-", "Pages", "Issues", "Files", "Settings"],
             Labels(cut.Find(".lc-menu-list")));
 
-        Assert.Equal(["Overview", "Average Session Playtime"], Labels(Group(cut, "Dashboards")));
+        Assert.Equal(["Overview", "Average Session Playtime", "Peer-to-Peer"], Labels(Group(cut, "Dashboards")));
     }
 
     [Fact]

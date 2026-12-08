@@ -1,0 +1,308 @@
+@page "/Dashboard/PeerToPeer"
+@using System.Globalization
+@using LANCommander.Server.Services.PeerToPeer
+@attribute [Authorize(Roles = RoleService.AdministratorRoleName)]
+@inject PeerToPeerInsightsService Insights
+@inject ILogger<PeerToPeerTransfers> Logger
+@implements IAsyncDisposable
+
+@* What peer-to-peer transfers are doing now and have done since the server started. Refreshes itself. *@
+<PageHeader Title="Peer-to-Peer" Subtitle="@Subtitle">
+    <Extra>
+        @if (_insights is { Seed.Running: true })
+        {
+            <Tag Success Icon="IconType.ShareNetwork">Seeding on port @_insights.Seed.Port</Tag>
+        }
+        else if (_insights is { Enabled: true })
+        {
+            <Tag Icon="IconType.ShareNetwork">Server seed idle</Tag>
+        }
+        <Button Icon="IconType.Gear" Href="/Settings/Archives">Settings</Button>
+    </Extra>
+</PageHeader>
+
+<PageContent>
+    @if (_insights == null)
+    {
+        <Skeleton />
+    }
+    else
+    {
+        <div class="dashboard peer-to-peer">
+            @if (!_insights.Enabled)
+            {
+                <Alert Info Title="Peer-to-peer transfers are off">
+                    Launchers download every game from the server. Turn peer-to-peer transfers on in archive settings, then prepare archives from a game's archive list.
+                </Alert>
+            }
+
+            @if (_insights.DecompressionAmplification is > AmplificationWarning)
+            {
+                <Alert Warning Title="The server seed is decompressing far more than it sends">
+                    Serving compressed archive entries out of order cost @(_insights.DecompressionAmplification.Value.ToString("N0", CultureInfo.CurrentCulture))× their size in decompression.
+                    Preparing those archives again stores their large entries uncompressed.
+                </Alert>
+            }
+
+            <div class="dashboard-stats">
+                <Card>
+                    <Statistic Title="From other launchers"
+                               Value="@Bytes(_insights.FromLaunchers)"
+                               Delta="@LauncherShareNote"
+                               Success="@(_insights.FromLaunchers > 0)" />
+                </Card>
+                <Card>
+                    <Statistic Title="From the server seed"
+                               Value="@Bytes(_insights.FromServer)"
+                               Delta="@ServerNote" />
+                </Card>
+                <Card>
+                    <Statistic Title="Single files over HTTP"
+                               Value="@_insights.EntryRequests.ToString("N0", CultureInfo.CurrentCulture)"
+                               Delta="@($"{Bytes(_insights.EntryBytes)} · when peers couldn't help, or files were restored")" />
+                </Card>
+                <Card>
+                    <Statistic Title="Launchers in swarms"
+                               Value="@_insights.Launchers.ToString("N0", CultureInfo.CurrentCulture)"
+                               Delta="@SwarmNote" />
+                </Card>
+            </div>
+
+            @if (_insights.Swarms.Count == 0)
+            {
+                <Card>
+                    <Empty Title="Nothing is being transferred"
+                           Description="Archives show up here while launchers download or share them."
+                           Icon="IconType.ShareNetwork" />
+                </Card>
+            }
+            else
+            {
+                @foreach (var swarm in _insights.Swarms)
+                {
+                    <Card @key="swarm.ArchiveId" Panel Title="@swarm.Title" Subtitle="@SwarmSubtitle(swarm)" Count="@swarm.Peers.Count">
+                        <Extra>
+                            @if (swarm.Downloaders > 0)
+                            {
+                                <Tag Info Small>@swarm.Downloaders downloading</Tag>
+                            }
+                            @if (swarm.Sharers > 0)
+                            {
+                                <Tag Success Small>@swarm.Sharers sharing</Tag>
+                            }
+                            @if (swarm.GameId is Guid gameId)
+                            {
+                                <Button Text Small Icon="IconType.ArrowSquareOut" Href="@($"/Games/{gameId}/Archives")" aria-label="Open the game's archives" />
+                            }
+                        </Extra>
+                        <ChildContent>
+                            <Table TItem="PeerToPeerInsightsPeer" Items="swarm.Peers" Key="p => p.IsServer ? p.UserName : p.UserName + p.Address + p.Port" NoPaging Small Frameless SettingsKey="peer-to-peer-swarm">
+                                <Columns>
+                                    <TemplateColumn TItem="PeerToPeerInsightsPeer" Title="Peer">
+                                        <div class="peer-to-peer-peer">
+                                            @if (context.IsServer)
+                                            {
+                                                <Avatar Name="Server" ColorKey="server" Small />
+                                                <div>
+                                                    <div class="peer-to-peer-peer-name">Server seed</div>
+                                                    <div class="peer-to-peer-peer-address">port @context.Port</div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <Avatar Name="@context.UserName" ColorKey="@context.UserName" Small />
+                                                <div>
+                                                    <div class="peer-to-peer-peer-name">@context.UserName</div>
+                                                    <div class="peer-to-peer-peer-address">@Address(context)</div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </TemplateColumn>
+                                    <TemplateColumn TItem="PeerToPeerInsightsPeer" Title="Status" Width="130px">
+                                        @if (context.IsServer)
+                                        {
+                                            <Tag Small>@(context.Connections == 1 ? "1 connection" : $"{context.Connections} connections")</Tag>
+                                        }
+                                        else if (context.IsSeeder)
+                                        {
+                                            <Tag Success Small>Sharing</Tag>
+                                        }
+                                        else
+                                        {
+                                            <Tag Info Small>Downloading</Tag>
+                                        }
+                                    </TemplateColumn>
+                                    <TemplateColumn TItem="PeerToPeerInsightsPeer" Title="Progress" Width="200px">
+                                        @if (!context.IsServer && !context.IsSeeder)
+                                        {
+                                            @if (context.Progress is double progress)
+                                            {
+                                                <Progress Value="Math.Round(progress * 100, 1)" />
+                                            }
+                                            else
+                                            {
+                                                <span class="peer-to-peer-muted">Unknown</span>
+                                            }
+                                        }
+                                    </TemplateColumn>
+                                    <BoundColumn Property="p => p.Downloaded" Title="Downloaded" AlignEnd Width="120px">
+                                        @(context.IsServer ? "" : Bytes(context.Downloaded))
+                                    </BoundColumn>
+                                    <BoundColumn Property="p => p.Uploaded" Title="Sent" AlignEnd Width="160px">
+                                        @Bytes(context.Uploaded)
+                                        @if (context.UploadRate is > 0)
+                                        {
+                                            <span class="peer-to-peer-muted"> · @Bytes(context.UploadRate.Value)/s</span>
+                                        }
+                                    </BoundColumn>
+                                    <TemplateColumn TItem="PeerToPeerInsightsPeer" Title="Joined" Width="120px">
+                                        @if (context.FirstSeen is DateTimeOffset joined)
+                                        {
+                                            <span title="@joined.LocalDateTime.ToString(CultureInfo.CurrentCulture)">@Ago(joined)</span>
+                                        }
+                                    </TemplateColumn>
+                                </Columns>
+                            </Table>
+                        </ChildContent>
+                    </Card>
+                }
+            }
+
+            <div class="dashboard-history">
+                <Card Title="Sent by the server seed" Subtitle="since the server started · by player">
+                    @if (_insights.Seed.BytesSentTo.Count == 0)
+                    {
+                        <Empty Small Description="The server seed hasn't sent anything yet" />
+                    }
+                    else
+                    {
+                        <BarChart Items="_insights.Seed.BytesSentTo.OrderByDescending(s => s.Value).Take(10).ToList()"
+                                  Label="s => s.Key"
+                                  Value="s => (double)s.Value"
+                                  ValueFormat="v => Bytes((long)v)"
+                                  ValueTitle="Sent"
+                                  SingleColor
+                                  BarRadius="2"
+                                  MaxBarWidth="54"
+                                  Height="240" />
+                    }
+                </Card>
+
+                <Card Title="Server seed" Subtitle="since the server started">
+                    <dl class="peer-to-peer-facts">
+                        <dt>Read from stored entries</dt>
+                        <dd>@Bytes(_insights.Seed.StoredBytesRead)</dd>
+                        <dt>Read from compressed entries</dt>
+                        <dd>@Bytes(_insights.Seed.DeflatedBytesRead)</dd>
+                        <dt>Decompressed to serve them</dt>
+                        <dd>
+                            @Bytes(_insights.Seed.BytesDecompressed)
+                            @if (_insights.DecompressionAmplification is double amplification)
+                            {
+                                <span class="peer-to-peer-muted"> · @amplification.ToString("0.#", CultureInfo.CurrentCulture)×</span>
+                            }
+                        </dd>
+                        <dt>Connections refused</dt>
+                        <dd title="Peers without a valid ticket from this server">@_insights.Seed.RejectedConnections.ToString("N0", CultureInfo.CurrentCulture)</dd>
+                    </dl>
+                </Card>
+            </div>
+        </div>
+    }
+</PageContent>
+
+@code {
+    static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(5);
+
+    /// <summary>Above this, the seed is spending most of its time decompressing; preparing again fixes it.</summary>
+    const double AmplificationWarning = 4;
+
+    PeerToPeerInsights? _insights;
+    readonly CancellationTokenSource _disposed = new();
+
+    string Subtitle => _insights == null ? "" : $"Since the server started {Ago(_insights.Since)}";
+
+    string? LauncherShareNote => _insights?.LauncherShare is double share
+        ? $"{share.ToString("P0", CultureInfo.CurrentCulture)} of peer-to-peer traffic"
+        : "nothing yet";
+
+    string ServerNote => _insights!.Seed.Archives.Count switch
+    {
+        0 => "not seeding right now",
+        1 => "seeding 1 archive",
+        var count => $"seeding {count} archives",
+    };
+
+    string SwarmNote
+    {
+        get
+        {
+            var downloading = _insights!.Swarms.Sum(s => s.Downloaders);
+            var sharing = _insights.Swarms.Sum(s => s.Sharers);
+
+            return $"{downloading} downloading · {sharing} sharing";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+
+        _ = RefreshPeriodicallyAsync();
+    }
+
+    async Task RefreshPeriodicallyAsync()
+    {
+        using var timer = new PeriodicTimer(RefreshInterval);
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_disposed.Token))
+                await InvokeAsync(async () =>
+                {
+                    await RefreshAsync();
+                    StateHasChanged();
+                });
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    async Task RefreshAsync()
+    {
+        try
+        {
+            _insights = await Insights.GetAsync(_disposed.Token);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not load peer-to-peer insights");
+        }
+    }
+
+    static string SwarmSubtitle(PeerToPeerInsightsSwarm swarm)
+    {
+        var size = swarm.Size > 0 ? Bytes(swarm.Size) : null;
+
+        return string.Join(" · ", new[] { swarm.Version, size }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    }
+
+    static string Address(PeerToPeerInsightsPeer peer) =>
+        peer.Address == null ? "on the server's machine" : peer.Port > 0 ? $"{peer.Address}:{peer.Port}" : $"{peer.Address} · not listening";
+
+    public static string Bytes(long bytes) => ByteSizeLib.ByteSize.FromBytes(Math.Max(0, bytes)).ToString("0.#");
+
+    static string Ago(DateTimeOffset time)
+    {
+        var elapsed = DateTimeOffset.UtcNow - time;
+
+        return elapsed < TimeSpan.FromMinutes(1) ? "just now" : $"{DashboardFormat.Uptime(elapsed)} ago";
+    }
+
+    // Cancelled, never disposed: the refresh loop may still be reading its token
+    public async ValueTask DisposeAsync() => await _disposed.CancelAsync();
+}

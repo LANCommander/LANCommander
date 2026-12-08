@@ -19,6 +19,7 @@ using LANCommander.Server.Services.Providers.Metadata;
 using LANCommander.Server.Services.ServerEngines;
 using LANCommander.Server.Services.ServerSources;
 using LANCommander.Server.Plugins;
+using LANCommander.Server.Services.PeerToPeer;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LANCommander.Server.Services.Extensions;
@@ -33,6 +34,14 @@ public static class IServiceCollectionExtensions
         services.AddScoped<AuthenticationService>();
         services.AddScoped<ArchiveService>();
         services.AddScoped<IArchiveClient, ArchiveService>();
+        services.AddScoped<ArchivePeerToPeerService>();
+        services.AddSingleton<ArchivePreparations>();
+        services.AddSingleton<PeerTicketAuthority>();
+        services.AddSingleton<PeerToPeerStatistics>();
+        services.AddSingleton<PeerToPeerTracker>();
+        services.AddSingleton<PeerToPeerSeedService>();
+        services.AddSingleton<PeerToPeerInsightsService>();
+        services.AddHostedService(sp => sp.GetRequiredService<PeerToPeerSeedService>());
         services.AddScoped<StorageLocationService>();
         services.AddScoped<ActionService>();
         services.AddScoped<CategoryService>();

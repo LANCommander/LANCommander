@@ -49,5 +49,15 @@ namespace LANCommander.SDK.Models
 
         /// <summary>True when the file didn't exist before the archive was extracted.</summary>
         public bool Created { get; set; }
+
+        /// <summary>
+        /// The file's size right after the archive wrote or verified it. With <see cref="LastWriteTimeUtc"/>,
+        /// tells whether it's still exactly as the archive has it, which is what makes it safe to share
+        /// with other launchers. Null for files the archive didn't write, and in older installs.
+        /// </summary>
+        public long? Length { get; set; }
+
+        /// <summary>The file's last write time (UTC) right after the archive wrote or verified it.</summary>
+        public DateTime? LastWriteTimeUtc { get; set; }
     }
 }

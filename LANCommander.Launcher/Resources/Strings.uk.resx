@@ -1928,6 +1928,24 @@
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>Скільки разів повторювати завантаження й розпакування гри, перш ніж встановлення завершиться помилкою.</value>
   </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>Завантажувати з інших лаунчерів</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>Отримувати ігри не лише із сервера, а й з інших лаунчерів у мережі, якщо сервер це дозволяє. Те, що вони не можуть надіслати, надходить із сервера.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>Ділитися встановленими іграми</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>Дозволити іншим лаунчерам отримувати ваші встановлені ігри з цього комп'ютера. Змінені вами файли ніколи не надаються.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>Порт peer-to-peer</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>TCP-порт, до якого підключаються інші лаунчери. 0 вибирає вільний порт. Зміна застосовується, коли нічого не завантажується.</value>
+  </data>
   <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
     <value>Виберіть місце для зберігання медіа</value>
   </data>

@@ -1928,6 +1928,24 @@
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>在判定安装失败前，重试下载和解压游戏的次数。</value>
   </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>从其他启动器下载</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>在服务器允许时，除了服务器之外，还从网络中的其他启动器获取游戏。它们无法发送的内容由服务器提供。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>共享已安装的游戏</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>允许其他启动器从这台电脑获取你已安装的游戏。你修改过的文件永远不会被共享。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>点对点端口</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>其他启动器连接的 TCP 端口。0 表示选择一个空闲端口。更改会在没有下载进行时生效。</value>
+  </data>
   <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
     <value>选择媒体的存储位置</value>
   </data>

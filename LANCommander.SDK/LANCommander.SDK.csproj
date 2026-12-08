@@ -28,6 +28,7 @@
         <PackageReference Include="Microsoft.Extensions.Logging.Console" />
         <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
         <PackageReference Include="Microsoft.PowerShell.Commands.Diagnostics" />
+        <PackageReference Include="MonoTorrent" />
         <PackageReference Include="Microsoft.PowerShell.SDK" />
         <PackageReference Include="NetEscapades.Configuration.Yaml" />
         <PackageReference Include="PeanutButter.INI" />

@@ -242,6 +242,8 @@ public partial class BigScreenSettingsViewModel : BigScreenPageViewModel
     private static readonly HashSet<string> SavedProperties =
     [
         nameof(SettingsViewModel.MaxInstallAttempts),
+        nameof(SettingsViewModel.PeerToPeerEnabled),
+        nameof(SettingsViewModel.PeerToPeerSeed),
         nameof(SettingsViewModel.SelectedCultureItem),
         nameof(SettingsViewModel.NotifyOnInstallComplete),
         nameof(SettingsViewModel.NotifyOnInstallFailed),

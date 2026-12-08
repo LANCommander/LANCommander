@@ -364,7 +364,14 @@ namespace LANCommander.Server.Services
         /// entry without scanning. Original compression is preserved per entry (stored entries stay
         /// stored) to avoid needlessly re-deflating already-compressed payloads.
         /// </summary>
-        public async Task RepackArchiveAsync(Guid archiveId)
+        public Task RepackArchiveAsync(Guid archiveId) =>
+            RepackArchiveAsync(archiveId, entry => entry.IsStored ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
+
+        /// <summary>
+        /// Rewrites an archive into a streaming-safe layout, choosing each entry's compression with
+        /// <paramref name="chooseCompressionLevel"/>.
+        /// </summary>
+        public async Task RepackArchiveAsync(Guid archiveId, Func<ZipStreamingInspector.Entry, CompressionLevel> chooseCompressionLevel)
         {
             var archive = await Include(a => a.StorageLocation).GetAsync(archiveId);
             var path = await GetArchiveFileLocationAsync(archive);
@@ -372,10 +379,10 @@ namespace LANCommander.Server.Services
             if (!File.Exists(path))
                 throw new FileNotFoundException("Archive file not found", path);
 
-            var storedEntryNames = ZipStreamingInspector.ReadCentralDirectory(path)
-                .Where(e => e.IsStored)
-                .Select(e => e.Name)
-                .ToHashSet(StringComparer.Ordinal);
+            var entries = new Dictionary<string, ZipStreamingInspector.Entry>(StringComparer.Ordinal);
+
+            foreach (var entry in ZipStreamingInspector.ReadCentralDirectory(path))
+                entries[entry.Name] = entry;
 
             var tempPath = path + ".repack.tmp";
 
@@ -390,8 +397,8 @@ namespace LANCommander.Server.Services
                 {
                     foreach (var sourceEntry in source.Entries)
                     {
-                        var level = storedEntryNames.Contains(sourceEntry.FullName)
-                            ? CompressionLevel.NoCompression
+                        var level = entries.TryGetValue(sourceEntry.FullName, out var entry)
+                            ? chooseCompressionLevel(entry)
                             : CompressionLevel.Optimal;
 
                         var destEntry = dest.CreateEntry(sourceEntry.FullName, level);

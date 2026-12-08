@@ -25,6 +25,25 @@
                 <NumberInput @bind-Value="Settings.Value.Server.Archives.MaxChunkSize" Min="1" />
             </FormItem>
 
+            <FormItem Label="Peer-to-Peer Transfers" Help="Launchers fetch prepared archives from each other as well as from the server. Prepare an archive from its Archives tab; launchers fall back to HTTP for archives that aren't prepared.">
+                <Switch @bind-Value="Settings.Value.Server.Archives.PeerToPeer.Enabled" />
+            </FormItem>
+
+            @if (Settings.Value.Server.Archives.PeerToPeer.Enabled)
+            {
+                <FormItem Label="Store Entries Larger Than (MB)" Help="Preparing an archive stores compressed entries above this size uncompressed, so pieces of them can be served in any order. Lower values make archives larger.">
+                    <NumberInput @bind-Value="Settings.Value.Server.Archives.PeerToPeer.LargeEntryThreshold" Min="1" />
+                </FormItem>
+
+                <FormItem Label="Seed Port" Help="The TCP port the server shares prepared archives on. Launchers connect to it at the address they reach the server on, so it has to be open in the server's firewall.">
+                    <NumberInput @bind-Value="Settings.Value.Server.Archives.PeerToPeer.Port" Min="1" Max="65535" />
+                </FormItem>
+
+                <FormItem Label="Seed Upload Limit (MB/s)" Help="The most the server uploads to all launchers combined. 0 is unlimited.">
+                    <NumberInput @bind-Value="Settings.Value.Server.Archives.PeerToPeer.MaximumUploadRate" Min="0" />
+                </FormItem>
+            }
+
             <FormItem Label="Storage Paths">
                 <Flex Vertical Gap="Gap.Medium">
                     <Table TItem="StorageLocation" Items="StorageLocations" Key="l => l" NoPaging SettingsKey="settings-archive-storage">

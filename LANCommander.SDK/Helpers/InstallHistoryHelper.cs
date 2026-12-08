@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -70,13 +71,22 @@ namespace LANCommander.SDK.Helpers
                     continue;
 
                 var parts = line.Split('|').Select(p => p.Trim()).ToArray();
-
-                files.Add(new InstalledArchiveFile
+                var file = new InstalledArchiveFile
                 {
                     Path = NormalizePath(parts[0]),
                     Crc = parts.Length > 1 ? parts[1] : string.Empty,
                     Created = parts.Length > 2 && parts[2] == "C",
-                });
+                };
+
+                if (parts.Length > 4
+                    && long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var length)
+                    && DateTime.TryParse(parts[4], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var lastWriteTime))
+                {
+                    file.Length = length;
+                    file.LastWriteTimeUtc = lastWriteTime.ToUniversalTime();
+                }
+
+                files.Add(file);
             }
 
             return files;
@@ -87,7 +97,15 @@ namespace LANCommander.SDK.Helpers
             var builder = new StringBuilder();
 
             foreach (var file in files)
-                builder.AppendLine($"{file.Path} | {file.Crc} | {(file.Created ? "C" : "M")}");
+            {
+                builder.Append($"{file.Path} | {file.Crc} | {(file.Created ? "C" : "M")}");
+
+                // Only for files the archive wrote, as they were right after
+                if (file.Length is long length && file.LastWriteTimeUtc is DateTime lastWriteTime)
+                    builder.Append(CultureInfo.InvariantCulture, $" | {length} | {lastWriteTime.ToUniversalTime():O}");
+
+                builder.AppendLine();
+            }
 
             return builder.ToString();
         }
@@ -112,6 +130,8 @@ namespace LANCommander.SDK.Helpers
                 Path = NormalizePath(f.Path),
                 Crc = f.Crc,
                 Created = f.Created || (previous.TryGetValue(NormalizePath(f.Path), out var created) && created),
+                Length = f.Length,
+                LastWriteTimeUtc = f.LastWriteTimeUtc,
             });
 
             File.WriteAllText(listPath, FormatArchiveFiles(merged));

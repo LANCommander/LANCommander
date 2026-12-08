@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Extensions;
 using LANCommander.SDK.Providers;
@@ -38,20 +39,7 @@ public class ApplicationFixture : ApplicationFactory<Program>
         HttpClient = factory.CreateClient();
         ServerAddress = HttpClient.BaseAddress!;
 
-        // Build a separate SDK client container (mirrors the launcher's composition) whose
-        // injected HttpClient is the in-memory test handler, so all API calls route to the
-        // server under test instead of hitting the network.
-        var services = new ServiceCollection();
-
-        services.AddLogging();
-        services.AddOptions<SDK.Models.Settings>().Configure(_ => { });
-        services.AddSingleton<IServerConfigurationRefresher>(NoopRefresher.Instance);
-        services.AddLANCommanderClient<SDK.Models.Settings>();
-        services.AddSingleton(HttpClient);
-
-        ClientServiceProvider = services.BuildServiceProvider();
-
-        ClientServiceProvider.GetRequiredService<IServerAddressProvider>().SetServerAddress(ServerAddress);
+        ClientServiceProvider = CreateClientServices();
 
         AuthenticationClient = ClientServiceProvider.GetRequiredService<AuthenticationClient>();
         GameClient = ClientServiceProvider.GetRequiredService<GameClient>();
@@ -60,6 +48,35 @@ public class ApplicationFixture : ApplicationFactory<Program>
         ToolClient = ClientServiceProvider.GetRequiredService<ToolClient>();
 
         Instance = this;
+    }
+
+    /// <summary>
+    /// A separate SDK client container (mirroring the launcher's composition) whose HttpClient routes to
+    /// the in-memory server. Each one is its own launcher: its own settings, token and peer-to-peer engine.
+    /// </summary>
+    public IServiceProvider CreateClientServices()
+    {
+        var services = new ServiceCollection();
+
+        services.AddLogging();
+        services.AddOptions<SDK.Models.Settings>().Configure(_ => { });
+        services.AddSingleton<IServerConfigurationRefresher>(NoopRefresher.Instance);
+        services.AddLANCommanderClient<SDK.Models.Settings>();
+        services.AddSingleton(HttpClient);
+
+        // The client would otherwise save its settings over the in-memory server's Settings.yml (both
+        // resolve to the same config directory). The server then reloads them, losing settings tests
+        // changed and regenerating its token secret, which fails every later sign-in with a 401.
+        var clientSettingsPath = Path.Combine(Path.GetTempPath(), "LANCommander.Tests", $"ClientSettings-{Guid.NewGuid():N}.yml");
+        Directory.CreateDirectory(Path.GetDirectoryName(clientSettingsPath)!);
+        services.AddSingleton(sp => new SettingsProvider<SDK.Models.Settings>(
+            sp.GetRequiredService<IOptionsMonitor<SDK.Models.Settings>>(), clientSettingsPath));
+
+        var provider = services.BuildServiceProvider();
+
+        provider.GetRequiredService<IServerAddressProvider>().SetServerAddress(ServerAddress);
+
+        return provider;
     }
 
     /// <summary>Authenticates against the in-memory server and stores the token for subsequent client calls.</summary>

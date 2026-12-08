@@ -2350,6 +2350,24 @@
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>How many times to retry downloading and extracting a game before failing the install.</value>
   </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>Download from other launchers</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>Fetch games from other launchers on the network as well as the server, when the server allows it. Anything they can't send comes from the server.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>Share installed games</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>Let other launchers fetch your installed games from this computer. Files you've changed are never shared.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>Peer-to-peer port</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>The TCP port other launchers connect to. 0 picks a free port. A change applies once nothing is downloading.</value>
+  </data>
   <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
     <value>Choose where to store media</value>
     <comment>Folder picker dialog title</comment>

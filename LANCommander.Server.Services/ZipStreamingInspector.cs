@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using System.Text;
+using LANCommander.SDK.Utilities;
 
 namespace LANCommander.Server.Services
 {
@@ -21,6 +21,7 @@ namespace LANCommander.Server.Services
         private const uint Zip64EocdLocatorSignature = 0x07064b50;
         private const uint Zip64EocdSignature = 0x06064b50;
         private const uint CentralDirectoryHeaderSignature = 0x02014b50;
+        private const uint LocalFileHeaderSignature = 0x04034b50;
 
         private const ushort MethodStored = 0;
         private const ushort FlagDataDescriptor = 0x0008;
@@ -33,6 +34,15 @@ namespace LANCommander.Server.Services
             public ushort Flags { get; set; }
             public long CompressedSize { get; set; }
             public long UncompressedSize { get; set; }
+            public uint Crc32 { get; set; }
+
+            /// <summary>Where the entry's local file header starts; its data follows that header.</summary>
+            public long LocalHeaderOffset { get; set; }
+
+            /// <summary>The entry's MS-DOS modification time, as the launcher's extractor applies it.</summary>
+            public DateTime LastWriteTime { get; set; }
+
+            public bool IsDirectory => Name.EndsWith('/');
 
             /// <summary>The entry stores its size in a trailing data descriptor (GP bit 3).</summary>
             public bool UsesDataDescriptor => (Flags & FlagDataDescriptor) != 0;
@@ -85,13 +95,19 @@ namespace LANCommander.Server.Services
                     CompressionMethod = BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(10, 2)),
                     CompressedSize = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(20, 4)),
                     UncompressedSize = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(24, 4)),
+                    Crc32 = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(16, 4)),
+                    LocalHeaderOffset = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(42, 4)),
+                    LastWriteTime = FromDosDateTime(
+                        BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(14, 2)),
+                        BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(12, 2))),
                 };
 
                 var nameLength = BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(28, 2));
                 var extraLength = BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(30, 2));
                 var commentLength = BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(32, 2));
 
-                entry.Name = Encoding.UTF8.GetString(ReadExactly(stream, nameLength));
+                // Decoded the way the launcher's extractor and the server's archive browser decode names
+                entry.Name = ZipEntryNameEncoding.Decode(ReadExactly(stream, nameLength), 0, nameLength);
 
                 var extra = extraLength > 0 ? ReadExactly(stream, extraLength) : Array.Empty<byte>();
                 ResolveZip64Sizes(entry, extra);
@@ -130,10 +146,11 @@ namespace LANCommander.Server.Services
         private static void ResolveZip64Sizes(Entry entry, byte[] extra)
         {
             // ZIP64 extra fields only carry the values that overflowed 32 bits, in a fixed order:
-            // uncompressed size, then compressed size.
+            // uncompressed size, compressed size, then local header offset.
             var needUncompressed = entry.UncompressedSize == 0xFFFFFFFF;
             var needCompressed = entry.CompressedSize == 0xFFFFFFFF;
-            if (!needUncompressed && !needCompressed)
+            var needOffset = entry.LocalHeaderOffset == 0xFFFFFFFF;
+            if (!needUncompressed && !needCompressed && !needOffset)
                 return;
 
             var pos = 0;
@@ -154,12 +171,53 @@ namespace LANCommander.Server.Services
                         fieldPos += 8;
                     }
                     if (needCompressed && fieldPos + 8 <= dataEnd)
+                    {
                         entry.CompressedSize = (long)BinaryPrimitives.ReadUInt64LittleEndian(extra.AsSpan(fieldPos, 8));
+                        fieldPos += 8;
+                    }
+                    if (needOffset && fieldPos + 8 <= dataEnd)
+                        entry.LocalHeaderOffset = (long)BinaryPrimitives.ReadUInt64LittleEndian(extra.AsSpan(fieldPos, 8));
 
                     return;
                 }
 
                 pos = dataStart + dataSize;
+            }
+        }
+
+        /// <summary>
+        /// Where an entry's data starts: past its local file header, whose name and extra field lengths
+        /// can differ from the central directory's copy.
+        /// </summary>
+        public static long GetDataOffset(Stream stream, Entry entry)
+        {
+            stream.Position = entry.LocalHeaderOffset;
+            var header = ReadExactly(stream, 30);
+
+            if (BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(0, 4)) != LocalFileHeaderSignature)
+                throw new InvalidDataException($"The local file header of {entry.Name} is missing.");
+
+            return entry.LocalHeaderOffset + 30
+                + BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(26, 2))
+                + BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(28, 2));
+        }
+
+        private static DateTime FromDosDateTime(ushort date, ushort time)
+        {
+            try
+            {
+                return new DateTime(
+                    ((date >> 9) & 0x7F) + 1980,
+                    (date >> 5) & 0x0F,
+                    date & 0x1F,
+                    (time >> 11) & 0x1F,
+                    (time >> 5) & 0x3F,
+                    (time & 0x1F) * 2);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                // Zeroed or garbage timestamps; the same fallback System.IO.Compression uses
+                return new DateTime(1980, 1, 1);
             }
         }
 

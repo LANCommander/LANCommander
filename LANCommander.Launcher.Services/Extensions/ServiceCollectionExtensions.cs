@@ -71,6 +71,9 @@ namespace LANCommander.Launcher.Services.Extensions
             // Who on the server is playing what, for chat and game details
             services.AddSingleton<PresenceService>();
 
+            // Shares installed games with other launchers
+            services.AddSingleton<PeerToPeerSeedingService>();
+
             services.AddSingleton<IScriptInterceptor, ElevatedScriptInterceptor>();
 
             // Lets scripts query the local library (Get-LocalGame).

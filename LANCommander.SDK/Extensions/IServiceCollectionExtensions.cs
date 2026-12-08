@@ -2,6 +2,7 @@ using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Clients;
 using LANCommander.SDK.Factories;
 using LANCommander.SDK.Models;
+using LANCommander.SDK.PeerToPeer;
 using LANCommander.SDK.Plugins;
 using LANCommander.SDK.PowerShell;
 using LANCommander.SDK.Providers;
@@ -42,6 +43,7 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<DepotClient>();
         services.AddSingleton<DiscordClient>();
         services.AddSingleton<GameClient>();
+        services.AddSingleton<PeerToPeerClient>();
         services.AddSingleton<IssueClient>();
         services.AddSingleton<LauncherClient>();
         services.AddSingleton<LauncherPluginClient>();

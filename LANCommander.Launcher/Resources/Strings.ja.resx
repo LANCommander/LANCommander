@@ -1928,6 +1928,24 @@
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>インストールを失敗とする前に、ゲームのダウンロードと展開を再試行する回数です。</value>
   </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>他のランチャーからダウンロード</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>サーバーが許可している場合、サーバーに加えてネットワーク上の他のランチャーからもゲームを取得します。送れないものはサーバーから届きます。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>インストール済みのゲームを共有</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>他のランチャーがこのコンピューターからインストール済みのゲームを取得できるようにします。変更したファイルは共有されません。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>ピアツーピアのポート</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>他のランチャーが接続する TCP ポート。0 で空いているポートを選びます。変更はダウンロード中のものがなくなってから反映されます。</value>
+  </data>
   <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
     <value>メディアの保存先を選択</value>
   </data>

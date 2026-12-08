@@ -101,6 +101,30 @@
                             <Slider Classes="Bs" Minimum="1" Maximum="20" SmallChange="1" Value="{Binding Desktop.MaxInstallAttempts}" />
                         </StackPanel>
                     </Border>
+
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.PeerToPeerEnabled}" BorderThickness="0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="SetLabel" Text="{Localize Settings.Games.PeerToPeer.Label}" />
+                                    <TextBlock Classes="SetCaption" Text="{Localize Settings.Games.PeerToPeer.Description}" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.PeerToPeerEnabled, Mode=OneWay}" />
+                            </Grid>
+                        </ToggleButton>
+                    </Border>
+
+                    <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding Desktop.PeerToPeerEnabled}">
+                        <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.PeerToPeerSeed}" BorderThickness="0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="SetLabel" Text="{Localize Settings.Games.PeerToPeerSeed.Label}" />
+                                    <TextBlock Classes="SetCaption" Text="{Localize Settings.Games.PeerToPeerSeed.Description}" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.PeerToPeerSeed, Mode=OneWay}" />
+                            </Grid>
+                        </ToggleButton>
+                    </Border>
                 </StackPanel>
 
                 <!-- ── Interface ── -->

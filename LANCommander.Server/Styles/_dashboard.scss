@@ -114,3 +114,38 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+// ── Peer-to-peer ────────────────────────────────────────────
+.peer-to-peer-peer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.peer-to-peer-peer-name {
+    font-weight: 500;
+}
+
+.peer-to-peer-peer-address,
+.peer-to-peer-muted {
+    color: var(--lc-text-secondary-color);
+    font-size: 12px;
+}
+
+.peer-to-peer-facts {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 16px;
+    margin: 0;
+
+    dt {
+        color: var(--lc-text-secondary-color);
+    }
+
+    dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+}

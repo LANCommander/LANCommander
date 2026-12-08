@@ -1928,6 +1928,24 @@
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>Quantas vezes tentar novamente baixar e extrair um jogo antes de a instalação falhar.</value>
   </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>Baixar de outros launchers</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>Obtém jogos de outros launchers da rede além do servidor, quando o servidor permite. O que eles não puderem enviar vem do servidor.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>Compartilhar jogos instalados</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>Permite que outros launchers obtenham seus jogos instalados deste computador. Arquivos que você alterou nunca são compartilhados.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>Porta peer-to-peer</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>A porta TCP à qual outros launchers se conectam. 0 escolhe uma porta livre. Uma alteração vale quando nada estiver sendo baixado.</value>
+  </data>
   <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
     <value>Escolha onde armazenar a mídia</value>
   </data>

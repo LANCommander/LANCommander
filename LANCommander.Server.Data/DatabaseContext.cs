@@ -91,6 +91,7 @@ namespace LANCommander.Server.Data
 
             builder.ConfigureBaseRelationships<Models.Action>();
             builder.ConfigureBaseRelationships<Archive>();
+            builder.ConfigureBaseRelationships<ArchiveTorrent>();
             builder.ConfigureBaseRelationships<Category>();
             builder.ConfigureBaseRelationships<ChatMessage>();
             builder.ConfigureBaseRelationships<ChatThread>();
@@ -370,6 +371,17 @@ namespace LANCommander.Server.Data
             builder.Entity<Archive>()
                 .Navigation(a => a.StorageLocation)
                 .AutoInclude();
+
+            // Prepared for peer-to-peer transfers. Kept apart from the archive so the torrent is only
+            // read when a launcher or the seed asks for it.
+            builder.Entity<Archive>()
+                .HasOne(a => a.Torrent)
+                .WithOne(t => t.Archive)
+                .HasForeignKey<ArchiveTorrent>(t => t.ArchiveId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<ArchiveTorrent>().HasIndex(t => t.ArchiveId).IsUnique();
+            builder.Entity<ArchiveTorrent>().HasIndex(t => t.InfoHash).IsUnique();
             #endregion
 
             #region Game Save Relationships
@@ -777,6 +789,7 @@ namespace LANCommander.Server.Data
         public DbSet<IssueAttachment>? IssueAttachments { get; set; }
         public DbSet<Page>? Pages { get; set; }
         public DbSet<StorageLocation>? StorageLocations { get; set; }
+        public DbSet<ArchiveTorrent>? ArchiveTorrents { get; set; }
         public DbSet<Role>? Roles { get; set; }
         public DbSet<User>? Users { get; set; }
         public DbSet<PersonalAccessToken>? PersonalAccessTokens { get; set; }

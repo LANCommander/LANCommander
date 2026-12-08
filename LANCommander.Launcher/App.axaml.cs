@@ -283,6 +283,9 @@ public partial class App : Application
             await mainViewModel.InitializeAsync().ConfigureAwait(false);
             _logger?.LogInformation("View model initialized, application ready");
 
+            // Share installed games with other launchers whenever connected
+            _ = Services!.GetRequiredService<LANCommander.Launcher.Services.PeerToPeerSeedingService>().ApplyAsync();
+
             // Initialize plugins now that the service provider and core services are ready.
             await Services!.GetRequiredService<LANCommander.SDK.Plugins.PluginLoaderService>()
                 .InitializeAllAsync(Services!).ConfigureAwait(false);

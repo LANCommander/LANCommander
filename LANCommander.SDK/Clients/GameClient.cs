@@ -1,9 +1,11 @@
 ﻿using Force.Crc32;
+using LANCommander.SDK.Downloads;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Exceptions;
 using LANCommander.SDK.Extensions;
 using LANCommander.SDK.Helpers;
 using LANCommander.SDK.Models;
+using LANCommander.SDK.PeerToPeer;
 using Microsoft.Extensions.Logging;
 using SharpCompress.Common;
 using SharpCompress.Readers;
@@ -84,7 +86,8 @@ namespace LANCommander.SDK.Services
         ProfileClient profileClient,
         ToolClient toolClient,
         IPluginEventBus pluginEventBus,
-        IEnumerable<ILobbyProvider> lobbyProviders)
+        IEnumerable<ILobbyProvider> lobbyProviders,
+        PeerToPeerClient peerToPeerClient = null)
     {
         public delegate void OnArchiveEntryExtractionProgressHandler(object sender, ArchiveEntryExtractionProgressArgs e);
         public event OnArchiveEntryExtractionProgressHandler OnArchiveEntryExtractionProgress;
@@ -530,6 +533,13 @@ namespace LANCommander.SDK.Services
         /// <returns>True if successful, false if canceled.</returns>
         public async Task<bool> RollBackToVersionAsync(string installDirectory, Guid gameId, GameVersion target, IEnumerable<GameVersion> versions, CancellationToken cancellationToken = default)
         {
+            await using var pause = await PauseSeedingAsync(installDirectory);
+
+            return await RollBackToVersionCoreAsync(installDirectory, gameId, target, versions, cancellationToken);
+        }
+
+        private async Task<bool> RollBackToVersionCoreAsync(string installDirectory, Guid gameId, GameVersion target, IEnumerable<GameVersion> versions, CancellationToken cancellationToken)
+        {
             // A version without its own archive uses the newest archive below it
             if ((target?.EffectiveArchiveId ?? target?.ArchiveId) is not Guid targetArchiveId || targetArchiveId == Guid.Empty)
                 throw new InstallException("The selected version has no archive to install.");
@@ -662,135 +672,200 @@ namespace LANCommander.SDK.Services
 
         internal async Task<ExtractionResult> DownloadAndExtractArchiveAsync(Guid archiveId, Game game, string destination, CancellationToken cancellationToken = default, AppliedArchiveInfo archiveInfo = null)
         {
+            // Nothing in the install is shared while it changes; it's checked again afterwards
+            await using var pause = await PauseSeedingAsync(destination);
+
+            return await DownloadAndExtractArchiveCoreAsync(archiveId, game, destination, cancellationToken, archiveInfo);
+        }
+
+        private async Task<ExtractionResult> DownloadAndExtractArchiveCoreAsync(Guid archiveId, Game game, string destination, CancellationToken cancellationToken, AppliedArchiveInfo archiveInfo)
+        {
             if (game == null)
                 throw new ArgumentNullException(nameof(game), "No game was specified");
 
             logger?.LogTrace("Downloading archive {ArchiveId} and extracting {Game} to path {Destination}", archiveId, game.Title, destination);
 
-            var extractionResult = new ExtractionResult
-            {
-                Canceled = false,
-            };
-
-            var fileManifest = new StringBuilder();
-            var files = new List<ExtractionResult.FileEntry>();
-            var installedFiles = new List<InstalledArchiveFile>();
-
-            try
-            {
-                Directory.CreateDirectory(destination);
-
-                var stream = await StreamArchiveAsync(archiveId);
-
-                var monitor = new FileTransferMonitor(stream.Length);
-                var progress = new Progress<ProgressReport>(report =>
-                {
-                    if (cancellationToken.IsCancellationRequested)
-                    {
-                        _reader?.Cancel();
-                        _installProgress.Status = InstallStatus.Canceled;
-                        OnInstallProgressUpdate?.Invoke(_installProgress);
-                        return;
-                    }
-
-                    if (monitor.CanUpdate())
-                    {
-                        monitor.Update(stream.Position);
-                        _installProgress.BytesTransferred = monitor.GetBytesTransferred();
-                        _installProgress.TotalBytes = stream.Length;
-                        _installProgress.TransferSpeed = monitor.GetSpeed();
-                        _installProgress.TimeRemaining = monitor.GetTimeRemaining();
-                        OnInstallProgressUpdate?.Invoke(_installProgress);
-                    }
-
-                    OnArchiveEntryExtractionProgress?.Invoke(this, new ArchiveEntryExtractionProgressArgs
-                    {
-                        Progress = report,
-                        Game = game,
-                    });
-                });
-
-                _reader = await ReaderFactory.OpenAsyncReader(stream, new ReaderOptions { ArchiveEncoding = LANCommander.SDK.Utilities.ZipEntryNameEncoding.CreateArchiveEncoding(), Progress = progress, RewindableBufferSize = ArchiveRewindableBufferSize }, cancellationToken);
-
-                _installProgress.Status = InstallStatus.Downloading;
-                OnInstallProgressUpdate?.Invoke(_installProgress);
-
-                while (await _reader.MoveToNextEntryAsync(cancellationToken))
-                {
-                    if (_reader.Cancelled)
-                        break;
-
-                    try
-                    {
-                        var entryKey = _reader.Entry.Key;
-                        var localFile = Path.Combine(destination, entryKey);
-
-                        fileManifest.AppendLine($"{entryKey} | {_reader.Entry.Crc.ToString("X")}");
-                        files.Add(new ExtractionResult.FileEntry
-                        {
-                            EntryPath = entryKey,
-                            LocalPath = localFile,
-                        });
-
-                        if (!entryKey.EndsWith("/"))
-                            installedFiles.Add(new InstalledArchiveFile
-                            {
-                                Path = entryKey,
-                                Crc = _reader.Entry.Crc.ToString("X"),
-                                Created = !File.Exists(localFile),
-                            });
-
-                        await _reader.WriteEntryToDirectoryAsync(destination, new ExtractionOptions()
-                        {
-                            ExtractFullPath = true,
-                            Overwrite = true,
-                            PreserveFileTime = true
-                        }, cancellationToken);
-                    }
-                    catch (IOException ex)
-                    {
-                        var errorCode = ex.HResult & 0xFFFF;
-
-                        if (errorCode == 87)
-                            throw;
-                        else
-                            logger?.LogTrace("Not replacing existing file/folder on disk: {EntryKey} - {Message}", _reader.Entry.Key, ex.Message);
-
-                        await using var es = await _reader.OpenEntryStreamAsync(cancellationToken);
-                    }
-                }
-
-                await _reader.DisposeAsync();
-                await stream.DisposeAsync();
-            }
-            catch (ReaderCancelledException ex)
-            {
-                logger?.LogTrace(ex, "User cancelled the download");
-                extractionResult.Canceled = true;
-            }
-            catch (Exception ex)
-            {
-                logger?.LogError(ex, "Could not extract archive {ArchiveId} to path {Destination}", archiveId, destination);
-                throw new Exception("The game archive could not be extracted, is it corrupted? Please try again");
-            }
-
-            if (!extractionResult.Canceled)
-            {
-                extractionResult.Success = true;
-                extractionResult.Directory = destination;
-                extractionResult.Files = files;
-
-                WriteFileRecords(destination, game.Id, archiveId, archiveInfo, installedFiles, fileManifest);
-            }
-
-            return extractionResult;
+            return await InstallArchiveAsync(
+                new ArchiveDownloadRequest(game, archiveId, Latest: false, destination),
+                archiveInfo,
+                cleanUpOnFailure: false,
+                "The game archive could not be extracted, is it corrupted? Please try again",
+                cancellationToken);
         }
 
         /// <summary>
-        /// Records the files an extraction wrote. With a known archive the install history is updated and
-        /// FileList.txt becomes the union of every applied archive; otherwise FileList.txt is replaced with
-        /// this extraction's entries, as before install history existed.
+        /// The ways an archive can reach the install, tried in order. The server's HTTP download is last
+        /// and always takes it.
         /// </summary>
+        internal IReadOnlyList<IArchiveDownloadProvider> DownloadProviders
+        {
+            get => _downloadProviders ??=
+            [
+                .. peerToPeerClient != null ? [new PeerToPeerArchiveDownloadProvider(peerToPeerClient, logger)] : Array.Empty<IArchiveDownloadProvider>(),
+                new HttpArchiveDownloadProvider(StreamArchiveAsync, StreamLatestArchiveAsync, ArchiveRewindableBufferSize, logger),
+            ];
+            set => _downloadProviders = value;
+        }
+
+        private IReadOnlyList<IArchiveDownloadProvider> _downloadProviders;
+        private ArchiveInstallTarget _activeInstall;
+
+        /// <summary>
+        /// Gets an archive's files into an install: each provider in turn is asked to deliver them, and
+        /// one that can't (or fails) hands over to the next, which fetches only what's still missing. Then
+        /// records what was installed, and shares it when peer-to-peer allows.
+        /// </summary>
+        /// <param name="archiveInfo">The version the archive belongs to; see <see cref="DownloadAndExtractArchiveAsync"/>.</param>
+        /// <param name="cleanUpOnFailure">Whether files this install created are removed again if it fails or is cancelled.</param>
+        /// <param name="failureMessage">What the player is told when the last provider fails.</param>
+        internal async Task<ExtractionResult> InstallArchiveAsync(ArchiveDownloadRequest request, AppliedArchiveInfo archiveInfo, bool cleanUpOnFailure, string failureMessage, CancellationToken cancellationToken)
+        {
+            var game = request.Game;
+            var target = new ArchiveInstallTarget(game, request.Destination, request.SkipFiles, ReportArchiveProgress, ReportArchiveEntryProgress, logger);
+            var providers = DownloadProviders;
+
+            void CleanUp(string reason)
+            {
+                if (cleanUpOnFailure)
+                    CleanUpPartialExtraction(game, request.Destination, target.CreatedFiles, target.DestinationExistedBefore, reason);
+            }
+
+            _activeInstall = target;
+
+            try
+            {
+                for (var i = 0; i < providers.Count; i++)
+                {
+                    var provider = providers[i];
+                    var isLast = i == providers.Count - 1;
+                    ArchiveDownloadOutcome outcome;
+
+                    try
+                    {
+                        var download = await provider.PrepareAsync(request, cancellationToken);
+
+                        if (download == null)
+                            continue;
+
+                        outcome = await download.DownloadAsync(target, cancellationToken);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        CleanUp("cancelled");
+                        throw;
+                    }
+                    catch (Exception ex) when (!isLast)
+                    {
+                        logger?.LogWarning(ex, "Could not download {Game} {Provider}, trying the next way", game.Title, provider.Name);
+                        continue;
+                    }
+                    catch (Exception ex)
+                    {
+                        logger?.LogError(ex, "Could not download {Game} {Provider}", game.Title, provider.Name);
+
+                        CleanUp("failed");
+
+                        throw new Exception(failureMessage);
+                    }
+
+                    if (outcome == ArchiveDownloadOutcome.Unavailable)
+                    {
+                        logger?.LogInformation("{Game} couldn't be downloaded {Provider}, trying the next way", game.Title, provider.Name);
+                        continue;
+                    }
+
+                    if (outcome == ArchiveDownloadOutcome.Canceled)
+                    {
+                        CleanUp("cancelled");
+
+                        ReportArchiveProgress(new ArchiveTransferProgress(InstallStatus.Canceled));
+
+                        return new ExtractionResult { Canceled = true };
+                    }
+
+                    var archiveId = request.ArchiveId ?? Guid.Empty;
+
+                    target.StampInstalledFiles();
+
+                    WriteFileRecords(request.Destination, game.Id, archiveId, archiveInfo, target.InstalledFiles, target.FileManifest);
+
+                    // Shares what the install recorded, once it stops changing
+                    if (peerToPeerClient?.SeedingEnabled == true && archiveId != Guid.Empty)
+                        await SeedInstallationAsync(request.Destination, game.Id);
+
+                    logger?.LogTrace("{Game} downloaded {Provider} and extracted to {Destination}", game.Title, provider.Name, request.Destination);
+
+                    return new ExtractionResult
+                    {
+                        Success = true,
+                        Directory = request.Destination,
+                        Files = target.Files,
+                    };
+                }
+
+                // The HTTP download never declines, so only a provider that broke that promise gets here
+                CleanUp("failed");
+
+                throw new InstallException(failureMessage);
+            }
+            finally
+            {
+                _activeInstall = null;
+            }
+        }
+
+        private void ReportArchiveProgress(ArchiveTransferProgress progress)
+        {
+            _installProgress.Status = progress.Status;
+
+            if (progress.BytesTransferred is long bytesTransferred)
+                _installProgress.BytesTransferred = bytesTransferred;
+
+            if (progress.TotalBytes is long totalBytes)
+                _installProgress.TotalBytes = totalBytes;
+
+            if (progress.Speed is long speed)
+                _installProgress.TransferSpeed = speed;
+
+            if (progress.TimeRemaining is TimeSpan timeRemaining)
+                _installProgress.TimeRemaining = timeRemaining;
+
+            OnInstallProgressUpdate?.Invoke(_installProgress);
+        }
+
+        private void ReportArchiveEntryProgress(ProgressReport report) =>
+            OnArchiveEntryExtractionProgress?.Invoke(this, new ArchiveEntryExtractionProgressArgs
+            {
+                Progress = report,
+                Game = _activeInstall?.Game,
+            });
+
+        private async Task<IAsyncDisposable> PauseSeedingAsync(string installDirectory) =>
+            peerToPeerClient != null && !string.IsNullOrWhiteSpace(installDirectory)
+                ? await peerToPeerClient.PauseSeedingAsync(installDirectory)
+                : NoPause.Instance;
+
+        private sealed class NoPause : IAsyncDisposable
+        {
+            public static readonly NoPause Instance = new();
+            public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        }
+
+        private async Task SeedInstallationAsync(string installDirectory, Guid gameId)
+        {
+            if (peerToPeerClient == null || string.IsNullOrWhiteSpace(installDirectory))
+                return;
+
+            try
+            {
+                await peerToPeerClient.SeedInstallationAsync(installDirectory, gameId);
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "Could not share {GameId} from {Directory}", gameId, installDirectory);
+            }
+        }
+
         private void WriteFileRecords(string destination, Guid gameId, Guid archiveId, AppliedArchiveInfo archiveInfo, List<InstalledArchiveFile> installedFiles, StringBuilder fileManifest)
         {
             if (archiveInfo != null && archiveId != Guid.Empty)
@@ -2029,6 +2104,9 @@ namespace LANCommander.SDK.Services
         /// </param>
         public async Task<InstallResult> UninstallAsync(string installDirectory, Guid gameId, bool failIfFilesRemain)
         {
+            if (peerToPeerClient != null)
+                await peerToPeerClient.StopSeedingAsync(installDirectory, gameId);
+
             var installResult = new InstallResult(installDirectory, gameId);
             var gameFileList = installResult.FileList;
 
@@ -2235,6 +2313,18 @@ namespace LANCommander.SDK.Services
         }
 
         public async Task<string> MoveAsync(Game game, string oldInstallDirectory, string newInstallDirectory)
+        {
+            if (peerToPeerClient != null)
+                await peerToPeerClient.StopSeedingAsync(oldInstallDirectory);
+
+            var moved = await MoveCoreAsync(game, oldInstallDirectory, newInstallDirectory);
+
+            await SeedInstallationAsync(moved ?? newInstallDirectory, game.Id);
+
+            return moved;
+        }
+
+        private async Task<string> MoveCoreAsync(Game game, string oldInstallDirectory, string newInstallDirectory)
         {
             var gameAndAddons = new List<Game>();
 
@@ -2535,6 +2625,13 @@ namespace LANCommander.SDK.Services
 
         private async Task<ExtractionResult> DownloadAndExtractAsync(Game game, string destination, CancellationToken cancellationToken = default, HashSet<string> skipFiles = null)
         {
+            await using var pause = await PauseSeedingAsync(destination);
+
+            return await DownloadAndExtractCoreAsync(game, destination, cancellationToken, skipFiles);
+        }
+
+        private async Task<ExtractionResult> DownloadAndExtractCoreAsync(Game game, string destination, CancellationToken cancellationToken, HashSet<string> skipFiles)
+        {
             if (game == null)
             {
                 logger?.LogTrace("Game failed to download, no game was specified");
@@ -2544,219 +2641,17 @@ namespace LANCommander.SDK.Services
 
             logger?.LogTrace("Downloading and extracting {Game} to path {Destination}", game.Title, destination);
 
-            var extractionResult = new ExtractionResult
-            {
-                Canceled = false,
-            };
-
             if (!await CanStreamLatestArchiveAsync(game.Id))
-            {
-                extractionResult.Success = false;
-                extractionResult.Canceled = true;
+                return new ExtractionResult { Success = false, Canceled = true };
 
-                return extractionResult;
-            }
-
-            var fileManifest = new StringBuilder();
-            var files = new List<ExtractionResult.FileEntry>();
-            var installedFiles = new List<InstalledArchiveFile>();
             var archiveInfo = await GetLatestArchiveInfoAsync(game.Id);
 
-            // Tracked outside the try so the catch blocks can report exactly where extraction failed
-            TrackableStream stream = null;
-            string currentEntryKey = null;
-            var entriesProcessed = 0;
-
-            var createdFiles = new List<string>();
-
-            var destinationExistedBefore = Directory.Exists(destination);
-
-            try
-            {
-                Directory.CreateDirectory(destination);
-
-                stream = await StreamLatestArchiveAsync(game.Id);
-
-                var monitor = new FileTransferMonitor(stream.Length);
-                var monitorLock = new object();
-
-                // Called from both the reader's progress callback (thread pool) and the entry loop,
-                // which is the only source of updates while skipped entries are being drained
-                void ReportTransfer()
-                {
-                    lock (monitorLock)
-                    {
-                        if (!monitor.CanUpdate())
-                            return;
-
-                        monitor.Update(stream.Position);
-
-                        _installProgress.BytesTransferred = monitor.GetBytesTransferred();
-                        _installProgress.TotalBytes = stream.Length;
-                        _installProgress.TransferSpeed = monitor.GetSpeed();
-                        _installProgress.TimeRemaining = monitor.GetTimeRemaining();
-
-                        OnInstallProgressUpdate?.Invoke(_installProgress);
-                    }
-                }
-
-                var progress = new Progress<ProgressReport>(report =>
-                {
-                    if (cancellationToken.IsCancellationRequested)
-                    {
-                        _reader?.Cancel();
-
-                        _installProgress.Status = InstallStatus.Canceled;
-
-                        OnInstallProgressUpdate?.Invoke(_installProgress);
-
-                        return;
-                    }
-
-                    ReportTransfer();
-
-                    OnArchiveEntryExtractionProgress?.Invoke(this, new ArchiveEntryExtractionProgressArgs
-                    {
-                        Progress = report,
-                        Game = game,
-                    });
-                });
-
-                _reader = await ReaderFactory.OpenAsyncReader(stream, new ReaderOptions { ArchiveEncoding = LANCommander.SDK.Utilities.ZipEntryNameEncoding.CreateArchiveEncoding(), Progress = progress, RewindableBufferSize = ArchiveRewindableBufferSize }, cancellationToken);
-
-                _installProgress.Status = skipFiles?.Count > 0 ? InstallStatus.VerifyingFiles : InstallStatus.Downloading;
-                _installProgress.BytesTransferred = 0;
-                _installProgress.TotalBytes = stream.Length;
-                _installProgress.TransferSpeed = 0;
-                _installProgress.TimeRemaining = TimeSpan.Zero;
-                OnInstallProgressUpdate?.Invoke(_installProgress);
-
-                while (await _reader.MoveToNextEntryAsync(cancellationToken))
-                {
-                    if (_reader.Cancelled)
-                        break;
-
-                    try
-                    {
-                        var entryKey = _reader.Entry.Key;
-                        currentEntryKey = entryKey;
-                        var localFile = Path.Combine(destination, entryKey);
-
-                        fileManifest.AppendLine($"{entryKey} | {_reader.Entry.Crc.ToString("X")}");
-                        files.Add(new ExtractionResult.FileEntry
-                        {
-                            EntryPath = entryKey,
-                            LocalPath = localFile,
-                        });
-
-                        // If pre-flight verification confirmed this file exists locally, skip it
-                        bool shouldSkip = skipFiles != null && skipFiles.Contains(entryKey);
-
-                        _installProgress.Status = shouldSkip ? InstallStatus.VerifyingFiles : InstallStatus.Downloading;
-
-                        // Verified files left by an earlier attempt at this install still belong to it
-                        if (!entryKey.EndsWith("/"))
-                            installedFiles.Add(new InstalledArchiveFile
-                            {
-                                Path = entryKey,
-                                Crc = _reader.Entry.Crc.ToString("X"),
-                                Created = shouldSkip || !File.Exists(localFile),
-                            });
-
-                        if (!shouldSkip)
-                        {
-                            if (!entryKey.EndsWith("/") && !File.Exists(localFile))
-                                createdFiles.Add(localFile);
-
-                            await _reader.WriteEntryToDirectoryAsync(destination, new ExtractionOptions()
-                            {
-                                ExtractFullPath = true,
-                                Overwrite = true,
-                                PreserveFileTime = true
-                            }, cancellationToken);
-                        }
-                        else // Skip to next entry
-                            try
-                            {
-                                await using var es = await _reader.OpenEntryStreamAsync(cancellationToken);
-                            }
-                            catch
-                            {
-                                logger?.LogError("Could not skip to next entry in archive: {EntryKey}", entryKey);
-                            }
-
-                        entriesProcessed++;
-
-                        ReportTransfer();
-                    }
-                    catch (IOException ex)
-                    {
-                        var errorCode = ex.HResult & 0xFFFF;
-
-                        if (errorCode == 87)
-                        {
-                            logger?.LogError(ex, "Fatal IO error (HResult 0x{HResult:X8}, Win32 {ErrorCode}) writing entry {EntryKey} for game {GameTitle} ({GameId}) after {EntriesProcessed} entries at {Position}/{Length} bytes",
-                                ex.HResult, errorCode, currentEntryKey, game.Title, game.Id, entriesProcessed, stream?.Position, stream?.Length);
-
-                            throw ex;
-                        }
-
-                        logger?.LogTrace("Not replacing existing file/folder on disk: {EntryKey} (HResult 0x{HResult:X8}) - {Message}", currentEntryKey, ex.HResult, ex.Message);
-
-                        // Skip to next entry
-                        await using var es = await _reader.OpenEntryStreamAsync(cancellationToken);
-                    }
-                }
-
-                // Progress reports are rate limited, so the last one usually lands short of the end.
-                // Report the finished extraction so the bar doesn't sit there for the remaining tasks.
-                if (!_reader.Cancelled)
-                {
-                    lock (monitorLock)
-                    {
-                        _installProgress.BytesTransferred = stream.Length;
-                        _installProgress.TotalBytes = stream.Length;
-                        _installProgress.TransferSpeed = 0;
-                        _installProgress.TimeRemaining = TimeSpan.Zero;
-
-                        OnInstallProgressUpdate?.Invoke(_installProgress);
-                    }
-                }
-
-                await _reader.DisposeAsync();
-                await stream.DisposeAsync();
-                // _transferStream.Dispose();
-            }
-            catch (ReaderCancelledException ex)
-            {
-                logger?.LogTrace(ex, "User cancelled the download");
-
-                extractionResult.Canceled = true;
-
-                CleanUpPartialExtraction(game, destination, createdFiles, destinationExistedBefore, "cancelled");
-            }
-            catch (Exception ex)
-            {
-                logger?.LogError(ex, "Could not extract game {GameTitle} ({GameId}) to {Destination}. Failed on entry {EntryKey} (entry #{EntriesProcessed}) at {Position}/{Length} bytes with {ExceptionType} (HResult 0x{HResult:X8})",
-                    game.Title, game.Id, destination, currentEntryKey, entriesProcessed, stream?.Position, stream?.Length, ex.GetType().Name, ex.HResult);
-
-                CleanUpPartialExtraction(game, destination, createdFiles, destinationExistedBefore, "failed");
-
-                throw new Exception($"The archive for {game.Title} could not be extracted, is it corrupted? Please try again");
-            }
-
-            if (!extractionResult.Canceled)
-            {
-                extractionResult.Success = true;
-                extractionResult.Directory = destination;
-                extractionResult.Files = files;
-
-                WriteFileRecords(destination, game.Id, archiveInfo?.ArchiveId ?? Guid.Empty, archiveInfo, installedFiles, fileManifest);
-
-                logger?.LogTrace("Game {Game} successfully downloaded and extracted to {Destination}", game.Title, destination);
-            }
-
-            return extractionResult;
+            return await InstallArchiveAsync(
+                new ArchiveDownloadRequest(game, archiveInfo?.ArchiveId, Latest: true, destination, skipFiles),
+                archiveInfo,
+                cleanUpOnFailure: true,
+                $"The archive for {game.Title} could not be extracted, is it corrupted? Please try again",
+                cancellationToken);
         }
 
         /// <summary>
@@ -2893,6 +2788,7 @@ namespace LANCommander.SDK.Services
 
         public void CancelInstall()
         {
+            _activeInstall?.Cancel();
             _reader?.Cancel();
         }
 
@@ -3017,6 +2913,14 @@ namespace LANCommander.SDK.Services
         }
 
         public async Task RunAsync(string installDirectory, Guid gameId, Models.Manifest.Action action, DateTime? lastRun, string args = "")
+        {
+            // A running game may rewrite its files, and the player wants the bandwidth
+            await using var pause = await PauseSeedingAsync(installDirectory);
+
+            await RunCoreAsync(installDirectory, gameId, action, lastRun, args);
+        }
+
+        private async Task RunCoreAsync(string installDirectory, Guid gameId, Models.Manifest.Action action, DateTime? lastRun, string args)
         {
             var isToolAction = TryGetActionOwnerTool(action, out var toolId);
 

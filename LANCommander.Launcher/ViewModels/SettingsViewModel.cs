@@ -50,6 +50,15 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _maxInstallAttempts = 10;
 
+    [ObservableProperty]
+    private bool _peerToPeerEnabled = true;
+
+    [ObservableProperty]
+    private int _peerToPeerPort;
+
+    [ObservableProperty]
+    private bool _peerToPeerSeed = true;
+
     // Media Settings
     [ObservableProperty]
     private string _mediaStoragePath = string.Empty;
@@ -292,6 +301,9 @@ public partial class SettingsViewModel : ViewModelBase
             InstallDirectories.Add(new InstallDirectoryItem(string.Empty));
 
         MaxInstallAttempts = settings.Games.MaxInstallAttempts;
+        PeerToPeerEnabled = settings.PeerToPeer.Enabled;
+        PeerToPeerPort = settings.PeerToPeer.Port;
+        PeerToPeerSeed = settings.PeerToPeer.Seed;
 
         // Media settings
         MediaStoragePath = settings.Media.StoragePath ?? string.Empty;
@@ -367,6 +379,9 @@ public partial class SettingsViewModel : ViewModelBase
                     .ToArray();
 
                 s.Games.MaxInstallAttempts = Math.Max(1, MaxInstallAttempts);
+                s.PeerToPeer.Enabled = PeerToPeerEnabled;
+                s.PeerToPeer.Port = Math.Clamp(PeerToPeerPort, 0, 65535);
+                s.PeerToPeer.Seed = PeerToPeerSeed;
 
                 // Media settings
                 s.Media.StoragePath = MediaStoragePath;
@@ -398,6 +413,10 @@ public partial class SettingsViewModel : ViewModelBase
                 ? Localize(Strings.Settings.UserInterface.Language.RestartRequired)
                 : Localize(Strings.Settings.Saved);
             _logger.LogInformation("Settings saved successfully");
+
+            // Starts or stops sharing installed games to match
+            if (_serviceProvider.GetService<LANCommander.Launcher.Services.PeerToPeerSeedingService>() is { } seeding)
+                _ = seeding.ApplyAsync();
             
             SettingsSaved?.Invoke(this, EventArgs.Empty);
         }

@@ -1928,6 +1928,24 @@
   <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
     <value>Hoe vaak het downloaden en uitpakken van een spel opnieuw wordt geprobeerd voordat de installatie mislukt.</value>
   </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>Downloaden van andere launchers</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>Haal games naast de server ook op bij andere launchers in het netwerk, als de server dat toestaat. Wat zij niet kunnen sturen, komt van de server.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>Geïnstalleerde games delen</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>Laat andere launchers je geïnstalleerde games van deze computer ophalen. Bestanden die je hebt gewijzigd worden nooit gedeeld.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>Peer-to-peer-poort</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>De TCP-poort waarmee andere launchers verbinden. 0 kiest een vrije poort. Een wijziging geldt zodra er niets wordt gedownload.</value>
+  </data>
   <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
     <value>Kies waar media worden opgeslagen</value>
   </data>

@@ -104,6 +104,30 @@ public class InstallHistoryTests : IDisposable
         Assert.Equal("dir/game.exe", files[0].Path);
         Assert.False(files[0].Created);
         Assert.True(files[1].Created);
+        Assert.All(files, f => Assert.Null(f.Length));
+    }
+
+    [Fact]
+    public void FileStampsSurviveARoundTripAndOnlyFilesWithOneGetTheColumns()
+    {
+        var time = new DateTime(2026, 12, 3, 8, 25, 13, DateTimeKind.Utc).AddTicks(1234567);
+
+        var text = InstallHistoryHelper.FormatArchiveFiles(
+        [
+            new InstalledArchiveFile { Path = "game.exe", Crc = "AB", Created = true, Length = 4096, LastWriteTimeUtc = time },
+            new InstalledArchiveFile { Path = "in-use.dll", Crc = "CD" },
+        ]);
+
+        var lines = text.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal("game.exe | AB | C | 4096 | 2026-12-03T08:25:13.1234567Z", lines[0]);
+        Assert.Equal("in-use.dll | CD | M", lines[1]);
+
+        var files = InstallHistoryHelper.ParseArchiveFiles(lines);
+        Assert.Equal(4096, files[0].Length);
+        Assert.Equal(time, files[0].LastWriteTimeUtc);
+        Assert.Equal(DateTimeKind.Utc, files[0].LastWriteTimeUtc!.Value.Kind);
+        Assert.Null(files[1].Length);
+        Assert.Null(files[1].LastWriteTimeUtc);
     }
 }
 

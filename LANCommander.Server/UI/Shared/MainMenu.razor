@@ -22,6 +22,10 @@
     <SubMenu Name="@ServerNavigationSection.Dashboards" Title="Dashboards" Icon="IconType.Gauge">
         <MenuItem Href="/" Icon="IconType.SquaresFour" Exact>Overview</MenuItem>
         <MenuItem Href="/Dashboard/SessionPlaytime" Icon="IconType.Timer">Average Session Playtime</MenuItem>
+        @if (_user != null && _user.IsInRole(RoleService.AdministratorRoleName))
+        {
+            <MenuItem Href="/Dashboard/PeerToPeer" Icon="IconType.ShareNetwork">Peer-to-Peer</MenuItem>
+        }
     </SubMenu>
     @if (_user != null)
     {

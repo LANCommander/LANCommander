@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:vmComponents="using:LANCommander.Launcher.ViewModels.Components"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             xmlns:sys="using:System"
+             x:Class="LANCommander.Launcher.Views.BigScreen.MediaThumbnail"
+             x:DataType="vmComponents:GameMediaItemViewModel"
+             ClipToBounds="False">
+    <!-- A screenshot or video on a game's page; A opens it in the lightbox -->
+    <Button Classes="Bs BsMedia" Width="300" Height="168" IsEnabled="{Binding !IsSkeleton}"
+            Command="{Binding $parent[views:BigScreenGameDetailView].((bsvm:BigScreenGameDetailViewModel)DataContext).OpenMediaCommand}"
+            CommandParameter="{Binding}">
+        <Border CornerRadius="6" ClipToBounds="True" Background="#1F1F1F" BorderBrush="#17FFFFFF" BorderThickness="1">
+            <Panel>
+                <Image Source="{Binding ImageSource}" Stretch="UniformToFill" />
+                <!-- A video's own frames, muted and looping. The ContentControl only realizes its template
+                     for a video (VideoPath is null for a screenshot), so screenshots never start LibVLC. -->
+                <ContentControl Content="{Binding VideoPath}" IsHitTestVisible="False">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="sys:String">
+                            <InlineVideoPlayer VideoPath="{Binding}" PlaysWhenAttached="True" />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+                <Border IsVisible="{Binding IsVideo}" Width="56" Height="56" CornerRadius="999" Background="#D9000000"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Icon Type="Fill" Value="Play" Width="20" Height="20" Color="White" Margin="3,0,0,0" />
+                </Border>
+            </Panel>
+        </Border>
+    </Button>
+</UserControl>

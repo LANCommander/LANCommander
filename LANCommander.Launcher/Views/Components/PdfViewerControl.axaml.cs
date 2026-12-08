@@ -121,8 +121,8 @@ public partial class PdfViewerControl : UserControl
     private void UpdatePageIndicator()
     {
         PageIndicator.Text = _totalPages > 0 
-            ? $"Page {_currentPage + 1} of {_totalPages}" 
-            : "No pages";
+            ? Localize(Strings.Manuals.Viewer.PageOf, _currentPage + 1, _totalPages)
+            : Localize(Strings.Manuals.Viewer.NoPages);
         
         PrevPageButton.IsEnabled = _currentPage > 0;
         NextPageButton.IsEnabled = _currentPage < _totalPages - 1;
@@ -130,7 +130,7 @@ public partial class PdfViewerControl : UserControl
 
     private void UpdateZoomIndicator()
     {
-        ZoomIndicator.Text = $"{_dpi} DPI";
+        ZoomIndicator.Text = Localize(Strings.Manuals.Viewer.Dpi, _dpi);
         ZoomOutButton.IsEnabled = _dpi > MinDpi;
         ZoomInButton.IsEnabled = _dpi < MaxDpi;
     }

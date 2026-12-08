@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels.Packaging"
+             xmlns:models="using:LANCommander.SDK.Models"
+             x:Class="LANCommander.Launcher.Views.Packaging.MetadataStepView"
+             x:DataType="vm:MetadataStepViewModel">
+
+    <Panel>
+        <ScrollViewer>
+            <StackPanel Spacing="10" MaxWidth="620" HorizontalAlignment="Stretch">
+
+                <DockPanel>
+                    <Button Classes="Secondary" DockPanel.Dock="Right"
+                            Content="{Localize Packaging.Details.LookUp}"
+                            Command="{Binding OpenSearchCommand}"
+                            Margin="8,0,0,0"
+                            Padding="14,6" />
+
+                    <TextBlock Text="{Localize Packaging.Details.Heading}"
+                               FontSize="{DynamicResource FontSizeSection}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Localize Packaging.Details.Title}" FontSize="{DynamicResource FontSizeCaption}" Opacity="0.7" />
+                    <TextBox Text="{Binding GameTitle}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Localize Packaging.Details.SortTitle.Label}" FontSize="{DynamicResource FontSizeCaption}" Opacity="0.7" />
+                    <TextBox Text="{Binding SortTitle}" Watermark="{Localize Packaging.Details.SortTitle.Placeholder}" />
+                </StackPanel>
+
+                <!-- DatePicker lays out three sub-fields; the fixed 200px wrapper it used to
+                     sit in clipped them, so it now sizes to its own content. -->
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <StackPanel Spacing="4" Width="140">
+                        <TextBlock Text="{Localize Packaging.Details.Version}" FontSize="{DynamicResource FontSizeCaption}" Opacity="0.7" />
+                        <TextBox Text="{Binding Version}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Localize Packaging.Details.ReleasedOn}" FontSize="{DynamicResource FontSizeCaption}" Opacity="0.7" />
+                        <DatePicker SelectedDate="{Binding ReleasedOn}"
+                                    HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <CheckBox Content="{Localize Common.MultiplayerModes.Singleplayer}"
+                              IsChecked="{Binding Singleplayer}"
+                              VerticalAlignment="Bottom"
+                              Margin="0,0,0,6" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Localize Packaging.Details.Description}" FontSize="{DynamicResource FontSizeCaption}" Opacity="0.7" />
+                    <TextBox Text="{Binding Description}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             Height="90" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Localize Packaging.Details.Notes}" FontSize="{DynamicResource FontSizeCaption}" Opacity="0.7" />
+                    <TextBox Text="{Binding Notes}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             Height="60" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Metadata lookup, as an overlay rather than a separate window — the launcher's own
+             idiom for this kind of transient panel. -->
+        <Border IsVisible="{Binding IsSearchOpen}"
+                Background="#CC000000">
+            <Border MaxWidth="620"
+                    MaxHeight="520"
+                    Margin="24"
+                    Padding="16"
+                    CornerRadius="6"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource SurfaceBrush}">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+                    <TextBlock Grid.Row="0"
+                               Text="{Localize Packaging.Details.Metadata.Heading}"
+                               FontSize="{DynamicResource FontSizeSection}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10" />
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                        <ComboBox ItemsSource="{Binding Providers}"
+                                  SelectedItem="{Binding SelectedProvider}"
+                                  PlaceholderText="{Localize Packaging.Details.Metadata.Provider}"
+                                  MinWidth="150" />
+
+                        <ComboBox ItemsSource="{Binding SubProviders}"
+                                  SelectedItem="{Binding SelectedSubProvider}"
+                                  PlaceholderText="{Localize Packaging.Details.Metadata.AllSubProviders}"
+                                  MinWidth="150"
+                                  IsVisible="{Binding SubProviders.Count}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:MetadataSubProvider">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <DockPanel Grid.Row="2" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right"
+                                Content="{Localize Packaging.Details.Metadata.Search}"
+                                Classes="Primary"
+                                Command="{Binding SearchCommand}"
+                                Margin="8,0,0,0"
+                                Padding="16,6" />
+
+                        <TextBox Text="{Binding SearchQuery}" Watermark="{Localize Packaging.Details.Metadata.TitlePlaceholder}" />
+                    </DockPanel>
+
+                    <Border Grid.Row="3"
+                            CornerRadius="4"
+                            Background="{DynamicResource SurfaceBrush}">
+                        <Panel>
+                            <ListBox ItemsSource="{Binding SearchResults}"
+                                     SelectedItem="{Binding SelectedResult}"
+                                     SelectionMode="Single">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:MetadataSearchResult">
+                                        <StackPanel Spacing="2" Margin="0,4">
+                                            <TextBlock Text="{Binding Data.Title}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Data.Description}"
+                                                       FontSize="{DynamicResource FontSizeKicker}"
+                                                       Opacity="0.7"
+                                                       MaxLines="2"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock Text="{Binding SearchError}"
+                                       Foreground="{DynamicResource ErrorTextBrush}"
+                                       Margin="12"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Top"
+                                       IsVisible="{Binding SearchError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                            <ProgressBar IsIndeterminate="True"
+                                         VerticalAlignment="Top"
+                                         IsVisible="{Binding IsSearching}" />
+                        </Panel>
+                    </Border>
+
+                    <StackPanel Grid.Row="4"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                HorizontalAlignment="Right"
+                                Margin="0,10,0,0">
+                        <Button Classes="Secondary" Content="{Localize Common.Actions.Cancel}" Command="{Binding CloseSearchCommand}" Padding="16,6" />
+                        <Button Content="{Localize Packaging.Details.Metadata.UseSelected}"
+                                Classes="Primary"
+                                Command="{Binding ApplySelectedResultCommand}"
+                                Padding="16,6" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Border>
+    </Panel>
+</UserControl>

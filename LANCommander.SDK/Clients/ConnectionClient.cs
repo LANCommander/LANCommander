@@ -43,6 +43,9 @@ public class ConnectionClient(
 
     public Uri GetServerAddress() => serverAddressProvider.GetServerAddress();
 
+    /// <inheritdoc />
+    public string ServerVersion { get; private set; }
+
     public async Task UpdateServerAddressAsync(Uri address) => await UpdateServerAddressAsync(address?.ToString() ?? String.Empty);
 
     public async Task UpdateServerAddressAsync(string address)
@@ -131,6 +134,9 @@ public class ConnectionClient(
             }
 
             var serverRaw = values.FirstOrDefault();
+
+            ServerVersion = string.IsNullOrWhiteSpace(serverRaw) ? null : serverRaw;
+
             var clientVersion = VersionHelper.GetCurrentVersion();
 
             if (!SemVersion.TryParse(serverRaw, SemVersionStyles.Any, out var serverVersion))
@@ -140,7 +146,9 @@ public class ConnectionClient(
             }
 
             if (serverVersion.ComparePrecedenceTo(clientVersion) != 0)
-                logger?.LogWarning("API version mismatch: server is v{ServerVersion}, launcher is v{ClientVersion}", serverVersion, clientVersion);
+                logger?.LogWarning("API version mismatch: server is v{ServerVersion}, launcher is v{ClientVersion}{EnforcementNote}",
+                    serverVersion, clientVersion,
+                    VersionHelper.EnforceCompatibility ? string.Empty : " (compatibility enforcement is disabled)");
             else
                 logger?.LogDebug("API versions match (v{ClientVersion})", clientVersion);
         }

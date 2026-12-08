@@ -72,12 +72,12 @@ public class NotificationService(
         if (!settings.NotifyOnInstallComplete)
             return;
 
-        RaiseOverlay(Localize("InstallComplete"), Localize("GameReadyToPlay", gameTitle), gridImagePath ?? iconImagePath);
+        RaiseOverlay(Localize(Strings.Notifications.InstallComplete.Title), Localize(Strings.Notifications.InstallComplete.Message, gameTitle), gridImagePath ?? iconImagePath);
 
         try
         {
-            var builder = NotificationBuilder.Create(Localize("InstallComplete"))
-                .WithBody(Localize("GameReadyToPlay", gameTitle));
+            var builder = NotificationBuilder.Create(Localize(Strings.Notifications.InstallComplete.Title))
+                .WithBody(Localize(Strings.Notifications.InstallComplete.Message, gameTitle));
 
             if (gridImagePath != null)
                 builder = builder.WithHeroImage(gridImagePath);
@@ -87,8 +87,8 @@ public class NotificationService(
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
             var request = builder
-                .AddButton(Localize("Play"), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateAndPlayAsync(gameId)))
-                .AddButton(Localize("ViewInLibrary"), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)))
+                .AddButton(Localize(Strings.Common.Actions.Play), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateAndPlayAsync(gameId)))
+                .AddButton(Localize(Strings.Notifications.ViewInLibrary), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)))
                 .Build();
 
             notificationService.ShowAsync(request);
@@ -105,13 +105,13 @@ public class NotificationService(
         if (!settings.NotifyOnInstallFailed)
             return;
 
-        RaiseOverlay(Localize("InstallFailed"), Localize("GameInstallFailed", gameTitle));
+        RaiseOverlay(Localize(Strings.Notifications.InstallFailed.Title), Localize(Strings.Notifications.InstallFailed.Message, gameTitle));
 
         try
         {
-            var builder = NotificationBuilder.Create(Localize("InstallFailed"))
-                .WithBody(Localize("GameInstallFailed", gameTitle))
-                .AddButton(Localize("ViewInLibrary"), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)));
+            var builder = NotificationBuilder.Create(Localize(Strings.Notifications.InstallFailed.Title))
+                .WithBody(Localize(Strings.Notifications.InstallFailed.Message, gameTitle))
+                .AddButton(Localize(Strings.Notifications.ViewInLibrary), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)));
 
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
@@ -123,13 +123,22 @@ public class NotificationService(
         }
     }
 
-    public void NotifyChatMessage(string threadTitle, string senderName, string messageContent, Action? onActivated = null)
+    /// <summary>
+    /// A chat message arrived while the user was elsewhere: the sender's avatar, their message, and
+    /// clicking it opens the conversation. The toast itself is silent; the launcher plays its own
+    /// chime, which a toast can't carry from an unpackaged app.
+    /// </summary>
+    public void NotifyChatMessage(string threadTitle, string senderName, string messageContent, string? avatarPath, Action? onActivated = null)
     {
-        if (!notificationService.IsSupported)
+        var settings = GetNotificationSettings();
+
+        if (!settings.NotifyOnChatMessage)
             return;
 
-        var settings = GetNotificationSettings();
-        if (!settings.NotifyOnChatMessage)
+        if (settings.SoundTheme != NotificationSoundTheme.Silent)
+            serviceProvider.GetService<NotificationSoundPlayer>()?.PlayChatMessage();
+
+        if (!notificationService.IsSupported)
             return;
 
         try
@@ -139,15 +148,26 @@ public class NotificationService(
                 ? messageContent[..117] + "…"
                 : messageContent;
 
-            RaiseOverlay($"{senderName} in {threadTitle}", body);
+            // A one-to-one conversation is titled with the sender already
+            var title = string.Equals(threadTitle, senderName, StringComparison.OrdinalIgnoreCase)
+                ? senderName
+                : Localize(Strings.Notifications.MessageInThread, senderName, threadTitle);
 
-            var builder = NotificationBuilder.Create($"{senderName} in {threadTitle}")
-                .WithBody(body);
+            RaiseOverlay(title, body);
+
+            var builder = NotificationBuilder.Create(title)
+                .WithBody(body)
+                .WithAudio(NotificationAudio.Silent);
+
+            if (avatarPath != null)
+                builder = builder
+                    .WithImage(avatarPath)
+                    .WithImageCropHint(NotificationImageCropHint.Circle);
 
             if (onActivated != null)
-                builder = builder.AddButton(Localize("OpenChat"), _ => Dispatcher.UIThread.InvokeAsync(onActivated));
-
-            builder = ApplySoundTheme(builder, settings.SoundTheme);
+                builder = builder
+                    .OnActivated(_ => Dispatcher.UIThread.InvokeAsync(onActivated))
+                    .AddButton(Localize(Strings.Notifications.OpenChat), _ => Dispatcher.UIThread.InvokeAsync(onActivated));
 
             notificationService.ShowAsync(builder.Build());
         }
@@ -157,16 +177,61 @@ public class NotificationService(
         }
     }
 
+    /// <summary>
+    /// A packaging capture has run into an installer that wants administrator rights.
+    /// </summary>
+    public void NotifyElevationRequired(string installerName, Action onRestartElevated)
+    {
+        if (!notificationService.IsSupported)
+        {
+            logger.LogWarning("The notification service is not supported on this platform.");
+
+            return;
+        }
+
+        var settings = GetNotificationSettings();
+
+        if (!settings.NotifyOnElevationRequired)
+            return;
+
+        try
+        {
+            var builder = NotificationBuilder.Create(Localize(Strings.Notifications.ElevationRequired.Title))
+                .WithBody(Localize(Strings.Notifications.ElevationRequired.Message, installerName))
+                .AddButton(
+                    Localize(Strings.Notifications.ElevationRequired.RestartAsAdministrator),
+                    _ => Dispatcher.UIThread.InvokeAsync(() =>
+                    {
+                        ActivateMainWindow();
+
+                        onRestartElevated();
+                    }));
+
+            builder = ApplySoundTheme(builder, settings.SoundTheme);
+
+            notificationService.ShowAsync(builder.Build());
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to send elevation-required notification for {Installer}", installerName);
+        }
+    }
+
     // ── Navigation helpers ───────────────────────────────────────────────────
+
+    private static void ActivateMainWindow()
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.MainWindow?.Activate();
+    }
 
     private async Task NavigateToGameAsync(Guid gameId)
     {
         var shell = serviceProvider.GetRequiredService<MainWindowViewModel>().ShellViewModel;
         
         await shell.NavigateToGameByIdAsync(gameId);
-        
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow?.Activate();
+
+        ActivateMainWindow();
     }
 
     private async Task NavigateAndPlayAsync(Guid gameId)
@@ -174,10 +239,9 @@ public class NotificationService(
         var shell = serviceProvider.GetRequiredService<MainWindowViewModel>().ShellViewModel;
         
         await shell.NavigateToGameByIdAsync(gameId);
-        
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow?.Activate();
-        
+
+        ActivateMainWindow();
+
         await shell.GameDetailViewModel.ActionBar.PlayCommand.ExecuteAsync(null);
     }
 }

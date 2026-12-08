@@ -1,0 +1,635 @@
+@using LANCommander.SDK.Enums
+@using LANCommander.Server.Services.Abstractions
+@using LANCommander.Server.Services.Models
+@using LANCommander.Server.UI.Components
+@inherits Dialog<MediaGrabberOptions, MediaGrabberDownloadResult>
+@implements IDisposable
+@inject IMediaGrabberService MediaGrabberService
+@inject NotificationService Notifications
+
+@*
+    Searches the media grabbers for art or videos of a game, grouped by where they came from, and
+    downloads the one (or, with MultiSelect, several) the user picks. Double-clicking picks at once.
+    One multiselect picks what to search: grabbers under Providers, and a grabber with sources of
+    its own (LANCommander HQ's providers) as a group of those sources. Every pick searched answers
+    once, so each shows as searching until its batch lands.
+    Open it with DialogSettings.Picker; the chips in the title come from the options.
+*@
+<div class="media-grabber">
+    <div class="media-grabber-toolbar">
+        <span class="media-grabber-search">
+            <TextInput @bind-Value="_search" Small Icon="IconType.MagnifyingGlass" OnEnter="() => GetResultsAsync()" Placeholder="Search" aria-label="Search media" />
+            <kbd class="media-grabber-search-key" title="Press Enter to search">↵</kbd>
+        </span>
+
+        <span class="media-grabber-select media-grabber-select-icon">
+            <Icon Type="@(_selectedTargets.Count() == 1 ? IconType.Cube : IconType.ListBullets)" Class="media-grabber-select-glyph" />
+            <Select TValue="string" Multiple Items="_providerItems" Values="_selectedTargets" ValuesChanged="OnProvidersChangedAsync" MaxSelectedLabels="1" SelectedItemsText="providers" Placeholder="Providers" aria-label="Providers" />
+        </span>
+
+        <span class="media-grabber-toolbar-spacer"></span>
+
+        <Icon Type="IconType.MagnifyingGlassMinus" Class="media-grabber-size-icon" />
+        <Slider TValue="double" @bind-Value="_size" Min="80" Max="400" Class="media-grabber-size" aria-label="Thumbnail size" />
+        <Icon Type="IconType.MagnifyingGlassPlus" Class="media-grabber-size-icon" />
+        <span class="media-grabber-size-value">@($"{_size:0}px")</span>
+    </div>
+
+    <div class="media-grabber-results">
+        @if (_preview != null)
+        {
+            <div class="media-grabber-preview">
+                <div class="media-grabber-preview__player">
+                    @if (IsYouTubeUrl(_preview.SourceUrl))
+                    {
+                        <iframe src="@GetYouTubeEmbedUrl(_preview.SourceUrl)"
+                                title="@(_preview.Name ?? "Video preview")"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    }
+                    else
+                    {
+                        <video src="@_preview.SourceUrl" controls autoplay></video>
+                        @if (!String.IsNullOrWhiteSpace(_preview.Name))
+                        {
+                            <span class="media-grabber-preview__title">@_preview.Name</span>
+                        }
+                    }
+                </div>
+                <button type="button" class="media-grabber-preview__close" aria-label="Close preview" @onclick="() => _preview = null"><Icon Type="IconType.X" /></button>
+            </div>
+        }
+
+        @foreach (var group in _groupedResults)
+        {
+            var groupId = GroupId(group);
+            var selectedCount = group.Results.Count(IsSelected);
+
+            <section class="media-grabber-group" aria-label="@($"{group.Group} via {group.Target.Label}")">
+                <div class="media-grabber-group-header">
+                    <h2>@group.Group</h2>
+                    <span class="media-grabber-group-source">via @group.Target.Label</span>
+                    <span class="media-grabber-group-spacer"></span>
+                    @if (_loadingGroupId == groupId)
+                    {
+                        <span class="media-grabber-searching"><Spinner />Searching @group.Target.Label</span>
+                    }
+                    else
+                    {
+                        <span class="media-grabber-group-count">@(_multiSelect ? $"{selectedCount} of {group.Results.Count}" : group.Results.Count.ToString())</span>
+                        @if (_multiSelect && group.Results.Any())
+                        {
+                            <Button ExtraSmall OnClick="() => ToggleSelectAll(group)">@(AllSelected(group) ? "Deselect all" : "Select all")</Button>
+                        }
+                        @if (CanLoadMore(group))
+                        {
+                            <Button ExtraSmall Disabled="@(_loadingGroupId != null)" OnClick="() => LoadMoreAsync(group)">Load more</Button>
+                        }
+                    }
+                </div>
+
+                @if (_type == MediaType.Video)
+                {
+                    <div class="media-picker">
+                        <div class="media-picker-items">
+                            @foreach (var result in group.Results)
+                            {
+                                var id = InputId(result);
+                                var selected = IsSelected(result);
+
+                                <div class="@(selected ? "media-picker-result media-picker-result-selected" : "media-picker-result")" @key="result.UniqueKey">
+                                    <div class="media-picker-item" data-type="video" style="width: @(_size)px">
+                                        @if (_multiSelect)
+                                        {
+                                            <input type="checkbox" id="@id" checked="@selected" aria-label="@(result.Name ?? result.Id)" @onchange="() => Select(result)" />
+                                        }
+                                        else
+                                        {
+                                            <input type="radio" id="@id" checked="@selected" name="media-grabber-result" aria-label="@(result.Name ?? result.Id)" @onchange="() => Select(result)" />
+                                        }
+                                        <label for="@id" @ondblclick="() => PickAsync(result)"></label>
+                                        <img src="@result.ThumbnailUrl" alt="" loading="lazy" />
+                                        <span class="@(_multiSelect ? "media-picker-check media-picker-check-box" : "media-picker-check")" aria-hidden="true"><Icon Type="IconType.Check" Bold /></span>
+                                        <button type="button" class="media-picker-play" title="Preview" aria-label="Preview" @onclick="() => PreviewVideo(result)" @onclick:stopPropagation="true"><Icon Type="IconType.Play" Fill /></button>
+                                        @if (result.Duration is { } duration)
+                                        {
+                                            <span class="media-picker-duration">@FormatDuration(duration)</span>
+                                        }
+                                    </div>
+                                    <div class="media-picker-caption" style="width: @(_size)px">
+                                        <span class="media-picker-name" title="@result.Name">@(result.Name ?? result.Id)</span>
+                                        <span class="media-picker-mime">@VideoMeta(result)</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <ImagePicker Size="_size"
+                                 Aspect="@ImageAspect(_type)"
+                                 Contain="@(_type is MediaType.Logo or MediaType.Icon)"
+                                 MultiSelect="_multiSelect"
+                                 Value="@_selected?.UniqueKey"
+                                 SelectedValues="_selectedKeys"
+                                 SelectedValuesChanged="keys => _selectedKeys = keys"
+                                 Images="@group.Results.ToDictionary(r => r.UniqueKey, r => r.ThumbnailUrl)"
+                                 ValueChanged="key => _selected = Find(key)"
+                                 OnPicked="key => PickAsync(Find(key))" />
+                }
+            </section>
+        }
+
+        @* Grabbers still searching get their own header, so a slow one is never mistaken for an empty one *@
+        @foreach (var target in PendingTargets)
+        {
+            <section class="media-grabber-group media-grabber-group-pending" aria-busy="true">
+                <div class="media-grabber-group-header">
+                    <h2>@_searchedFor</h2>
+                    <span class="media-grabber-group-source">via @target.Label</span>
+                    <span class="media-grabber-group-spacer"></span>
+                    <span class="media-grabber-searching" role="status"><Spinner />Searching @target.Label</span>
+                </div>
+            </section>
+        }
+
+        @if (!_groupedResults.Any() && !PendingTargets.Any() && !_loading)
+        {
+            <Empty Title="No results" Description="@EmptyDescription()" Icon="IconType.MagnifyingGlass" />
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// One thing the provider dropdown can pick: a grabber, or one source inside a grabber that
+    /// searches several (each of LANCommander HQ's providers). Each is searched and tracked on its own.
+    /// </summary>
+    sealed record SearchTarget(string Key, string Grabber, string? SubProvider, string Label);
+
+    sealed class GroupedResults
+    {
+        public required SearchTarget Target { get; init; }
+        public required string Group { get; init; }
+        public required List<MediaGrabberResult> Results { get; init; }
+    }
+
+    MediaType _type;
+    string? _search;
+    string? _searchedFor;
+    bool _multiSelect;
+
+    MediaGrabberResult? _selected;
+    MediaGrabberResult? _preview;
+    HashSet<string> _selectedKeys = new();
+
+    double _size = 160;
+    bool _loading = true;
+    bool _downloading;
+    double _downloadPercent;
+    long _bytesTransferred;
+    long? _totalBytes;
+    string _downloadStatus = "Downloading";
+
+    // The targets the current search asked, and the keys of those that have answered
+    List<SearchTarget> _providers = [];
+    readonly HashSet<string> _answered = new();
+
+    IEnumerable<SearchTarget> PendingTargets => _providers.Where(p => !_answered.Contains(p.Key));
+
+    string EmptyDescription()
+    {
+        if (!_selectedTargets.Any())
+            return "Choose at least one provider to search.";
+
+        if (String.IsNullOrWhiteSpace(_search))
+            return "Type a title to search for.";
+
+        return $"None of the providers found anything for \"{_search}\".";
+    }
+
+    /// <summary>The type of media and, when several can be picked, that too.</summary>
+    protected override RenderFragment TitleContent => @<text>
+        <Tag Caps>@Options.Type.ToString()</Tag>
+        @if (Options.MultiSelect)
+        {
+            <Tag Caps Primary>Multi-select</Tag>
+        }
+    </text>;
+
+    /// <summary>
+    /// While downloading: what, how far, and how much, so the picks stay visible above. Otherwise
+    /// what is picked, how the search went, and that a double-click picks.
+    /// </summary>
+    protected override RenderFragment FooterContent => _downloading
+        ? @<div class="media-grabber-footer" role="status">
+              <Spinner />
+              <span class="media-grabber-footer-status">@_downloadStatus</span>
+              <Progress Small NoValue OnWell Value="_downloadPercent" Class="media-grabber-footer-progress" />
+              <span class="media-grabber-footer-bytes">@DownloadText()</span>
+              <span class="media-grabber-footer-spacer"></span>
+              <span class="media-grabber-footer-selected">@SelectedCount selected</span>
+          </div>
+        : @<div class="media-grabber-footer">
+              <span class="media-grabber-footer-selected">@SelectedCount selected</span>
+              <span class="media-grabber-footer-summary">@_allResults.Count @(_allResults.Count == 1 ? "result" : "results") · @_providers.Count(p => _answered.Contains(p.Key)) of @_providers.Count @(_providers.Count == 1 ? "provider" : "providers") answered</span>
+          </div>;
+
+    int SelectedCount => _multiSelect ? _selectedKeys.Count : _selected != null ? 1 : 0;
+
+    string DownloadText()
+    {
+        var percent = $"{_downloadPercent:0}%";
+
+        // yt-dlp reports a percentage as bytes of 100; there are no real sizes to show
+        if (_totalBytes is null or <= 100)
+            return percent;
+
+        return $"{percent} · {ByteSizeLib.ByteSize.FromBytes(_bytesTransferred).ToString("0.0")} of {ByteSizeLib.ByteSize.FromBytes(_totalBytes.Value).ToString("0.0")}";
+    }
+
+    static string FormatDuration(TimeSpan duration) =>
+        duration.TotalHours >= 1 ? duration.ToString(@"h\:mm\:ss") : duration.ToString(@"m\:ss");
+
+    /// <summary>The container and, where the grabber knows it, the resolution: "mp4 · 1080p".</summary>
+    static string VideoMeta(MediaGrabberResult result)
+    {
+        var container = result.MimeType?.Split('/').LastOrDefault();
+
+        return String.Join(" · ", new[] { container, result.Resolution }.Where(s => !String.IsNullOrWhiteSpace(s)));
+    }
+
+    /// <summary>How each kind of art is cropped in its tile, as a CSS aspect ratio.</summary>
+    static string ImageAspect(MediaType type) => type switch
+    {
+        MediaType.Cover => "2 / 3",
+        MediaType.Icon => "1 / 1",
+        MediaType.Grid => "460 / 215",
+        MediaType.Manual => "3 / 4",
+        _ => "16 / 9",
+    };
+
+    CancellationTokenSource? _searchCts;
+    readonly List<MediaGrabberResult> _allResults = new();
+    List<GroupedResults> _groupedResults = new();
+    readonly HashSet<string> _seenKeys = new();
+
+    HashSet<string> _pagingProviders = new();
+    readonly Dictionary<string, int> _groupPages = new();
+    readonly HashSet<string> _exhaustedGroups = new();
+    string? _loadingGroupId;
+
+    // Every target the dropdown offers, in the order it lists them
+    List<SearchTarget> _targets = [];
+    IEnumerable<SelectItem<string>> _providerItems = [];
+    IEnumerable<string> _selectedTargets = [];
+
+    // The target each result was found through, by its unique key
+    readonly Dictionary<string, SearchTarget> _resultTargets = new();
+
+    protected override bool CanConfirm => _multiSelect ? _selectedKeys.Any() : _selected != null;
+
+    protected override void OnInitialized()
+    {
+        _type = Options.Type;
+        _search = Options.Search;
+        _multiSelect = Options.MultiSelect;
+        _size = _type == MediaType.Video ? 240 : 160;
+
+        // Until the sources inside grabbers are known, each grabber is one target
+        SetTargets(MediaGrabberService.GetGrabberNames(_type).Select(g => (g, (IReadOnlyList<(string Slug, string Name)>?)null)).ToList());
+
+        _pagingProviders = MediaGrabberService.GetPagingGrabberNames().ToHashSet();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Results stream in, so search once the dialog is showing
+        if (firstRender)
+        {
+            await LoadTargetsAsync();
+            await GetResultsAsync();
+        }
+    }
+
+    /// <summary>
+    /// Asks each grabber for the sources it searches through. A grabber with sources gets a group
+    /// of its own in the dropdown, one choice per source; the rest share the Providers group.
+    /// </summary>
+    async Task LoadTargetsAsync()
+    {
+        var grabbers = MediaGrabberService.GetGrabberNames(_type).ToList();
+
+        var subProviders = await Task.WhenAll(grabbers.Select(async grabber =>
+        {
+            try
+            {
+                var sources = await MediaGrabberService.GetSubProvidersAsync(grabber);
+
+                return (grabber, (IReadOnlyList<(string Slug, string Name)>?)sources?.ToList());
+            }
+            catch
+            {
+                return (grabber, null);
+            }
+        }));
+
+        SetTargets(subProviders);
+    }
+
+    void SetTargets(IReadOnlyList<(string Grabber, IReadOnlyList<(string Slug, string Name)>? SubProviders)> grabbers)
+    {
+        var targets = new List<SearchTarget>();
+        var items = new List<SelectItem<string>>();
+        var selected = new List<string>();
+
+        foreach (var (grabber, subProviders) in grabbers)
+        {
+            if (subProviders is { Count: > 0 })
+            {
+                foreach (var (slug, name) in subProviders)
+                {
+                    var target = new SearchTarget($"{grabber}\u001f{slug}", grabber, slug, $"{grabber} · {name}");
+
+                    targets.Add(target);
+                    items.Add(new SelectItem<string>(target.Key, name, Group: grabber));
+                }
+
+                // A grabber's first source is the one searched until others are picked
+                selected.Add(targets.First(t => t.Grabber == grabber).Key);
+            }
+            else
+            {
+                var target = new SearchTarget(grabber, grabber, null, grabber);
+
+                targets.Add(target);
+                items.Add(new SelectItem<string>(target.Key, grabber, Group: "Providers"));
+                selected.Add(target.Key);
+            }
+        }
+
+        _targets = targets;
+        _providerItems = items;
+        _selectedTargets = selected;
+    }
+
+    MediaGrabberResult? Find(string key) => _allResults.FirstOrDefault(r => r.UniqueKey == key);
+
+    bool IsSelected(MediaGrabberResult result) =>
+        _multiSelect ? _selectedKeys.Contains(result.UniqueKey) : _selected?.UniqueKey == result.UniqueKey;
+
+    string InputId(MediaGrabberResult result) => $"media-grabber-result-{_allResults.IndexOf(result)}";
+
+    async Task OnProvidersChangedAsync(IEnumerable<string> targets)
+    {
+        _selectedTargets = targets.ToList();
+
+        await GetResultsAsync();
+    }
+
+    async Task GetResultsAsync()
+    {
+        _searchCts?.Cancel();
+        _searchCts = new CancellationTokenSource();
+
+        var token = _searchCts.Token;
+
+        _loading = true;
+        _preview = null;
+        _selected = null;
+        _allResults.Clear();
+        _groupedResults.Clear();
+        _seenKeys.Clear();
+        _resultTargets.Clear();
+        _selectedKeys.Clear();
+        _groupPages.Clear();
+        _exhaustedGroups.Clear();
+        _answered.Clear();
+        _loadingGroupId = null;
+        _searchedFor = _search?.Trim();
+
+        _providers = String.IsNullOrWhiteSpace(_search)
+            ? []
+            : _targets.Where(t => _selectedTargets.Contains(t.Key)).ToList();
+
+        StateHasChanged();
+
+        try
+        {
+            if (!String.IsNullOrWhiteSpace(_search))
+                await Task.WhenAll(_providers.Select(target => StreamResultsAsync(target, _search, 0, null, token)));
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "An unknown error occurred when trying to get media results");
+        }
+
+        // Whatever never answered has nothing to show
+        if (!token.IsCancellationRequested)
+            _answered.UnionWith(_providers.Select(p => p.Key));
+
+        _loading = false;
+        StateHasChanged();
+    }
+
+    static string GroupId(GroupedResults group) => $"{group.Target.Key}|{group.Group}";
+
+    bool CanLoadMore(GroupedResults group) =>
+        !_loading
+        && group.Results.Any()
+        && _pagingProviders.Contains(group.Target.Grabber)
+        && !_exhaustedGroups.Contains(GroupId(group));
+
+    async Task LoadMoreAsync(GroupedResults group)
+    {
+        if (_loading || _loadingGroupId != null || String.IsNullOrWhiteSpace(_search))
+            return;
+
+        var groupId = GroupId(group);
+
+        _searchCts ??= new CancellationTokenSource();
+        _loadingGroupId = groupId;
+
+        try
+        {
+            var nextPage = _groupPages.GetValueOrDefault(groupId) + 1;
+            _groupPages[groupId] = nextPage;
+
+            // Only query the target this group came from, and keep only this game's results
+            if (await StreamResultsAsync(group.Target, _search, nextPage, group.Group, _searchCts.Token) == 0)
+                _exhaustedGroups.Add(groupId);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "An unknown error occurred when trying to get more media results");
+        }
+        finally
+        {
+            _loadingGroupId = null;
+        }
+    }
+
+    async Task<int> StreamResultsAsync(SearchTarget target, string search, int page, string? onlyGroup, CancellationToken token)
+    {
+        var added = 0;
+
+        await foreach (var batch in MediaGrabberService.SearchBatchesAsync(_type, search, target.Grabber, target.SubProvider, page, token))
+        {
+            if (token.IsCancellationRequested)
+                break;
+
+            if (batch.GrabberName != target.Grabber)
+                continue;
+
+            _answered.Add(target.Key);
+
+            foreach (var result in batch.Results)
+            {
+                if (onlyGroup != null && result.Group != onlyGroup)
+                    continue;
+
+                // The same game can turn up through several of a grabber's sources
+                result.UniqueKey = $"{target.Key}:{result.Id}";
+
+                if (!_seenKeys.Add(result.UniqueKey))
+                    continue;
+
+                _allResults.Add(result);
+                _resultTargets[result.UniqueKey] = target;
+                added++;
+            }
+
+            // Groups keep the order their targets answered in
+            _groupedResults = _allResults
+                .GroupBy(r => (Target: _resultTargets[r.UniqueKey], r.Group))
+                .Select(g => new GroupedResults
+                {
+                    Target = g.Key.Target,
+                    Group = g.Key.Group,
+                    Results = g.DistinctBy(r => r.Id).ToList(),
+                })
+                .ToList();
+
+            StateHasChanged();
+        }
+
+        return added;
+    }
+
+    void Select(MediaGrabberResult result)
+    {
+        _selected = result;
+
+        if (_multiSelect && !_selectedKeys.Add(result.UniqueKey))
+            _selectedKeys.Remove(result.UniqueKey);
+    }
+
+    bool AllSelected(GroupedResults group) =>
+        group.Results.Count > 0 && group.Results.All(r => _selectedKeys.Contains(r.UniqueKey));
+
+    void ToggleSelectAll(GroupedResults group)
+    {
+        var keys = group.Results.Select(r => r.UniqueKey).ToList();
+
+        if (keys.All(_selectedKeys.Contains))
+            _selectedKeys.ExceptWith(keys);
+        else
+            _selectedKeys.UnionWith(keys);
+    }
+
+    async Task PickAsync(MediaGrabberResult? result)
+    {
+        if (result == null)
+            return;
+
+        if (_multiSelect)
+        {
+            Select(result);
+            return;
+        }
+
+        _selected = result;
+
+        await ConfirmAsync();
+    }
+
+    void PreviewVideo(MediaGrabberResult result) => _preview = _preview?.Id == result.Id ? null : result;
+
+    static bool IsYouTubeUrl(string url) => url.Contains("youtube.com/") || url.Contains("youtu.be/");
+
+    static string GetYouTubeEmbedUrl(string url)
+    {
+        var uri = new Uri(url);
+        var videoId = System.Web.HttpUtility.ParseQueryString(uri.Query)["v"] ?? uri.Segments.LastOrDefault();
+
+        return $"https://www.youtube.com/embed/{videoId}?autoplay=1";
+    }
+
+    protected override async Task<bool> OnOkAsync()
+    {
+        var chosen = _multiSelect
+            ? _allResults.Where(r => _selectedKeys.Contains(r.UniqueKey)).ToList()
+            : _selected != null ? [_selected] : [];
+
+        if (!chosen.Any())
+            return false;
+
+        _downloading = true;
+
+        try
+        {
+            var result = new MediaGrabberDownloadResult();
+
+            for (var i = 0; i < chosen.Count; i++)
+            {
+                _downloadStatus = chosen.Count > 1 ? $"Downloading {i + 1} of {chosen.Count}" : "Downloading";
+                _downloadPercent = 0;
+                _bytesTransferred = 0;
+                _totalBytes = null;
+                StateHasChanged();
+
+                var progress = new Progress<MediaDownloadProgress>(p =>
+                {
+                    _downloadPercent = p.Percent ?? 0;
+                    _bytesTransferred = p.BytesTransferred;
+                    _totalBytes = p.TotalBytes;
+
+                    _ = InvokeAsync(StateHasChanged);
+                });
+
+                var download = await MediaGrabberService.DownloadAsync(chosen[i], progress);
+
+                if (_multiSelect)
+                    result.Results.Add(new MediaGrabberDownloadResultEntry { Result = chosen[i], Download = download });
+                else
+                {
+                    result.Result = chosen[i];
+                    result.Download = download;
+                }
+            }
+
+            Result = result;
+
+            return true;
+        }
+        finally
+        {
+            _downloading = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+    }
+}

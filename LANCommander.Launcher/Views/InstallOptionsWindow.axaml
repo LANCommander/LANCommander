@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:LANCommander.Launcher.ViewModels"
+        xmlns:converters="using:LANCommander.Launcher.Converters"
         x:Class="LANCommander.Launcher.Views.InstallOptionsWindow"
         x:DataType="vm:InstallOptionsViewModel"
-        Title="Install Options"
+        Title="{Localize InstallOptions.Title}"
         Width="460"
         SizeToContent="Height"
         MinHeight="160"
@@ -13,7 +14,7 @@
 
     <Window.Styles>
         <Style Selector="ToggleButton.AddonItem">
-            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
             <Setter Property="Padding" Value="10,8" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -21,7 +22,7 @@
             <Setter Property="CornerRadius" Value="6" />
         </Style>
         <Style Selector="ToggleButton.AddonItem:checked">
-            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         </Style>
     </Window.Styles>
 
@@ -29,10 +30,15 @@
 
         <!-- ── Header ───────────────────────────────────────────────────── -->
         <Border Padding="20,16,20,0">
-            <TextBlock FontSize="18" FontWeight="Bold"
+            <TextBlock FontSize="{DynamicResource FontSizeSection}" FontWeight="Bold"
                        HorizontalAlignment="Center"
                        TextTrimming="CharacterEllipsis">
-                <Run Text="Install " /><Run Text="{Binding GameTitle}" />
+                <TextBlock.Text>
+                    <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                        <Binding Source="{Localize InstallOptions.InstallGame}" />
+                        <Binding Path="GameTitle" />
+                    </MultiBinding>
+                </TextBlock.Text>
             </TextBlock>
         </Border>
 
@@ -41,19 +47,19 @@
                 Padding="20,24,20,8">
             <UniformGrid Columns="2">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="Download Size"
-                               FontSize="11" Opacity="0.55"
+                    <TextBlock Text="{Localize InstallOptions.DownloadSize}"
+                               FontSize="{DynamicResource FontSizeKicker}" Opacity="0.55"
                                HorizontalAlignment="Center" />
                     <TextBlock Text="{Binding DownloadSizeText}"
-                               FontSize="18" FontWeight="SemiBold"
+                               FontSize="{DynamicResource FontSizeSection}" FontWeight="SemiBold"
                                HorizontalAlignment="Center" />
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="Space Required"
-                               FontSize="11" Opacity="0.55"
+                    <TextBlock Text="{Localize InstallOptions.SpaceRequired}"
+                               FontSize="{DynamicResource FontSizeKicker}" Opacity="0.55"
                                HorizontalAlignment="Center" />
                     <TextBlock Text="{Binding SpaceRequiredText}"
-                               FontSize="18" FontWeight="SemiBold"
+                               FontSize="{DynamicResource FontSizeSection}" FontWeight="SemiBold"
                                HorizontalAlignment="Center" />
                 </StackPanel>
             </UniformGrid>
@@ -65,20 +71,20 @@
             <StackPanel Spacing="8">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
-                            Content="None"
+                            Content="{Localize InstallOptions.SelectNone}"
                             Background="Transparent"
                             Padding="8,2"
-                            FontSize="12"
+                            FontSize="{DynamicResource FontSizeCaption}"
                             Click="DeselectAllAddons_Click" />
                     <Button DockPanel.Dock="Right"
-                            Content="All"
+                            Content="{Localize InstallOptions.SelectAll}"
                             Background="Transparent"
                             Padding="8,2"
-                            FontSize="12"
+                            FontSize="{DynamicResource FontSizeCaption}"
                             Margin="0,0,4,0"
                             Click="SelectAllAddons_Click" />
-                    <TextBlock Text="Optional Add-ons"
-                               FontSize="13" FontWeight="SemiBold"
+                    <TextBlock Text="{Localize InstallOptions.OptionalAddons}"
+                               FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold"
                                VerticalAlignment="Center" />
                 </DockPanel>
 
@@ -100,11 +106,11 @@
                                               VerticalAlignment="Center" />
                                         <TextBlock DockPanel.Dock="Right"
                                                    Text="{Binding TypeLabel}"
-                                                   FontSize="11"
+                                                   FontSize="{DynamicResource FontSizeKicker}"
                                                    Opacity="0.55"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding Title}"
-                                                   FontSize="13"
+                                                   FontSize="{DynamicResource FontSizeLabel}"
                                                    VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
@@ -120,8 +126,8 @@
         <Border IsVisible="{Binding HasMultipleDirectories}"
                 Padding="20,16,20,0">
             <StackPanel Spacing="8">
-                <TextBlock Text="Install Location"
-                           FontSize="13" FontWeight="SemiBold" />
+                <TextBlock Text="{Localize InstallOptions.InstallLocation}"
+                           FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" />
                 <ComboBox ItemsSource="{Binding InstallDirectories}"
                           SelectedItem="{Binding SelectedInstallDirectory}"
                           HorizontalAlignment="Stretch" />
@@ -134,9 +140,9 @@
                         HorizontalAlignment="Right"
                         Spacing="8"
                         Classes="DialogFooter">
-                <Button Content="Cancel"
+                <Button Classes="Secondary" Content="{Localize Common.Actions.Cancel}"
                         Click="Cancel_Click" />
-                <Button Content="Install"
+                <Button Content="{Localize Common.Actions.Install}"
                         Classes="Primary"
                         Click="Confirm_Click" />
             </StackPanel>

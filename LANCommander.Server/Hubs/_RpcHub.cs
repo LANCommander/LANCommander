@@ -15,7 +15,10 @@ public partial class RpcHub(
     GameService gameService,
     ScriptDebugger scriptDebugger,
     ScriptClient scriptClient,
-    PlaySessionKeepAliveTracker keepAliveTracker) : Hub<IRpcSubscriber>, IRpcHub
+    PlaySessionKeepAliveTracker keepAliveTracker,
+    PresenceService presenceService,
+    IServiceScopeFactory scopeFactory,
+    LANCommander.Server.Services.MatchStatistics.MatchNotificationDispatcher matchNotificationDispatcher) : Hub<IRpcSubscriber>, IRpcHub
 {
     private string GetConnectionsCacheKey(string userIdentifier) => $"RPC/Connections/{userIdentifier}";
     

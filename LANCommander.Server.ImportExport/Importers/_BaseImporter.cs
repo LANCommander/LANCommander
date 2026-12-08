@@ -13,10 +13,35 @@ public abstract class BaseImporter<TRecord> : IImporter<TRecord> where TRecord :
         ImportContext = context;
     }
 
-    public async Task<bool> ImportAsync(IImportItemInfo importItem)
+    /// <summary>
+    /// Whether records of this type belong to the package's game, redistributable, server or tool,
+    /// and so have to wait until it has been imported.
+    /// </summary>
+    protected virtual bool BelongsToPackageRecord => false;
+
+    /// <summary>
+    /// Imports a queued record. Waiting on the package's own record is the only reason to try again
+    /// later; any other unsuccessful import is a failure, reported once instead of being retried
+    /// until the whole import gives up.
+    /// </summary>
+    public async Task<ImportOutcome> ImportQueuedAsync(
+        IImportItemInfo importItem,
+        CancellationToken cancellationToken = default)
+    {
+        if (BelongsToPackageRecord && ImportContext.PackageRecordQueued)
+            return ImportOutcome.Deferred;
+
+        return await ImportAsync(importItem, cancellationToken) ? ImportOutcome.Imported : ImportOutcome.Failed;
+    }
+
+    public async Task<bool> ImportAsync(
+        IImportItemInfo importItem,
+        CancellationToken cancellationToken = default)
     {
         bool result = false;
-        
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (importItem is ImportItemInfo<TRecord> importItemInfo)
         {
             if (await ExistsAsync(importItemInfo.Record))
@@ -48,7 +73,19 @@ public abstract class BaseImporter<TRecord> : IImporter<TRecord> where TRecord :
         return success;
     }
     
-    public void AddAsset(IImportAsset asset) => AssetQueue.Add(asset);
+    /// <summary>
+    /// Queues a file for the record. A record deferred until its parent is imported, such as a game's
+    /// archive, is added again when it's retried; its file is only queued once, so a large archive
+    /// isn't written twice.
+    /// </summary>
+    public void AddAsset(IImportAsset asset)
+    {
+        if (asset is ImportAssetArchiveEntry entry
+            && AssetQueue.OfType<ImportAssetArchiveEntry>().Any(queued => queued.RecordId == entry.RecordId && queued.Path == entry.Path))
+            return;
+
+        AssetQueue.Add(asset);
+    }
     
     public abstract string GetKey(TRecord record);
     public abstract Task<ImportItemInfo<TRecord>> GetImportInfoAsync(TRecord record);

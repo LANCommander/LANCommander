@@ -3,9 +3,10 @@
         xmlns:vm="using:LANCommander.Launcher.ViewModels"
         xmlns:models="using:LANCommander.SDK.Models"
         xmlns:converters="using:LANCommander.Launcher.Converters"
+        xmlns:controls="using:LANCommander.Launcher.Controls"
         x:Class="LANCommander.Launcher.Views.ChatWindow"
         x:DataType="vm:ChatWindowViewModel"
-        Title="Chat"
+        Title="{Localize Chat.Title}"
         Width="760"
         Height="540"
         MinWidth="520"
@@ -20,6 +21,12 @@
         <converters:StringToInitialsConverter x:Key="InitialsConverter" />
         <converters:BoolToFontWeightConverter x:Key="BoldIfTrue" />
         <converters:DateTimeOffsetToTimeStringConverter x:Key="TimeString" />
+
+        <!-- Messages sit close like lines of one conversation, not paragraphs of a document -->
+        <Thickness x:Key="MarkdownParagraphMargin">0</Thickness>
+        <x:Double x:Key="MarkdownBlockSpacing">2</x:Double>
+        <x:Double x:Key="MarkdownListItemSpacing">2</x:Double>
+        <x:Double x:Key="MarkdownLineHeightScale">1.4</x:Double>
     </Window.Resources>
 
     <Window.Styles>
@@ -31,6 +38,18 @@
         <Style Selector="ListBoxItem">
             <Setter Property="Padding" Value="10,7" />
             <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <!-- A thread's delete button only shows while its row is hovered, in place of the unread
+             badge. The badge's IsVisible is bound, and a style setter can't beat a local binding,
+             so the badge is faded out instead -->
+        <Style Selector="ListBoxItem Button.DeleteThread">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover Button.DeleteThread">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover Border.UnreadBadge">
+            <Setter Property="Opacity" Value="0" />
         </Style>
         <Style Selector="CheckBox">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -59,12 +78,12 @@
 
             <!-- ── Custom titlebar ──────────────────────────────────────── -->
             <Grid Grid.Row="0"
-                  Background="#1A1A1A"
+                  Background="{DynamicResource SurfaceCanvasBrush}"
                   ColumnDefinitions="Auto,*,Auto">
 
                 <Border Grid.Column="0" Padding="12,0" VerticalAlignment="Center">
-                    <TextBlock Text="Chat"
-                               FontSize="13"
+                    <TextBlock Text="{Localize Chat.Title}"
+                               FontSize="{DynamicResource FontSizeLabel}"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />
                 </Border>
@@ -77,21 +96,22 @@
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button x:Name="MinimizeButton"
                             Width="40" Height="36"
-                            Background="Transparent" BorderThickness="0"
+                            Classes="Text"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             Click="MinimizeButton_Click">
-                        <TextBlock Text="—" FontSize="11" />
+                        <!-- Minus as a Rectangle: the Icon control stretches geometry to its bounds, and a lone horizontal line has none -->
+                        <Rectangle Width="11" Height="1.6" Fill="{Binding $parent[Button].Foreground}" />
                     </Button>
                     <Button x:Name="MaximizeButton"
                             Width="40" Height="36"
-                            Background="Transparent" BorderThickness="0"
+                            Classes="Text"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             Click="MaximizeButton_Click">
-                        <TextBlock Text="□" FontSize="11" />
+                        <Icon Type="Regular" Value="Square" Width="11" Height="11" />
                     </Button>
                     <Button x:Name="CloseButton"
                             Width="40" Height="36"
-                            Background="Transparent" BorderThickness="0"
+                            Classes="Text"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             Click="CloseButton_Click">
                         <Button.Styles>
@@ -99,7 +119,7 @@
                                 <Setter Property="Background" Value="#C42B1C" />
                             </Style>
                         </Button.Styles>
-                        <TextBlock Text="✕" FontSize="11" />
+                        <Icon Type="Regular" Value="X" Width="12" Height="12" />
                     </Button>
                 </StackPanel>
 
@@ -107,14 +127,14 @@
 
             <!-- ── Main content (below titlebar) ────────────────────────── -->
             <Border Grid.Row="1"
-                    BorderBrush="#22FFFFFF"
+                    BorderBrush="{DynamicResource HairlineBorderBrush}"
                     BorderThickness="0,1,0,0">
                 <Grid ColumnDefinitions="210,*">
 
                     <!-- ── Thread / new-chat column ───────────────────────── -->
                     <Border Grid.Column="0"
-                            Background="#111111"
-                            BorderBrush="#22FFFFFF"
+                            Background="{DynamicResource SurfaceCanvasBrush}"
+                            BorderBrush="{DynamicResource HairlineBorderBrush}"
                             BorderThickness="0,0,1,0">
                         <Panel>
 
@@ -125,18 +145,17 @@
                                 <!-- Header with "New chat" button -->
                                 <Border Grid.Row="0"
                                         Padding="12,8,8,8"
-                                        BorderBrush="#22FFFFFF"
+                                        BorderBrush="{DynamicResource HairlineBorderBrush}"
                                         BorderThickness="0,0,0,1">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0"
-                                                   Text="Chats"
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
+                                                   Text="{Localize Chat.Conversations.Heading}"
+                                                   Classes="Kicker"
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes="Text"
                                                 Padding="6"
-                                                ToolTip.Tip="New Chat"
+                                                ToolTip.Tip="{Localize Chat.Conversations.New}"
                                                 Command="{Binding OpenNewThreadCommand}">
                                             <Icon Type="Regular" Value="PencilSimpleLine" Width="14" Height="14" />
                                         </Button>
@@ -163,12 +182,12 @@
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate DataType="models:User">
                                                             <Border Width="24" Height="24"
-                                                                    CornerRadius="12"
-                                                                    Background="#1A7AC4"
-                                                                    BorderBrush="#111111"
+                                                                    CornerRadius="{DynamicResource RadiusMedium}"
+                                                                    Background="{DynamicResource AccentFillBrush}"
+                                                                    BorderBrush="{DynamicResource SurfaceCanvasBrush}"
                                                                     BorderThickness="2">
                                                                 <TextBlock Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
-                                                                           FontSize="9" FontWeight="SemiBold"
+                                                                           FontSize="{DynamicResource FontSizeKicker}" FontWeight="SemiBold"
                                                                            Foreground="White"
                                                                            HorizontalAlignment="Center"
                                                                            VerticalAlignment="Center" />
@@ -177,22 +196,51 @@
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
 
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{Binding OtherParticipantNames}"
-                                                           FontSize="13"
-                                                           FontWeight="{Binding HasUnread, Converter={StaticResource BoldIfTrue}}"
-                                                           TextTrimming="CharacterEllipsis"
-                                                           VerticalAlignment="Center" />
-                                                <Border Grid.Column="2"
-                                                        Background="{DynamicResource SystemAccentColor}"
-                                                        CornerRadius="8" Padding="5,1"
-                                                        IsVisible="{Binding HasUnread}"
-                                                        VerticalAlignment="Center"
-                                                        Margin="6,0,0,0">
-                                                    <TextBlock Text="{Binding UnreadCount}"
-                                                               FontSize="10"
-                                                               Foreground="White" />
-                                                </Border>
+                                                <!-- Names one by one, each lit while that player is in a game -->
+                                                <ItemsControl Grid.Column="1"
+                                                              ItemsSource="{Binding OtherParticipantNameList}"
+                                                              FontSize="{DynamicResource FontSizeLabel}"
+                                                              FontWeight="{Binding HasUnread, Converter={StaticResource BoldIfTrue}}"
+                                                              ClipToBounds="True"
+                                                              VerticalAlignment="Center">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="vm:ParticipantName">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Name}"
+                                                                           controls:Presence.UserId="{Binding UserId}" />
+                                                                <TextBlock Text="{Binding Separator}" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <!-- The unread badge gives way to the delete button while the row is hovered -->
+                                                <Panel Grid.Column="2"
+                                                       VerticalAlignment="Center"
+                                                       Margin="6,0,0,0">
+                                                    <Border Classes="UnreadBadge"
+                                                            Background="{DynamicResource AccentFillBrush}"
+                                                            CornerRadius="8" Padding="5,1"
+                                                            IsVisible="{Binding HasUnread}">
+                                                        <TextBlock Text="{Binding UnreadCount}"
+                                                                   FontSize="{DynamicResource FontSizeKicker}"
+                                                                   Foreground="White" />
+                                                    </Border>
+
+                                                    <!-- Only off this user's list; it comes back with a new message -->
+                                                    <Button Classes="Text DeleteThread"
+                                                            Padding="4"
+                                                            Margin="0,-4,-6,-4"
+                                                            ToolTip.Tip="{Localize Chat.Conversations.Delete}"
+                                                            Command="{Binding $parent[ListBox].((vm:ChatWindowViewModel)DataContext).DeleteThreadCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <Icon Type="Regular" Value="X" Width="12" Height="12" />
+                                                    </Button>
+                                                </Panel>
                                             </Grid>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -209,13 +257,13 @@
                                                    Width="32" Height="32"
                                                    Opacity="0.25"
                                                    HorizontalAlignment="Center" />
-                                    <TextBlock Text="No conversations yet"
-                                               FontSize="12"
+                                    <TextBlock Text="{Localize Chat.Conversations.None.Title}"
+                                               FontSize="{DynamicResource FontSizeCaption}"
                                                Opacity="0.4"
                                                TextAlignment="Center"
                                                HorizontalAlignment="Center" />
-                                    <TextBlock Text="Start a new chat using the button above"
-                                               FontSize="11"
+                                    <TextBlock Text="{Localize Chat.Conversations.None.Hint}"
+                                               FontSize="{DynamicResource FontSizeKicker}"
                                                Opacity="0.3"
                                                TextAlignment="Center"
                                                TextWrapping="Wrap"
@@ -231,18 +279,18 @@
                                 <!-- Header with cancel button -->
                                 <Border Grid.Row="0"
                                         Padding="12,8,8,8"
-                                        BorderBrush="#22FFFFFF"
+                                        BorderBrush="{DynamicResource HairlineBorderBrush}"
                                         BorderThickness="0,0,0,1">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0"
-                                                   Text="New Chat"
-                                                   FontSize="13"
+                                                   Text="{Localize Chat.Conversations.New}"
+                                                   FontSize="{DynamicResource FontSizeLabel}"
                                                    FontWeight="SemiBold"
                                                    VerticalAlignment="Center" />
                                         <Button Grid.Column="1"
                                                 Classes="Text"
                                                 Padding="6"
-                                                ToolTip.Tip="Cancel"
+                                                ToolTip.Tip="{Localize Common.Actions.Cancel}"
                                                 Command="{Binding CancelNewThreadCommand}">
                                             <Icon Type="Regular" Value="X" Width="14" Height="14" />
                                         </Button>
@@ -252,8 +300,8 @@
                                 <!-- Search box -->
                                 <TextBox Grid.Row="1"
                                          Text="{Binding UserSearchText}"
-                                         Watermark="Search users…"
-                                         FontSize="12"
+                                         Watermark="{Localize Chat.NewChat.SearchUsersPlaceholder}"
+                                         FontSize="{DynamicResource FontSizeCaption}"
                                          Margin="8,6" Padding="8,5" />
 
                                 <!-- User checkboxes -->
@@ -264,7 +312,8 @@
                                                 <CheckBox IsChecked="{Binding IsSelected}"
                                                           Padding="8,6">
                                                     <TextBlock Text="{Binding Name}"
-                                                               FontSize="13"
+                                                               controls:Presence.UserId="{Binding User.Id}"
+                                                               FontSize="{DynamicResource FontSizeLabel}"
                                                                TextTrimming="CharacterEllipsis" />
                                                 </CheckBox>
                                             </DataTemplate>
@@ -282,7 +331,7 @@
                                         IsEnabled="{Binding HasSelectedUsers}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <Icon Type="Regular" Value="ChatCircleDots" Width="14" Height="14" />
-                                        <TextBlock Text="Start Chat" FontSize="13" />
+                                        <TextBlock Text="{Localize Chat.NewChat.Start}" FontSize="{DynamicResource FontSizeLabel}" />
                                     </StackPanel>
                                 </Button>
 
@@ -292,7 +341,7 @@
                     </Border>
 
                     <!-- ── Message area ──────────────────────────────────── -->
-                    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+                    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto">
 
                         <!-- Empty state -->
                         <StackPanel Grid.Row="1"
@@ -304,15 +353,15 @@
                                            Width="44" Height="44"
                                            Opacity="0.25"
                                            HorizontalAlignment="Center" />
-                            <TextBlock Text="Select a conversation"
-                                       FontSize="14"
+                            <TextBlock Text="{Localize Chat.SelectConversation}"
+                                       FontSize="{DynamicResource FontSizeBody}"
                                        Opacity="0.4"
                                        HorizontalAlignment="Center" />
                         </StackPanel>
 
                         <!-- Participant header -->
                         <Border Grid.Row="0"
-                                BorderBrush="#22FFFFFF"
+                                BorderBrush="{DynamicResource HairlineBorderBrush}"
                                 BorderThickness="0,0,0,1"
                                 Padding="12,8"
                                 IsVisible="{Binding HasSelectedThread}">
@@ -329,12 +378,12 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="models:User">
                                             <Border Width="28" Height="28"
-                                                    CornerRadius="14"
-                                                    Background="#1A7AC4"
-                                                    BorderBrush="#1A1A1A"
+                                                    CornerRadius="{DynamicResource RadiusMedium}"
+                                                    Background="{DynamicResource AccentFillBrush}"
+                                                    BorderBrush="{DynamicResource SurfaceCanvasBrush}"
                                                     BorderThickness="2">
                                                 <TextBlock Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
-                                                           FontSize="10" FontWeight="SemiBold"
+                                                           FontSize="{DynamicResource FontSizeKicker}" FontWeight="SemiBold"
                                                            Foreground="White"
                                                            HorizontalAlignment="Center"
                                                            VerticalAlignment="Center" />
@@ -344,12 +393,27 @@
                                 </ItemsControl>
 
                                 <!-- Participant names -->
-                                <TextBlock Text="{Binding SelectedThread.OtherParticipantNames}"
-                                           x:DataType="vm:ChatWindowViewModel"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" />
+                                <ItemsControl ItemsSource="{Binding SelectedThread.OtherParticipantNameList}"
+                                              x:DataType="vm:ChatWindowViewModel"
+                                              FontSize="{DynamicResource FontSizeLabel}"
+                                              FontWeight="SemiBold"
+                                              ClipToBounds="True"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="vm:ParticipantName">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Name}"
+                                                                           controls:Presence.UserId="{Binding UserId}" />
+                                                                <TextBlock Text="{Binding Separator}" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
 
@@ -364,53 +428,66 @@
                                           x:DataType="vm:ChatWindowViewModel">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="models:ChatMessageGroup">
-                                        <StackPanel Margin="12,4,12,8" Spacing="2">
+                                        <!-- The avatar in its own column, so the messages start right under the
+                                             name rather than below the avatar's height -->
+                                        <Grid ColumnDefinitions="28,*" Margin="12,4,12,8">
+                                            <Border Grid.Column="0"
+                                                    Width="28" Height="28"
+                                                    CornerRadius="4"
+                                                    Background="{DynamicResource AccentFillBrush}"
+                                                    VerticalAlignment="Top">
+                                                <TextBlock Text="{Binding UserName, Converter={StaticResource InitialsConverter}}"
+                                                           FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                                                           Foreground="White"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
 
-                                            <Grid ColumnDefinitions="32,*">
-                                                <Border Grid.Column="0"
-                                                        Width="28" Height="28"
-                                                        CornerRadius="4"
-                                                        Background="#1A7AC4"
-                                                        VerticalAlignment="Top">
-                                                    <TextBlock Text="{Binding UserName, Converter={StaticResource InitialsConverter}}"
-                                                               FontSize="12" FontWeight="SemiBold"
-                                                               Foreground="White"
-                                                               HorizontalAlignment="Center"
-                                                               VerticalAlignment="Center" />
-                                                </Border>
-                                                <StackPanel Grid.Column="1"
-                                                            Orientation="Horizontal" Spacing="8"
-                                                            Margin="8,0,0,2"
-                                                            VerticalAlignment="Center">
+                                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <TextBlock Text="{Binding UserName}"
-                                                               FontSize="13" FontWeight="SemiBold" />
+                                                               controls:Presence.UserId="{Binding UserId}"
+                                                               FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold"
+                                                               VerticalAlignment="Center" />
                                                     <TextBlock Text="{Binding StartedOn, Converter={StaticResource TimeString}}"
-                                                               FontSize="11" Opacity="0.45"
+                                                               Classes="Mono"
+                                                               FontSize="{DynamicResource FontSizeKicker}"
+                                                               Foreground="{DynamicResource TextTertiaryBrush}"
                                                                VerticalAlignment="Center" />
                                                 </StackPanel>
-                                            </Grid>
 
-                                            <ItemsControl ItemsSource="{Binding Messages}"
-                                                          Margin="36,0,0,0">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate DataType="models:ChatMessage">
-                                                        <MarkdownTextBlock Text="{Binding Content}"
-                                                                                    FontSize="13"
-                                                                                    Margin="0,1" />
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-
-                                        </StackPanel>
+                                                <ItemsControl ItemsSource="{Binding Messages}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="models:ChatMessage">
+                                                            <MarkdownTextBlock
+                                                                               Text="{Binding Content}"
+                                                                               FontSize="{DynamicResource FontSizeLabel}"
+                                                                               TextElement.Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
                         </ScrollViewer>
 
+                        <!-- Who's typing. Holds its line while empty so the input bar stays put -->
+                        <TextBlock Grid.Row="2"
+                                   Text="{Binding SelectedThread.TypingText}"
+                                   IsVisible="{Binding HasSelectedThread}"
+                                   Height="18"
+                                   Margin="12,0"
+                                   FontSize="{DynamicResource FontSizeKicker}"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+
                         <!-- Input bar -->
-                        <Border Grid.Row="2"
-                                BorderBrush="#22FFFFFF"
+                        <Border Grid.Row="3"
+                                BorderBrush="{DynamicResource HairlineBorderBrush}"
                                 BorderThickness="0,1,0,0"
                                 Padding="10,8"
                                 IsVisible="{Binding HasSelectedThread}">
@@ -418,8 +495,8 @@
                                 <TextBox Grid.Column="0"
                                          x:Name="MessageInputBox"
                                          Text="{Binding MessageInput}"
-                                         Watermark="Type a message…"
-                                         FontSize="13"
+                                         Watermark="{Localize Chat.MessagePlaceholder}"
+                                         FontSize="{DynamicResource FontSizeLabel}"
                                          AcceptsReturn="False"
                                          MaxHeight="80"
                                          VerticalAlignment="Center"

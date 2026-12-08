@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BluetoothDeviceList"
+             x:DataType="bsvm:BigScreenSettingsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.BsRow.BtRow">
+            <Setter Property="BorderBrush" Value="#12FFFFFF" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Devices found by the last search, then the paired ones. Pairing runs through the system's own
+         Bluetooth stack; where an app can't pair, the handoff below this list opens the system's panel. -->
+    <StackPanel Spacing="16">
+        <Border Classes="BsCard" ClipToBounds="True">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding System.DiscoveredDevices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="bsvm:BluetoothDeviceItem">
+                            <views:BluetoothDeviceRow />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding System.BluetoothDevices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="bsvm:BluetoothDeviceItem">
+                            <views:BluetoothDeviceRow />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="Bs BsRow" Command="{Binding System.SearchBluetoothCommand}" IsVisible="{Binding System.CanPairBluetooth}"
+                        IsEnabled="{Binding !System.IsSearchingBluetooth}">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Icon Type="Regular" Value="MagnifyingGlass" Width="20" Height="20" Color="#D9D9D9" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize BigScreen.Settings.Bluetooth.Search}" FontSize="{DynamicResource BsRowTitleFont}" FontWeight="Medium" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

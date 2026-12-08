@@ -2,6 +2,7 @@ using LANCommander.SDK;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Helpers;
 using LANCommander.Server.Data.Models;
+using LANCommander.Server.ImportExport.Exceptions;
 using LANCommander.Server.ImportExport.Importers;
 using LANCommander.Server.ImportExport.Models;
 using LANCommander.Server.ImportExport.Services;
@@ -23,11 +24,16 @@ public class ImportContext : IDisposable
     public IArchive Archive { get; private set; }
 
     public IImportItemInfo CurrentItem { get; set; }
+
+    /// <summary>Every error reported while importing: records skipped or that failed.</summary>
+    public List<string> Errors { get; } = new();
+
     public int Processed;
     public int Total;
 
     private Queue<IImportItemInfo> Queue { get; } = new();
-    private IEnumerable<Guid> SelectedRecordIds { get; set; } = [];
+    /// <summary>Keys of the records chosen for import; null imports everything.</summary>
+    private HashSet<string>? SelectedKeys { get; set; }
 
     public AsyncEventHandler<ImportStatusUpdate> OnImportStarted { get; set; } = new();
     public AsyncEventHandler<ImportStatusUpdate> OnImportStatusUpdate { get; set; } = new();
@@ -63,6 +69,15 @@ public class ImportContext : IDisposable
     private readonly TagImporter _tags;
     private readonly ToolImporter _tools;
     #endregion
+
+    /// <summary>The scope this context's importers live in, when the context owns one.</summary>
+    private readonly IServiceScope? _scope;
+
+    /// <summary>Takes ownership of <paramref name="scope"/>, disposing it with the context.</summary>
+    public ImportContext(IServiceScope scope) : this(scope.ServiceProvider)
+    {
+        _scope = scope;
+    }
 
     public ImportContext(IServiceProvider serviceProvider)
     {
@@ -102,8 +117,13 @@ public class ImportContext : IDisposable
     public void SetId(Guid id) => Id = id;
 
     #region Initialize Import
-    public async Task<IEnumerable<IImportItemInfo>> InitializeImportAsync(string archivePath, ManifestType? manifestType = null)
+    public async Task<IEnumerable<IImportItemInfo>> InitializeImportAsync(
+        string archivePath,
+        ManifestType? manifestType = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         _actions.UseContext(this);
         _archives.UseContext(this);
         _collections.UseContext(this);
@@ -141,15 +161,20 @@ public class ImportContext : IDisposable
 
         using (var reader = new StreamReader(manifestEntry.OpenEntryStream()))
         {
-            var manifestContents = await reader.ReadToEndAsync();
+            var manifestContents = await reader.ReadToEndAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             var manifestMeta = ManifestHelper.Deserialize<SDK.Models.Manifest.BaseManifest>(manifestContents);
 
-            // Check for legacy manifest
-            if (manifestMeta.IsLegacyManifest())
+            // Check for legacy manifest. A missing version alone doesn't make one: a current-format
+            // manifest written by hand or by a tool may leave it out, and reading that as legacy
+            // drops everything the old format didn't have, like multiplayer modes and saves
+            if (manifestMeta.IsLegacyManifest() && HasLegacyLayout(manifestContents))
             {
                 if (ManifestHelper.TryDeserialize<Legacy.Models.GameManifest>(manifestContents, out var legacyGameManifest))
                     return await InitializeLegacyGameImportAsync(legacyGameManifest);
             }
+
+            manifestType ??= DetectManifestType(manifestContents);
 
             if (manifestType.HasValue)
                 return await InitializeByTypeAsync(manifestType.Value, manifestContents);
@@ -168,6 +193,65 @@ public class ImportContext : IDisposable
 
             throw new InvalidOperationException("Unknown manifest file");
         }
+    }
+
+    /// <summary>
+    /// Tells what a manifest describes from the keys only that type writes. Server, tool and
+    /// redistributable manifests all have a Name, so trying each type in turn reads a server or a
+    /// tool as a redistributable. Exporters write every property, so these keys are always there;
+    /// returns null for a sparse hand-written manifest, which falls back to trying each type.
+    /// </summary>
+    private static ManifestType? DetectManifestType(string manifestContents)
+    {
+        var document = ReadTopLevelKeys(manifestContents);
+
+        if (document == null)
+            return null;
+
+        if (document.ContainsKey(nameof(SDK.Models.Manifest.Game.Title)))
+            return ManifestType.Game;
+
+        if (document.ContainsKey(nameof(SDK.Models.Manifest.Server.ServerConsoles))
+            || document.ContainsKey(nameof(SDK.Models.Manifest.Server.HttpPaths)))
+            return ManifestType.Server;
+
+        if (document.ContainsKey(nameof(SDK.Models.Manifest.Tool.Games)))
+            return ManifestType.Tool;
+
+        if (document.ContainsKey(nameof(SDK.Models.Manifest.Redistributable.OptionSchema)))
+            return ManifestType.Redistributable;
+
+        return null;
+    }
+
+    /// <summary>The manifest's top-level keys, or null if it isn't a YAML mapping.</summary>
+    private static Dictionary<string, object>? ReadTopLevelKeys(string manifestContents)
+    {
+        try
+        {
+            return new YamlDotNet.Serialization.DeserializerBuilder()
+                .Build()
+                .Deserialize<Dictionary<string, object>>(manifestContents);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // Keys only the old game manifest format has, and keys only the current one has
+    private static readonly string[] LegacyOnlyKeys = ["Genre", "LanMultiplayer", "LocalMultiplayer", "OnlineMultiplayer", "DependentGames"];
+    private static readonly string[] CurrentOnlyKeys = ["Genres", "MultiplayerModes", "Saves", "PlaySessions", "InstallTo", "ShowInLibrary"];
+
+    /// <summary>Whether a manifest without a version is laid out the old way rather than the current one.</summary>
+    private static bool HasLegacyLayout(string manifestContents)
+    {
+        var document = ReadTopLevelKeys(manifestContents);
+
+        if (document == null)
+            return true;
+
+        return LegacyOnlyKeys.Any(document.ContainsKey) && !CurrentOnlyKeys.Any(document.ContainsKey);
     }
 
     private async Task<IEnumerable<IImportItemInfo>> InitializeByTypeAsync(ManifestType manifestType, string manifestContents)
@@ -324,6 +408,7 @@ public class ImportContext : IDisposable
         
         var importItemInfo = new List<IImportItemInfo>();
         
+        importItemInfo.AddRange(await GetImportItemInfoAsync(toolManifest.Actions, _actions).ToListAsync());
         importItemInfo.AddRange(await GetImportItemInfoAsync(toolManifest.Archives, _archives).ToListAsync());
         importItemInfo.AddRange(await GetImportItemInfoAsync(toolManifest.Scripts, _scripts).ToListAsync());
 
@@ -331,92 +416,145 @@ public class ImportContext : IDisposable
     }
     #endregion
     
-    public async Task PrepareImportQueueAsync(IEnumerable<Guid> selectedRecordIds, Guid storageLocationId)
+    /// <summary>Queues the records to import.</summary>
+    /// <param name="selectedKeys">
+    /// Keys (<see cref="IImportItemInfo.Key"/>) of the records listed by
+    /// <see cref="InitializeImportAsync"/> that should be imported, or null for all of them. The
+    /// package's own game, redistributable, server or tool is always imported.
+    /// </param>
+    /// <param name="storageLocationId">Where archives go; the default archive location when not found.</param>
+    public async Task PrepareImportQueueAsync(
+        IEnumerable<string>? selectedKeys,
+        Guid storageLocationId,
+        CancellationToken cancellationToken = default)
     {
-        SelectedRecordIds = selectedRecordIds;
-        
-        ArchiveStorageLocation = await _storageLocationService.GetAsync(storageLocationId);
+        cancellationToken.ThrowIfCancellationRequested();
+        SelectedKeys = selectedKeys?.ToHashSet();
+
+        // No location chosen (Guid.Empty), e.g. when an import is continued from the upload indicator
+        // and the dialog never showed its location picker: archives go to the default location
+        ArchiveStorageLocation = await _storageLocationService.GetOrDefaultAsync(storageLocationId, StorageLocationType.Archive);
+        cancellationToken.ThrowIfCancellationRequested();
 
         if (Manifest is SDK.Models.Manifest.Game gameManifest)
-            await AddAsync(gameManifest);
+            await AddAsync(gameManifest, cancellationToken);
         
         if (Manifest is SDK.Models.Manifest.Redistributable redistributableManifest)
-            await AddAsync(redistributableManifest);
+            await AddAsync(redistributableManifest, cancellationToken);
         
         if (Manifest is SDK.Models.Manifest.Server serverManifest)
-            await AddAsync(serverManifest);
+            await AddAsync(serverManifest, cancellationToken);
         
         if (Manifest is SDK.Models.Manifest.Tool toolManifest)
-            await AddAsync(toolManifest);
+            await AddAsync(toolManifest, cancellationToken);
     }
 
-    public async Task AddAsync(SDK.Models.Manifest.Game game)
+    public async Task AddAsync(
+        SDK.Models.Manifest.Game game,
+        CancellationToken cancellationToken = default)
     {
-        await AddAsync(game.Actions, _actions);
-        await AddAsync(game.Archives, _archives);
-        await AddAsync(game.Collections, _collections);
-        await AddAsync(game.CustomFields, _customFields);
-        await AddAsync(game.Developers, _developers);
-        await AddAsync(game.Engine, _engines);
-        await AddAsync(game.Genres, _genres);
-        await AddAsync(game.Keys, _keys);
-        await AddAsync(game.Media, _media);
-        await AddAsync(game.MultiplayerModes, _multiplayerModes);
-        await AddAsync(game.Platforms, _platforms);
-        await AddAsync(game.PlaySessions, _playSessions);
-        await AddAsync(game.Publishers, _publishers);
-        await AddAsync(game.Saves, _saves);
-        await AddAsync(game.SavePaths, _savePaths);
-        await AddAsync(game.Scripts, _scripts);
-        await AddAsync(game.Tags, _tags);
-        await AddAsync(game, _games);
+        await AddAsync(game.Actions, _actions, cancellationToken);
+        // Each archive becomes a version, newest last; packages may list them in any order
+        await AddAsync(game.Archives?.OrderBy(a => a.CreatedOn), _archives, cancellationToken);
+        await AddAsync(game.Collections, _collections, cancellationToken);
+        await AddAsync(game.CustomFields, _customFields, cancellationToken);
+        await AddAsync(game.Developers, _developers, cancellationToken);
+        await AddAsync(game.Engine, _engines, cancellationToken);
+        await AddAsync(game.Genres, _genres, cancellationToken);
+        await AddAsync(game.Keys, _keys, cancellationToken);
+        await AddAsync(game.Media, _media, cancellationToken);
+        await AddAsync(game.MultiplayerModes, _multiplayerModes, cancellationToken);
+        await AddAsync(game.Platforms, _platforms, cancellationToken);
+        await AddAsync(game.PlaySessions, _playSessions, cancellationToken);
+        await AddAsync(game.Publishers, _publishers, cancellationToken);
+        await AddAsync(game.Saves, _saves, cancellationToken);
+        await AddAsync(game.SavePaths, _savePaths, cancellationToken);
+        await AddAsync(game.Scripts, _scripts, cancellationToken);
+        await AddAsync(game.Tags, _tags, cancellationToken);
+        await AddAsync(game, _games, cancellationToken);
     }
 
-    public async Task AddAsync(SDK.Models.Manifest.Redistributable redistributable)
+    public async Task AddAsync(
+        SDK.Models.Manifest.Redistributable redistributable,
+        CancellationToken cancellationToken = default)
     {
-        await AddAsync(redistributable.Archives, _archives);
-        await AddAsync(redistributable.Scripts, _scripts);
-        await AddAsync(redistributable, _redistributables);
+        await AddAsync(redistributable.Archives, _archives, cancellationToken);
+        await AddAsync(redistributable.Scripts, _scripts, cancellationToken);
+        await AddAsync(redistributable, _redistributables, cancellationToken);
     }
 
-    public async Task AddAsync(SDK.Models.Manifest.Server server)
+    public async Task AddAsync(
+        SDK.Models.Manifest.Server server,
+        CancellationToken cancellationToken = default)
     {
-        await AddAsync(server.Actions, _actions);
-        await AddAsync(server.Scripts, _scripts);
-        await AddAsync(server.HttpPaths, _serverHttpPaths);
-        await AddAsync(server.ServerConsoles, _serverConsoles);
-        await AddAsync(server, _servers);
+        await AddAsync(server.Actions, _actions, cancellationToken);
+        await AddAsync(server.Scripts, _scripts, cancellationToken);
+        await AddAsync(server.HttpPaths, _serverHttpPaths, cancellationToken);
+        await AddAsync(server.ServerConsoles, _serverConsoles, cancellationToken);
+        await AddAsync(server, _servers, cancellationToken);
     }
     
-    public async Task AddAsync(SDK.Models.Manifest.Tool tool)
+    public async Task AddAsync(
+        SDK.Models.Manifest.Tool tool,
+        CancellationToken cancellationToken = default)
     {
-        await AddAsync(tool.Archives, _archives);
-        await AddAsync(tool.Scripts, _scripts);
-        await AddAsync(tool, _tools);
+        await AddAsync(tool.Actions, _actions, cancellationToken);
+        await AddAsync(tool.Archives, _archives, cancellationToken);
+        await AddAsync(tool.Scripts, _scripts, cancellationToken);
+        await AddAsync(tool, _tools, cancellationToken);
     }
     
-    private async Task AddAsync<TRecord>(IEnumerable<TRecord> records, BaseImporter<TRecord> importer)
+    private async Task AddAsync<TRecord>(
+        IEnumerable<TRecord> records,
+        BaseImporter<TRecord> importer,
+        CancellationToken cancellationToken = default)
         where TRecord : class
     {
-        foreach (var record in records)
-            await AddAsync(record, importer);
+        // A manifest written with an empty key ("Keys:") reads back as null rather than empty
+        foreach (var record in records ?? [])
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await AddAsync(record, importer, cancellationToken);
+        }
     }
 
-    private async Task AddAsync<TRecord>(TRecord? record, BaseImporter<TRecord> importer)
+    private async Task AddAsync<TRecord>(
+        TRecord? record,
+        BaseImporter<TRecord> importer,
+        CancellationToken cancellationToken = default)
         where TRecord : class
     {
-        if (record != null && !InQueue(record, importer) && await importer.CanImportAsync(record))
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (record == null)
+            return;
+
+        // Records unchecked in the import dialog are left out; the package's own record never is
+        if (SelectedKeys != null && !ReferenceEquals(record, Manifest) && !SelectedKeys.Contains(importer.GetKey(record)))
+            return;
+
+        if (!InQueue(record, importer) && await importer.CanImportAsync(record))
         {
             var importInfo = await importer.GetImportInfoAsync(record);
             
             importInfo.Key = importer.GetKey(record);
-            
+
+            if (ReferenceEquals(record, Manifest))
+                _packageRecordKey = importInfo.Key;
+
             Queue.Enqueue(importInfo);
         }
     }
 
-    public async Task ImportQueueAsync()
+    /// <summary>Queue key of the package's own game, redistributable, server or tool.</summary>
+    private string? _packageRecordKey;
+
+    /// <summary>Whether the package's own record is still waiting to be imported.</summary>
+    internal bool PackageRecordQueued => _packageRecordKey != null && Queue.Any(q => q.Key == _packageRecordKey);
+
+    public async Task ImportQueueAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Processed = 0;
         Total = Queue.Count;
         
@@ -426,134 +564,204 @@ public class ImportContext : IDisposable
             Total = Total,
         })!;
 
-        int deferred = 0;
-
-        while (Queue.Count > 0)
+        try
         {
-            var queueItem = Queue.Dequeue();
-            
-            await OnImportStatusUpdate?.InvokeAsync(new ImportStatusUpdate
+            int deferred = 0;
+            IImportItemInfo? packageRecordFailed = null;
+
+            while (Queue.Count > 0)
             {
-                CurrentItem = queueItem,
-                Index = Processed,
+                cancellationToken.ThrowIfCancellationRequested();
+                var queueItem = Queue.Dequeue();
+
+                await OnImportStatusUpdate?.InvokeAsync(new ImportStatusUpdate
+                {
+                    CurrentItem = queueItem,
+                    Index = Processed,
+                    Total = Total,
+                })!;
+
+                var outcome = await TryImportAsync(queueItem, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (outcome == ImportOutcome.Imported)
+                {
+                    Processed++;
+                    deferred = 0;
+                    continue;
+                }
+
+                if (outcome is ImportOutcome.Skipped or ImportOutcome.Failed)
+                {
+                    if (outcome == ImportOutcome.Failed && queueItem.Key == _packageRecordKey)
+                        packageRecordFailed = queueItem;
+
+                    deferred = 0;
+                    continue;
+                }
+
+                // Waiting on the package's own record; retry once the rest of the queue has had a turn
+                Queue.Enqueue(queueItem);
+                deferred++;
+
+                if (deferred >= Queue.Count)
+                {
+                    var remaining = Queue.Select(item => $"{item.Type} \"{item.Name}\"").ToList();
+
+                    throw new InvalidOperationException(
+                        $"Import could not finish. These records could not be imported: {String.Join(", ", remaining)}. Check the server log for details.");
+                }
+            }
+
+            // Everything else was still tried, so a game that was saved but failed afterwards keeps
+            // what it could, but without its own record the import as a whole didn't succeed
+            if (packageRecordFailed != null)
+                throw new InvalidOperationException(
+                    $"{packageRecordFailed.Type} \"{packageRecordFailed.Name}\" could not be imported. {String.Join(" ", Errors)}".Trim());
+
+            cancellationToken.ThrowIfCancellationRequested();
+            await OnImportComplete?.InvokeAsync(new ImportStatusUpdate
+            {
+                Index = Total,
                 Total = Total,
             })!;
-            
-            var success = await TryImportAsync(queueItem);
-
-            if (success)
-            {
-                Processed++;
-                deferred = 0;
-                continue;
-            }
-            
-            Queue.Enqueue(queueItem);
-            deferred++;
-
-            if (deferred >= Queue.Count)
-                throw new InvalidOperationException("Import deadlocked: remaining jobs cannot be satisfied.");
         }
-
-        await OnImportComplete?.InvokeAsync(new ImportStatusUpdate
+        finally
         {
-            Index = Total,
-            Total = Total,
-        })!;
-
-        _importService.RemoveContext(Id.Value);
+            if (Id.HasValue)
+                _importService.RemoveContext(Id.Value);
+        }
     }
 
-    private async Task<bool> TryImportAsync(IImportItemInfo queueItem)
+    private async Task<ImportOutcome> TryImportAsync(
+        IImportItemInfo queueItem,
+        CancellationToken cancellationToken)
     {
         try
         {
-            switch (queueItem.Type)
-            {
-                case ImportExportRecordType.Action:
-                    return await _actions.ImportAsync(queueItem);
+            var outcome = await ImportItemAsync(queueItem, cancellationToken);
 
-                case ImportExportRecordType.Archive:
-                    return await _archives.ImportAsync(queueItem);
+            // The importer logged the cause
+            if (outcome == ImportOutcome.Failed)
+                await ReportErrorAsync(queueItem, $"{queueItem.Type} \"{queueItem.Name}\" could not be imported. Check the server log for details.");
 
-                case ImportExportRecordType.Collection:
-                    return await _collections.ImportAsync(queueItem);
+            return outcome;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (ImportSkippedException ex)
+        {
+            _logger.LogWarning("Skipped importing {RecordType} {RecordName}: {Reason}", queueItem.Type, queueItem.Name, ex.Message);
 
-                case ImportExportRecordType.CustomField:
-                    return await _customFields.ImportAsync(queueItem);
+            await ReportErrorAsync(queueItem, $"{queueItem.Type} \"{queueItem.Name}\" was skipped: {ex.Message}");
 
-                case ImportExportRecordType.Developer:
-                    return await _developers.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Engine:
-                    return await _engines.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Game:
-                    return await _games.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Genre:
-                    return await _genres.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Key:
-                    return await _keys.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Media:
-                    return await _media.ImportAsync(queueItem);
-
-                case ImportExportRecordType.MultiplayerMode:
-                    return await _multiplayerModes.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Platform:
-                    return await _platforms.ImportAsync(queueItem);
-
-                case ImportExportRecordType.PlaySession:
-                    return await _playSessions.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Publisher:
-                    return await _publishers.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Redistributable:
-                    return await _redistributables.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Save:
-                    return await _saves.ImportAsync(queueItem);
-
-                case ImportExportRecordType.SavePath:
-                    return await _savePaths.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Script:
-                    return await _scripts.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Server:
-                    return await _servers.ImportAsync(queueItem);
-
-                case ImportExportRecordType.ServerConsole:
-                    return await _serverConsoles.ImportAsync(queueItem);
-
-                case ImportExportRecordType.ServerHttpPath:
-                    return await _serverHttpPaths.ImportAsync(queueItem);
-
-                case ImportExportRecordType.Tag:
-                    return await _tags.ImportAsync(queueItem);
-                
-                case ImportExportRecordType.Tool:
-                    return await _tools.ImportAsync(queueItem);
-            }
+            return ImportOutcome.Skipped;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error importing record {RecordName}", queueItem.Name);
-            
-            await OnImportError?.InvokeAsync(new ImportStatusUpdate
-            {
-                CurrentItem = CurrentItem,
-                Index = Processed,
-                Total = Total,
-                Error = ex.Message,
-            })!;
+
+            await ReportErrorAsync(queueItem, $"{queueItem.Type} \"{queueItem.Name}\" could not be imported: {ex.Message}");
+
+            return ImportOutcome.Failed;
+        }
+    }
+
+    /// <summary>Records an error against a queued record and tells any listener, e.g. the import dialog.</summary>
+    private async Task ReportErrorAsync(IImportItemInfo queueItem, string message)
+    {
+        Errors.Add(message);
+
+        await OnImportError.InvokeAsync(new ImportStatusUpdate
+        {
+            CurrentItem = queueItem,
+            Index = Processed,
+            Total = Total,
+            Error = message,
+        });
+    }
+
+    private async Task<ImportOutcome> ImportItemAsync(
+        IImportItemInfo queueItem,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        switch (queueItem.Type)
+        {
+            case ImportExportRecordType.Action:
+                return await _actions.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Archive:
+                return await _archives.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Collection:
+                return await _collections.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.CustomField:
+                return await _customFields.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Developer:
+                return await _developers.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Engine:
+                return await _engines.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Game:
+                return await _games.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Genre:
+                return await _genres.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Key:
+                return await _keys.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Media:
+                return await _media.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.MultiplayerMode:
+                return await _multiplayerModes.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Platform:
+                return await _platforms.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.PlaySession:
+                return await _playSessions.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Publisher:
+                return await _publishers.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Redistributable:
+                return await _redistributables.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Save:
+                return await _saves.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.SavePath:
+                return await _savePaths.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Script:
+                return await _scripts.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Server:
+                return await _servers.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.ServerConsole:
+                return await _serverConsoles.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.ServerHttpPath:
+                return await _serverHttpPaths.ImportQueuedAsync(queueItem, cancellationToken);
+
+            case ImportExportRecordType.Tag:
+                return await _tags.ImportQueuedAsync(queueItem, cancellationToken);
+                
+            case ImportExportRecordType.Tool:
+                return await _tools.ImportQueuedAsync(queueItem, cancellationToken);
         }
 
-        return false;
+        throw new InvalidOperationException($"No importer handles {queueItem.Type} records.");
     }
     
     private async IAsyncEnumerable<ImportItemInfo<TRecord>> GetImportItemInfoAsync<TRecord>(IEnumerable<TRecord> records,
@@ -573,9 +781,18 @@ public class ImportContext : IDisposable
             }
     }
 
+    /// <summary>
+    /// Closes the package and releases the context, whether or not it ever ran: a cancelled dialog
+    /// or a package that failed to read would otherwise stay registered for the life of the server.
+    /// </summary>
     public void Dispose()
     {
         if (Archive != null)
             Archive.Dispose();
+
+        if (Id.HasValue)
+            _importService.RemoveContext(Id.Value);
+
+        _scope?.Dispose();
     }
 }

@@ -12,6 +12,7 @@ using LANCommander.SDK.Exceptions;
 using LANCommander.SDK.Providers;
 using LANCommander.SDK.Services;
 using AuthenticationProvider = LANCommander.SDK.Models.AuthenticationProvider;
+using ErrorResponse = LANCommander.SDK.Models.ErrorResponse;
 
 namespace LANCommander.Launcher.ViewModels;
 
@@ -33,11 +34,25 @@ public partial class LoginViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPasswordConfirmation))]
+    [NotifyPropertyChangedFor(nameof(ShowPasswordRequirements))]
     private bool _isRegistering;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPasswordRequirements))]
+    private string _passwordRequirements = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowRegisterToggle))]
     private bool _allowRegistration = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCredentialFields))]
+    [NotifyPropertyChangedFor(nameof(ShowPasswordConfirmation))]
+    [NotifyPropertyChangedFor(nameof(ShowPasswordRequirements))]
+    [NotifyPropertyChangedFor(nameof(ShowPrimaryButtons))]
+    [NotifyPropertyChangedFor(nameof(ShowRegisterToggle))]
+    [NotifyPropertyChangedFor(nameof(ShowProviderSeparator))]
+    private bool _allowPassword = true;
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
@@ -58,6 +73,7 @@ public partial class LoginViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowCredentialFields))]
     [NotifyPropertyChangedFor(nameof(ShowPasswordConfirmation))]
+    [NotifyPropertyChangedFor(nameof(ShowPasswordRequirements))]
     [NotifyPropertyChangedFor(nameof(ShowPrimaryButtons))]
     [NotifyPropertyChangedFor(nameof(ShowRegisterToggle))]
     [NotifyPropertyChangedFor(nameof(ShowProviderButtons))]
@@ -66,14 +82,16 @@ public partial class LoginViewModel : ViewModelBase
 
     public ObservableCollection<AuthenticationProvider> AuthenticationProviders { get; } = new();
 
-    // When auto-redirect is enabled, the username/password login path is hidden entirely.
-    public bool ShowCredentialFields => !AutoRedirectToProvider;
+    // When auto-redirect is enabled, or the server disables password auth, the username/password login path is hidden entirely.
+    public bool ShowCredentialFields => !AutoRedirectToProvider && AllowPassword;
 
-    public bool ShowPasswordConfirmation => IsRegistering && !AutoRedirectToProvider;
+    public bool ShowPasswordConfirmation => IsRegistering && !AutoRedirectToProvider && AllowPassword;
 
-    public bool ShowPrimaryButtons => !IsLoading && !AutoRedirectToProvider;
+    public bool ShowPasswordRequirements => ShowPasswordConfirmation && !string.IsNullOrWhiteSpace(PasswordRequirements);
 
-    public bool ShowRegisterToggle => AllowRegistration && !AutoRedirectToProvider;
+    public bool ShowPrimaryButtons => !IsLoading && !AutoRedirectToProvider && AllowPassword;
+
+    public bool ShowRegisterToggle => AllowRegistration && !AutoRedirectToProvider && AllowPassword;
 
     // Hide provider buttons only in the case the launcher auto-redirects (auto-redirect on + exactly one provider).
     public bool ShowProviderButtons => AutoRedirectToProvider
@@ -81,7 +99,7 @@ public partial class LoginViewModel : ViewModelBase
         : AuthenticationProviders.Count >= 1;
 
     // The "or" separator only makes sense when both credential fields and provider buttons are shown.
-    public bool ShowProviderSeparator => !AutoRedirectToProvider && ShowProviderButtons;
+    public bool ShowProviderSeparator => !AutoRedirectToProvider && AllowPassword && ShowProviderButtons;
 
     public event EventHandler? LoginSucceeded;
     public event EventHandler? ChangeServerRequested;
@@ -103,16 +121,17 @@ public partial class LoginViewModel : ViewModelBase
             OnPropertyChanged(nameof(ShowProviderSeparator));
         };
 
-        ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? "Not connected";
+        ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? Localize(Strings.Authentication.Login.NotConnected);
     }
 
     public async Task LoadAuthenticationProvidersAsync()
     {
-        AuthenticationProviders.Clear();
-
         try
         {
             var providers = await _authenticationClient.GetAuthenticationProvidersAsync();
+
+            // Clear after the await so overlapping calls replace rather than append
+            AuthenticationProviders.Clear();
 
             if (providers != null)
             {
@@ -123,12 +142,18 @@ public partial class LoginViewModel : ViewModelBase
         catch
         {
             // External providers unavailable - username/password login still works
+            AuthenticationProviders.Clear();
         }
+
+        AllowPassword = await _authenticationClient.GetPasswordAllowedAsync();
 
         AllowRegistration = await _authenticationClient.GetRegistrationAllowedAsync();
 
-        if (!AllowRegistration && IsRegistering)
+        if ((!AllowRegistration || !AllowPassword) && IsRegistering)
             IsRegistering = false;
+
+        if (AllowRegistration)
+            PasswordRequirements = (await _authenticationClient.GetPasswordPolicyAsync())?.Describe() ?? string.Empty;
 
         AutoRedirectToProvider = await _authenticationClient.GetAutoRedirectToProviderAsync();
     }
@@ -148,21 +173,28 @@ public partial class LoginViewModel : ViewModelBase
     {
         if (IsServerOffline)
         {
-            StatusMessage = "Server is offline. Please try again later or change server.";
+            StatusMessage = Localize(Strings.Authentication.Login.ServerOffline);
+            HasError = true;
+            return;
+        }
+
+        if (!AllowPassword)
+        {
+            StatusMessage = Localize(Strings.Authentication.Login.PasswordDisabled);
             HasError = true;
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            StatusMessage = "Please enter username and password";
+            StatusMessage = Localize(Strings.Authentication.Login.MissingCredentials);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Logging in...";
+        StatusMessage = Localize(Strings.Authentication.Login.LoggingIn);
 
         try
         {
@@ -170,19 +202,24 @@ public partial class LoginViewModel : ViewModelBase
             
             if (serverAddress == null)
             {
-                StatusMessage = "No server configured";
+                StatusMessage = Localize(Strings.Authentication.Login.NoServerConfigured);
                 HasError = true;
                 return;
             }
 
             await _authenticationService.Login(serverAddress, Username, Password);
 
-            StatusMessage = "Login successful!";
+            StatusMessage = Localize(Strings.Authentication.Login.Succeeded);
             LoginSucceeded?.Invoke(this, EventArgs.Empty);
+        }
+        catch (AuthFailedException ex)
+        {
+            StatusMessage = FormatError(ex.ErrorData, Localize(Strings.Authentication.Login.Failed, ex.Message));
+            HasError = true;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Login failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Login.Failed, ex.Message);
             HasError = true;
         }
         finally
@@ -196,50 +233,51 @@ public partial class LoginViewModel : ViewModelBase
     {
         if (IsServerOffline)
         {
-            StatusMessage = "Server is offline. Please try again later or change server.";
+            StatusMessage = Localize(Strings.Authentication.Login.ServerOffline);
+            HasError = true;
+            return;
+        }
+
+        if (!AllowPassword)
+        {
+            StatusMessage = Localize(Strings.Authentication.Login.PasswordDisabled);
             HasError = true;
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            StatusMessage = "Please enter username and password";
+            StatusMessage = Localize(Strings.Authentication.Login.MissingCredentials);
             HasError = true;
             return;
         }
 
         if (Password != PasswordConfirmation)
         {
-            StatusMessage = "Passwords do not match";
+            StatusMessage = Localize(Strings.Authentication.Register.PasswordsDoNotMatch);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Registering...";
+        StatusMessage = Localize(Strings.Authentication.Register.Registering);
 
         try
         {
             await _authenticationService.Register(Username, Password, PasswordConfirmation);
 
-            StatusMessage = "Registration successful!";
+            StatusMessage = Localize(Strings.Authentication.Register.Succeeded);
             LoginSucceeded?.Invoke(this, EventArgs.Empty);
         }
         catch (RegisterFailedException ex)
         {
-            if (ex.ErrorData?.DetailsMessages?.Any() == true)
-                StatusMessage = string.Join(" ", ex.ErrorData.DetailsMessages);
-            else if (!string.IsNullOrWhiteSpace(ex.ErrorData?.Message))
-                StatusMessage = ex.ErrorData.Message;
-            else
-                StatusMessage = ex.Message;
-
+            StatusMessage = FormatError(ex.ErrorData, ex.Message);
             HasError = true;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Registration failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Register.Failed, ex.Message);
             HasError = true;
         }
         finally
@@ -257,26 +295,45 @@ public partial class LoginViewModel : ViewModelBase
         PasswordConfirmation = string.Empty;
     }
 
+    /// <summary>
+    /// Prefer the server's per-error detail (password complexity rules, username availability, ...)
+    /// over the SDK's generic exception message.
+    /// </summary>
+    private static string FormatError(ErrorResponse? errorData, string fallback)
+    {
+        var details = errorData?.DetailsMessages?
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .ToArray();
+
+        if (details?.Length > 0)
+            return string.Join(Environment.NewLine, details);
+
+        if (!string.IsNullOrWhiteSpace(errorData?.Message))
+            return errorData.Message;
+
+        return fallback;
+    }
+
     [RelayCommand]
     private async Task LoginWithProviderAsync(AuthenticationProvider provider)
     {
         if (IsServerOffline)
         {
-            StatusMessage = "Server is offline. Please try again later or change server.";
+            StatusMessage = Localize(Strings.Authentication.Login.ServerOffline);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = $"Signing in with {provider.Name}...";
+        StatusMessage = Localize(Strings.Authentication.Login.SigningInWithProvider, provider.Name);
 
         try
         {
             var serverAddress = _connectionClient.GetServerAddress();
             if (serverAddress == null)
             {
-                StatusMessage = "No server configured";
+                StatusMessage = Localize(Strings.Authentication.Login.NoServerConfigured);
                 HasError = true;
                 return;
             }
@@ -291,18 +348,18 @@ public partial class LoginViewModel : ViewModelBase
             if (token != null)
             {
                 await _authenticationService.Login(serverAddress, token);
-                StatusMessage = "Login successful!";
+                StatusMessage = Localize(Strings.Authentication.Login.Succeeded);
                 LoginSucceeded?.Invoke(this, EventArgs.Empty);
             }
             else
             {
-                StatusMessage = "Login timed out or was cancelled.";
+                StatusMessage = Localize(Strings.Authentication.Login.TimedOut);
                 HasError = true;
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Login failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Login.Failed, ex.Message);
             HasError = true;
         }
         finally

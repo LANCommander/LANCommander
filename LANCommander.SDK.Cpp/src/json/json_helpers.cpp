@@ -1,5 +1,6 @@
 #include "json_helpers.h"
 
+#include <cctype>
 #include <cstring>
 
 namespace lancommander {
@@ -170,6 +171,7 @@ Game parse_game(cJSON* obj)
     g.notes       = get_string(obj, "notes", "Notes");
     g.in_library  = get_bool(obj, "inLibrary", "InLibrary", false);
     g.base_game_id = get_string(obj, "baseGameId", "BaseGameId");
+    g.directory_name = get_string(obj, "directoryName", "DirectoryName");
 
     // Parse released year from date string
     std::string released = get_string(obj, "releasedOn", "ReleasedOn");
@@ -184,6 +186,12 @@ Game parse_game(cJSON* obj)
     cJSON* gt = get_child(obj, "type", "Type");
     if (gt && gt->type == cJSON_Number)
         g.type = static_cast<GameType>(gt->valueint);
+
+    cJSON* it = get_child(obj, "installTo", "InstallTo");
+    if (it && it->type == cJSON_Number)
+        g.install_to = static_cast<GameInstallLocation>(it->valueint);
+
+    g.show_in_library = get_bool(obj, "showInLibrary", "ShowInLibrary", true);
 
     // Related names
     g.developers = collect_names(get_child(obj, "developers", "Developers"));
@@ -218,6 +226,26 @@ Game parse_game(cJSON* obj)
     return g;
 }
 
+// An action's type: "type" as a number or a name, else the isPrimaryAction flag older servers send
+static int parse_action_type(cJSON* obj)
+{
+    cJSON* n = cJSON_GetObjectItem(obj, "type");
+    if (!n) n = cJSON_GetObjectItem(obj, "Type");
+
+    if (n && n->type == cJSON_Number) return n->valueint;
+
+    if (n && n->type == cJSON_String && n->valuestring) {
+        std::string name = n->valuestring;
+        for (auto& c : name) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        if (name == "primary") return 1;
+        if (name == "config")  return 2;
+        if (name == "join")    return 3;
+        return 0;
+    }
+
+    return get_bool(obj, "isPrimaryAction", "IsPrimaryAction", false) ? 1 : 0;
+}
+
 ManifestAction parse_manifest_action(cJSON* obj)
 {
     ManifestAction a;
@@ -225,7 +253,8 @@ ManifestAction parse_manifest_action(cJSON* obj)
     a.path              = get_string(obj, "path", "Path");
     a.arguments         = get_string(obj, "arguments", "Arguments");
     a.working_directory = get_string(obj, "workingDirectory", "WorkingDirectory");
-    a.is_primary        = get_bool(obj, "isPrimaryAction", "IsPrimaryAction", false);
+    a.type              = parse_action_type(obj);
+    a.is_primary        = a.type == 1;
     a.sort_order        = get_int(obj, "sortOrder", "SortOrder", 0);
 
     cJSON* vars = get_child(obj, "variables", "Variables");
@@ -570,6 +599,8 @@ DepotGame parse_depot_game(cJSON* obj)
     cJSON* gt = get_child(obj, "type", "Type");
     if (gt && gt->type == cJSON_Number)
         dg.type = static_cast<GameType>(gt->valueint);
+
+    dg.show_in_library = get_bool(obj, "showInLibrary", "ShowInLibrary", true);
 
     cJSON* cover = get_child(obj, "cover", "Cover");
     if (cover && cover->type == cJSON_Object)

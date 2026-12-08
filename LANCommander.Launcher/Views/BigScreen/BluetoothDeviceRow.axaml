@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BluetoothDeviceRow"
+             x:DataType="bsvm:BluetoothDeviceItem">
+    <!-- A device and the one thing to do with it: Pair, Connect or Disconnect. A does it. -->
+    <Button Classes="Bs BsRow" BorderBrush="#12FFFFFF" BorderThickness="0,0,0,1" IsEnabled="{Binding !IsBusy}"
+            Command="{Binding $parent[views:BluetoothDeviceList].((bsvm:BigScreenSettingsViewModel)DataContext).System.BluetoothActionCommand}"
+            CommandParameter="{Binding}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <Icon Type="Regular" Value="{Binding Icon}" Width="24" Height="24" Color="#D9D9D9" Margin="0,0,20,0" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource BsRowTitleFont}" FontWeight="Medium" Foreground="#D9D9D9" />
+                <TextBlock Text="{Binding Description}" FontSize="{DynamicResource BsRowSubFont}" Foreground="#8C8C8C" Margin="0,4,0,0" />
+            </StackPanel>
+            <Border Grid.Column="2" CornerRadius="6" Padding="18,10" VerticalAlignment="Center"
+                    Background="{Binding IsPairAction, Converter={x:Static views:BluetoothDeviceRow.ActionBackground}}"
+                    BorderBrush="#1FFFFFFF" BorderThickness="1">
+                <TextBlock Text="{Binding ActionLabel}" FontSize="{DynamicResource BsRowSubFont}" FontWeight="Medium" Foreground="#FFFFFF" />
+            </Border>
+        </Grid>
+    </Button>
+</UserControl>

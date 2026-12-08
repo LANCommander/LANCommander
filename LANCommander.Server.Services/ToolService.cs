@@ -4,6 +4,8 @@ using LANCommander.Server.Data.Models;
 using LANCommander.Server.Services.Extensions;
 using LANCommander.Server.Services.Mappers;
 using LANCommander.SDK.Enums;
+using LANCommander.SDK.Plugins;
+using LANCommander.Server.Plugins;
 using LANCommander.SDK.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -22,19 +24,24 @@ namespace LANCommander.Server.Services
         SdkMapper sdkMapper,
         ManifestMapper manifestMapper,
         IHttpContextAccessor httpContextAccessor,
-        IDbContextFactory<DatabaseContext> contextFactory) : BaseDatabaseService<Tool>(logger, settingsProvider, cache, httpContextAccessor, contextFactory)
+        IDbContextFactory<DatabaseContext> contextFactory,
+        IPluginEventBus pluginEventBus) : BaseDatabaseService<Tool>(logger, settingsProvider, cache, httpContextAccessor, contextFactory)
     {
         public override async Task<Tool> AddAsync(Tool entity)
         {
             await cache.ExpireGameCacheAsync();
             
-            return await base.AddAsync(entity, async context =>
+            var added = await base.AddAsync(entity, async context =>
             {
                 await context.UpdateRelationshipAsync(r => r.Archives);
                 await context.UpdateRelationshipAsync(r => r.Games);
                 await context.UpdateRelationshipAsync(r => r.Pages);
                 await context.UpdateRelationshipAsync(r => r.Scripts);
             });
+
+            await pluginEventBus.PublishAsync(new ToolCreatedEvent(added.Id, added.Name));
+
+            return added;
         }
 
         public override async Task<Tool> UpdateAsync(Tool entity)
@@ -47,13 +54,34 @@ namespace LANCommander.Server.Services
                 }
             }
             
-            return await base.UpdateAsync(entity, async context =>
+            var updated = await base.UpdateAsync(entity, async context =>
             {
                 await context.UpdateRelationshipAsync(r => r.Archives);
                 await context.UpdateRelationshipAsync(r => r.Games);
                 await context.UpdateRelationshipAsync(r => r.Pages);
                 await context.UpdateRelationshipAsync(r => r.Scripts);
             });
+
+            await pluginEventBus.PublishAsync(new ToolUpdatedEvent(updated.Id, updated.Name));
+
+            return updated;
+        }
+
+        public override async Task DeleteAsync(Tool entity)
+        {
+            // A plugin deletes by id alone, so the name may need looking up
+            var name = entity.Name;
+
+            if (name == null)
+            {
+                await using var context = await contextFactory.CreateDbContextAsync();
+
+                name = await context.Set<Tool>().Where(x => x.Id == entity.Id).Select(x => x.Name).FirstOrDefaultAsync();
+            }
+
+            await base.DeleteAsync(entity);
+
+            await pluginEventBus.PublishAsync(new ToolDeletedEvent(entity.Id, name));
         }
 
         public async Task<SDK.Models.Manifest.Tool> GetManifestAsync(Guid manifestId)
@@ -98,16 +126,14 @@ namespace LANCommander.Server.Services
 
                     if (package == null)
                     {
-                        var message = $"Could not package tool {tool.Name}, the package script did not return a result";
-                        logger?.LogError(message);
-                        throw new Exception(message);
+                        logger?.LogError("Could not package tool '{ToolName}', the package script did not return a result", tool.Name);
+                        return;
                     }
 
                     if (String.IsNullOrWhiteSpace(package.Path) || !Directory.Exists(package.Path))
                     {
-                        var message = $"Could not package tool {tool.Name}, the path {package.Path} could not be found";
-                        logger?.LogError(message);
-                        throw new Exception(message);
+                        logger?.LogError("Could not package tool '{ToolName}', the path {Path} could not be found", tool.Name, package.Path);
+                        return;
                     }
 
                     var archive = new Archive
@@ -132,9 +158,8 @@ namespace LANCommander.Server.Services
             }
             else
             {
-                var message = $"Could not package tool {tool.Name}, no packaging scripts are defined";
-                logger?.LogWarning(message);
-                throw new Exception(message);
+                logger?.LogWarning("Could not package tool '{ToolName}', no packaging scripts are defined", tool.Name);
+                return;
             }
         }
     }

@@ -24,7 +24,7 @@ namespace LANCommander.Server.Data
 
             if (!isProviderConfigured && Provider != DatabaseProvider.Unknown && !string.IsNullOrEmpty(ConnectionString))
             {
-                optionsBuilder.AddInterceptors(new GameSaveChangesInterceptor());
+                optionsBuilder.AddInterceptors(new GameSaveChangesInterceptor(), new AuditSaveChangesInterceptor());
 
                 optionsBuilder.EnableDetailedErrors();
                 optionsBuilder.EnableSensitiveDataLogging();
@@ -55,7 +55,7 @@ namespace LANCommander.Server.Data
             else
             {
                 // Provider is already configured, but we still want to add interceptors and settings if not already added
-                optionsBuilder.AddInterceptors(new GameSaveChangesInterceptor());
+                optionsBuilder.AddInterceptors(new GameSaveChangesInterceptor(), new AuditSaveChangesInterceptor());
                 optionsBuilder.EnableDetailedErrors();
                 optionsBuilder.EnableSensitiveDataLogging();
             }
@@ -63,12 +63,35 @@ namespace LANCommander.Server.Data
             base.OnConfiguring(optionsBuilder);
         }
 
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            base.ConfigureConventions(configurationBuilder);
+
+            // PostgreSQL rejects any DateTime that isn't UTC; without this, saving a game with a
+            // release date from an import manifest or a date field failed there. Other providers
+            // store dates without a kind and are left as they are.
+            if (Database.IsNpgsql())
+            {
+                configurationBuilder.Properties<DateTime>().HaveConversion<Converters.UtcDateTimeConverter>();
+                configurationBuilder.Properties<DateTime?>().HaveConversion<Converters.UtcDateTimeConverter>();
+            }
+        }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
+            builder.Entity<WebhookDelivery>()
+                .HasOne(d => d.Subscription)
+                .WithMany()
+                .HasForeignKey(d => d.SubscriptionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<WebhookDelivery>().HasIndex(d => new { d.Status, d.NextAttemptOn });
+            builder.Entity<WebhookDelivery>().HasIndex(d => new { d.EventId, d.SubscriptionId }).IsUnique();
+
             builder.ConfigureBaseRelationships<Models.Action>();
             builder.ConfigureBaseRelationships<Archive>();
+            builder.ConfigureBaseRelationships<ArchiveTorrent>();
             builder.ConfigureBaseRelationships<Category>();
             builder.ConfigureBaseRelationships<ChatMessage>();
             builder.ConfigureBaseRelationships<ChatThread>();
@@ -93,12 +116,20 @@ namespace LANCommander.Server.Data
             builder.ConfigureBaseRelationships<ServerHttpPath>();
             builder.ConfigureBaseRelationships<Tag>();
             builder.ConfigureBaseRelationships<Issue>();
+            builder.ConfigureBaseRelationships<IssueAttachment>();
             builder.ConfigureBaseRelationships<Page>();
             builder.ConfigureBaseRelationships<Rating>();
             builder.ConfigureBaseRelationships<GameExternalId>();
             builder.ConfigureBaseRelationships<Role>();
             builder.ConfigureBaseRelationships<User>();
             builder.ConfigureBaseRelationships<UserCustomField>();
+            builder.ConfigureBaseRelationships<PersonalAccessToken>();
+            builder.ConfigureBaseRelationships<Match>();
+            builder.ConfigureBaseRelationships<MatchReporter>();
+            builder.ConfigureBaseRelationships<MatchParticipant>();
+            builder.ConfigureBaseRelationships<MatchResult>();
+            builder.ConfigureBaseRelationships<MatchAttachment>();
+            builder.ConfigureBaseRelationships<PlayerIdentity>();
 
             builder.Entity<Genre>()
                 .HasMany(g => g.Games)
@@ -300,6 +331,22 @@ namespace LANCommander.Server.Data
                 .WithOne(p => p.GameVersion)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.ClientCascade);
+
+            // Unlike the rows above these belong only to the version, so the database can cascade them
+            builder.Entity<GameVersionRedistributable>()
+                .HasKey(r => new { r.GameVersionId, r.RedistributableId });
+
+            builder.Entity<GameVersion>()
+                .HasMany(v => v.Redistributables)
+                .WithOne(r => r.GameVersion)
+                .HasForeignKey(r => r.GameVersionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<GameVersionRedistributable>()
+                .HasOne(r => r.Redistributable)
+                .WithMany()
+                .HasForeignKey(r => r.RedistributableId)
+                .OnDelete(DeleteBehavior.Cascade);
             #endregion
 
             #region Media Relationships
@@ -324,6 +371,17 @@ namespace LANCommander.Server.Data
             builder.Entity<Archive>()
                 .Navigation(a => a.StorageLocation)
                 .AutoInclude();
+
+            // Prepared for peer-to-peer transfers. Kept apart from the archive so the torrent is only
+            // read when a launcher or the seed asks for it.
+            builder.Entity<Archive>()
+                .HasOne(a => a.Torrent)
+                .WithOne(t => t.Archive)
+                .HasForeignKey<ArchiveTorrent>(t => t.ArchiveId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<ArchiveTorrent>().HasIndex(t => t.ArchiveId).IsUnique();
+            builder.Entity<ArchiveTorrent>().HasIndex(t => t.InfoHash).IsUnique();
             #endregion
 
             #region Game Save Relationships
@@ -354,6 +412,12 @@ namespace LANCommander.Server.Data
             builder.Entity<User>()
                 .HasMany(u => u.CustomFields)
                 .WithOne(cf => cf.User)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<User>()
+                .HasMany(u => u.PersonalAccessTokens)
+                .WithOne(t => t.User)
                 .IsRequired(true)
                 .OnDelete(DeleteBehavior.Cascade);
 
@@ -501,6 +565,22 @@ namespace LANCommander.Server.Data
                 .WithMany(g => g.Issues)
                 .IsRequired(true)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<IssueAttachment>()
+                .HasOne(a => a.Issue)
+                .WithMany(i => i.Attachments)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<IssueAttachment>()
+                .HasOne(a => a.StorageLocation)
+                .WithMany(l => l.IssueAttachments)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<IssueAttachment>()
+                .Navigation(a => a.StorageLocation)
+                .AutoInclude();
             #endregion
 
             #region Page Relationships
@@ -537,7 +617,121 @@ namespace LANCommander.Server.Data
                     pg => pg.HasOne<Page>().WithMany().HasForeignKey("PageId").OnDelete(DeleteBehavior.Cascade)
                 );
             #endregion
-            
+
+            #region Match Relationships
+            builder.Entity<PlaySession>()
+                .HasOne(ps => ps.Server)
+                .WithMany(s => s.PlaySessions)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<Match>()
+                .HasOne(m => m.Game)
+                .WithMany(g => g.Matches)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Match>()
+                .HasOne(m => m.Server)
+                .WithMany(s => s.Matches)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<MatchReporter>()
+                .HasOne(r => r.Match)
+                .WithMany(m => m.Reporters)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchReporter>()
+                .HasOne(r => r.User)
+                .WithMany()
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<MatchParticipant>()
+                .HasOne(p => p.Match)
+                .WithMany(m => m.Participants)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchParticipant>()
+                .HasOne(p => p.User)
+                .WithMany(u => u.MatchParticipants)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<MatchEvent>()
+                .HasOne(e => e.Match)
+                .WithMany(m => m.Events)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchEvent>()
+                .HasOne(e => e.Reporter)
+                .WithMany(r => r.Events)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchResult>()
+                .HasOne(r => r.Match)
+                .WithMany(m => m.Results)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchResult>()
+                .HasOne(r => r.Participant)
+                .WithMany(p => p.Results)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchStatistic>()
+                .HasOne(s => s.Match)
+                .WithMany(m => m.Statistics)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchStatistic>()
+                .HasOne(s => s.Participant)
+                .WithMany(p => p.Statistics)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchAttachment>()
+                .HasOne(a => a.Match)
+                .WithMany(m => m.Attachments)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchAttachment>()
+                .HasOne(a => a.Reporter)
+                .WithMany(r => r.Attachments)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<MatchAttachment>()
+                .HasOne(a => a.StorageLocation)
+                .WithMany(l => l.MatchAttachments)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<MatchAttachment>()
+                .Navigation(a => a.StorageLocation)
+                .AutoInclude();
+
+            builder.Entity<PlayerIdentity>()
+                .HasOne(i => i.User)
+                .WithMany(u => u.PlayerIdentities)
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<PlayerIdentity>()
+                .HasOne(i => i.Game)
+                .WithMany(g => g.PlayerIdentities)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+            #endregion
+
             #region Chat Relationships
 
             builder.Entity<ChatThreadReadStatus>()
@@ -568,6 +762,8 @@ namespace LANCommander.Server.Data
 
         public DbSet<GameVersion>? GameVersions { get; set; }
 
+        public DbSet<GameVersionRedistributable>? GameVersionRedistributables { get; set; }
+
         public DbSet<Genre>? Genres { get; set; }
 
         public DbSet<Category>? Categories { get; set; }
@@ -590,12 +786,23 @@ namespace LANCommander.Server.Data
 
         public DbSet<Media>? Media { get; set; }
         public DbSet<Issue>? Issues { get; set; }
+        public DbSet<IssueAttachment>? IssueAttachments { get; set; }
         public DbSet<Page>? Pages { get; set; }
         public DbSet<StorageLocation>? StorageLocations { get; set; }
+        public DbSet<ArchiveTorrent>? ArchiveTorrents { get; set; }
         public DbSet<Role>? Roles { get; set; }
         public DbSet<User>? Users { get; set; }
+        public DbSet<PersonalAccessToken>? PersonalAccessTokens { get; set; }
         public DbSet<ChatThread>? ChatThreads { get; set; }
         public DbSet<ChatMessage>? ChatMessages { get; set; }
         public DbSet<ChatThreadReadStatus>? ChatThreadReadStatuses { get; set; }
+        public DbSet<Match>? Matches { get; set; }
+        public DbSet<MatchReporter>? MatchReporters { get; set; }
+        public DbSet<MatchParticipant>? MatchParticipants { get; set; }
+        public DbSet<MatchEvent>? MatchEvents { get; set; }
+        public DbSet<MatchResult>? MatchResults { get; set; }
+        public DbSet<MatchStatistic>? MatchStatistics { get; set; }
+        public DbSet<MatchAttachment>? MatchAttachments { get; set; }
+        public DbSet<PlayerIdentity>? PlayerIdentities { get; set; }
     }
 }

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LANCommander.Launcher.ViewModels"
              xmlns:svg="using:Avalonia.Svg.Skia"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
              x:Class="LANCommander.Launcher.Views.SplashView"
              x:DataType="vm:SplashViewModel">
 
@@ -12,7 +13,7 @@
         <!-- Dark overlay for readability on any background -->
         <Border Background="#AA000000" />
 
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="24">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="24" IsVisible="{Binding IsDesktop}">
             <!-- Logo -->
             <svg:Svg Path="/Assets/logo.svg"
                      Width="350"
@@ -26,10 +27,36 @@
                 <TextBlock Text="{Binding StatusMessage}"
                            Foreground="White"
                            Opacity="0.75"
-                           FontSize="12"
+                           FontSize="{DynamicResource FontSizeCaption}"
                            HorizontalAlignment="Center" />
             </StackPanel>
         </StackPanel>
+
+        <!-- Big screen mode: read from across the room, at the shell's scale, so starting up and the
+             library that follows are the same size -->
+        <bs:DesignScale DesignWidth="{Binding DesignWidth}" IsVisible="{Binding IsBigScreen}">
+            <Grid>
+                <Border>
+                    <Border.Background>
+                        <RadialGradientBrush Center="50%,46%" GradientOrigin="50%,46%" RadiusX="62%" RadiusY="70%">
+                            <GradientStop Color="#00000000" Offset="0" />
+                            <GradientStop Color="#99000000" Offset="1" />
+                        </RadialGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="64" Margin="0,0,0,40">
+                    <svg:Svg Path="/Assets/logo.svg" Width="760" HorizontalAlignment="Center" />
+
+                    <StackPanel HorizontalAlignment="Center" Spacing="22" IsVisible="{Binding IsLoading}">
+                        <ProgressBar IsIndeterminate="True" Width="440" Height="6" MinHeight="6" CornerRadius="3"
+                                     Foreground="#4096FF" Background="#26FFFFFF" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding StatusMessage}" Foreground="#D9D9D9" FontSize="28" FontWeight="Medium"
+                                   HorizontalAlignment="Center" TextAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </bs:DesignScale>
 
     </Grid>
 </UserControl>

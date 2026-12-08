@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The on-screen keyboard: physical layouts per locale, a D-pad cursor and the dual-stick split,
+       and a control that draws it. Free of the launcher so a game overlay can host it too. -->
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <RootNamespace>LANCommander.OnScreenKeyboard</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LANCommander.Launcher.Tests" />
+  </ItemGroup>
+
+</Project>

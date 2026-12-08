@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using LANCommander.Launcher.Plugins.Extensions;
+using LANCommander.SamplePlugin.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace LANCommander.SamplePlugin;
 
@@ -9,9 +11,14 @@ namespace LANCommander.SamplePlugin;
 /// recommended authoring path for plugin views since it avoids Avalonia asset resolution across the
 /// plugin's AssemblyLoadContext.
 /// </summary>
-public sealed class SampleSettingsExtension : ISettingsPageExtension
+/// <remarks>
+/// Its text comes from Resources/Strings.resx and the translations beside it (Strings.de.resx), through
+/// the <see cref="IStringLocalizer{T}"/> every host registers for plugins. Lookups follow the language
+/// the user picked in the launcher's settings and fall back to the English in Strings.resx.
+/// </remarks>
+public sealed class SampleSettingsExtension(IStringLocalizer<Strings> localizer) : ISettingsPageExtension
 {
-    public string Title => "Sample Plugin";
+    public string Title => localizer.GetString(Strings.Settings.Title);
 
     public int Order => 0;
 
@@ -21,14 +28,14 @@ public sealed class SampleSettingsExtension : ISettingsPageExtension
 
         panel.Children.Add(new TextBlock
         {
-            Text = "This settings section was added by the sample plugin.",
+            Text = localizer.GetString(Strings.Settings.Description),
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             Opacity = 0.7,
         });
 
         panel.Children.Add(new CheckBox
         {
-            Content = "Enable sample feature",
+            Content = localizer.GetString(Strings.Settings.EnableSampleFeature).Value,
             HorizontalAlignment = HorizontalAlignment.Left,
         });
 

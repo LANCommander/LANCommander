@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ZiggyCreatures.Caching.Fusion;
 using LANCommander.SDK;
+using LANCommander.SDK.Plugins;
+using LANCommander.Server.Plugins;
 
 namespace LANCommander.Server.Services
 {
@@ -16,7 +18,8 @@ namespace LANCommander.Server.Services
         IFusionCache cache,
         IHttpContextAccessor httpContextAccessor,
         IDbContextFactory<DatabaseContext> contextFactory,
-        StorageLocationService storageLocationService) : BaseDatabaseService<GameSave>(logger, settingsProvider, cache, httpContextAccessor, contextFactory)
+        StorageLocationService storageLocationService,
+        IPluginEventBus pluginEventBus) : BaseDatabaseService<GameSave>(logger, settingsProvider, cache, httpContextAccessor, contextFactory)
     {
         public override async Task<GameSave> AddAsync(GameSave entity)
         {
@@ -43,6 +46,8 @@ namespace LANCommander.Server.Services
             FileHelpers.DeleteIfExists(await GetSavePathAsync(entity.Id));
 
             await base.DeleteAsync(entity);
+
+            await pluginEventBus.PublishAsync(new SaveDeletedEvent(entity.Id, entity.GameId, entity.UserId));
         }
         
         public async Task<string?> GetSavePathAsync(Guid gameId, Guid userId)
@@ -69,9 +74,7 @@ namespace LANCommander.Server.Services
         public string GetSavePath(GameSave save)
         {
             var gameId = save.GameId ?? throw new InvalidOperationException($"No game ID is available for save {save.Id}");
-            return Path.IsPathRooted(save.StorageLocation.Path) ?
-                Path.Combine(save.StorageLocation.Path, save.UserId.ToString(), gameId.ToString(), $"{save.Id}") :
-                Path.Combine(AppPaths.GetConfigDirectory(), save.StorageLocation.Path, save.UserId.ToString(), gameId.ToString(), $"{save.Id}");
+            return AppPaths.ResolveStorageLocationPath(save.StorageLocation.Path, save.UserId.ToString(), gameId.ToString(), save.Id.ToString());
         }
 
         public async Task<StorageLocation> GetDefaultStorageLocationAsync()

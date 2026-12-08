@@ -1,36 +1,20 @@
-.login-box {
-    filter: drop-shadow(0px 0px 32px #000);
-    
-    &-logo {
-        margin-bottom: 48px;
-        text-align: center;
-        width: 100%;
-        
-        img {
-            max-width: 300px;
-            width: 80%;
-        }
-    }
+// Account pages (UI/Pages/Account/*.cshtml, laid out by UI/Views/Shared/_LayoutBasic.cshtml)
+.layout-basic {
+    min-height: 100vh;
+    padding: 24px;
 }
 
 .login-container {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    align-content: center;
     overflow: hidden;
-    
+
     &-background {
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
         background-size: cover;
         background-position: center;
         filter: blur(20px) brightness(75%);
@@ -38,22 +22,112 @@
     }
 }
 
+// The form and the download pane side by side in the middle, stacked on small screens
+.login-box {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    filter: drop-shadow(0px 0px 32px #000);
+
+    &-logo {
+        margin-bottom: 48px;
+        text-align: center;
+        width: 100%;
+
+        img {
+            max-width: 300px;
+            width: 80%;
+        }
+    }
+}
+
+.login-form-pane,
+.login-download-pane {
+    flex: 0 0 25%;
+}
+
+@media (max-width: 1199px) {
+    .login-form-pane,
+    .login-download-pane {
+        flex-basis: 33.333%;
+    }
+}
+
+@media (max-width: 767px) {
+    .login-box {
+        flex-direction: column;
+    }
+
+    .login-form-pane,
+    .login-download-pane {
+        flex-basis: auto;
+    }
+
+    // Stacked, the form rounds on top and the download pane underneath
+    .login-form-pane.login-form-pane {
+        border-right: 1px solid var(--lc-border-card-color);
+        border-bottom: 0;
+        border-radius: var(--lc-radius-lg) var(--lc-radius-lg) 0 0;
+    }
+
+    .login-download-pane.login-download-pane {
+        border-radius: 0 0 var(--lc-radius-lg) var(--lc-radius-lg);
+    }
+}
+
+// Bordered and rounded like a card, but kept translucent over the blurred screenshot. It joins the
+// download pane seamlessly, so only the outer corners round and the shared edge has no hairline.
 .login-form-pane {
     background: rgba(0, 0, 0, .75);
+    border: 1px solid var(--lc-border-card-color);
+    border-right: 0;
+    border-radius: var(--lc-radius-lg) 0 0 var(--lc-radius-lg);
+    box-shadow: var(--lc-inset-highlight);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 24px;
-    
-    form {
+
+    form,
+    .login-alert,
+    .authentication-provider-container,
+    .lc-divider {
         width: 100%;
         max-width: 300px;
     }
+
+    .lc-input {
+        width: 100%;
+    }
+}
+
+.login-alert {
+    margin: 0 0 16px;
+}
+
+.login-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.login-alternative {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.authentication-provider-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .login-download-pane {
+    position: relative;
     min-height: 50vh;
+    overflow: hidden;
+    border-radius: 0 var(--lc-radius-lg) var(--lc-radius-lg) 0;
     background-size: cover;
     background-position: center;
     display: flex;
@@ -61,11 +135,11 @@
     align-items: end;
     padding-top: 48px;
     padding-bottom: 48px;
-    
-    .ant-btn {
-        box-shadow: 0px 1px 4px rgba(0, 0, 0, .5)
+
+    .lc-button {
+        box-shadow: 0px 1px 4px rgba(0, 0, 0, .5);
     }
-    
+
     &::before {
         content: '';
         position: absolute;
@@ -75,4 +149,20 @@
         height: 256px;
         background: linear-gradient(0deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
     }
+}
+
+.login-download-pane-container {
+    position: relative;
+}
+
+.login-download-link .lc-button-text {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+}
+
+.login-download-link-name {
+    flex: 1;
+    text-align: left;
 }

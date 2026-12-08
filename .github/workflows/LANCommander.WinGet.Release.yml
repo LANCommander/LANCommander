@@ -3,13 +3,25 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write  # gh release download / upload
+  id-token: write  # OIDC token for Azure Artifact Signing
+
 jobs:
+  # Installers are built for prereleases too and attached to the GitHub release; only the
+  # WinGet submission below is limited to stable releases. Other releases (e.g. nightly) are skipped.
   create-installers:
+    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: windows-latest
+    environment: release
     strategy:
       matrix:
         app: ['Server', 'Launcher']
         arch: ['x64', 'arm64']
+    env:
+      # See LANCommander.Sign.yml for the required secrets and variables. Leaving
+      # AZURE_SIGNING_ENDPOINT unset skips signing and ships an unsigned installer.
+      SIGNING_ENABLED: ${{ vars.AZURE_SIGNING_ENDPOINT != '' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -87,15 +99,68 @@ jobs:
           & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' installer.iss
         shell: pwsh
 
-      # Upload installer to release
+      # Sign the installer. The payload inside it is already signed, since this job
+      # repackages the release assets produced by LANCommander.Sign.yml.
+      - name: Setup .NET
+        if: env.SIGNING_ENABLED == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Azure Login
+        if: env.SIGNING_ENABLED == 'true'
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign installer
+        if: env.SIGNING_ENABLED == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT_NAME }}
+          certificate-profile-name: ${{ vars.AZURE_SIGNING_CERT_PROFILE_NAME }}
+          files: ${{ github.workspace }}\Output\LANCommander.${{ matrix.app }}-${{ env.VERSION }}-${{ matrix.arch }}-Setup.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          # Pin authentication to the session established by azure/login rather than
+          # letting DefaultAzureCredential fall through a chain of unconfigured options.
+          exclude-environment-credential: true
+          exclude-azure-cli-credential: false
+
+      - name: Verify installer signature
+        if: env.SIGNING_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $installer = "Output/LANCommander.${{ matrix.app }}-${{ env.VERSION }}-${{ matrix.arch }}-Setup.exe"
+          $signature = Get-AuthenticodeSignature -FilePath $installer
+
+          if ($signature.Status -ne 'Valid') {
+            throw "$installer : $($signature.Status) - $($signature.StatusMessage)"
+          }
+          if (-not $signature.TimeStamperCertificate) {
+            throw "$installer : signed but not timestamped"
+          }
+
+          Write-Host "$installer : Valid ($($signature.SignerCertificate.Subject))"
+
+      # --clobber so re-running the workflow replaces the installer instead of failing
       - name: Upload installer to release
         run: |
-          gh release upload ${{ github.ref_name }} "Output/LANCommander.${{ matrix.app }}-${{ env.VERSION }}-${{ matrix.arch }}-Setup.exe"
+          gh release upload ${{ github.ref_name }} --clobber "Output/LANCommander.${{ matrix.app }}-${{ env.VERSION }}-${{ matrix.arch }}-Setup.exe"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # WinGet has no prerelease channel, so a vX.Y.Z-suffix tag would become the version everyone
+  # upgrades to. Checks the tag as well as the release flag in case the flag was cleared by hand.
   publish-winget:
     needs: create-installers
+    if: ${{ !github.event.release.prerelease && !contains(github.event.release.tag_name, '-') }}
     runs-on: windows-latest
     strategy:
       matrix:

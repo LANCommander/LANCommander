@@ -1,0 +1,469 @@
+// Chat (UI/Controls/Chat), laid out as the launcher's chat window (ChatWindow.axaml):
+// a canvas-black column of conversations with a hairline down its edge, and the open
+// conversation on the #141414 surface with its message box pinned to the bottom.
+
+$chat-mobile-breakpoint: 767px;
+$chat-mobile-header-height: 53px; // .lc-mobile-header: 28px logo + 2 * 12px padding + its hairline
+
+// The page fills the window, so the conversation scrolls inside it rather than the page growing
+.chat-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--lc-dock-top) - var(--lc-dock-bottom));
+    height: calc(100dvh - var(--lc-dock-top) - var(--lc-dock-bottom));
+
+    @media (max-width: $chat-mobile-breakpoint) {
+        height: calc(100dvh - #{$chat-mobile-header-height} - var(--lc-dock-top) - var(--lc-dock-bottom));
+    }
+}
+
+.chat {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+// ── Conversations ────────────────────────────────────────────────────────
+
+.chat-sidebar {
+    display: flex;
+    flex: 0 0 260px;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--lc-canvas);
+    border-inline-end: 1px solid var(--lc-border-color);
+
+    @media (max-width: $chat-mobile-breakpoint) {
+        flex-basis: 200px;
+    }
+}
+
+.chat-sidebar-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 45px;
+    padding: 0 8px 0 14px;
+    border-bottom: 1px solid var(--lc-border-color);
+}
+
+.chat-kicker {
+    color: var(--lc-text-tertiary-color);
+    font-size: var(--lc-kicker-size);
+    font-weight: 600;
+    letter-spacing: var(--lc-kicker-tracking);
+    text-transform: uppercase;
+}
+
+.chat-list-threads {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    padding: 4px;
+    overflow-y: auto;
+}
+
+// Holds a thread's button and its delete button, which only shows while the row is hovered
+// (or tabbed to) and takes the unread badge's place while it does
+.chat-list-row {
+    position: relative;
+    flex-shrink: 0;
+
+    // Keyboard focus only: a click focuses the row too, and mustn't leave the button showing
+    &:hover,
+    &:has(:focus-visible) {
+        .chat-list-thread {
+            padding-right: 34px;
+        }
+
+        .chat-list-thread-delete {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .chat-unread {
+            display: none;
+        }
+    }
+
+    &:hover .chat-list-thread:not(.chat-list-thread-active) {
+        background: var(--lc-hover-background);
+    }
+}
+
+.chat-list-thread-delete {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: var(--lc-radius-sm);
+    background: none;
+    color: var(--lc-text-secondary-color);
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%);
+
+    // Tinted from its own colour so it stands out on the hovered and the selected row alike
+    &:hover {
+        background: color-mix(in srgb, currentColor 14%, transparent);
+        color: var(--lc-text-title-color);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--lc-accent-text-color);
+        outline-offset: -2px;
+    }
+}
+
+.chat-list-thread {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-radius: var(--lc-radius-md);
+    background: none;
+    color: var(--lc-text-color);
+    font: inherit;
+    font-size: 13px;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--lc-hover-background);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--lc-accent-text-color);
+        outline-offset: -2px;
+    }
+
+    // Stacked avatars sit on the canvas, so their separating ring is canvas too
+    .lc-avatar-group > .lc-avatar {
+        box-shadow: 0 0 0 2px var(--lc-canvas);
+    }
+}
+
+// Selected: raised, with the 2px accent rail the launcher's lists carry
+.chat-list-thread-active {
+    background: var(--lc-raised);
+    color: var(--lc-text-title-color);
+
+    &:hover {
+        background: var(--lc-raised);
+    }
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        left: 0;
+        width: var(--lc-selection-rail);
+        border-radius: 1px;
+        background: var(--lc-selection-rail-color);
+    }
+
+    .lc-avatar-group > .lc-avatar {
+        box-shadow: 0 0 0 2px var(--lc-raised);
+    }
+}
+
+.chat-list-thread-unread .chat-list-thread-title {
+    color: var(--lc-text-title-color);
+    font-weight: 600;
+}
+
+.chat-list-thread-avatars {
+    flex-shrink: 0;
+}
+
+.chat-list-thread-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-unread {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: var(--lc-primary);
+    color: #FFFFFF;
+    font-size: var(--lc-kicker-size);
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.chat-sidebar-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    text-align: center;
+
+    .lc-icon {
+        font-size: 32px;
+        opacity: .25;
+    }
+}
+
+.chat-sidebar-empty-title {
+    color: var(--lc-text-tertiary-color);
+    font-size: 13px;
+}
+
+.chat-sidebar-empty-hint {
+    color: var(--lc-text-disabled-color);
+    font-size: 12px;
+}
+
+// New chat: the user picker takes the list's place
+.chat-new-thread {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chat-new-thread-title {
+    color: var(--lc-text-title-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.chat-new-thread-search {
+    flex-shrink: 0;
+    padding: 8px;
+
+    > * {
+        width: 100%;
+    }
+}
+
+.chat-users {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 4px;
+    overflow-y: auto;
+}
+
+.chat-user {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--lc-radius-md);
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--lc-hover-background);
+    }
+}
+
+.chat-user-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-new-thread-footer {
+    flex-shrink: 0;
+    padding: 8px;
+    border-top: 1px solid var(--lc-border-color);
+}
+
+// ── The open conversation ────────────────────────────────────────────────
+
+.chat-thread {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--lc-well);
+}
+
+.chat-thread-empty {
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--lc-text-tertiary-color);
+
+    .lc-icon {
+        font-size: 44px;
+        opacity: .25;
+    }
+}
+
+.chat-thread-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    height: 45px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--lc-border-color);
+
+    .lc-avatar-group > .lc-avatar {
+        box-shadow: 0 0 0 2px var(--lc-well);
+    }
+}
+
+.chat-thread-title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--lc-text-title-color);
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-thread-messages {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+
+    .infinite-scroll {
+        flex: 1 1 0;
+        min-height: 0;
+        padding: 8px 0 4px;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+}
+
+.chat-message-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 14px 8px;
+}
+
+.chat-message-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-message-avatar {
+    --lc-avatar-size: 28px;
+}
+
+.chat-message-author {
+    color: var(--lc-text-title-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.chat-message-timestamp {
+    color: var(--lc-text-tertiary-color);
+    font-family: var(--lc-font-mono);
+    font-size: 11px;
+}
+
+// Messages line up under the author's name, clear of the avatar
+.chat-message-group-body {
+    min-width: 0;
+    padding-inline-start: 36px;
+}
+
+.chat-message {
+    color: var(--lc-text-secondary-color);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+
+    p {
+        margin: 1px 0;
+    }
+}
+
+// Who's typing, just above the message box. Holds its line while empty so the box stays put
+.chat-thread-typing {
+    flex-shrink: 0;
+    height: 18px;
+    padding: 0 14px;
+    overflow: hidden;
+    color: var(--lc-text-tertiary-color);
+    font-size: 11px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// Always on screen: a hairline above, the editor styled as an input, the send button beside it
+.chat-message-input {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--lc-border-color);
+    background: var(--lc-well);
+
+    > .lc-button,
+    > .rz-button {
+        flex-shrink: 0;
+    }
+
+    // The editor's wrapper (or the container itself) takes the width beside the button
+    .chat-message-input-editor,
+    .EasyMDEContainer {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .EasyMDEContainer .CodeMirror {
+        min-height: 0;
+        max-height: 120px;
+        padding: 6px 10px;
+        border: 1px solid var(--lc-border-overlay-color);
+        border-radius: var(--lc-radius-md);
+        background: var(--lc-canvas);
+        color: var(--lc-text-color);
+        font-family: var(--lc-font-family);
+        font-size: 13px;
+    }
+
+    .EasyMDEContainer .CodeMirror-placeholder {
+        color: var(--lc-text-tertiary-color) !important;
+    }
+
+    .EasyMDEContainer .CodeMirror-focused {
+        border-color: var(--lc-accent-text-color);
+    }
+
+    .EasyMDEContainer .CodeMirror-scroll {
+        min-height: 0 !important;
+        max-height: 106px;
+    }
+}

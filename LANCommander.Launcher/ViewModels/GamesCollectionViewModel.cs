@@ -23,6 +23,9 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
     // Store all games before filtering
     protected List<GameItemViewModel> _allGames = new();
 
+    /// <summary>Every game, before the search and filters narrow them to <see cref="Games"/>.</summary>
+    public IReadOnlyList<GameItemViewModel> AllGames => _allGames;
+
     // ── Data ──────────────────────────────────────────────────────────────────
 
     /// <summary>Flat, filtered list — used by Grid and List view types when not grouped.</summary>
@@ -216,7 +219,12 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
         SelectedSortBy        = SortBy.Title;
         SortAscending         = true;
         SelectedGroupBy       = IsHorizontalView ? GroupBy.FirstLetter : GroupBy.None;
+
+        OnFiltersCleared();
     }
+
+    /// <summary>Runs after <see cref="ClearFiltersCommand"/> has reset every filter.</summary>
+    protected virtual void OnFiltersCleared() { }
 
     [RelayCommand]
     protected abstract Task ViewGameDetailsAsync(GameItemViewModel? gameItem);
@@ -234,7 +242,7 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
     {
         var filtered = _allGames.AsEnumerable();
 
-        filtered = filtered.Where(g => g.Type.ValueIsIn(GameType.MainGame, GameType.StandaloneExpansion, GameType.StandaloneMod));
+        filtered = filtered.Where(g => g.ShowInLibrary);
 
         if (!string.IsNullOrWhiteSpace(SearchText))
             filtered = filtered.Where(g =>
@@ -288,9 +296,9 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
 
         filtered = SelectedSortBy switch
         {
-            SortBy.Title => SortAscending
-                ? filtered.OrderBy(g => string.IsNullOrEmpty(g.SortTitle) ? g.Title : g.SortTitle, StringComparer.OrdinalIgnoreCase)
-                : filtered.OrderByDescending(g => string.IsNullOrEmpty(g.SortTitle) ? g.Title : g.SortTitle, StringComparer.OrdinalIgnoreCase),
+            SortBy.Title => filtered.OrderByTitle(
+                g => string.IsNullOrWhiteSpace(g.SortTitle) ? g.Title : g.SortTitle,
+                SortAscending ? SortDirection.Ascending : SortDirection.Descending),
             SortBy.DateReleased => SortAscending
                 ? filtered.OrderBy(g => g.ReleasedOn)
                 : filtered.OrderByDescending(g => g.ReleasedOn),
@@ -308,8 +316,9 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
 
         HasGames = Games.Count > 0;
 
-        var suffix = IsOfflineMode ? " (offline)" : string.Empty;
-        StatusMessage = $"{Games.Count} of {_allGames.Count} games{suffix}";
+        StatusMessage = IsOfflineMode
+            ? Localize(Strings.Library.GamesCount.Offline, Games.Count, _allGames.Count)
+            : Localize(Strings.Library.GamesCount.Online, Games.Count, _allGames.Count);
     }
 
     private void RebuildGroups(List<GameItemViewModel> items)
@@ -327,14 +336,14 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
                 .Select(gr => new GameGroupViewModel { Name = gr.Key, Items = new(gr) }),
 
             GroupBy.Genre => items
-                .SelectMany(g => SplitOrDefault(g.Genres, "Uncategorized")
+                .SelectMany(g => SplitOrDefault(g.Genres, Localize(Strings.Library.Collections.Uncategorized))
                     .Select(genre => (Key: genre, Game: g)))
                 .GroupBy(x => x.Key, x => x.Game)
                 .OrderBy(gr => gr.Key)
                 .Select(gr => new GameGroupViewModel { Name = gr.Key, Items = new(gr) }),
 
             GroupBy.Collection => items
-                .SelectMany(g => SplitOrDefault(g.Collections, "Uncategorized")
+                .SelectMany(g => SplitOrDefault(g.Collections, Localize(Strings.Library.Collections.Uncategorized))
                     .Select(col => (Key: col, Game: g)))
                 .GroupBy(x => x.Key, x => x.Game)
                 .OrderBy(gr => gr.Key)
@@ -349,7 +358,7 @@ public abstract partial class GamesCollectionViewModel : ViewModelBase
 
     private static string GetFirstLetter(GameItemViewModel g)
     {
-        var title = (string.IsNullOrEmpty(g.SortTitle) ? g.Title : g.SortTitle).TrimStart();
+        var title = StringExtensions.ToSortableTitle(g.SortTitle, g.Title);
         var first = title.FirstOrDefault();
         
         return char.IsLetter(first) ? char.ToUpper(first).ToString() : "#";

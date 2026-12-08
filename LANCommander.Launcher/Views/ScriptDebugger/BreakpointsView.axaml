@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels.ScriptDebugger"
+             xmlns:services="using:LANCommander.Launcher.ViewModels.ScriptDebugger"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
+             x:Class="LANCommander.Launcher.Views.ScriptDebugger.BreakpointsView"
+             x:DataType="vm:BreakpointsViewModel">
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="8">
+      <Button Classes="Secondary" Padding="12,4" Content="{Localize Debugger.Breakpoints.RemoveAll}" Command="{Binding RemoveAllCommand}" />
+    </Border>
+
+    <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" Padding="4,0">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="services:BreakpointModel">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+            <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+
+            <!-- Click the line to jump to it in the editor. -->
+            <Button Grid.Column="1" Classes="Text" Padding="6,2" Content="{Binding Display}"
+                    FontFamily="{DynamicResource MonoFontFamily}"
+                    Command="{Binding $parent[UserControl].((vm:BreakpointsViewModel)DataContext).NavigateCommand}"
+                    CommandParameter="{Binding}" />
+
+            <TextBlock Grid.Column="2" Classes="Caption Mono" Margin="12,0" VerticalAlignment="Center">
+              <TextBlock.Text>
+                <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                  <Binding Source="{Localize Debugger.Breakpoints.HitCount}" />
+                  <Binding Path="HitCount" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
+
+            <Border Grid.Column="3" Classes="StatusTag Warning" VerticalAlignment="Center" IsVisible="{Binding !IsBound}"
+                    ToolTip.Tip="{Localize Debugger.Breakpoints.PendingTooltip}">
+              <TextBlock Text="{Localize Debugger.Breakpoints.Pending}" />
+            </Border>
+
+            <Button Grid.Column="4" Classes="Text Error" Margin="8,0,0,0" Padding="6,2" Content="{Localize Debugger.Breakpoints.Remove}"
+                    Command="{Binding $parent[UserControl].((vm:BreakpointsViewModel)DataContext).RemoveCommand}"
+                    CommandParameter="{Binding}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

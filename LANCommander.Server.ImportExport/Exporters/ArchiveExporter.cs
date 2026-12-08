@@ -38,29 +38,30 @@ public class ArchiveExporter(
         return info;
     }
     
-    public override bool CanExport(Archive record) => ExportContext.DataRecord is Data.Models.Game || ExportContext.DataRecord is Data.Models.Redistributable;
+    public override bool CanExport(Archive record) =>
+        ExportContext.DataRecord is Data.Models.Game
+        || ExportContext.DataRecord is Data.Models.Redistributable
+        || ExportContext.DataRecord is Data.Models.Tool;
 
     public override async Task<Archive> ExportAsync(Guid id)
     {
-        var entity = await archiveService.GetAsync(id);
-        
+        var entity = await archiveService.Include(a => a.GameVersion!).GetAsync(id);
+
         try
         {
             var path = await archiveService.GetArchiveFileLocationAsync(entity);
             var fileInfo = new FileInfo(path);
 
             if (fileInfo.Exists)
-            {
-                var archiveEntry = ExportContext.Archive.CreateEntry($"Archives/{entity.Id}");
-            
-                using (var archiveEntryStream = archiveEntry.Open())
-                using (var archiveFileStream = new FileStream(path, FileMode.Open))
-                {
-                    await archiveFileStream.CopyToAsync(archiveEntryStream);
-                }
-            }
-        
-            return manifestMapper.ToManifest(entity);
+                await WriteEntryFromFileAsync($"Archives/{entity.Id}", path);
+
+            var archive = manifestMapper.ToManifest(entity);
+
+            // Changelogs moved to the game version the archive belongs to; the manifest still carries
+            // it on the archive, which is what the importer reads it from
+            archive.Changelog ??= entity.GameVersion?.Changelog;
+
+            return archive;
         }
         catch (Exception ex)
         {

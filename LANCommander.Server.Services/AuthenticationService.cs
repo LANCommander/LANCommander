@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http;
 using System.Security.Claims;
@@ -25,10 +25,14 @@ namespace LANCommander.Server.Services
         RoleService roleService,
         ScriptService scriptService,
         ITokenProvider tokenProvider,
-        SDK.Services.ScriptClient scriptClient) : BaseService(logger, settingsProvider)
+        SDK.Services.ScriptClient scriptClient,
+        LANCommander.SDK.Plugins.IPluginEventBus pluginEventBus) : BaseService(logger, settingsProvider)
     {
         public async Task<AuthToken> LoginAsync(string userName, string password)
         {
+            if (!settingsProvider.CurrentValue.Server.Authentication.AllowPassword)
+                throw new UserAuthenticationException("Password authentication is disabled");
+
             if (string.IsNullOrWhiteSpace(userName) || await userService.CheckPassword(userName, password) == false)
                 throw new UserAuthenticationException("Invalid username or password");
 
@@ -88,10 +92,11 @@ namespace LANCommander.Server.Services
             var token = GetToken(authClaims);
             var refreshToken = GenerateRefreshToken();
                 
-            user.RefreshToken = refreshToken;
-            user.RefreshTokenExpiration = DateTime.UtcNow.AddDays(_settingsProvider.CurrentValue.Server.Authentication.TokenLifetime);
-                
-            await userService.UpdateAsync(user);
+            await userService.UpdateRefreshTokenAsync(
+                user.Id, refreshToken,
+                DateTime.UtcNow.AddDays(_settingsProvider.CurrentValue.Server.Authentication.TokenLifetime));
+
+            await pluginEventBus.PublishAsync(new LANCommander.Server.Plugins.UserSignedInEvent(user.Id, user.UserName));
 
             return new AuthToken
             {
@@ -103,19 +108,28 @@ namespace LANCommander.Server.Services
 
         public async Task<AuthToken> RefreshTokenAsync(AuthToken token)
         {
-            if (token == null)
+            if (token == null || string.IsNullOrWhiteSpace(token.AccessToken) ||
+                string.IsNullOrWhiteSpace(token.RefreshToken))
             {
                 _logger?.LogDebug("Refresh token is null");
                 
-                throw new Exception("Invalid refresh token");
+                throw new UserAuthenticationException("Invalid refresh token");
             }
             
-            var principal = GetPrincipalFromExpiredToken(token.AccessToken);
+            ClaimsPrincipal? principal;
+            try
+            {
+                principal = GetPrincipalFromExpiredToken(token.AccessToken);
+            }
+            catch (Exception ex) when (ex is SecurityTokenException or ArgumentException)
+            {
+                throw new UserAuthenticationException("Invalid access token or refresh token", ex);
+            }
 
             if (principal == null)
             {
                 _logger?.LogDebug("Invalid access token or refresh token");
-                throw new Exception("Invalid access token or refresh token");
+                throw new UserAuthenticationException("Invalid access token or refresh token");
             }
             
             var user = await userService.GetAsync(principal.Identity.Name);
@@ -124,15 +138,13 @@ namespace LANCommander.Server.Services
                 user.RefreshTokenExpiration <= DateTime.UtcNow)
             {
                 _logger?.LogDebug("Refresh token expired");
-                throw new Exception("Invalid refresh token");
+                throw new UserAuthenticationException("Invalid refresh token");
             }
             
             var newAccessToken = GetToken(principal.Claims.ToList());
             var newRefreshToken = GenerateRefreshToken();
             
-            user.RefreshToken = newRefreshToken;
-            
-            await userService.UpdateAsync(user);
+            await userService.UpdateRefreshTokenAsync(user.Id, newRefreshToken, user.RefreshTokenExpiration);
             
             _logger?.LogDebug("Refresh token updated for user {UserName}", user.UserName);
 
@@ -148,6 +160,9 @@ namespace LANCommander.Server.Services
         {
             if (!settingsProvider.CurrentValue.Server.Authentication.AllowRegistration)
                 throw new UserRegistrationException("User registration is disabled");
+
+            if (!settingsProvider.CurrentValue.Server.Authentication.AllowPassword)
+                throw new UserRegistrationException("Password authentication is disabled");
 
             if (string.IsNullOrWhiteSpace(password))
                 throw new UserRegistrationException("Password is empty");

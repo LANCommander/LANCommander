@@ -1,0 +1,265 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             xmlns:vmComponents="using:LANCommander.Launcher.ViewModels.Components"
+             xmlns:controls="using:LANCommander.Launcher.Controls"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenDepotView"
+             x:DataType="bsvm:BigScreenDepotViewModel">
+
+    <UserControl.Styles>
+        <!-- The handheld's hero cards: wide covers with the art and the title over it -->
+        <Style Selector="Button.BsHeroCard">
+            <Setter Property="Width" Value="380" />
+            <Setter Property="Height" Value="214" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.BsHeroCard /template/ Border#PART_Ring">
+            <Setter Property="Margin" Value="-6" />
+            <Setter Property="BorderThickness" Value="3" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!-- TV: the focused title's art behind the strip and hero -->
+        <Panel Height="{DynamicResource BsHeroHeight}" VerticalAlignment="Top" IsVisible="{Binding Shell.IsTelevision}">
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,80%">
+                        <GradientStop Color="#3A2F27" Offset="0" />
+                        <GradientStop Color="#15110E" Offset="0.7" />
+                        <GradientStop Color="#000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Image controls:AsyncImage.Source="{Binding Focus.Game.HeroPath}" Stretch="UniformToFill" Opacity="0.55" />
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Color="#00000000" Offset="0.55" />
+                        <GradientStop Color="#000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                        <GradientStop Color="#B3000000" Offset="0" />
+                        <GradientStop Color="#00000000" Offset="0.6" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+        </Panel>
+
+        <Border Height="{DynamicResource BsStripHeight}" VerticalAlignment="Top" BorderBrush="#12FFFFFF" BorderThickness="0,0,0,1"
+                IsVisible="{Binding Shell.IsHandheld}" />
+
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Height="{DynamicResource BsStripHeight}" />
+
+            <!-- ── TV hero: the focused title in the shelf, with the one action it offers ── -->
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="64,30,64,0" IsVisible="{Binding Shell.IsTelevision}">
+                <StackPanel VerticalAlignment="Bottom">
+                    <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Depot.OnThisServer}" />
+                    <!-- The game's logo where it has one, its title where it doesn't, never both in turn -->
+                    <Panel HorizontalAlignment="Left" Margin="0,14,0,0" MinHeight="{DynamicResource BsHeroLogoHeight}">
+                        <Image controls:AsyncImage.Source="{Binding Focus.Game.LogoPath}" Stretch="Uniform"
+                               Height="{DynamicResource BsHeroLogoHeight}" MaxWidth="760"
+                               HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                               IsVisible="{Binding Focus.Game.LogoPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Text="{Binding Focus.Game.Title}" VerticalAlignment="Bottom"
+                                   FontSize="{DynamicResource BsHeroTitleFont}" FontWeight="Bold" LetterSpacing="-2"
+                                   Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" IsVisible="{Binding Focus.ShowTitle}" />
+                    </Panel>
+                    <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,16,0,0">
+                        <TextBlock Text="{Binding Focus.GenreText}" FontSize="{DynamicResource BsHeroMetaFont}" Foreground="#A6A6A6"
+                                   IsVisible="{Binding Focus.GenreText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Rectangle Width="1" Height="20" Fill="#2EFFFFFF" VerticalAlignment="Center"
+                                   IsVisible="{Binding Focus.PlayersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Text="{Binding Focus.PlayersText}" FontSize="{DynamicResource BsHeroMetaFont}" Foreground="#A6A6A6" />
+                        <Rectangle Width="1" Height="20" Fill="#2EFFFFFF" VerticalAlignment="Center"
+                                   IsVisible="{Binding Focus.ActionBar.DownloadSizeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Classes="BsMono" Text="{Binding Focus.ActionBar.DownloadSizeText}" FontSize="{DynamicResource BsHeroMetaFont}" Foreground="#A6A6A6" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,30,0,0">
+                        <Button Classes="Bs BsHero" Classes.Play="{Binding Focus.IsPrimaryPlay}"
+                                Command="{Binding Focus.PrimaryCommand}" IsVisible="{Binding Focus.HasGame}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <bs:ButtonGlyph Button="South" />
+                                <TextBlock Text="{Binding Focus.PrimaryLabel}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="Bs BsHero Secondary" Command="{Binding Focus.SecondaryCommand}" IsVisible="{Binding Focus.CanManage}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <bs:ButtonGlyph Button="North" />
+                                <TextBlock Text="{Binding Focus.SecondaryLabel}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <Border Grid.Column="1" Width="{DynamicResource BsHeroCoverWidth}" Height="{DynamicResource BsHeroCoverHeight}"
+                        Margin="48,0,0,0" CornerRadius="8" BoxShadow="0 24 64 0 #C7000000" VerticalAlignment="Bottom"
+                        IsVisible="{Binding Focus.HasGame}">
+                    <components:Cover Source="{Binding Focus.Game.CoverPath}" MimeType="{Binding Focus.Game.CoverMimeType}" Title="{Binding Focus.Game.Title}" />
+                </Border>
+            </Grid>
+
+            <!-- ── Browse rows become pills, with search at the end of the line ── -->
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="{DynamicResource BsSafePadding}">
+
+                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Sections}" Padding="6,20,6,6">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="14" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="bsvm:BigScreenDepotSection">
+                                <Button Classes="Bs BsPill" Classes.Selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[views:BigScreenDepotView].((bsvm:BigScreenDepotViewModel)DataContext).SelectSectionCommand}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        <TextBlock Classes="BsMono" Text="{Binding Count}" IsVisible="{Binding HasCount}"
+                                                   FontSize="{DynamicResource BsNoteFont}" Foreground="#8C8C8C" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Button Grid.Column="1" Classes="Bs BsPill" Margin="0,20,6,6" Command="{Binding SearchCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Icon Type="Regular" Value="MagnifyingGlass" Width="20" Height="20" Color="#D9D9D9" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize BigScreen.Hints.Search}" VerticalAlignment="Center" />
+                        <bs:ButtonGlyph Button="West" Size="28" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- ── TV: one shelf for the selected pill ── -->
+            <ScrollViewer DockPanel.Dock="Top" IsVisible="{Binding Shell.IsTelevision}"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl Classes="BsCarousel" ItemsSource="{Binding ShelfItems}" Padding="{DynamicResource BsShelfPadding}">
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate DataType="bsvm:BigScreenSeeAll">
+                            <views:SeeAllTile />
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource BsCoverGap}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vmComponents:GameItemViewModel">
+                            <views:CoverTile />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- ── Handheld ── -->
+            <ScrollViewer IsVisible="{Binding Shell.IsHandheld}" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                <Panel>
+                    <!-- All titles: two hero cards, the only place art gets room on a 7-inch screen, and new releases -->
+                    <StackPanel IsVisible="{Binding IsOverview}" Spacing="6" Margin="0,14,0,0">
+                        <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Depot.PopularOnThisServer}" Margin="24,0" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl Classes="BsCarousel" ItemsSource="{Binding PopularPair}" Padding="24,18,24,18">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="16" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vmComponents:GameItemViewModel">
+                                    <Button Classes="Bs BsCover BsHeroCard">
+                                        <Border CornerRadius="6" ClipToBounds="True" BorderBrush="#17FFFFFF" BorderThickness="1">
+                                            <Panel>
+                                                <Border>
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                                            <GradientStop Color="#22303A" Offset="0" />
+                                                            <GradientStop Color="#10161B" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <Image controls:AsyncImage.Source="{Binding HeroPath}" Stretch="UniformToFill" Opacity="0.7" />
+                                                <Border>
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                            <GradientStop Color="#00000000" Offset="0.3" />
+                                                            <GradientStop Color="#D9000000" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <Border Classes="BsTag" Background="#E6000000" IsVisible="{Binding InLibrary}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="14">
+                                                    <TextBlock Text="{Localize BigScreen.Depot.InLibrary}" Foreground="#D9D9D9" />
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Bottom" Margin="18,0,18,18" Spacing="4">
+                                                    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Genres}" FontSize="14" Foreground="#A6A6A6" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Panel>
+                                        </Border>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </ScrollViewer>
+
+                        <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Depot.NewReleasesKicker}" Margin="24,4,24,0" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl Classes="BsCarousel" ItemsSource="{Binding OverviewShelfItems}" Padding="{DynamicResource BsShelfPadding}">
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate DataType="bsvm:BigScreenSeeAll">
+                            <views:SeeAllTile />
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource BsCoverGap}" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vmComponents:GameItemViewModel">
+                                        <views:CoverTile />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+
+                    <!-- Any other pill: its games as a grid -->
+                    <ItemsControl IsVisible="{Binding !IsOverview}" ItemsSource="{Binding Games}" Padding="24,18,24,24">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vmComponents:GameItemViewModel">
+                                <views:CoverTile Margin="0,0,16,22" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Panel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- Still loading, or nothing on the server -->
+        <TextBlock IsVisible="{Binding !HasContent}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   FontSize="{DynamicResource BsBodyFont}" Foreground="#A6A6A6"
+                   Text="{Localize BigScreen.Depot.Empty}" />
+    </Panel>
+</UserControl>

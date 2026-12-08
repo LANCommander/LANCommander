@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -16,7 +17,7 @@ namespace LANCommander.Launcher.Helpers;
 /// Uses <c>SetVideoFormatCallbacks</c> so the bitmap dimensions match the
 /// source video's native aspect ratio (optionally constrained to a max size).
 /// </summary>
-internal sealed class VideoFrameRenderer : IDisposable
+internal sealed class VideoFrameRenderer : IFrameAnimation
 {
     private static LibVLC? s_libVLC;
     private static bool s_initAttempted;
@@ -96,6 +97,13 @@ internal sealed class VideoFrameRenderer : IDisposable
 
     private MediaPlayer? _player;
     private WriteableBitmap? _bitmap;
+
+    /// <summary>
+    /// Frame bitmaps LibVLC has finished with (it re-negotiates the format on some streams). Kept
+    /// until <see cref="Dispose"/> rather than freed at once: a host may still hold the old one
+    /// (the lightbox's canvas does until <see cref="BitmapReady"/> hands it the new one).
+    /// </summary>
+    private readonly List<WriteableBitmap> _retiredBitmaps = new();
     private IntPtr _buffer;
     private uint _width;
     private uint _height;
@@ -104,8 +112,15 @@ internal sealed class VideoFrameRenderer : IDisposable
     public WriteableBitmap? Bitmap => _bitmap;
     public MediaPlayer? Player => _player;
 
+    Bitmap? IFrameAnimation.Frame => _bitmap;
+
+    public void SetPaused(bool paused) => _player?.SetPause(paused);
+
+    // LibVLC clamps rates to 1/32..32 itself; clamped here too so a fade's tail is predictable.
+    public void SetRate(double rate) => _player?.SetRate((float)Math.Clamp(rate, 1.0 / 32, 32));
+
     /// <summary>Raised on the UI thread after a new frame has been written to <see cref="Bitmap"/>.</summary>
-    public Action? FrameReady;
+    public Action? FrameReady { get; set; }
 
     /// <summary>
     /// Raised on the UI thread once the video format is known and
@@ -203,9 +218,20 @@ internal sealed class VideoFrameRenderer : IDisposable
             _buffer = IntPtr.Zero;
         }
 
-        _bitmap = null;
+        RetireBitmap();
         _width = 0;
         _height = 0;
+    }
+
+    private void RetireBitmap()
+    {
+        if (_bitmap == null)
+            return;
+
+        lock (_retiredBitmaps)
+            _retiredBitmaps.Add(_bitmap);
+
+        _bitmap = null;
     }
 
     // ── Frame callbacks ──────────────────────────────────────────────────
@@ -264,6 +290,23 @@ internal sealed class VideoFrameRenderer : IDisposable
             _buffer = IntPtr.Zero;
         }
 
-        _bitmap = null;
+        // The frame bitmaps are native (Skia) memory the GC barely sees; left to finalizers they
+        // pile up as videos come and go. Disposed on the UI thread, which is where hosts draw
+        // them, so it lands after whatever dropped this renderer (some dispose it off-thread).
+        RetireBitmap();
+
+        List<WriteableBitmap> bitmaps;
+        lock (_retiredBitmaps)
+        {
+            bitmaps = new List<WriteableBitmap>(_retiredBitmaps);
+            _retiredBitmaps.Clear();
+        }
+
+        if (bitmaps.Count > 0)
+            Dispatcher.UIThread.Post(() =>
+            {
+                foreach (var bitmap in bitmaps)
+                    bitmap.Dispose();
+            });
     }
 }

@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             xmlns:input="using:LANCommander.Launcher.Input"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenShellView"
+             x:DataType="bsvm:BigScreenShellViewModel"
+             Background="#000000"
+             Foreground="#D9D9D9"
+             XYFocus.NavigationModes="Enabled">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://LANCommander.Launcher/Theme/BigScreen.axaml" />
+    </UserControl.Styles>
+
+    <bs:DesignScale x:Name="Scale" DesignWidth="{Binding DesignWidth}">
+        <Grid x:Name="Root" RowDefinitions="Auto,*,Auto">
+
+            <!-- Everything under the quick settings panel. Disabled while the panel is open so the
+                 D-pad can't wander out of it. -->
+            <Panel Grid.RowSpan="2" Classes="Underlay" IsEnabled="{Binding !IsQuickSettingsOpen}">
+                <Grid RowDefinitions="Auto,*">
+
+                    <!-- The page fills the strip's row too, so a hero's art runs full bleed behind it -->
+                    <ContentControl x:Name="PageHost" Grid.RowSpan="2" Content="{Binding CurrentPage}" />
+
+                    <!-- ── Top strip: where you are, and what the device is doing ── -->
+                    <Grid Grid.Row="0"
+                          Height="{DynamicResource BsStripHeight}"
+                          Margin="{DynamicResource BsSafePadding}"
+                          ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+
+                        <Icon Grid.Column="0" Type="Regular" Value="GameController"
+                              Width="30" Height="30" Margin="0,0,24,0"
+                              Color="#D9D9D9" VerticalAlignment="Center" />
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <!-- The bumpers move between these tabs, so their glyphs sit either side -->
+                            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowTabs}">
+                                <bs:ButtonGlyph Button="LeftShoulder" Margin="0,0,6,0" />
+                                <Button Classes="Bs BsTab" Classes.Selected="{Binding IsLibraryTab}"
+                                        Command="{Binding ShowLibraryCommand}"
+                                        IsVisible="{Binding Desktop.AreUserLibrariesEnabled}"
+                                        Content="{Localize BigScreen.Navigation.Library}" />
+                                <Button Classes="Bs BsTab" Classes.Selected="{Binding IsDepotTab}"
+                                        Command="{Binding ShowDepotCommand}"
+                                        Content="{Localize BigScreen.Navigation.Depot}" />
+                                <Button Classes="Bs BsTab" Classes.Selected="{Binding IsDownloadsTab}"
+                                        Command="{Binding ShowDownloadsCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <TextBlock Text="{Localize BigScreen.Navigation.Downloads}" VerticalAlignment="Center" />
+                                        <Border IsVisible="{Binding HasPendingDownloads}"
+                                                MinWidth="{DynamicResource BsBadgeSize}" Height="{DynamicResource BsBadgeSize}"
+                                                CornerRadius="999" Background="#177DDC" Padding="8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding PendingDownloads}" Classes="BsMono"
+                                                       FontSize="{DynamicResource BsBadgeFont}" FontWeight="Medium" Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                                <bs:ButtonGlyph Button="RightShoulder" Margin="6,0,0,0" />
+                            </StackPanel>
+
+                            <!-- A page opened from a tab: B goes back, so the strip says where to -->
+                            <Button Classes="Bs BsTab Selected" IsVisible="{Binding ShowBackButton}" Command="{Binding BackCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <bs:ButtonGlyph Button="East" />
+                                    <TextBlock Text="{Binding CurrentPage.BackLabel}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- A page with a title of its own (Settings): B goes back, and a pointer can too -->
+                            <Button Classes="Bs BsTab Selected" IsVisible="{Binding ShowStripTitle}" Command="{Binding BackCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <bs:ButtonGlyph Button="East" />
+                                    <TextBlock Text="{Binding CurrentPage.StripTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Server -->
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="11" Margin="0,0,28,0" VerticalAlignment="Center"
+                                    IsVisible="{Binding ShowTabs}">
+                            <Ellipse Width="{DynamicResource BsDot}" Height="{DynamicResource BsDot}"
+                                     Fill="{Binding IsOnline, Converter={x:Static bs:BigScreenConverters.OnlineBrush}}" />
+                            <TextBlock Text="{Binding ServerHost}" FontSize="{DynamicResource BsStatusFont}" Foreground="#A6A6A6" />
+                        </StackPanel>
+
+                        <!-- Battery, when there is one -->
+                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" Margin="0,0,24,0" VerticalAlignment="Center"
+                                    IsVisible="{Binding Status.HasBattery}">
+                            <Icon Type="Regular" Value="{Binding Status.BatteryIcon}" Width="22" Height="22" Color="#D9D9D9" />
+                            <TextBlock Classes="BsMono" FontSize="{DynamicResource BsStatusFont}" Foreground="#D9D9D9">
+                                <Run Text="{Binding Status.BatteryPercent}" /><Run Text="%" />
+                            </TextBlock>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="5" Classes="BsMono" Text="{Binding Status.Time}"
+                                   FontSize="{DynamicResource BsClockFont}" Foreground="#D9D9D9" VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Panel>
+
+            <!-- ── Hint bar: what the buttons do right now, and the only place that says so ── -->
+            <Border Grid.Row="2"
+                    Classes="BsHintBar"
+                    Classes.QuickSettingsOpen="{Binding IsQuickSettingsOpen}"
+                    Height="{DynamicResource BsHintBarHeight}"
+                    Background="#141414"
+                    BorderBrush="#1AFFFFFF"
+                    BorderThickness="0,1,0,0">
+                <Grid Margin="{DynamicResource BsSafePadding}" ColumnDefinitions="Auto,*,Auto,Auto">
+                    <ItemsControl Grid.Column="0" ItemsSource="{Binding Hints}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource BsHintGap}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="bsvm:ButtonHint">
+                                <views:HintView />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Grid.Column="2" Text="{Binding Caption}" Margin="24,0"
+                               FontSize="{DynamicResource BsHintFont}" Foreground="#8C8C8C"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+
+                    <ItemsControl Grid.Column="3" ItemsSource="{Binding RightHints}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource BsHintGap}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="bsvm:ButtonHint">
+                                <views:HintView />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+
+            <!-- ── Quick settings: MENU opens it over whatever you were doing ── -->
+            <Border Grid.Row="0" Grid.RowSpan="2" Background="#A8000000"
+                    IsVisible="{Binding IsQuickSettingsOpen}"
+                    PointerPressed="Scrim_PointerPressed" />
+
+            <ContentControl x:Name="QuickSettingsHost"
+                            Grid.RowSpan="3"
+                            HorizontalAlignment="Right"
+                            Width="{DynamicResource BsPanelWidth}"
+                            IsVisible="{Binding IsQuickSettingsOpen}"
+                            Content="{Binding QuickSettings}" />
+        </Grid>
+    </bs:DesignScale>
+</UserControl>

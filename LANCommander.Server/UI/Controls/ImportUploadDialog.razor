@@ -1,0 +1,516 @@
+@using LANCommander.SDK.Enums
+@using LANCommander.Server.ImportExport
+@using LANCommander.Server.ImportExport.Factories
+@using LANCommander.Server.ImportExport.Models
+@using LANCommander.Server.Models
+@using LANCommander.Server.Plugins
+@using LANCommander.Server.UI.Components
+@inherits Dialog<ImportDialogOptions, bool>
+@implements IAsyncDisposable
+@inject ArchiveService ArchiveService
+@inject ImportContextFactory ImportContextFactory
+@inject AlertService Alerts
+@inject UploadTracker UploadTracker
+@inject NotificationService Notifications
+@inject PluginImportSources PluginSources
+@inject ILogger<ImportUploadDialog> Logger
+
+@*
+    Imports records: from an .lcx uploaded, one already on the server's disk, or a place a plugin
+    adds (IImportSourceExtension), chosen in the switcher at the top. Then choose which of the
+    package's records to import and watch the import. Uploads keep going if the dialog is closed;
+    the upload indicator offers to continue the import when they finish.
+*@
+@switch (_stage)
+{
+    case ImportStage.Source:
+        <Flex Vertical Gap="Gap.Medium">
+            <Segmented TValue="string" Items="SourceItems" Value="_source" ValueChanged="SourceChanged" Dialog Class="import-source-switcher" />
+
+            <div class="import-source" data-source="@_source">
+                @switch (_source)
+                {
+                    case UploadSource:
+                        <ChunkUploader @ref="_uploader"
+                                       Accept=".lcx"
+                                       @bind-File="_file"
+                                       @bind-Status="_uploadStatus"
+                                       StorageLocationId="@(_storageLocation?.Id ?? Guid.Empty)"
+                                       UploadType="UploadType.Import"
+                                       Hint="@Options.Hint"
+                                       OnUploadError="OnUploadErrorAsync" />
+                        break;
+
+                    case LocalFileSource:
+                        <FilePicker @bind-Value="_localPath"
+                                    Root="@_rootPath"
+                                    Title="Choose an Import File"
+                                    OkText="Use File"
+                                    Placeholder="Path to an .lcx file on the server"
+                                    EntrySelectable="@(entry => entry.Name?.EndsWith(".lcx", StringComparison.OrdinalIgnoreCase) == true)"
+                                    OnSelected="ReadImportFileAsync" />
+                        break;
+
+                    default:
+                        @if (SelectedPluginSource is { } plugin)
+                        {
+                            <ErrorHandler Inline Title="@($"{plugin.Name} could not be displayed")">
+                                <DynamicComponent @key="plugin.Id" Type="plugin.Component" Parameters="PluginParameters" />
+                            </ErrorHandler>
+                        }
+                        break;
+                }
+            </div>
+
+            <StorageLocationSelector @bind-Value="_storageLocation" Type="StorageLocationType.Archive" />
+
+            <Flex Justify="Justify.End" Gap="Gap.Small">
+                @if (_source == UploadSource)
+                {
+                    <Button Primary Icon="IconType.UploadSimple" Disabled="@(_file == null || UploadInProgress)" OnClick="UploadAsync">Upload</Button>
+                }
+                else if (_source == LocalFileSource)
+                {
+                    <Button Primary Icon="IconType.FolderOpen" Disabled="String.IsNullOrWhiteSpace(_localPath)" OnClick="() => ReadImportFileAsync(_localPath!)">Open</Button>
+                }
+                <Button OnClick="CancelClickedAsync">Cancel</Button>
+            </Flex>
+        </Flex>
+        break;
+
+    case ImportStage.Reading:
+        <Flex Justify="Justify.Center" Style="padding: 32px">
+            <Spin Tip="Reading the import file" />
+        </Flex>
+        break;
+
+    case ImportStage.RecordSelection:
+        <Tree TItem="ImportNode"
+              Items="_nodes"
+              Children="n => n.Children"
+              Key="n => n.Key"
+              Text="n => n.Name"
+              Checkable
+              @bind-CheckedValues="_checked">
+            <Flex Justify="Justify.SpaceBetween" Gap="Gap.Medium" Style="width: 100%">
+                <span>@context.Name</span>
+                @if (context.Size > 0)
+                {
+                    <Typography Secondary><ByteSize Value="context.Size" /></Typography>
+                }
+            </Flex>
+        </Tree>
+
+        <Flex Justify="Justify.End" Gap="Gap.Small" Style="margin-top: 16px">
+            <Button Primary Disabled="!_checked.Any()" OnClick="ImportAsync">Import</Button>
+            <Button OnClick="CancelClickedAsync">Cancel</Button>
+        </Flex>
+        break;
+
+    case ImportStage.Importing:
+        <Flex Vertical Align="Align.Center" Gap="Gap.Medium">
+            <Progress Circle Value="Math.Max(_importProgress, 0)" Indeterminate="_importProgress < 0" />
+
+            @if (!String.IsNullOrWhiteSpace(_currentImportItemName))
+            {
+                <Typography>Importing @_currentImportItemName</Typography>
+            }
+
+            @foreach (var error in _errors)
+            {
+                <Alert Danger>@error</Alert>
+            }
+        </Flex>
+        break;
+
+    case ImportStage.Complete:
+        <Result Success Title="Import Complete!">
+            <Content>
+                @* Records skipped or that failed; the rest of the package was imported *@
+                @if (_errors.Any())
+                {
+                    <Flex Vertical Gap="Gap.Small">
+                        @foreach (var error in _errors)
+                        {
+                            <Alert Warning>@error</Alert>
+                        }
+                    </Flex>
+                }
+            </Content>
+            <ChildContent>
+                <Button Primary OnClick="() => CloseAsync(true)">Close</Button>
+            </ChildContent>
+        </Result>
+        break;
+
+    case ImportStage.Failed:
+        <Result Danger Title="Import Failed!">
+            <Content>
+                <Flex Vertical Gap="Gap.Small">
+                    @foreach (var error in _errors)
+                    {
+                        <Alert Danger>@error</Alert>
+                    }
+                </Flex>
+            </Content>
+            <ChildContent>
+                <Button Primary OnClick="() => CloseAsync(false)">Close</Button>
+            </ChildContent>
+        </Result>
+        break;
+}
+
+@code {
+    enum ImportStage
+    {
+        Source,
+        Reading,
+        RecordSelection,
+        Importing,
+        Complete,
+        Failed,
+    }
+
+    public sealed record ImportNode(string Key, string Name, long Size, IReadOnlyList<ImportNode>? Children = null);
+
+    // The built-in sources; the colon keeps them apart from any plugin source's id
+    const string UploadSource = "builtin:upload";
+    const string LocalFileSource = "builtin:local";
+
+    string _source = UploadSource;
+    string? _localPath;
+    IReadOnlyList<IImportSourceExtension> _pluginSources = [];
+    ImportSourceContext? _pluginContext;
+    readonly CancellationTokenSource _closed = new();
+
+    /// <summary>A package a plugin source handed over to be deleted once the dialog is done with it.</summary>
+    string? _ownedPackagePath;
+
+    IImportSourceExtension? SelectedPluginSource => _pluginSources.FirstOrDefault(s => s.Id == _source);
+
+    bool UploadInProgress => _uploadStatus != ChunkUploadStatus.Idle;
+
+    // The other sources can't be chosen while an upload runs, since that would take the uploader away
+    IEnumerable<SelectItem<string>> SourceItems =>
+    [
+        new(UploadSource, "Upload", Icon: IconType.UploadSimple),
+        new(LocalFileSource, "Local File", Disabled: UploadInProgress, Icon: IconType.HardDrives),
+        .. _pluginSources.Select(s => new SelectItem<string>(s.Id, s.Name, Disabled: UploadInProgress)),
+    ];
+
+    Dictionary<string, object?> PluginParameters => new() { ["Context"] = _pluginContext };
+
+    ChunkUploader? _uploader;
+    IBrowserFile? _file;
+    ChunkUploadStatus _uploadStatus;
+    StorageLocation? _storageLocation;
+    ImportContext _importContext = default!;
+    string? _uploadObjectKey;
+
+    List<ImportNode> _nodes = new();
+    IEnumerable<ImportNode> _checked = [];
+
+    readonly string _rootPath = Path.GetPathRoot(Directory.GetCurrentDirectory()) ?? "/";
+
+    ImportStage _stage = ImportStage.Source;
+    readonly List<string> _errors = new();
+    int _importProgress = -1;
+    string _currentImportItemName = String.Empty;
+    bool _disposed;
+
+    /// <summary>The keys of the records that will be imported.</summary>
+    public IReadOnlyList<string> SelectedKeys => _checked.Where(n => n.Children == null).Select(n => n.Key).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _importContext = ImportContextFactory.Create();
+
+        _importContext.OnImportStarted.EventRaised += ImportStartedAsync;
+        _importContext.OnImportComplete.EventRaised += ImportCompleteAsync;
+        _importContext.OnImportStatusUpdate.EventRaised += ImportStatusUpdateAsync;
+        _importContext.OnImportError.EventRaised += ImportErrorAsync;
+
+        _pluginSources = PluginSources.For(Options.ManifestType);
+        _pluginContext = new ImportSourceContext(
+            Options.ManifestType,
+            () => _storageLocation?.Id ?? Guid.Empty,
+            (path, deleteWhenDone) => InvokeAsync(() => OnPluginPackageAsync(path, deleteWhenDone)),
+            warnings => InvokeAsync(() => OnPluginCompleted(warnings)),
+            () => InvokeAsync(() => base.CancelAsync()),
+            _closed.Token);
+
+        // A finished background upload: go straight to choosing records
+        if (!string.IsNullOrWhiteSpace(Options.PreUploadedObjectKey))
+            await OnUploadCompletedAsync(Options.PreUploadedObjectKey);
+    }
+
+    Task ImportStartedAsync(ImportStatusUpdate status) => InvokeAsync(() =>
+    {
+        _stage = ImportStage.Importing;
+        _importProgress = -1;
+        StateHasChanged();
+    });
+
+    Task ImportCompleteAsync(ImportStatusUpdate status) => InvokeAsync(async () =>
+    {
+        _stage = ImportStage.Complete;
+        _importProgress = 100;
+
+        DisposeContext();
+        await CleanupUploadArchiveAsync();
+        CleanupOwnedPackage();
+
+        StateHasChanged();
+    });
+
+    Task ImportStatusUpdateAsync(ImportStatusUpdate status) => InvokeAsync(() =>
+    {
+        _importProgress = status.Total > 0 ? (int)Math.Floor(status.Index / (decimal)status.Total * 100) : 100;
+        _currentImportItemName = $"{status.CurrentItem?.Type.GetDisplayName()}: {status.CurrentItem?.Name}";
+        StateHasChanged();
+    });
+
+    Task ImportErrorAsync(ImportStatusUpdate status) => InvokeAsync(() =>
+    {
+        if (status.Error != null)
+            _errors.Add(status.Error);
+
+        StateHasChanged();
+    });
+
+    async Task UploadAsync()
+    {
+        await _uploader!.StartAsync(async objectKey =>
+        {
+            // Runs even after the dialog closed; then the upload indicator takes over
+            if (!_disposed)
+                await InvokeAsync(() => OnUploadCompletedAsync(objectKey));
+        });
+    }
+
+    async Task ImportAsync()
+    {
+        _stage = ImportStage.Importing;
+
+        try
+        {
+            await _importContext.PrepareImportQueueAsync(SelectedKeys, _storageLocation?.Id ?? Guid.Empty);
+            await _importContext.ImportQueueAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "An unknown error occurred while trying to import");
+
+            _errors.Add(ex.Message);
+            _stage = ImportStage.Failed;
+
+            DisposeContext();
+            await CleanupUploadArchiveAsync();
+            CleanupOwnedPackage();
+        }
+    }
+
+    void SourceChanged(string source)
+    {
+        if (!UploadInProgress)
+            _source = source;
+    }
+
+    async Task OnPluginPackageAsync(string path, bool deleteWhenDone)
+    {
+        // Too late: the administrator moved on or closed the dialog
+        if (_stage != ImportStage.Source || _disposed)
+        {
+            if (deleteWhenDone)
+                DeleteQuietly(path);
+
+            return;
+        }
+
+        if (deleteWhenDone)
+        {
+            CleanupOwnedPackage();
+            _ownedPackagePath = path;
+        }
+
+        await ReadImportFileAsync(path);
+    }
+
+    void OnPluginCompleted(IReadOnlyList<string> warnings)
+    {
+        if (_disposed)
+            return;
+
+        _errors.AddRange(warnings);
+        _stage = ImportStage.Complete;
+        _importProgress = 100;
+
+        DisposeContext();
+        CleanupOwnedPackage();
+
+        StateHasChanged();
+    }
+
+    async Task CancelClickedAsync()
+    {
+        if (_uploadStatus == ChunkUploadStatus.Uploading)
+        {
+            if (!await Alerts.ConfirmAsync("The upload will continue in the background. You will be notified when it's ready for import.", "Continue in Background?"))
+                return;
+        }
+
+        await base.CancelAsync();
+    }
+
+    async Task OnUploadCompletedAsync(string objectKey)
+    {
+        if (!Guid.TryParse(objectKey, out _))
+        {
+            Notifications.Error("Import file failed to upload!");
+            await base.CancelAsync();
+            return;
+        }
+
+        foreach (var upload in UploadTracker.ActiveUploads.Values.Where(u => u.CompletedObjectKey == objectKey).ToList())
+            UploadTracker.RemoveUpload(upload.UploadId);
+
+        _uploadObjectKey = objectKey;
+
+        string archivePath;
+
+        try
+        {
+            var archive = await ArchiveService.FirstOrDefaultAsync(a => a.ObjectKey == objectKey);
+
+            if (archive == null)
+                throw new FileNotFoundException("The uploaded import file no longer exists on the server");
+
+            archivePath = await ArchiveService.GetArchiveFileLocationAsync(archive);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not locate the uploaded import file {ObjectKey}", objectKey);
+            Notifications.Error(ex, "The import file could not be found");
+
+            _uploadObjectKey = null;
+            _stage = ImportStage.Source;
+            StateHasChanged();
+            return;
+        }
+
+        await ReadImportFileAsync(archivePath);
+    }
+
+    async Task ReadImportFileAsync(string path)
+    {
+        _stage = ImportStage.Reading;
+        StateHasChanged();
+
+        try
+        {
+            var items = await _importContext.InitializeImportAsync(path, Options.ManifestType);
+
+            _nodes = items
+                .GroupBy(i => i.Type)
+                .Select(g => new ImportNode(
+                    $"group:{g.Key}",
+                    $"{g.Key.GetDisplayName()} ({g.Count()})",
+                    g.Sum(i => i.Size),
+                    g.Select(i => new ImportNode(i.Key, i.Name, i.Size)).ToList()))
+                .ToList();
+
+            // Everything is imported unless unchecked
+            _checked = _nodes.SelectMany(n => n.Children!).ToList();
+
+            _stage = ImportStage.RecordSelection;
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "The import file could not be read");
+
+            CleanupOwnedPackage();
+            _stage = ImportStage.Source;
+        }
+
+        StateHasChanged();
+    }
+
+    async Task OnUploadErrorAsync(string message)
+    {
+        Logger.LogError("An error occurred while uploading an import: {Message}", message);
+
+        Notifications.Error("The import file could not be uploaded", message);
+
+        await base.CancelAsync();
+    }
+
+    bool _contextDisposed;
+
+    void DisposeContext()
+    {
+        if (_contextDisposed)
+            return;
+
+        _contextDisposed = true;
+        _importContext?.Dispose();
+    }
+
+    async Task CleanupUploadArchiveAsync()
+    {
+        if (string.IsNullOrEmpty(_uploadObjectKey))
+            return;
+
+        try
+        {
+            var archive = await ArchiveService.FirstOrDefaultAsync(a => a.ObjectKey == _uploadObjectKey);
+
+            if (archive != null)
+                await ArchiveService.DeleteAsync(archive);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not clean up upload archive record for {ObjectKey}", _uploadObjectKey);
+        }
+
+        _uploadObjectKey = null;
+    }
+
+    void CleanupOwnedPackage()
+    {
+        if (_ownedPackagePath == null)
+            return;
+
+        DeleteQuietly(_ownedPackagePath);
+        _ownedPackagePath = null;
+    }
+
+    void DeleteQuietly(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not delete the import package {Path}", path);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+
+        // Plugin sources stop whatever they were doing for the dialog
+        _closed.Cancel();
+
+        // An upload still running continues in the background, so leave its context alone
+        if (_uploadStatus == ChunkUploadStatus.Uploading || _stage == ImportStage.Importing)
+            return;
+
+        DisposeContext();
+
+        await CleanupUploadArchiveAsync();
+        CleanupOwnedPackage();
+    }
+}

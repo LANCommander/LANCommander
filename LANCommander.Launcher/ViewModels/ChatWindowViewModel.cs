@@ -7,7 +7,6 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LANCommander.Launcher.Services;
-using LANCommander.Launcher.Services;
 using LANCommander.SDK.Models;
 using LANCommander.SDK.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +21,8 @@ public partial class ChatWindowViewModel : ViewModelBase
     private IChatClient? _chatClient;
     private AuthenticationService? _authenticationService;
     private NotificationService? _notificationService;
+    private ChatAvatarCache? _avatarCache;
+    private ChatTypingNotifier? _typingNotifier;
     private bool _initialized;
 
     // ── Thread list ──────────────────────────────────────────────────────────
@@ -72,8 +73,11 @@ public partial class ChatWindowViewModel : ViewModelBase
     /// <summary>Set by the window code-behind when it gains/loses activation.</summary>
     public bool IsWindowActive { get; set; }
 
-    /// <summary>Fired when a message arrives while the chat window is inactive.</summary>
+    /// <summary>Fired when someone else's message arrives while the chat window is inactive.</summary>
     public event EventHandler<(string threadTitle, string senderName)>? MessageReceivedWhileInactive;
+
+    /// <summary>Asks for the chat window to be shown, e.g. from a clicked notification.</summary>
+    public event EventHandler? OpenRequested;
 
     public ChatWindowViewModel(IServiceProvider serviceProvider)
     {
@@ -88,12 +92,39 @@ public partial class ChatWindowViewModel : ViewModelBase
             _chatClient = _serviceProvider.GetRequiredService<IChatClient>();
             _authenticationService = _serviceProvider.GetRequiredService<AuthenticationService>();
             _notificationService = _serviceProvider.GetService<NotificationService>();
+            _avatarCache = _serviceProvider.GetService<ChatAvatarCache>();
+
+            var chatClient = _chatClient;
+            _typingNotifier = new ChatTypingNotifier((threadId, typing) => chatClient.SendTypingAsync(threadId, typing));
+
+            _chatClient.ThreadAdded += OnThreadAdded;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to resolve ChatClient");
         }
     }
+
+    /// <summary>
+    /// Opens the most recently active conversation if none is open yet. Done when the window opens
+    /// rather than when threads load, since opening one marks it read.
+    /// </summary>
+    public void SelectMostRecentThread()
+    {
+        if (SelectedThread == null && Threads.Count > 0)
+            SelectedThread = Threads[0];
+    }
+
+    /// <summary>Someone started a thread with this user; listen to it like the rest</summary>
+    private void OnThreadAdded(ChatThread thread) => Dispatcher.UIThread.Post(() =>
+    {
+        if (Threads.Any(t => t.Thread.Id == thread.Id))
+            return;
+
+        Threads.Insert(0, WrapThread(thread));
+
+        OnPropertyChanged(nameof(HasThreads));
+    });
 
     public async Task LoadThreadsAsync(bool force = false)
     {
@@ -119,12 +150,11 @@ public partial class ChatWindowViewModel : ViewModelBase
                     Threads.Add(WrapThread(thread));
 
                 OnPropertyChanged(nameof(HasThreads));
-
-                if (SelectedThread == null && Threads.Count > 0)
-                    SelectedThread = Threads[0];
             });
 
             _initialized = true;
+
+            await LoadUnreadCountsAsync();
         }
         catch (Exception ex)
         {
@@ -136,6 +166,33 @@ public partial class ChatWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>What arrived while the launcher was closed, so the badges start out right</summary>
+    private async Task LoadUnreadCountsAsync()
+    {
+        if (_chatClient == null)
+            return;
+
+        foreach (var threadVm in Threads.ToList())
+        {
+            // The open thread is being read
+            if (threadVm == SelectedThread)
+                continue;
+
+            try
+            {
+                var count = await _chatClient.GetUnreadMessageCountAsync(threadVm.Thread.Id);
+
+                await Dispatcher.UIThread.InvokeAsync(() => threadVm.UnreadCount = count);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "Could not count the unread messages in thread {ThreadId}", threadVm.Thread.Id);
+            }
+        }
+
+        await Dispatcher.UIThread.InvokeAsync(UpdateTotalUnreadCount);
+    }
+
     private Guid GetCurrentUserId() => _authenticationService?.GetUserId() ?? Guid.Empty;
 
     private ChatThreadViewModel WrapThread(ChatThread thread)
@@ -144,13 +201,41 @@ public partial class ChatWindowViewModel : ViewModelBase
 
         thread.DispatcherInvoke = async action => await Dispatcher.UIThread.InvokeAsync(action);
 
+        thread.OnStartTypingAsync = userId =>
+        {
+            // This user's own typing elsewhere is nothing to show them
+            if (Guid.TryParse(userId, out var id) && id != GetCurrentUserId())
+                vm.Typing.Start(id);
+
+            return Task.CompletedTask;
+        };
+
+        thread.OnStopTypingAsync = userId =>
+        {
+            if (Guid.TryParse(userId, out var id))
+                vm.Typing.Stop(id);
+
+            return Task.CompletedTask;
+        };
+
         thread.OnMessageReceivedAsync = async message =>
         {
-            var isActiveThread = SelectedThread?.Thread.Id == thread.Id;
+            // The server echoes this user's own messages back to them, from here or elsewhere
+            var isOwnMessage = message.UserId == GetCurrentUserId();
+            var isWindowActive = false;
+
+            // Their message is what they were typing
+            vm.Typing.Stop(message.UserId);
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                if (!IsWindowActive || !isActiveThread)
+                isWindowActive = IsWindowActive;
+
+                var isBeingRead = isWindowActive && SelectedThread?.Thread.Id == thread.Id;
+
+                if (isBeingRead)
+                    _ = MarkThreadReadAsync(vm);
+                else if (!isOwnMessage)
                 {
                     vm.UnreadCount++;
                     UpdateTotalUnreadCount();
@@ -159,24 +244,45 @@ public partial class ChatWindowViewModel : ViewModelBase
                 MoveThreadToTop(vm);
             });
 
-            if (!IsWindowActive)
-            {
-                MessageReceivedWhileInactive?.Invoke(this, (thread.Title, message.UserName));
+            if (isOwnMessage || isWindowActive)
+                return;
 
-                _notificationService?.NotifyChatMessage(
-                    thread.Title,
-                    message.UserName,
-                    message.Content);
-            }
+            MessageReceivedWhileInactive?.Invoke(this, (thread.Title, message.UserName));
+
+            // Avatars are keyed by username; people are shown by their alias where they have one
+            var avatarPath = _avatarCache == null ? null : await _avatarCache.GetPathAsync(message.UserName);
+            var senderName = thread.Participants.FirstOrDefault(p => p.Id == message.UserId)?.Name ?? message.UserName;
+            var threadTitle = string.IsNullOrWhiteSpace(thread.Name) ? vm.OtherParticipantNames : thread.Name;
+
+            _notificationService?.NotifyChatMessage(
+                threadTitle,
+                senderName,
+                message.Content,
+                avatarPath,
+                () => OpenThread(vm));
         };
 
         return vm;
     }
 
+    /// <summary>Shows the chat window on the given conversation</summary>
+    private void OpenThread(ChatThreadViewModel threadVm)
+    {
+        IsCreatingThread = false;
+
+        // It may have been replaced by a reload since the notification went out
+        SelectedThread = Threads.FirstOrDefault(t => t.Thread.Id == threadVm.Thread.Id) ?? threadVm;
+
+        OpenRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     partial void OnSelectedThreadChanged(ChatThreadViewModel? oldValue, ChatThreadViewModel? newValue)
     {
         SendMessageCommand.NotifyCanExecuteChanged();
-        
+
+        // The box is shared, so whatever was being written was for the thread being left
+        _typingNotifier?.Stop();
+
         if (newValue != null)
         {
             _ = MarkThreadReadAsync(newValue);
@@ -263,8 +369,55 @@ public partial class ChatWindowViewModel : ViewModelBase
     private bool CanSendMessage() =>
         SelectedThread != null && !string.IsNullOrWhiteSpace(MessageInput);
 
-    partial void OnMessageInputChanged(string value) =>
+    partial void OnMessageInputChanged(string value)
+    {
         SendMessageCommand.NotifyCanExecuteChanged();
+
+        // Emptying the box (sending clears it) counts as having stopped
+        if (SelectedThread == null || string.IsNullOrWhiteSpace(value))
+            _typingNotifier?.Stop();
+        else
+            _typingNotifier?.Typed(SelectedThread.Thread.Id);
+    }
+
+    // ── Delete thread ────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Takes a conversation off this user's list. The others in it keep it, and the server
+    /// hands it back as an added thread if someone sends a new message.
+    /// </summary>
+    [RelayCommand]
+    private async Task DeleteThreadAsync(ChatThreadViewModel? threadVm)
+    {
+        if (_chatClient == null || threadVm == null)
+            return;
+
+        try
+        {
+            await _chatClient.HideThreadAsync(threadVm.Thread.Id);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to delete chat thread {ThreadId}", threadVm.Thread.Id);
+
+            return;
+        }
+
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            var index = Threads.IndexOf(threadVm);
+            var wasSelected = SelectedThread == threadVm;
+
+            Threads.Remove(threadVm);
+
+            OnPropertyChanged(nameof(HasThreads));
+            UpdateTotalUnreadCount();
+
+            // Deleting the open one moves on to the next conversation down, or the one above if it was the last
+            if (wasSelected)
+                SelectedThread = Threads.Count == 0 ? null : Threads[Math.Clamp(index, 0, Threads.Count - 1)];
+        });
+    }
 
     // ── New thread ───────────────────────────────────────────────────────────
 
@@ -399,11 +552,21 @@ public partial class ChatThreadViewModel : ViewModelBase
 
     public string OtherParticipantNames => string.Join(", ", OtherParticipants.Select(p => p.Name));
 
+    /// <summary>The other participants one by one, so each name can show whether they are playing.</summary>
+    public List<ParticipantName> OtherParticipantNameList { get; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnread))]
     private int _unreadCount;
 
     public bool HasUnread => UnreadCount > 0;
+
+    /// <summary>Who among the others is typing in this thread</summary>
+    public ChatTypingState Typing { get; } = new();
+
+    /// <summary>"Alice is typing…" and the like, or null while nobody is</summary>
+    [ObservableProperty]
+    private string? _typingText;
 
     public ChatThreadViewModel(ChatThread thread, Guid currentUserId)
     {
@@ -411,8 +574,17 @@ public partial class ChatThreadViewModel : ViewModelBase
         OtherParticipants = thread.Participants
             .Where(p => p.Id != currentUserId)
             .ToList();
+
+        Typing.Changed += () => Dispatcher.UIThread.Post(() => TypingText = Typing.Describe(OtherParticipants));
+
+        OtherParticipantNameList = OtherParticipants
+            .Select((p, i) => new ParticipantName(p.Id, p.Name, i < OtherParticipants.Count - 1 ? ", " : string.Empty))
+            .ToList();
     }
 }
+
+/// <summary>One name in a list of participants, with what follows it.</summary>
+public sealed record ParticipantName(Guid UserId, string Name, string Separator);
 
 // ── UserSelectionViewModel ────────────────────────────────────────────────────
 

@@ -36,6 +36,11 @@ on:
         required: false
         type: string
         default: 'Release'
+      retention_days:
+        description: 'Artifact retention. These are a hand-off between jobs; the release assets are the durable copy.'
+        required: false
+        type: number
+        default: 7
 
 permissions:
   contents: write
@@ -82,15 +87,15 @@ jobs:
 
     - name: Install Node Packages
       run: |
-        npm install --prefix ./LANCommander.UI
+        npm install --prefix ./LANCommander.Server.UI
         npm install --prefix ./LANCommander.Server
 
     - name: Generate PowerShell Completions
-      run: dotnet run --project ./LANCommander.CompletionGenerator/LANCommander.CompletionGenerator.csproj -- ./LANCommander.UI/Components/MonacoCodeEditor/PowerShellCompletions.g.ts
+      run: dotnet run --project ./LANCommander.CompletionGenerator/LANCommander.CompletionGenerator.csproj -- ./LANCommander.Server.UI/Components/MonacoCodeEditor/PowerShellCompletions.g.ts
 
     - name: Package Frontend
       run: |
-        npm run package --prefix ./LANCommander.UI
+        npm run package --prefix ./LANCommander.Server.UI
         npm run package --prefix ./LANCommander.Server
 
     # .NET builds
@@ -106,15 +111,6 @@ jobs:
 
         echo "SEMVER=$SEMVER"
         echo "ASSEMBLY_VERSION=$ASSEMBLY_VERSION"
-
-        dotnet publish "./LANCommander.AutoUpdater/LANCommander.AutoUpdater.csproj" \
-          -c "${{ inputs.build_configuration }}" \
-          --self-contained \
-          --runtime "${{ inputs.build_runtime }}" \
-          -p:Version="$SEMVER" \
-          -p:AssemblyVersion="$ASSEMBLY_VERSION" \
-          -p:FileVersion="$ASSEMBLY_VERSION" \
-          -p:InformationalVersion="$SEMVER"
 
         # Disable NetBeauty on ARM64 runners — nbeauty2 only ships x64 native binaries
         DISABLE_BEAUTY="False"
@@ -136,8 +132,6 @@ jobs:
     - name: Bundle and Clean
       shell: pwsh
       run: |
-        Copy-Item -Force -Recurse -Verbose LANCommander.AutoUpdater/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish/* LANCommander.Server/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish/
-        
         # Remove unnecessary files in a single operation
         $PathsToRemove = @(
           'wwwroot/_content/BootstrapBlazor.PdfReader/compat',
@@ -145,7 +139,6 @@ jobs:
           'wwwroot/_content/BootstrapBlazor.PdfReader/build/pdf.sandbox.js',
           'wwwroot/_content/BootstrapBlazor.PdfReader/build/*.map',
           'wwwroot/_content/BootstrapBlazor.PdfReader/web/*.map',
-          'wwwroot/_content/AntDesign/less',
           'wwwroot/_content/BlazorMonaco/lib/monaco-editor/min-maps',
           'wwwroot/Identity/lib/bootstrap',
           'LANCommander.ico',
@@ -239,3 +232,4 @@ jobs:
       with:
         path: LANCommander.Server-${{ inputs.build_platform }}-${{ inputs.build_arch }}-v${{ inputs.version_tag }}.zip
         name: LANCommander.Server-${{ inputs.build_platform }}-${{ inputs.build_arch }}-v${{ inputs.version_tag }}.zip
+        retention-days: ${{ inputs.retention_days }}

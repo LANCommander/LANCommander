@@ -1,0 +1,347 @@
+@using Hangfire
+@using LANCommander.Server.Jobs.Background
+@using LANCommander.Server.Models
+@using LANCommander.Server.Services.PeerToPeer
+@using LANCommander.Server.UI.Pages.Games.Components
+@inject ArchiveService ArchiveService
+@inject ArchivePeerToPeerService PeerToPeerService
+@inject UserService UserService
+@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider AuthenticationStateProvider
+@inject SettingsProvider<LANCommander.Server.Settings.Settings> SettingsProvider
+@inject ScriptService ScriptService
+@inject GameService GameService
+@inject ToolService ToolService
+@inject RedistributableService RedistributableService
+@inject DialogService Dialogs
+@inject AlertService Alerts
+@inject NotificationService Notifications
+
+@* The archives of the game, redistributable or tool whose Id is cascaded *@
+<DataTable @ref="_table"
+           TItem="Archive"
+           NoPaging
+           Small
+           SettingsKey="archive-editor"
+           Query="a => (GameId != Guid.Empty && a.GameId == GameId) || (RedistributableId != Guid.Empty && a.RedistributableId == RedistributableId) || (ToolId != Guid.Empty && a.ToolId == ToolId)">
+    <RightToolbar>
+        @if (_hasPackageScript)
+        {
+            <Button Icon="IconType.Package" OnClick="PackageAsync">Package</Button>
+        }
+        <Button Icon="IconType.ArrowsClockwise" Loading="_recalculating" OnClick="RecalculateFileSizesAsync">Recalculate File Sizes</Button>
+        <Button Primary Icon="IconType.UploadSimple" OnClick="() => _uploader!.Open()">Upload Archive</Button>
+    </RightToolbar>
+
+    <Columns>
+        <BoundColumn Property="a => a.Version" Sortable>
+            <TextInput @bind-Value="context.Version" @bind-Value:after="() => UpdateAsync(context)" Small />
+        </BoundColumn>
+        <BoundColumn Property="a => a.CompressedSize" Title="Compressed Size" Sortable>
+            <ByteSize Value="context.CompressedSize" />
+        </BoundColumn>
+        <BoundColumn Property="a => a.UncompressedSize" Title="Uncompressed Size" Sortable>
+            <ByteSize Value="context.UncompressedSize" />
+        </BoundColumn>
+        @if (PeerToPeerEnabled)
+        {
+            <TemplateColumn TItem="Archive" Title="Peer-to-Peer">
+                <ArchivePeerToPeerStatusTag Status="PeerToPeerStatusOf(context.Id)" />
+            </TemplateColumn>
+        }
+        <BoundColumn Property="a => a.CreatedBy != null ? a.CreatedBy.UserName : String.Empty" Title="Created By" Include="CreatedBy" Sortable />
+        <BoundColumn Property="a => a.CreatedOn" Title="Created On" Sortable DefaultSort="ColumnSort.Descending">
+            <LocalTime Value="context.CreatedOn" />
+        </BoundColumn>
+
+        <ActionsColumn TItem="Archive" Width="@(PeerToPeerEnabled ? "270px" : "230px")">
+            <Tooltip Title="Recalculate File Size">
+                <Button Text Icon="IconType.ArrowsClockwise" aria-label="Recalculate file size" OnClick="() => RecalculateFileSizeAsync(context)" />
+            </Tooltip>
+
+            <Tooltip Title="Check Streaming Compatibility">
+                <Button Text Icon="IconType.ShieldCheck" aria-label="Check streaming compatibility" Loading="_checking == context.Id" OnClick="() => CheckStreamingCompatibilityAsync(context)" />
+            </Tooltip>
+
+            @if (PeerToPeerEnabled)
+            {
+                <Tooltip Title="Prepare for Peer-to-Peer">
+                    <Button Text Icon="IconType.ShareNetwork" aria-label="Prepare for peer-to-peer transfers" Loading="_inspecting == context.Id" OnClick="() => PrepareForPeerToPeerAsync(context)" />
+                </Tooltip>
+            }
+
+            <Tooltip Title="Download">
+                <Button Text Icon="IconType.DownloadSimple" aria-label="Download" Href="@($"/Download/Archive/{context.Id}")" NewTab />
+            </Tooltip>
+
+            <Tooltip Title="Browse">
+                <Button Text Icon="IconType.FolderOpen" aria-label="Browse" OnClick="() => BrowseAsync(context)" />
+            </Tooltip>
+
+            <Popconfirm Title="Are you sure you want to delete this archive?" OkText="Delete" Danger OnConfirm="() => DeleteAsync(context)">
+                <Button Text Danger Icon="IconType.X" title="Delete" />
+            </Popconfirm>
+        </ActionsColumn>
+    </Columns>
+</DataTable>
+
+<ArchiveUploader @ref="_uploader" GameId="GameId" RedistributableId="RedistributableId" ToolId="ToolId" OnArchiveUploaded="_ => ReloadAsync()" />
+
+@code {
+    [CascadingParameter(Name = "GameId")] public Guid GameId { get; set; }
+    [CascadingParameter(Name = "RedistributableId")] public Guid RedistributableId { get; set; }
+    [CascadingParameter(Name = "ToolId")] public Guid ToolId { get; set; }
+
+    DataTable<Archive>? _table;
+    ArchiveUploader? _uploader;
+
+    bool _recalculating;
+    Guid? _checking;
+    Guid? _inspecting;
+    // Read for all of the archives at once, so the torrents stay in the database
+    IReadOnlyDictionary<Guid, ArchivePeerToPeerStatus> _peerToPeerStatuses = new Dictionary<Guid, ArchivePeerToPeerStatus>();
+    bool _hasPackageScript;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (GameId != Guid.Empty)
+            _hasPackageScript = await ScriptService.ExistsAsync(s => s.GameId == GameId && s.Type == SDK.Enums.ScriptType.Package);
+        else if (RedistributableId != Guid.Empty)
+            _hasPackageScript = await ScriptService.ExistsAsync(s => s.RedistributableId == RedistributableId && s.Type == SDK.Enums.ScriptType.Package);
+        else if (ToolId != Guid.Empty)
+            _hasPackageScript = await ScriptService.ExistsAsync(s => s.ToolId == ToolId && s.Type == SDK.Enums.ScriptType.Package);
+
+        await LoadPeerToPeerStatusesAsync();
+    }
+
+    ArchivePeerToPeerStatus? PeerToPeerStatusOf(Guid archiveId) =>
+        _peerToPeerStatuses.TryGetValue(archiveId, out var status) ? status : null;
+
+    async Task LoadPeerToPeerStatusesAsync()
+    {
+        if (!PeerToPeerEnabled)
+            return;
+
+        _peerToPeerStatuses = await PeerToPeerService.GetStatusesAsync(a =>
+            (GameId != Guid.Empty && a.GameId == GameId) ||
+            (RedistributableId != Guid.Empty && a.RedistributableId == RedistributableId) ||
+            (ToolId != Guid.Empty && a.ToolId == ToolId));
+    }
+
+    bool PeerToPeerEnabled => SettingsProvider.CurrentValue.Server.Archives.PeerToPeer.Enabled;
+
+    async Task ReloadAsync()
+    {
+        await LoadPeerToPeerStatusesAsync();
+
+        if (_table != null)
+            await _table.ReloadAsync();
+    }
+
+    async Task PackageAsync()
+    {
+        var title = "Package";
+
+        if (GameId != Guid.Empty)
+            title = $"Package {(await GameService.GetAsync(GameId))?.Title}";
+        else if (ToolId != Guid.Empty)
+            title = $"Package {(await ToolService.GetAsync(ToolId))?.Name}";
+        else if (RedistributableId != Guid.Empty)
+            title = $"Package {(await RedistributableService.GetAsync(RedistributableId))?.Name}";
+
+        await Dialogs.OpenAsync<PackagingDialog, PackagingDialogOptions, bool>(title, new PackagingDialogOptions
+        {
+            GameId = GameId,
+            ToolId = ToolId,
+            RedistributableId = RedistributableId,
+        }, new DialogSettings { Size = DialogSize.Large, NoFooter = true });
+
+        await ReloadAsync();
+    }
+
+    async Task RecalculateFileSizesAsync()
+    {
+        _recalculating = true;
+
+        try
+        {
+            var archives = await ArchiveService.AsNoTracking().GetAsync(a =>
+                (GameId != Guid.Empty && a.GameId == GameId) ||
+                (RedistributableId != Guid.Empty && a.RedistributableId == RedistributableId) ||
+                (ToolId != Guid.Empty && a.ToolId == ToolId));
+
+            var results = new List<bool>();
+
+            foreach (var archive in archives)
+                results.Add(await ArchiveService.RecalculateFileSizeArchiveAsync(archive));
+
+            if (results.All(x => x))
+                Notifications.Success("File sizes recalculated!");
+            else
+                Notifications.Warning("File sizes recalculated but some failed!");
+
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "File sizes could not be recalculated");
+        }
+        finally
+        {
+            _recalculating = false;
+        }
+    }
+
+    async Task RecalculateFileSizeAsync(Archive archive)
+    {
+        try
+        {
+            archive = await ArchiveService.AsNoTracking().GetAsync(archive.Id);
+
+            if (await ArchiveService.RecalculateFileSizeArchiveAsync(archive))
+                Notifications.Success("File sizes recalculated!");
+            else
+                Notifications.Error("Recalculating file sizes failed!");
+
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Recalculating file sizes failed!");
+        }
+    }
+
+    async Task CheckStreamingCompatibilityAsync(Archive archive)
+    {
+        _checking = archive.Id;
+
+        try
+        {
+            var report = await ArchiveService.InspectStreamingCompatibilityAsync(archive.Id);
+
+            if (report.IsStreamingSafe)
+            {
+                Notifications.Success("This archive is streaming-safe and can be installed by launchers.");
+                return;
+            }
+
+            var count = report.ProblemEntries.Count;
+
+            if (await Alerts.ConfirmAsync(
+                    $"This archive has {count} entr{(count == 1 ? "y" : "ies")} that launchers cannot extract reliably because they are stored uncompressed with a streaming data descriptor. Repack it into a streaming-safe layout? This runs in the background and may take a while for large archives.",
+                    "Repack Archive?",
+                    "Repack"))
+            {
+                BackgroundJob.Enqueue<RepackArchiveBackgroundJob>(x => x.Execute(archive.Id));
+
+                Notifications.Info("Repack queued. The archive will be rewritten in the background.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Could not inspect the archive.");
+        }
+        finally
+        {
+            _checking = null;
+        }
+    }
+
+    async Task PrepareForPeerToPeerAsync(Archive archive)
+    {
+        _inspecting = archive.Id;
+
+        try
+        {
+            var report = await PeerToPeerService.InspectAsync(archive.Id);
+
+            if (report.Status == ArchivePeerToPeerStatus.Preparing)
+            {
+                Notifications.Info("This archive is already being prepared.");
+                return;
+            }
+
+            if (report.Status == ArchivePeerToPeerStatus.Missing)
+            {
+                Notifications.Error("The archive file is missing.");
+                return;
+            }
+
+            if (!report.CanPrepare)
+            {
+                var problems = string.Join(", ", report.Problems.Take(3).Select(p => $"{p.Name} ({p.Reason})"));
+                var more = report.Problems.Count > 3 ? $" and {report.Problems.Count - 3} more" : "";
+
+                Notifications.Error($"This archive can't be prepared for peer-to-peer transfers: {problems}{more}.");
+                return;
+            }
+
+            var message = $"Launchers will be able to transfer this archive's {report.FileCount} files ({GameListFormat.Size(report.TotalSize)}) between each other. Hashing the files runs in the background and may take a while for large archives.";
+
+            if (report.RequiresRepack)
+            {
+                var stored = report.EntriesToStore.Count;
+                message += $" The archive is rewritten first: {stored} large compressed entr{(stored == 1 ? "y is" : "ies are")} stored uncompressed, which makes the archive about {GameListFormat.Size(report.EstimatedGrowth)} larger and HTTP downloads of it that much bigger.";
+            }
+
+            if (report.Status == ArchivePeerToPeerStatus.Prepared)
+                message += " It's already prepared; preparing it again rebuilds the torrent.";
+
+            if (await Alerts.ConfirmAsync(message, "Prepare for Peer-to-Peer?", "Prepare"))
+            {
+                var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+                var userName = authState.User.Identity?.Name;
+                var preparedById = string.IsNullOrEmpty(userName) ? null : (await UserService.GetAsync(userName))?.Id;
+
+                BackgroundJob.Enqueue<PrepareArchiveForPeerToPeerBackgroundJob>(x => x.Execute(archive.Id, preparedById));
+
+                Notifications.Info("Preparation queued. The archive will be ready for peer-to-peer transfers when it finishes.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Could not inspect the archive.");
+        }
+        finally
+        {
+            _inspecting = null;
+        }
+    }
+
+    Task BrowseAsync(Archive archive) =>
+        Dialogs.OpenAsync<ArchiveBrowserDialog, Guid, bool>($"Browse {archive.Version}", archive.Id, new DialogSettings
+        {
+            Size = DialogSize.Full,
+            OkText = "Close",
+            NoCancel = true,
+        });
+
+    async Task UpdateAsync(Archive archive)
+    {
+        try
+        {
+            await ArchiveService.UpdateAsync(archive);
+
+            Notifications.Success("Archive updated!");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Archive could not be updated.");
+        }
+    }
+
+    async Task DeleteAsync(Archive archive)
+    {
+        try
+        {
+            await ArchiveService.DeleteAsync(archive);
+
+            await ReloadAsync();
+
+            Notifications.Success("Archive deleted!");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Archive could not be deleted.");
+        }
+    }
+}

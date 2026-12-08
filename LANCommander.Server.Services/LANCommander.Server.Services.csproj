@@ -1,24 +1,21 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Rebus" />
+    <PackageReference Include="Rebus.ServiceProvider" />
+    <PackageReference Include="AsmResolver.PE.Win32Resources" />
     <PackageReference Include="Riok.Mapperly">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CoreRCON" />
     <PackageReference Include="craftersmine.SteamGridDB.Net" />
     <PackageReference Include="YoutubeExplode" />
-    <PackageReference Include="Docker.DotNet.Enhanced" />
     <PackageReference Include="IGDB" />
     <PackageReference Include="IPXRelayDotNet" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Octokit" />
+    <PackageReference Include="NuGet.CommandLine" />
     <PackageReference Include="rix0rrr.BeaconLib" />
     <PackageReference Include="Semver" />
     <PackageReference Include="SixLabors.ImageSharp" />
@@ -26,6 +23,7 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
     <PackageReference Include="HtmlAgilityPack" />
     <PackageReference Include="LANCommander.HQ.SDK" />
+    <PackageReference Include="MonoTorrent" />
     <PackageReference Include="YamlDotNet" />
     <PackageReference Include="ZiggyCreatures.FusionCache" />
   </ItemGroup>
@@ -37,8 +35,8 @@
   <ItemGroup>
     <ProjectReference Include="..\LANCommander.SDK\LANCommander.SDK.csproj" />
     <ProjectReference Include="..\LANCommander.Server.Data\LANCommander.Server.Data.csproj" />
+    <ProjectReference Include="..\LANCommander.Server.Plugins\LANCommander.Server.Plugins.csproj" />
     <ProjectReference Include="..\LANCommander.Server.Settings\LANCommander.Server.Settings.csproj" />
-    <ProjectReference Include="..\LANCommander.Steam\LANCommander.Steam.csproj" />
   </ItemGroup>
 
 </Project>

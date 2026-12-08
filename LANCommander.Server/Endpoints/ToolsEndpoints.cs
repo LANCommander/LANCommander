@@ -1,6 +1,7 @@
 using LANCommander.Server.Data.Models;
 using LANCommander.Server.Extensions;
 using LANCommander.Server.ImportExport;
+using LANCommander.Server.ImportExport.Services;
 using LANCommander.Server.Services;
 using LANCommander.Server.Services.Mappers;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +18,7 @@ public static class ToolsEndpoints
         group.MapGet("/", GetAsync);
         group.MapGet("/{id:guid}", GetByIdAsync);
         group.MapGet("/{id:guid}/Manifest", GetManifestByIdAsync);
+        group.MapGet("/{id:guid}/Scripts", GetScriptsByIdAsync);
         group.MapGet("/{id:guid}/Download", DownloadAsync);
         group.MapPost("/Import/{objectKey:guid}", ImportAsync)
             .RequireAuthorization(RoleService.AdministratorRoleName);
@@ -71,7 +73,7 @@ public static class ToolsEndpoints
             var results = await scriptService
                 .AsSplitQuery()
                 .AsNoTracking()
-                .GetAsync(s => s.RedistributableId == id && s.Type != SDK.Enums.ScriptType.Package);
+                .GetAsync(s => s.ToolId == id && s.Type != SDK.Enums.ScriptType.Package);
 
             return results.Select(sdkMapper.ToSdk).ToList();
         }, tags: ["Scripts", $"Tools/{id}/Scripts", "Tools", $"Tools/{id}"]);
@@ -109,19 +111,25 @@ public static class ToolsEndpoints
 
     internal static async Task<IResult> ImportAsync(
         Guid objectKey,
-        [FromServices] ArchiveService archiveService,
-        [FromServices] ImportContext importContext,
-        [FromServices] ILoggerFactory loggerFactory)
+        [FromServices] ImportRunner importRunner,
+        [FromServices] ILoggerFactory loggerFactory,
+        [FromBody] SDK.Models.ImportRequest request = null)
     {
         var logger = loggerFactory.CreateLogger("ToolsApi");
 
         try
         {
-            var uploadedPath = await archiveService.GetArchiveFileLocationAsync(objectKey.ToString());
+            var result = await importRunner.RunAsync(
+                objectKey,
+                request?.StorageLocationId,
+                SDK.Enums.ManifestType.Tool);
 
-            var result = await importContext.InitializeImportAsync(uploadedPath);
-
-            return TypedResults.Ok(result);
+            return TypedResults.Ok(new SDK.Models.ImportResponse
+            {
+                RecordId = result.RecordId,
+                ManifestType = result.ManifestType,
+                ImportedCount = result.ImportedCount,
+            });
         }
         catch (Exception ex)
         {
@@ -132,7 +140,6 @@ public static class ToolsEndpoints
 
     internal static async Task<IResult> UploadArchiveAsync(
         SDK.Models.UploadArchiveRequest request,
-        [FromServices] StorageLocationService storageLocationService,
         [FromServices] ArchiveService archiveService,
         [FromServices] ILoggerFactory loggerFactory)
     {
@@ -140,36 +147,14 @@ public static class ToolsEndpoints
 
         try
         {
-            var storageLocation = await storageLocationService.FirstOrDefaultAsync(l =>
-                request.StorageLocationId.HasValue ? l.Id == request.StorageLocationId.Value : l.Default);
+            var (archive, _) = await archiveService.CompleteUploadAsync(
+                request.ObjectKey,
+                request.StorageLocationId,
+                request.Version,
+                a => a.ToolId = request.Id,
+                a => a.ToolId == request.Id && a.Version == request.Version);
 
-            var archive = await archiveService.FirstOrDefaultAsync(a =>
-                a.ToolId == request.Id && a.Version == request.Version);
-
-            var archivePath = await archiveService.GetArchiveFileLocationAsync(archive);
-
-            if (archive != null)
-            {
-                File.Delete(archivePath);
-
-                archive.ObjectKey = request.ObjectKey.ToString();
-                archive.CompressedSize = new FileInfo(archivePath).Length;
-                archive.StorageLocation = storageLocation;
-
-                archive = await archiveService.UpdateAsync(archive);
-            }
-            else
-            {
-                archive = new Archive
-                {
-                    ObjectKey = request.ObjectKey.ToString(),
-                    ToolId = request.Id,
-                    CompressedSize = new FileInfo(archivePath).Length,
-                    StorageLocation = storageLocation,
-                };
-
-                await archiveService.AddAsync(archive);
-            }
+            await archiveService.PublishUploadedAsync(archive.Id);
 
             return TypedResults.Ok();
         }

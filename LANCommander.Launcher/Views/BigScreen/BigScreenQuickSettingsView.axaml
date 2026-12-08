@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenQuickSettingsView"
+             x:DataType="bsvm:BigScreenQuickSettingsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.QsLabel">
+            <Setter Property="FontSize" Value="{DynamicResource BsRowTitleFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="#D9D9D9" />
+        </Style>
+        <Style Selector="TextBlock.QsValue">
+            <Setter Property="FontSize" Value="{DynamicResource BsRowSubFont}" />
+            <Setter Property="Foreground" Value="#A6A6A6" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Icon.QsIcon">
+            <Setter Property="Width" Value="{DynamicResource BsRowIcon}" />
+            <Setter Property="Height" Value="{DynamicResource BsRowIcon}" />
+            <Setter Property="Color" Value="#D9D9D9" />
+            <Setter Property="Margin" Value="0,0,18,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.BsRow.Qs">
+            <Setter Property="BorderBrush" Value="#12FFFFFF" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Only what a player changes mid-session. Everything else is in Settings. -->
+    <Border Background="#1F1F1F" BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0" BoxShadow="-18 0 48 0 #C7000000">
+        <DockPanel>
+            <!-- Header -->
+            <Border DockPanel.Dock="Top" Height="{DynamicResource BsPanelHeaderHeight}" Padding="24,0" BorderBrush="#14FFFFFF" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
+                    <TextBlock Text="{Localize BigScreen.QuickSettings.Title}" FontSize="{DynamicResource BsPanelTitleFont}" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" IsVisible="{Binding Status.HasBattery}">
+                        <Icon Type="Regular" Value="{Binding Status.BatteryIcon}" Width="22" Height="22" Color="#D9D9D9" VerticalAlignment="Center" />
+                        <TextBlock Classes="BsMono" FontSize="{DynamicResource BsStatusFont}" VerticalAlignment="Center">
+                            <Run Text="{Binding Status.BatteryPercent}" /><Run Text="%" />
+                        </TextBlock>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="BsMono" Text="{Binding Status.Time}" FontSize="{DynamicResource BsStatusFont}" Foreground="#A6A6A6" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- All settings -->
+            <Button DockPanel.Dock="Bottom" Classes="Bs BsRow" Command="{Binding OpenAllSettingsCommand}" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" MinHeight="96">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Icon Classes="QsIcon" Type="Regular" Value="Gear" />
+                    <TextBlock Grid.Column="1" Classes="QsLabel" Text="{Localize BigScreen.QuickSettings.AllSettings}" VerticalAlignment="Center" />
+                    <Icon Grid.Column="2" Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+
+            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <!-- Volume: the one thing every platform's volume service already sets -->
+                    <Border Classes="BsSliderRow" Padding="24,18" IsVisible="{Binding Status.IsVolumeSupported}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Icon Classes="QsIcon" Type="Regular" Value="{Binding Status.VolumeIcon}" />
+                                <TextBlock Grid.Column="1" Classes="QsLabel" Text="{Localize BigScreen.QuickSettings.Volume}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Classes="BsMono" Text="{Binding Status.Volume}" FontSize="{DynamicResource BsRowTitleFont}" FontWeight="Medium" VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider Classes="Bs" Value="{Binding Status.Volume}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Brightness: a handheld has its own screen to dim; a TV is dimmed with its remote -->
+                    <Border Classes="BsSliderRow" Padding="24,18" IsVisible="{Binding ShowBrightness}">
+                        <StackPanel Spacing="12" Opacity="{Binding System.IsBrightnessSupported, Converter={x:Static bs:BigScreenConverters.EnabledOpacity}}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Icon Classes="QsIcon" Type="Regular" Value="Sun" />
+                                <TextBlock Grid.Column="1" Classes="QsLabel" Text="{Localize BigScreen.QuickSettings.Brightness}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Classes="BsMono" Text="{Binding System.Brightness}" FontSize="{DynamicResource BsRowTitleFont}" FontWeight="Medium" VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider Classes="Bs" Value="{Binding System.Brightness}" IsEnabled="{Binding System.IsBrightnessSupported}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Output -->
+                    <Button Classes="Bs BsRow Qs" Command="{Binding OpenAudioCommand}" IsVisible="{Binding System.IsOutputSupported}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Icon Classes="QsIcon" Type="Regular" Value="{Binding System.CurrentOutput.Icon, FallbackValue=SpeakerHigh}" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="QsLabel" Text="{Localize BigScreen.QuickSettings.Output}" />
+                                <TextBlock Classes="QsValue" Text="{Binding System.CurrentOutputText}" />
+                            </StackPanel>
+                            <Icon Grid.Column="2" Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+
+                    <!-- Controllers, with the player order that decides the hint glyphs -->
+                    <Button Classes="Bs BsRow Qs" Command="{Binding OpenControllersCommand}">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                            <Icon Classes="QsIcon" Type="Regular" Value="GameController" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="QsLabel" Text="{Localize BigScreen.Settings.Controllers.Title}" />
+                                <TextBlock Classes="QsValue" Text="{Binding System.ControllersSummary}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Classes="BsMono" Text="{Binding System.Controllers.Controllers.Count}" Margin="16,0"
+                                       FontSize="{DynamicResource BsRowSubFont}" Foreground="#8C8C8C" VerticalAlignment="Center" />
+                            <Icon Grid.Column="3" Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+
+                    <!-- Bluetooth -->
+                    <Button Classes="Bs BsRow Qs" Command="{Binding System.ToggleBluetoothCommand}" IsVisible="{Binding System.IsBluetoothSupported}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Icon Classes="QsIcon" Type="Regular" Value="Bluetooth" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="QsLabel" Text="{Localize BigScreen.Settings.Bluetooth.Title}" />
+                                <TextBlock Classes="QsValue" Text="{Binding System.BluetoothSummary}" />
+                            </StackPanel>
+                            <ToggleButton Grid.Column="2" Classes="BsSwitch" IsChecked="{Binding System.IsBluetoothEnabled, Mode=OneWay}"
+                                          Focusable="False" IsHitTestVisible="False" IsVisible="{Binding System.CanToggleBluetooth}" VerticalAlignment="Center" />
+                            <Icon Grid.Column="2" Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center"
+                                  IsVisible="{Binding !System.CanToggleBluetooth}" />
+                        </Grid>
+                    </Button>
+
+                    <!-- Network -->
+                    <Button Classes="Bs BsRow Qs" Command="{Binding OpenNetworkCommand}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Icon Classes="QsIcon" Type="Regular" Value="{Binding System.IsWireless, Converter={x:Static bs:BigScreenConverters.NetworkIcon}}" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="QsLabel" Text="{Binding System.NetworkTitle}" />
+                                <TextBlock Classes="QsValue" Text="{Binding System.NetworkSummary}" />
+                            </StackPanel>
+                            <Ellipse Grid.Column="2" Width="10" Height="10" VerticalAlignment="Center"
+                                     Fill="{Binding System.IsConnected, Converter={x:Static bs:BigScreenConverters.OnlineBrush}}" />
+                        </Grid>
+                    </Button>
+
+                    <!-- Battery -->
+                    <Border Padding="{DynamicResource BsRowPadding}" MinHeight="{DynamicResource BsRowMinHeight}" IsVisible="{Binding Status.HasBattery}"
+                            BorderBrush="#12FFFFFF" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Icon Classes="QsIcon" Type="Regular" Value="{Binding Status.BatteryIcon}" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="QsLabel" Text="{Localize BigScreen.QuickSettings.Battery}" />
+                                <TextBlock Classes="QsValue" Text="{Binding System.BatterySummary}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Power -->
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="24,18" IsVisible="{Binding Shell.IsTelevision}">
+                        <Icon Classes="QsIcon" Type="Regular" Value="Power" />
+                        <TextBlock Grid.Column="1" Classes="QsLabel" Text="{Localize BigScreen.QuickSettings.Power}" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Classes="Bs BsAction" Margin="0,0,12,0" Command="{Binding System.SleepCommand}" IsVisible="{Binding System.CanSleep}"
+                                Content="{Localize BigScreen.Power.Sleep}" />
+                        <Button Grid.Column="3" Classes="Bs BsAction" Command="{Binding Shell.ExitBigScreenCommand}" Content="{Binding LeaveLabel}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" Margin="18,14" IsVisible="{Binding Shell.IsHandheld}">
+                        <Button Classes="Bs BsAction" HorizontalAlignment="Stretch" Margin="0,0,5,0" Command="{Binding System.SleepCommand}" IsVisible="{Binding System.CanSleep}"
+                                Content="{Localize BigScreen.Power.Sleep}" />
+                        <Button Grid.Column="1" Classes="Bs BsAction" HorizontalAlignment="Stretch" Margin="5,0,0,0" Command="{Binding Shell.ExitBigScreenCommand}" Content="{Binding LeaveLabel}" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

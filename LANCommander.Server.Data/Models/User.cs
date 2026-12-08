@@ -67,6 +67,15 @@ namespace LANCommander.Server.Data.Models
         public ICollection<UserCustomField>? CustomFields { get; set; }
 
         [JsonIgnore]
+        public ICollection<PersonalAccessToken>? PersonalAccessTokens { get; set; }
+
+        [JsonIgnore]
+        public ICollection<MatchParticipant>? MatchParticipants { get; set; }
+
+        [JsonIgnore]
+        public ICollection<PlayerIdentity>? PlayerIdentities { get; set; }
+
+        [JsonIgnore]
         public bool Approved { get; set; }
 
         [JsonIgnore]

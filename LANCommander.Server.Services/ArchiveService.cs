@@ -1,8 +1,9 @@
-﻿using LANCommander.Server.Data;
+using LANCommander.Server.Data;
 using LANCommander.Server.Data.Models;
 using LANCommander.Helpers;
 using System.IO.Compression;
 using System.Linq.Expressions;
+using LANCommander.SDK.Enums;
 using LANCommander.SDK.Services;
 using LANCommander.Server.Services.Extensions;
 using YamlDotNet.Serialization;
@@ -13,6 +14,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using PascalCaseNamingConvention = YamlDotNet.Serialization.NamingConventions.PascalCaseNamingConvention;
 using LANCommander.SDK;
+using LANCommander.SDK.Plugins;
+using LANCommander.SDK.Utilities;
+using LANCommander.Server.Plugins;
 
 namespace LANCommander.Server.Services
 {
@@ -22,7 +26,8 @@ namespace LANCommander.Server.Services
         IFusionCache cache,
         IHttpContextAccessor httpContextAccessor,
         IDbContextFactory<DatabaseContext> dbContextFactory,
-        StorageLocationService storageLocationService) : BaseDatabaseService<Archive>(logger, settingsProvider, cache, httpContextAccessor, dbContextFactory), IArchiveClient
+        StorageLocationService storageLocationService,
+        IPluginEventBus pluginEventBus) : BaseDatabaseService<Archive>(logger, settingsProvider, cache, httpContextAccessor, dbContextFactory), IArchiveClient
     {
         public async Task<Archive> GetLatestArchiveAsync(Expression<Func<Archive, bool>> predicate)
         {
@@ -32,29 +37,42 @@ namespace LANCommander.Server.Services
             }).FirstOrDefaultAsync(predicate);
         }
         
+        /// <summary>
+        /// The library's size on disk as the Games list reports it: each game's latest archive (by
+        /// creation date), compressed, summed. Older versions of a game aren't counted.
+        /// </summary>
+        public async Task<long> GetLibrarySizeAsync()
+        {
+            await using var context = await dbContextFactory.CreateDbContextAsync();
+
+            var archives = context.Set<Archive>().AsNoTracking();
+
+            // Queried from the archives' side as NOT EXISTS (a newer one for the same game), which
+            // every provider translates, including the in-memory one the service tests use
+            return await archives
+                .Where(a => a.GameId != null && !archives.Any(newer => newer.GameId == a.GameId && newer.CreatedOn > a.CreatedOn))
+                .SumAsync(a => a.CompressedSize);
+        }
+
         public string GetArchiveFileLocation(Archive archive, StorageLocation storageLocation)
         {
-            return Path.IsPathRooted(storageLocation.Path)
-                ? Path.Combine(storageLocation.Path, archive.ObjectKey)
-                : AppPaths.GetConfigPath(storageLocation.Path, archive.ObjectKey);
+            return AppPaths.ResolveStorageLocationPath(storageLocation.Path, archive.ObjectKey);
         }
 
         public async Task<string> GetArchiveFileLocationAsync(Archive archive)
         {
             string storageLocationPath;
-            
+
             if (archive.StorageLocation != null)
                 storageLocationPath = archive.StorageLocation.Path;
             else
             {
                 var storageLocation = await storageLocationService.GetAsync(archive.StorageLocationId);
-                
+
                 storageLocationPath = storageLocation.Path;
             }
-            
-            return Path.IsPathRooted(storageLocationPath) ?
-                Path.Combine(storageLocationPath, archive.ObjectKey) :
-                AppPaths.GetConfigPath(storageLocationPath, archive.ObjectKey);
+
+            return AppPaths.ResolveStorageLocationPath(storageLocationPath, archive.ObjectKey);
         }
 
         public async Task<string> GetArchiveFileLocationAsync(string objectKey)
@@ -75,6 +93,72 @@ namespace LANCommander.Server.Services
                 await context.UpdateRelationshipAsync(a => a.Tool);
                 await context.UpdateRelationshipAsync(a => a.StorageLocation);
             });
+        }
+
+        /// <summary>
+        /// Records a finished chunked upload as an archive. The row /api/Upload/Init created for the object
+        /// key is filled in (or a new one added), and an archive matched by <paramref name="replaces"/> is
+        /// deleted along with its file. Returns the version the replaced archive was linked to, if any.
+        /// </summary>
+        public async Task<(Archive Archive, Guid? ReplacedGameVersionId)> CompleteUploadAsync(
+            Guid objectKey,
+            Guid? storageLocationId,
+            string version,
+            Action<Archive> assignOwner,
+            Expression<Func<Archive, bool>> replaces)
+        {
+            var key = objectKey.ToString();
+
+            var archive = await Include(a => a.StorageLocation).FirstOrDefaultAsync(a => a.ObjectKey == key);
+
+            if (archive == null)
+            {
+                var storageLocation = await storageLocationService.GetOrDefaultAsync(storageLocationId, StorageLocationType.Archive);
+
+                archive = new Archive
+                {
+                    ObjectKey = key,
+                    StorageLocationId = storageLocation.Id,
+                    StorageLocation = storageLocation,
+                };
+            }
+
+            var replaced = (await Include(a => a.StorageLocation).GetAsync(replaces))
+                .FirstOrDefault(a => a.ObjectKey != key);
+
+            assignOwner(archive);
+            archive.Version = version ?? string.Empty;
+            archive.CompressedSize = await GetCompressedSizeAsync(archive);
+            archive.UncompressedSize = await GetUncompressedSizeAsync(archive);
+
+            archive = archive.Id == Guid.Empty
+                ? await AddAsync(archive)
+                : await UpdateAsync(archive);
+
+            if (replaced != null)
+                await DeleteAsync(replaced);
+
+            return (archive, replaced?.GameVersionId);
+        }
+
+        /// <summary>
+        /// Tells plugins an uploaded archive is ready. Call once the upload is complete and, for a game,
+        /// linked to its version.
+        /// </summary>
+        public async Task PublishUploadedAsync(Guid archiveId)
+        {
+            var archive = await GetAsync(archiveId);
+
+            if (archive == null)
+                return;
+
+            await pluginEventBus.PublishAsync(new ArchiveUploadedEvent(
+                archive.Id,
+                archive.GameId,
+                archive.GameVersionId,
+                archive.RedistributableId,
+                archive.ToolId,
+                archive.Version));
         }
 
         public override async Task<ExistingEntityResult<Archive>> AddMissingAsync(Expression<Func<Archive, bool>> predicate, Archive entity)
@@ -129,7 +213,7 @@ namespace LANCommander.Server.Services
             if (!File.Exists(upload))
                 throw new FileNotFoundException(upload);
 
-            using (ZipArchive zip = ZipFile.OpenRead(upload))
+            using (ZipArchive zip = ZipFile.Open(upload, ZipArchiveMode.Read, ZipEntryNameEncoding.Instance))
             {
                 var entry = zip.Entries.FirstOrDefault(e => e.FullName == "_manifest.yml");
 
@@ -159,7 +243,7 @@ namespace LANCommander.Server.Services
             if (!File.Exists(upload))
                 throw new FileNotFoundException(upload);
 
-            using (ZipArchive zip = ZipFile.OpenRead(upload))
+            using (ZipArchive zip = ZipFile.Open(upload, ZipArchiveMode.Read, ZipEntryNameEncoding.Instance))
             {
                 var entry = zip.Entries.FirstOrDefault(e => e.FullName == path);
 
@@ -190,9 +274,6 @@ namespace LANCommander.Server.Services
         public async Task<Guid> CopyFromLocalFileAsync(string path, Guid storageLocationId, bool move = false)
         {
             var storageLocation = await storageLocationService.GetAsync(storageLocationId);
-
-            if (!Directory.Exists(storageLocation.Path))
-                Directory.CreateDirectory(storageLocation.Path);
 
             var archive = new Archive
             {
@@ -237,7 +318,7 @@ namespace LANCommander.Server.Services
 
             var upload = await GetArchiveFileLocationAsync(archive);
 
-            using (ZipArchive zip = ZipFile.OpenRead(upload))
+            using (ZipArchive zip = ZipFile.Open(upload, ZipArchiveMode.Read, ZipEntryNameEncoding.Instance))
             {
                 return zip.Entries;
             }
@@ -283,7 +364,14 @@ namespace LANCommander.Server.Services
         /// entry without scanning. Original compression is preserved per entry (stored entries stay
         /// stored) to avoid needlessly re-deflating already-compressed payloads.
         /// </summary>
-        public async Task RepackArchiveAsync(Guid archiveId)
+        public Task RepackArchiveAsync(Guid archiveId) =>
+            RepackArchiveAsync(archiveId, entry => entry.IsStored ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
+
+        /// <summary>
+        /// Rewrites an archive into a streaming-safe layout, choosing each entry's compression with
+        /// <paramref name="chooseCompressionLevel"/>.
+        /// </summary>
+        public async Task RepackArchiveAsync(Guid archiveId, Func<ZipStreamingInspector.Entry, CompressionLevel> chooseCompressionLevel)
         {
             var archive = await Include(a => a.StorageLocation).GetAsync(archiveId);
             var path = await GetArchiveFileLocationAsync(archive);
@@ -291,10 +379,10 @@ namespace LANCommander.Server.Services
             if (!File.Exists(path))
                 throw new FileNotFoundException("Archive file not found", path);
 
-            var storedEntryNames = ZipStreamingInspector.ReadCentralDirectory(path)
-                .Where(e => e.IsStored)
-                .Select(e => e.Name)
-                .ToHashSet(StringComparer.Ordinal);
+            var entries = new Dictionary<string, ZipStreamingInspector.Entry>(StringComparer.Ordinal);
+
+            foreach (var entry in ZipStreamingInspector.ReadCentralDirectory(path))
+                entries[entry.Name] = entry;
 
             var tempPath = path + ".repack.tmp";
 
@@ -303,14 +391,14 @@ namespace LANCommander.Server.Services
 
             try
             {
-                using (var source = ZipFile.OpenRead(path))
+                using (var source = ZipFile.Open(path, ZipArchiveMode.Read, ZipEntryNameEncoding.Instance))
                 using (var destStream = new FileStream(tempPath, FileMode.Create, FileAccess.ReadWrite))
                 using (var dest = new ZipArchive(destStream, ZipArchiveMode.Create))
                 {
                     foreach (var sourceEntry in source.Entries)
                     {
-                        var level = storedEntryNames.Contains(sourceEntry.FullName)
-                            ? CompressionLevel.NoCompression
+                        var level = entries.TryGetValue(sourceEntry.FullName, out var entry)
+                            ? chooseCompressionLevel(entry)
                             : CompressionLevel.Optimal;
 
                         var destEntry = dest.CreateEntry(sourceEntry.FullName, level);

@@ -1,272 +1,846 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
+             xmlns:settings="using:LANCommander.Launcher.Settings"
              x:Class="LANCommander.Launcher.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
-    
-    <Grid RowDefinitions="Auto,*,Auto">
-        <!-- Header -->
-        <Border Grid.Row="0" Padding="24,56,24,16" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}">
-            <DockPanel>
-                <Button DockPanel.Dock="Left"
-                        Content="← Back"
-                        Classes="Glass"
-                        Command="{Binding GoBackCommand}"
-                        Padding="12,8"
-                        Margin="0,0,16,0" />
-                
-                <Button DockPanel.Dock="Right"
+
+    <UserControl.Styles>
+        <!-- A setting: its label and caption on the left, the control on the right. Rows in a card are
+             split by a divider; the last one has none, so the card's own edge closes it. -->
+        <Style Selector="Border.SettingRow">
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineDividerBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="Border.SettingRow:nth-last-child(1)">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <!-- Rows an ItemsControl holds: each sits in a presenter, which is the panel's child -->
+        <Style Selector="ContentPresenter:nth-last-child(1) > Border.SettingRow">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <!-- An Advanced group's name, set off from the rows above it -->
+        <Style Selector="Border.SettingRow.GroupHeading">
+            <Setter Property="Padding" Value="16,12,16,10" />
+            <Setter Property="BorderThickness" Value="0,1,0,1" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <Style Selector="TextBlock.SettingLabel">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.SettingCaption">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+        <!-- The control column of a row, kept clear of the text beside it -->
+        <Style Selector="Border.SettingRow > Grid > :is(Control).SettingControl">
+            <Setter Property="Margin" Value="20,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!-- A checkbox row: the box takes the place of the control column, on the left. A lone label is
+             centred on the box; with a caption under it, the label's first line lines up with the box. -->
+        <Style Selector="CheckBox.SettingCheck">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="10,0,0,0" />
+        </Style>
+        <Style Selector="CheckBox.SettingCheck TextBlock.SettingLabel">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="CheckBox.SettingCheck.Captioned">
+            <Setter Property="Padding" Value="10,5,0,0" />
+        </Style>
+        <Style Selector="CheckBox.SettingCheck.Captioned TextBlock.SettingLabel">
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <!-- The note under a control: where its default comes from -->
+        <Style Selector="TextBlock.SettingStatus">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- ══ Controls at the page's size: 34px tall, 13px text ═══════════════ -->
+        <!-- One font for every field on the page -->
+        <Style Selector="TextBox, NumericUpDown, ComboBox">
+            <Setter Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+            <Setter Property="Padding" Value="11,0" />
+        </Style>
+        <Style Selector="NumericUpDown">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Height" Value="34" />
+        </Style>
+        <Style Selector="NumericUpDown /template/ TextBox">
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <!-- Every field sits a step up from the page's black, on Chrome, as drawn: text boxes, number
+             boxes and dropdowns alike. A number box's frame is its spinner; the text box inside it
+             takes the same colour, so it shows no edge of its own. -->
+        <Style Selector="TextBox /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <Style Selector="TextBox:pointerover /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <Style Selector="TextBox:focus-within /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <!-- The number box hands its Background to the spinner through its template, which outranks a style on the spinner -->
+        <Style Selector="NumericUpDown">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <!-- The text box inside overlaps the spinner's frame by a pixel, so it stays clear or it covers the edge.
+             One style per state, as a pseudoclass style outranks a plain one. -->
+        <Style Selector="NumericUpDown /template/ TextBox /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="NumericUpDown /template/ TextBox:pointerover /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="NumericUpDown /template/ TextBox:focus /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="NumericUpDown /template/ TextBox:focus-within /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+            <Setter Property="Padding" Value="11,0,0,0" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <Style Selector="ComboBox:pointerover /template/ Border#Background">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <Style Selector="ComboBox:pressed /template/ Border#Background">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+        </Style>
+        <Style Selector="Button.Secondary, Button.Primary">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="13,0" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- A square icon button beside a field: remove, move up, move down -->
+        <Style Selector="Button.FieldIcon">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+        </Style>
+
+        <!-- Changed from Default: the control's edge takes the accent, half strength -->
+        <Style Selector="ComboBox.Changed /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="#734096FF" />
+        </Style>
+        <Style Selector="ComboBox.Changed:pointerover /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="#A64096FF" />
+        </Style>
+        <Style Selector="TextBox.Changed /template/ Border">
+            <Setter Property="BorderBrush" Value="#734096FF" />
+        </Style>
+        <Style Selector="NumericUpDown.Changed /template/ ButtonSpinner">
+            <Setter Property="BorderBrush" Value="#734096FF" />
+        </Style>
+
+        <!-- The row that opens the rest of the Interposer's options -->
+        <Style Selector="ToggleButton.SettingDisclosure">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ToggleButton.SettingDisclosure /template/ ContentPresenter#PART_ContentPresenter,
+                         ToggleButton.SettingDisclosure:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.SettingDisclosure:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                         ToggleButton.SettingDisclosure:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.SettingDisclosure:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.SettingDisclosure Icon.Disclosure">
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.SettingDisclosure:checked Icon.Disclosure">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+
+        <!-- ══ The Updates notice, toned by what it says ═══════════════════════ -->
+        <Style Selector="Border.UpdateNotice">
+            <Setter Property="Padding" Value="24,22" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBorderBrush}" />
+        </Style>
+        <Style Selector="Border.UpdateNotice Icon.NoticeIcon">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <Style Selector="Border.UpdateNotice.Success">
+            <Setter Property="Background" Value="#1473D13D" />
+            <Setter Property="BorderBrush" Value="#5273D13D" />
+        </Style>
+        <Style Selector="Border.UpdateNotice.Success Icon.NoticeIcon">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}" />
+        </Style>
+        <Style Selector="Border.UpdateNotice.Accent">
+            <Setter Property="Background" Value="#1F177DDC" />
+            <Setter Property="BorderBrush" Value="#6B4096FF" />
+        </Style>
+        <Style Selector="Border.UpdateNotice.Accent Icon.NoticeIcon">
+            <Setter Property="Foreground" Value="#69B1FF" />
+        </Style>
+        <Style Selector="Border.UpdateNotice.Warning">
+            <Setter Property="Background" Value="#14FFC53D" />
+            <Setter Property="BorderBrush" Value="#52FFC53D" />
+        </Style>
+        <Style Selector="Border.UpdateNotice.Warning Icon.NoticeIcon">
+            <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
+        </Style>
+
+        <Style Selector="Ellipse.SectionIndicator">
+            <Setter Property="Width" Value="7" />
+            <Setter Property="Height" Value="7" />
+            <Setter Property="Fill" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="220,*">
+
+        <!-- ── Section rail ─────────────────────────────────────────────
+             Sits where the Library and Depot pages put their navigation. -->
+        <Border Grid.Column="0"
+                BorderBrush="{DynamicResource HairlineBorderBrush}"
+                BorderThickness="0,0,1,0">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="8,52,8,16" Spacing="2">
+                    <Button Classes="RailNav" Command="{Binding GoBackCommand}" Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Icon Type="Regular" Value="CaretLeft" Width="16" Height="16" VerticalAlignment="Center" />
+                            <TextBlock Text="{Localize Common.Navigation.Back}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Height="1" Margin="12,0,12,8" Background="{DynamicResource HairlineDividerBrush}" />
+
+                    <ItemsControl ItemsSource="{Binding Sections}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:SettingsSectionItem">
+                                <Button Classes="RailNav"
+                                        Classes.active="{Binding IsSelected}"
+                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).SelectSectionCommand}"
+                                        CommandParameter="{Binding}">
+                                    <DockPanel>
+                                        <Ellipse DockPanel.Dock="Right" Classes="SectionIndicator"
+                                                 IsVisible="{Binding HasIndicator}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Icon Type="Regular" Value="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ── Section content ──────────────────────────────────────── -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+
+            <!-- Header: the section's title and what it covers, with Save beside it -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="32,52,32,20">
+                <StackPanel Grid.Column="0" Spacing="6" VerticalAlignment="Bottom">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding SelectedSection.Title}"
+                                   FontSize="{DynamicResource FontSizeTitle}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <Border Classes="StatusTag" VerticalAlignment="Center"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Compatibility}">
+                            <TextBlock Text="{Localize Settings.Compatibility.WindowsOnly}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding SelectedSection.Description}"
+                               IsVisible="{Binding SelectedSection.HasDescription}"
+                               Classes="Caption"
+                               FontSize="{DynamicResource FontSizeLabel}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding StatusMessage}"
+                           Classes="Caption"
+                           VerticalAlignment="Bottom"
+                           Margin="16,0,16,9"
+                           IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <Button Grid.Column="2"
                         Command="{Binding SaveCommand}"
                         IsEnabled="{Binding !IsSaving}"
-                        Padding="16,8"
+                        VerticalAlignment="Bottom"
+                        MinHeight="36"
+                        Padding="18,0"
                         Classes="Primary">
                     <Panel>
-                        <TextBlock Text="Save" IsVisible="{Binding !IsSaving}" />
-                        <TextBlock Text="Saving..." IsVisible="{Binding IsSaving}" />
+                        <TextBlock Text="{Localize Common.Actions.Save}" IsVisible="{Binding !IsSaving}" />
+                        <TextBlock Text="{Localize Settings.Saving}" IsVisible="{Binding IsSaving}" />
                     </Panel>
                 </Button>
-                
-                <TextBlock Text="Settings" 
-                           FontSize="24" 
-                           FontWeight="Bold" 
-                           VerticalAlignment="Center" />
-            </DockPanel>
-        </Border>
-        
-        <!-- Content -->
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel x:Name="SectionsPanel" Spacing="24" Margin="24">
-                
-                <!-- Status Message -->
-                <TextBlock Text="{Binding StatusMessage}"
-                           Foreground="{DynamicResource SystemAccentColor}"
-                           IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                
-                <!-- Games Section -->
-                <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="Games" FontWeight="SemiBold" FontSize="16" />
-                        
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="Install Directories" Opacity="0.7" />
-                            
-                            <ItemsControl ItemsSource="{Binding InstallDirectories}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="vm:InstallDirectoryItem">
-                                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-                                            <TextBox Grid.Column="0" 
-                                                     Text="{Binding Path, Mode=TwoWay}" 
-                                                     Watermark="Enter install directory path..."
-                                                     Margin="0,0,8,0" />
-                                            <Button Grid.Column="1"
-                                                    Content="✕"
-                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveInstallDirectoryCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Padding="8,6"
-                                                    Classes="Text Error" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            
-                            <Button Content="+ Add Directory"
-                                    Command="{Binding AddInstallDirectoryCommand}"
-                                    HorizontalAlignment="Left"
-                                    Padding="12,8"
-                                    Classes="Primary" />
-                        </StackPanel>
+            </Grid>
 
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Download Retry Attempts" Opacity="0.7" />
-                            <TextBlock Text="How many times to retry downloading and extracting a game before failing the install."
-                                       Opacity="0.5" FontSize="12" TextWrapping="Wrap" />
-                            <NumericUpDown Value="{Binding MaxInstallAttempts, Mode=TwoWay}"
-                                           Minimum="1" Maximum="100" Increment="1"
-                                           FormatString="0"
-                                           HorizontalAlignment="Left" Width="160" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
+            <ScrollViewer x:Name="SectionScroller" Grid.Row="1"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="32,0,32,24" Spacing="16">
 
-                <!-- Media Section -->
-                <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="Media" FontWeight="SemiBold" FontSize="16" />
-                        
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Storage Path" Opacity="0.7" />
-                            <TextBox Text="{Binding MediaStoragePath, Mode=TwoWay}" 
-                                     Watermark="Path to store media files..." />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-                
-                <!-- UI Section -->
-                <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="User Interface" FontWeight="SemiBold" FontSize="16" />
-                        
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Language" Opacity="0.7" />
-                            <ComboBox ItemsSource="{Binding AvailableCultures}"
-                                      SelectedItem="{Binding SelectedCultureItem}"
-                                      HorizontalAlignment="Stretch"
-                                      MinWidth="200">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate DataType="vm:CultureItem">
-                                        <TextBlock Text="{Binding DisplayName}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-                
-                <!-- Notifications Section -->
-                <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="Notifications" FontWeight="SemiBold" FontSize="16" />
+                    <!-- ══ Games ═══════════════════════════════════════════════ -->
+                    <StackPanel Spacing="16"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Games}">
 
-                        <StackPanel Spacing="4">
-                            <CheckBox IsChecked="{Binding NotifyOnInstallComplete}"
-                                      Content="Game Installed" />
-                            <CheckBox IsChecked="{Binding NotifyOnInstallFailed}"
-                                      Content="Game Install Failed" />
-                            <CheckBox IsChecked="{Binding NotifyOnChatMessage}"
-                                      Content="Chat Message Received" />
-                        </StackPanel>
+                        <Border Classes="Card">
+                            <StackPanel>
+                                <Border Classes="SettingRow" Padding="16,14,16,12">
+                                    <StackPanel>
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.InstallDirectories.Heading}" />
+                                        <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.InstallDirectories.Description}" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Margin="16,12,16,14" Spacing="8">
+                                    <ItemsControl ItemsSource="{Binding InstallDirectories}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="8" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:InstallDirectoryItem">
+                                                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                                    <components:PathPicker Grid.Column="0"
+                                                                           Mode="Directory"
+                                                                           DialogTitle="{Localize Settings.Games.InstallDirectories.ChooseTitle}"
+                                                                           Text="{Binding Path, Mode=TwoWay}"
+                                                                           Watermark="{Localize Settings.Games.InstallDirectories.Placeholder}" />
+                                                    <!-- The first directory is where installs go; these move one along the list -->
+                                                    <Button Grid.Column="1"
+                                                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).MoveInstallDirectoryUpCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            IsEnabled="{Binding CanMoveUp}"
+                                                            ToolTip.Tip="{Localize Settings.Games.InstallDirectories.MoveUp}"
+                                                            Margin="8,0,0,0"
+                                                            Classes="Text FieldIcon">
+                                                        <Icon Type="Regular" Value="ArrowUp" Width="14" Height="14" />
+                                                    </Button>
+                                                    <Button Grid.Column="2"
+                                                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).MoveInstallDirectoryDownCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            IsEnabled="{Binding CanMoveDown}"
+                                                            ToolTip.Tip="{Localize Settings.Games.InstallDirectories.MoveDown}"
+                                                            Classes="Text FieldIcon">
+                                                        <Icon Type="Regular" Value="ArrowDown" Width="14" Height="14" />
+                                                    </Button>
+                                                    <Button Grid.Column="3"
+                                                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveInstallDirectoryCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            Classes="Text FieldIcon">
+                                                        <Icon Type="Regular" Value="X" Width="14" Height="14" />
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
 
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Sound Theme" Opacity="0.7" />
-                            <ComboBox ItemsSource="{Binding AvailableSoundThemes}"
-                                      SelectedItem="{Binding SelectedSoundTheme}"
-                                      HorizontalAlignment="Stretch"
-                                      MinWidth="200" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- In-Game Overlay Section -->
-                <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="In-Game Overlay" FontWeight="SemiBold" FontSize="16" />
-
-                        <CheckBox IsChecked="{Binding OverlayEnabled}"
-                                  Content="Enable in-game overlay" />
-                        <TextBlock Text="Injects an overlay into launched games for notifications, screenshots and recording. Injection can be flagged by anti-cheat systems and may cause bans in online games — enable at your own risk."
-                                   Opacity="0.5" FontSize="12" TextWrapping="Wrap" />
-
-                        <StackPanel Spacing="12" IsEnabled="{Binding OverlayEnabled}">
-                            <CheckBox IsChecked="{Binding OverlayShowLogo}"
-                                      Content="Show game logo when the overlay is active" />
-
-                            <StackPanel Spacing="2">
-                                <CheckBox IsChecked="{Binding OverlayEnableForThirtyTwoBitGames}"
-                                          Content="Enable overlay for 32-bit games (experimental)" />
-                                <TextBlock Text="Off by default. 32-bit games are usually older titles, often run through a translation layer (dgVoodoo), where the overlay can hang or crash the game. The overlay always works on 64-bit games."
-                                           Opacity="0.5" FontSize="12" TextWrapping="Wrap" Margin="28,0,0,0" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="Toggle Hotkey" Opacity="0.7" />
-                                <TextBlock Text="Key and modifiers used to open the overlay, using Avalonia key names (e.g. key &quot;F1&quot;, modifiers &quot;Shift, Control&quot;)."
-                                           Opacity="0.5" FontSize="12" TextWrapping="Wrap" />
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                    <TextBox Grid.Column="0" Text="{Binding OverlayToggleHotkeyKey, Mode=TwoWay}"
-                                             Watermark="Key (e.g. F1)" />
-                                    <TextBox Grid.Column="1" Text="{Binding OverlayToggleHotkeyModifiers, Mode=TwoWay}"
-                                             Watermark="Modifiers (e.g. Shift)" />
-                                </Grid>
-                            </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="Recording Folder" Opacity="0.7" />
-                                <TextBox Text="{Binding OverlayRecordingOutputDirectory, Mode=TwoWay}"
-                                         Watermark="Leave empty for the system Videos folder" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="Screenshot Folder" Opacity="0.7" />
-                                <TextBox Text="{Binding OverlayScreenshotOutputDirectory, Mode=TwoWay}"
-                                         Watermark="Leave empty for the system Pictures folder" />
-                            </StackPanel>
-
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                                <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="Video Codec" Opacity="0.7" />
-                                    <ComboBox ItemsSource="{Binding AvailableOverlayCodecs}"
-                                              SelectedItem="{Binding SelectedOverlayCodec}"
-                                              HorizontalAlignment="Stretch" />
+                                    <Button Command="{Binding AddInstallDirectoryCommand}"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,2,0,0"
+                                            Classes="Secondary">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <Icon Type="Regular" Value="Plus" Width="14" Height="14" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Localize Settings.Games.InstallDirectories.Add}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Spacing="4">
-                                    <TextBlock Text="Quality" Opacity="0.7" />
-                                    <ComboBox ItemsSource="{Binding AvailableOverlayQualities}"
-                                              SelectedItem="{Binding SelectedOverlayQuality}"
-                                              HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="Card">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Media.StoragePath.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Media.StoragePath.Description}" />
+                                        </StackPanel>
+                                        <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                                               Width="380"
+                                                               Mode="Directory"
+                                                               DialogTitle="{Localize Settings.Media.StoragePath.ChooseTitle}"
+                                                               Text="{Binding MediaStoragePath, Mode=TwoWay}"
+                                                               Watermark="{Localize Settings.Media.StoragePath.Placeholder}" />
+                                    </Grid>
+                                </Border>
+
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.DownloadRetryAttempts.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.DownloadRetryAttempts.Description}" />
+                                        </StackPanel>
+                                        <NumericUpDown Grid.Column="1" Classes="SettingControl"
+                                                       Value="{Binding MaxInstallAttempts, Mode=TwoWay}"
+                                                       Minimum="1" Maximum="100" Increment="1"
+                                                       FormatString="0"
+                                                       Width="120" />
+                                    </Grid>
+                                </Border>
+
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding PeerToPeerEnabled}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.PeerToPeer.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.PeerToPeer.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+
+                                <Border Classes="SettingRow" IsVisible="{Binding PeerToPeerEnabled}">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding PeerToPeerSeed}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.PeerToPeerSeed.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.PeerToPeerSeed.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+
+                                <Border Classes="SettingRow" IsVisible="{Binding PeerToPeerEnabled}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Games.PeerToPeerPort.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Games.PeerToPeerPort.Description}" />
+                                        </StackPanel>
+                                        <NumericUpDown Grid.Column="1" Classes="SettingControl"
+                                                       Value="{Binding PeerToPeerPort, Mode=TwoWay}"
+                                                       Minimum="0" Maximum="65535" Increment="1"
+                                                       FormatString="0"
+                                                       Width="120" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ══ Interface ═══════════════════════════════════════════ -->
+                    <Border Classes="Card"
+                            IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Interface}">
+                        <StackPanel>
+                            <Border Classes="SettingRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.UserInterface.Language.Label}" />
+                                        <TextBlock Classes="SettingCaption" Text="{Localize Settings.UserInterface.Language.RestartRequired}" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Classes="SettingControl"
+                                              ItemsSource="{Binding AvailableCultures}"
+                                              SelectedItem="{Binding SelectedCultureItem}"
+                                              Width="240">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate DataType="vm:CultureItem">
+                                                <TextBlock Text="{Binding DisplayName}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ══ Notifications ═══════════════════════════════════════ -->
+                    <Border Classes="Card"
+                            IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Notifications}">
+                        <StackPanel>
+                            <Border Classes="SettingRow">
+                                <CheckBox Classes="SettingCheck" IsChecked="{Binding NotifyOnInstallComplete}">
+                                    <TextBlock Classes="SettingLabel" Text="{Localize Settings.Notifications.GameInstalled}" />
+                                </CheckBox>
+                            </Border>
+                            <Border Classes="SettingRow">
+                                <CheckBox Classes="SettingCheck" IsChecked="{Binding NotifyOnInstallFailed}">
+                                    <TextBlock Classes="SettingLabel" Text="{Localize Settings.Notifications.GameInstallFailed}" />
+                                </CheckBox>
+                            </Border>
+                            <Border Classes="SettingRow">
+                                <CheckBox Classes="SettingCheck" IsChecked="{Binding NotifyOnChatMessage}">
+                                    <TextBlock Classes="SettingLabel" Text="{Localize Settings.Notifications.ChatMessageReceived}" />
+                                </CheckBox>
+                            </Border>
+                            <Border Classes="SettingRow">
+                                <CheckBox Classes="SettingCheck" IsChecked="{Binding NotifyOnElevationRequired}">
+                                    <TextBlock Classes="SettingLabel" Text="{Localize Settings.Notifications.ElevationRequired}" />
+                                </CheckBox>
+                            </Border>
+                            <Border Classes="SettingRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                               Text="{Localize Settings.Notifications.SoundTheme.Label}" />
+                                    <ComboBox Grid.Column="1" Classes="SettingControl"
+                                              ItemsSource="{Binding AvailableSoundThemes}"
+                                              SelectedItem="{Binding SelectedSoundTheme}"
+                                              Width="240">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="settings:NotificationSoundTheme">
+                                                <TextBlock Text="{Binding Converter={x:Static vm:SettingsViewModel.SoundThemeNameConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ══ Compatibility: the network relay and the Interposer (Windows only) ══ -->
+                    <StackPanel Spacing="16"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Compatibility}">
+                        <Border Classes="Card">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding JoinNetworkRelay}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Compatibility.JoinNetworkRelay.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Compatibility.JoinNetworkRelay.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding AddInterposerToGames}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Compatibility.AddInterposer.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Compatibility.AddInterposer.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="2,8,0,-4">
+                            <TextBlock Classes="Kicker" Text="{Localize Settings.Compatibility.InterposerDefaults.Label}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Classes="Caption" Text="{Localize Settings.Compatibility.InterposerDefaults.Description}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <components:InterposerSettingsRows DataContext="{Binding Interposer}" />
+                    </StackPanel>
+
+                    <!-- ══ Overlay: the in-game overlay, then what it captures ══════════ -->
+                    <StackPanel Spacing="16"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Overlay}">
+                        <Border Classes="Card">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding OverlayEnabled}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.Enabled.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.Enabled.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="Card" IsEnabled="{Binding OverlayEnabled}">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.Hotkey.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.Hotkey.Description}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Classes="SettingControl" Orientation="Horizontal" Spacing="8">
+                                            <TextBox Width="160" Text="{Binding OverlayToggleHotkeyModifiers, Mode=TwoWay}"
+                                                     Watermark="{Localize Settings.Overlay.Hotkey.ModifiersPlaceholder}" />
+                                            <TextBox Width="100" Text="{Binding OverlayToggleHotkeyKey, Mode=TwoWay}"
+                                                     Watermark="{Localize Settings.Overlay.Hotkey.KeyPlaceholder}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayShowLogo}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.ShowLogo}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayShowNotifications}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.ShowNotifications}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayMirrorOsNotifications}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.MirrorOsNotifications}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding OverlayEnableForThirtyTwoBitGames}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.ThirtyTwoBit.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.ThirtyTwoBit.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="2,8,0,-4">
+                            <TextBlock Classes="Kicker" Text="{Localize Settings.Overlay.Capture.Label}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Border Classes="Card" IsEnabled="{Binding OverlayEnabled}">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.ScreenshotFolder.Label}" />
+                                        <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                                               Width="380"
+                                                               Mode="Directory"
+                                                               DialogTitle="{Localize Settings.Overlay.ScreenshotFolder.Label}"
+                                                               Text="{Binding OverlayScreenshotOutputDirectory, Mode=TwoWay}"
+                                                               Watermark="{Localize Settings.Overlay.ScreenshotFolder.Placeholder}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.RecordingFolder.Label}" />
+                                        <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                                               Width="380"
+                                                               Mode="Directory"
+                                                               DialogTitle="{Localize Settings.Overlay.RecordingFolder.Label}"
+                                                               Text="{Binding OverlayRecordingOutputDirectory, Mode=TwoWay}"
+                                                               Watermark="{Localize Settings.Overlay.RecordingFolder.Placeholder}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.Codec}" />
+                                        <ComboBox Grid.Column="1" Classes="SettingControl"
+                                                  ItemsSource="{Binding AvailableOverlayCodecs}"
+                                                  SelectedItem="{Binding SelectedOverlayCodec}"
+                                                  Width="240" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.Quality}" />
+                                        <ComboBox Grid.Column="1" Classes="SettingControl"
+                                                  ItemsSource="{Binding AvailableOverlayQualities}"
+                                                  SelectedItem="{Binding SelectedOverlayQuality}"
+                                                  Width="240" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.CaptureFps}" />
+                                        <NumericUpDown Grid.Column="1" Classes="SettingControl"
+                                                       Value="{Binding OverlayCaptureFps, Mode=TwoWay}"
+                                                       Minimum="15" Maximum="240" Increment="5"
+                                                       FormatString="0"
+                                                       Width="160" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayUseHardwareEncoder}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.UseHardwareEncoder}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayCaptureSystemAudio}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.CaptureSystemAudio}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayCaptureMicrophone}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.CaptureMicrophone}" />
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ══ Plugins ═════════════════════════════════════════════ -->
+                    <Border Classes="Card"
+                            IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Plugins}">
+                        <StackPanel>
+                            <Border Classes="SettingRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Plugins.Manager.Label}" />
+                                        <TextBlock Classes="SettingCaption" Text="{Localize Settings.Plugins.Description}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="SettingControl Secondary"
+                                            Content="{Localize Settings.Plugins.Manage}"
+                                            Command="{Binding ShowPluginsCommand}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ══ Updates: what the launcher found, then the versions on each side ══ -->
+                    <StackPanel Spacing="16"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Updates}">
+
+                        <Border Classes="UpdateNotice"
+                                Classes.Success="{Binding UpdateTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Success}"
+                                Classes.Accent="{Binding UpdateTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Accent}"
+                                Classes.Warning="{Binding UpdateTone, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Warning}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Icon Grid.Column="0" Classes="NoticeIcon"
+                                      Type="Regular" Value="{Binding UpdateIcon}"
+                                      Width="40" Height="40"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,20,0" />
+
+                                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding UpdateTitle}"
+                                               FontSize="20" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding UpdateDescription}"
+                                               FontSize="{DynamicResource FontSizeLabel}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                                            VerticalAlignment="Center" Margin="20,0,0,0">
+                                    <Button Content="{Localize Settings.Updates.CheckForUpdates}"
+                                            Command="{Binding CheckForUpdatesCommand}"
+                                            IsVisible="{Binding IsUpdateSupported}"
+                                            IsEnabled="{Binding !IsUpdateBusy}"
+                                            Classes="Secondary" />
+
+                                    <!-- Closes the launcher; the update window downloads and installs it -->
+                                    <Button Content="{Localize Settings.Updates.UpdateNow}"
+                                            Command="{Binding InstallUpdateCommand}"
+                                            IsVisible="{Binding CanInstallUpdate}"
+                                            IsEnabled="{Binding !IsUpdateBusy}"
+                                            Classes="Primary" />
                                 </StackPanel>
                             </Grid>
+                        </Border>
 
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="Recording Frame Rate" Opacity="0.7" />
-                                <NumericUpDown Value="{Binding OverlayCaptureFps, Mode=TwoWay}"
-                                               Minimum="15" Maximum="240" Increment="5"
-                                               FormatString="0"
-                                               HorizontalAlignment="Left" Width="160" />
+                        <Border Classes="Card">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Updates.LauncherVersion.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Updates.LauncherVersion.Description}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="SettingControl Mono"
+                                                   FontSize="{DynamicResource FontSizeBody}"
+                                                   Text="{Binding CurrentVersion}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Updates.ServerVersion.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Updates.ServerVersion.Description}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="SettingControl Mono"
+                                                   FontSize="{DynamicResource FontSizeBody}"
+                                                   Text="{Binding ServerVersionText}" />
+                                    </Grid>
+                                </Border>
                             </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <CheckBox IsChecked="{Binding OverlayUseHardwareEncoder}"
-                                          Content="Use hardware encoder when available" />
-                                <CheckBox IsChecked="{Binding OverlayCaptureSystemAudio}"
-                                          Content="Capture system audio" />
-                                <CheckBox IsChecked="{Binding OverlayCaptureMicrophone}"
-                                          Content="Capture microphone" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <CheckBox IsChecked="{Binding OverlayShowNotifications}"
-                                          Content="Show notifications in the overlay" />
-                                <CheckBox IsChecked="{Binding OverlayMirrorOsNotifications}"
-                                          Content="Mirror desktop notifications to the overlay" />
-                            </StackPanel>
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
 
-                <!-- Debug Section -->
-                <Border Padding="16" CornerRadius="8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="Debug" FontWeight="SemiBold" FontSize="16" />
-                        
-                        <StackPanel Spacing="4">
-                            <CheckBox IsChecked="{Binding EnableScriptDebugging}" 
-                                      Content="Enable Script Debugging" />
+                    <!-- ══ Advanced ════════════════════════════════════════════ -->
+                    <Border Classes="Card"
+                            IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Advanced}">
+                        <StackPanel>
+                            <Border Classes="SettingRow">
+                                <CheckBox Classes="SettingCheck" IsChecked="{Binding EnableScriptDebugging}">
+                                    <TextBlock Classes="SettingLabel" Text="{Localize Settings.Debug.EnableScriptDebugging}" />
+                                </CheckBox>
+                            </Border>
+
+                            <Border Classes="SettingRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                               Text="{Localize Settings.Debug.LoggingPath.Label}" />
+                                    <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                                           Width="380"
+                                                           Mode="Directory"
+                                                           DialogTitle="{Localize Settings.Debug.LoggingPath.ChooseTitle}"
+                                                           Text="{Binding LoggingPath, Mode=TwoWay}"
+                                                           Watermark="{Localize Settings.Debug.LoggingPath.Placeholder}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="SettingRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                               Text="{Localize Settings.Debug.LogLevel}" />
+                                    <ComboBox Grid.Column="1" Classes="SettingControl"
+                                              ItemsSource="{Binding AvailableLogLevels}"
+                                              SelectedItem="{Binding SelectedLogLevel}"
+                                              Width="240" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
-                        
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Logging Path" Opacity="0.7" />
-                            <TextBox Text="{Binding LoggingPath, Mode=TwoWay}" 
-                                     Watermark="Path for log files..." />
-                        </StackPanel>
-                        
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Log Level" Opacity="0.7" />
-                            <ComboBox ItemsSource="{Binding AvailableLogLevels}"
-                                      SelectedItem="{Binding SelectedLogLevel}"
-                                      HorizontalAlignment="Stretch"
-                                      MinWidth="200" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-                
-            </StackPanel>
-        </ScrollViewer>
-        
-        <!-- Footer -->
-        <Border Grid.Row="2" Padding="24,12" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}">
-            <TextBlock Text="LANCommander Launcher" 
-                       Opacity="0.5" 
-                       HorizontalAlignment="Center" />
-        </Border>
+                    </Border>
+
+                    <!-- ══ A plugin's section: its content, built when first shown ══ -->
+                    <Border x:Name="ExtensionCard" Classes="Card" Padding="16" IsVisible="False">
+                        <ContentControl x:Name="ExtensionHost" />
+                    </Border>
+
+                    <TextBlock Text="{Localize Settings.Footer}"
+                               Classes="Caption"
+                               Opacity="0.75"
+                               MaxWidth="620"
+                               HorizontalAlignment="Left"
+                               TextWrapping="Wrap"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

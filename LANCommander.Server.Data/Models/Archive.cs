@@ -49,5 +49,10 @@ namespace LANCommander.Server.Data.Models
 
         [Display(Name = "Compressed Size")]
         public long CompressedSize { get; set; }
+
+        /// <summary>Set once the archive has been prepared for peer-to-peer transfers.</summary>
+        [JsonIgnore]
+        [InverseProperty(nameof(ArchiveTorrent.Archive))]
+        public ArchiveTorrent? Torrent { get; set; }
     }
 }

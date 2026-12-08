@@ -40,9 +40,11 @@ public partial class ScriptClient
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", gameManifest);
+                    AddBaseGameVariables(script, installDirectory, gameManifest);
                     script.AddVariable("ToolManifest", toolManifest);
                     script.AddVariable("DefaultInstallDirectory", settingsProvider.CurrentValue.Games.InstallDirectories.FirstOrDefault());
                     script.AddVariable("ServerAddress", connectionClient.GetServerAddress());
+                    await AddIPXRelayVariablesAsync(script);
 
                     try
                     {
@@ -68,7 +70,7 @@ public partial class ScriptClient
                         }
                     }
 
-                    script.UseWorkingDirectory(Path.Combine(GameClient.GetMetadataDirectoryPath(installDirectory, toolId)));
+                    script.UseWorkingDirectory(installDirectory);
                     script.UseFile(path);
                     
                     if (Debug)
@@ -78,6 +80,10 @@ public partial class ScriptClient
 
                     if (!handled)
                     {
+                        // A script sitting at a breakpoint is not hung; don't time it out from under the debugger.
+                        if (script.IsDebuggerAttached)
+                            return await script.ExecuteAsync<bool>();
+
                         using (var timeoutCancellationTokenSource = new CancellationTokenSource())
                         {
                             var task = script.ExecuteAsync<bool>();
@@ -93,8 +99,11 @@ public partial class ScriptClient
                             }
                         }
                     }
-                    
-                    result = await script.ExecuteAsync<bool>();
+
+                    // An interceptor ran the script out of process, which can't report a result back.
+                    // Running it again here would execute it twice.
+                    logger?.LogWarning("Detect Install script was handled externally; its result is unavailable and it is treated as not installed");
+                    result = false;
 
                     op.Complete();
                 }
@@ -134,6 +143,7 @@ public partial class ScriptClient
                     script.AddVariable("ToolManifest", toolManifest);
                     script.AddVariable("DefaultInstallDirectory", settingsProvider.CurrentValue.Games.InstallDirectories.FirstOrDefault());
                     script.AddVariable("ServerAddress", connectionClient.GetServerAddress());
+                    await AddIPXRelayVariablesAsync(script);
 
                     try
                     {
@@ -149,9 +159,7 @@ public partial class ScriptClient
                         logger?.LogError(ex, "Could not enrich logs");
                     }
                     
-                    var extractionPath = Path.Combine(GameClient.GetMetadataDirectoryPath(installDirectory, toolId), "Files");
-
-                    script.UseWorkingDirectory(extractionPath);
+                    script.UseWorkingDirectory(installDirectory);
                     script.UseFile(path);
 
                     if (Debug)
@@ -200,6 +208,7 @@ public partial class ScriptClient
                     script.AddVariable("ToolManifest", toolManifest);
                     script.AddVariable("DefaultInstallDirectory", settingsProvider.CurrentValue.Games.InstallDirectories.FirstOrDefault());
                     script.AddVariable("ServerAddress", connectionClient.GetServerAddress());
+                    await AddIPXRelayVariablesAsync(script);
 
                     try
                     {
@@ -215,9 +224,7 @@ public partial class ScriptClient
                         logger?.LogError(ex, "Could not enrich logs");
                     }
 
-                    var extractionPath = Path.Combine(GameClient.GetMetadataDirectoryPath(installDirectory, toolId), "Files");
-
-                    script.UseWorkingDirectory(extractionPath);
+                    script.UseWorkingDirectory(installDirectory);
                     script.UseFile(path);
 
                     if (Debug)
@@ -266,6 +273,7 @@ public partial class ScriptClient
                     script.AddVariable("ToolManifest", toolManifest);
                     script.AddVariable("DefaultInstallDirectory", settingsProvider.CurrentValue.Games.InstallDirectories.FirstOrDefault());
                     script.AddVariable("ServerAddress", connectionClient.GetServerAddress());
+                    await AddIPXRelayVariablesAsync(script);
 
                     try
                     {
@@ -281,9 +289,7 @@ public partial class ScriptClient
                         logger?.LogError(ex, "Could not enrich logs");
                     }
                     
-                    var extractionPath = Path.Combine(GameClient.GetMetadataDirectoryPath(installDirectory, toolId), "Files");
-
-                    script.UseWorkingDirectory(extractionPath);
+                    script.UseWorkingDirectory(installDirectory);
                     script.UseFile(path);
 
                     if (Debug)
@@ -336,6 +342,7 @@ public partial class ScriptClient
                     script.AddVariable("ToolManifest", toolManifest);
                     script.AddVariable("DefaultInstallDirectory", settingsProvider.CurrentValue.Games.InstallDirectories.FirstOrDefault());
                     script.AddVariable("ServerAddress", connectionClient.GetServerAddress());
+                    await AddIPXRelayVariablesAsync(script);
 
                     try
                     {
@@ -351,9 +358,7 @@ public partial class ScriptClient
                         logger?.LogError(ex, "Could not enrich logs");
                     }
                     
-                    var extractionPath = Path.Combine(GameClient.GetMetadataDirectoryPath(installDirectory, toolId), "Files");
-
-                    script.UseWorkingDirectory(extractionPath);
+                    script.UseWorkingDirectory(installDirectory);
                     script.UseFile(path);
 
                     if (Debug)

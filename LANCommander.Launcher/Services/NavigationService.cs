@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -24,13 +25,15 @@ public partial class NavigationService : ObservableObject, INavigationService
 
     public bool CanGoBack => _history.Count > 0;
 
-    public async void NavigateTo(ViewModelBase viewModel, bool clearHistory = false, Func<Task>? initializeAsync = null)
+    public async void NavigateTo(ViewModelBase viewModel, bool clearHistory = false, Func<Task>? initializeAsync = null, bool replaceCurrent = false)
     {
         if (clearHistory)
         {
             _history.Clear();
         }
-        else if (CurrentView != null)
+        // Navigating to the view already shown reloads it in place. Pushing it would make Back
+        // return to the same instance, which by then shows the new content.
+        else if (!replaceCurrent && CurrentView != null && !ReferenceEquals(CurrentView, viewModel))
         {
             _history.Push(new NavigationEntry(CurrentView));
 
@@ -75,6 +78,9 @@ public partial class NavigationService : ObservableObject, INavigationService
             IsNavigating = false;
         }
     }
+
+    public bool IsInHistory(ViewModelBase viewModel) =>
+        _history.Any(entry => ReferenceEquals(entry.ViewModel, viewModel));
 
     public void GoBack()
     {

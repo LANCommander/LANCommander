@@ -1,0 +1,3944 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common.Navigation.BackLink" xml:space="preserve">
+    <value>← Terug</value>
+  </data>
+  <data name="Common.Actions.Save" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="Common.Actions.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Common.Actions.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="Browse.Any" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Authentication.Server.Address.Label" xml:space="preserve">
+    <value>Serveradres</value>
+  </data>
+  <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
+    <value>bijv. 192.168.1.100:1337 of lancommander.local</value>
+  </data>
+  <data name="Common.Actions.Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Authentication.Login.NoServerConfigured" xml:space="preserve">
+    <value>Geen server ingesteld</value>
+  </data>
+  <data name="Authentication.Server.Address.Missing" xml:space="preserve">
+    <value>Voer een serveradres in</value>
+  </data>
+  <data name="Authentication.Server.Connected" xml:space="preserve">
+    <value>Verbonden!</value>
+  </data>
+  <data name="Authentication.Login.SignIn" xml:space="preserve">
+    <value>Inloggen</value>
+  </data>
+  <data name="Authentication.Login.ChangeServer" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="Authentication.Login.Username.Label" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+  </data>
+  <data name="Authentication.Login.Username.Placeholder" xml:space="preserve">
+    <value>Voer je gebruikersnaam in</value>
+  </data>
+  <data name="Authentication.Login.Password.Label" xml:space="preserve">
+    <value>Wachtwoord</value>
+  </data>
+  <data name="Authentication.Login.Password.Placeholder" xml:space="preserve">
+    <value>Voer je wachtwoord in</value>
+  </data>
+  <data name="Authentication.Login.Succeeded" xml:space="preserve">
+    <value>Inloggen gelukt!</value>
+  </data>
+  <data name="Authentication.Login.MissingCredentials" xml:space="preserve">
+    <value>Voer een gebruikersnaam en wachtwoord in</value>
+  </data>
+  <data name="Authentication.Login.ServerOffline" xml:space="preserve">
+    <value>De server is offline. Probeer het later opnieuw of kies een andere server.</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Shell.Menu.SwitchToOfflineMode" xml:space="preserve">
+    <value>Overschakelen naar offlinemodus</value>
+  </data>
+  <data name="Shell.Menu.GoOnline" xml:space="preserve">
+    <value>Online gaan</value>
+  </data>
+  <data name="Shell.Menu.Logout" xml:space="preserve">
+    <value>Uitloggen</value>
+  </data>
+  <data name="Settings.Saved" xml:space="preserve">
+    <value>Instellingen opgeslagen!</value>
+  </data>
+  <data name="Common.Games" xml:space="preserve">
+    <value>Spellen</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Heading" xml:space="preserve">
+    <value>Installatiemappen</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
+    <value>Map toevoegen</value>
+  </data>
+  <data name="Common.Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
+    <value>Mediaopslag</value>
+  </data>
+  <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
+    <value>Scriptdebugging inschakelen</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
+    <value>Logpad</value>
+  </data>
+  <data name="Settings.Debug.LogLevel" xml:space="preserve">
+    <value>Logniveau</value>
+  </data>
+  <data name="Depot.Search.GamesPlaceholder" xml:space="preserve">
+    <value>Spellen zoeken…</value>
+  </data>
+  <data name="Browse.Sort" xml:space="preserve">
+    <value>Sorteren</value>
+  </data>
+  <data name="Browse.GroupBy" xml:space="preserve">
+    <value>Groeperen op</value>
+  </data>
+  <data name="Common.Fields.Genre" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="Common.Fields.Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="Common.Fields.Developer" xml:space="preserve">
+    <value>Ontwikkelaar</value>
+  </data>
+  <data name="Common.Fields.Publisher" xml:space="preserve">
+    <value>Uitgever</value>
+  </data>
+  <data name="Common.Fields.Multiplayer" xml:space="preserve">
+    <value>Multiplayer</value>
+  </data>
+  <data name="Library.Filters.Ownership" xml:space="preserve">
+    <value>Eigendom</value>
+  </data>
+  <data name="Library.Filters.InLibraryOnly" xml:space="preserve">
+    <value>Alleen in bibliotheek</value>
+  </data>
+  <data name="Browse.Layout.Grid" xml:space="preserve">
+    <value>Rasterweergave</value>
+  </data>
+  <data name="Browse.Layout.List" xml:space="preserve">
+    <value>Lijstweergave</value>
+  </data>
+  <data name="Browse.Layout.Horizontal" xml:space="preserve">
+    <value>Horizontale weergave</value>
+  </data>
+  <data name="Library.Filters.AdvancedTooltip" xml:space="preserve">
+    <value>Geavanceerde filters</value>
+  </data>
+  <data name="Library.Collections.Uncategorized" xml:space="preserve">
+    <value>Niet gecategoriseerd</value>
+  </data>
+  <data name="Common.MultiplayerModes.Local" xml:space="preserve">
+    <value>Lokaal</value>
+  </data>
+  <data name="Common.MultiplayerModes.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="Common.MultiplayerModes.Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Notifications.InstallComplete.Message" xml:space="preserve">
+    <value>{0} is klaar om te spelen!</value>
+  </data>
+  <data name="Notifications.InstallFailed.Message" xml:space="preserve">
+    <value>Installatie van {0} mislukt</value>
+  </data>
+  <data name="Authentication.Login.Failed" xml:space="preserve">
+    <value>Inloggen mislukt: {0}</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>Opslaan mislukt: {0}</value>
+  </data>
+  <data name="Authentication.Server.ConnectionFailed" xml:space="preserve">
+    <value>Verbinding mislukt: {0}</value>
+  </data>
+  <data name="Notifications.InstallComplete.Title" xml:space="preserve">
+    <value>Installatie voltooid!</value>
+  </data>
+  <data name="Notifications.InstallFailed.Title" xml:space="preserve">
+    <value>Installatie mislukt!</value>
+  </data>
+  <data name="Notifications.ViewInLibrary" xml:space="preserve">
+    <value>Bekijken in bibliotheek</value>
+  </data>
+  <data name="Notifications.OpenChat" xml:space="preserve">
+    <value>Chat openen</value>
+  </data>
+  <data name="Common.Actions.Play" xml:space="preserve">
+    <value>Spelen</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Title" xml:space="preserve">
+    <value>Beheerdersrechten vereist</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
+    <value>{0} moet als administrator worden uitgevoerd. Start het installatieprogramma opnieuw met verhoogde rechten om wijzigingen te blijven vastleggen.</value>
+  </data>
+  <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
+    <value>Opnieuw starten als administrator</value>
+  </data>
+  <data name="Downloads.Queued" xml:space="preserve">
+    <value>In wachtrij</value>
+  </data>
+  <data name="Downloads.Complete" xml:space="preserve">
+    <value>Voltooid</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeed" xml:space="preserve">
+    <value>Overdrachtssnelheid (MB/s)</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeedHistory" xml:space="preserve">
+    <value>Geschiedenis overdrachtssnelheid (MB/s)</value>
+  </data>
+  <data name="Downloads.TimeRemaining" xml:space="preserve">
+    <value>Nog {0}</value>
+  </data>
+  <data name="Downloads.Status.Complete" xml:space="preserve">
+    <value>Voltooid</value>
+  </data>
+  <data name="Downloads.Status.Failed" xml:space="preserve">
+    <value>Mislukt</value>
+  </data>
+  <data name="Downloads.Status.Queued" xml:space="preserve">
+    <value>In wachtrij</value>
+  </data>
+  <data name="Game.Statistics.None" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Minutes" xml:space="preserve">
+    <value>{0} minuten</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Hours" xml:space="preserve">
+    <value>{0} uur</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Never" xml:space="preserve">
+    <value>Nooit</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.JustNow" xml:space="preserve">
+    <value>Zojuist</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.One" xml:space="preserve">
+    <value>{0} minuut geleden</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.Other" xml:space="preserve">
+    <value>{0} minuten geleden</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.One" xml:space="preserve">
+    <value>{0} uur geleden</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.Other" xml:space="preserve">
+    <value>{0} uur geleden</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.One" xml:space="preserve">
+    <value>{0} dag geleden</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.Other" xml:space="preserve">
+    <value>{0} dagen geleden</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.One" xml:space="preserve">
+    <value>{0} speler</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Other" xml:space="preserve">
+    <value>{0} spelers</value>
+  </data>
+  <data name="Common.MultiplayerModes.Singleplayer" xml:space="preserve">
+    <value>Singleplayer</value>
+  </data>
+  <data name="Depot.Genres.Heading" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="Game.Details.Platforms" xml:space="preserve">
+    <value>Platforms</value>
+  </data>
+  <data name="Packaging.Details.Description" xml:space="preserve">
+    <value>Beschrijving</value>
+  </data>
+  <data name="Game.State.Installed" xml:space="preserve">
+    <value>Geïnstalleerd</value>
+  </data>
+  <data name="Game.State.NotInstalled" xml:space="preserve">
+    <value>Niet geïnstalleerd</value>
+  </data>
+  <data name="Game.State.Installing" xml:space="preserve">
+    <value>Installeren</value>
+  </data>
+  <data name="Game.State.Uninstalling" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Game.State.Running" xml:space="preserve">
+    <value>Draait</value>
+  </data>
+  <data name="Game.State.UpToDate" xml:space="preserve">
+    <value>Up-to-date</value>
+  </data>
+  <data name="Game.State.UpdateAvailable" xml:space="preserve">
+    <value>Update beschikbaar</value>
+  </data>
+  <data name="Game.State.InLibrary" xml:space="preserve">
+    <value>In je bibliotheek</value>
+  </data>
+  <data name="Game.State.NotInLibrary" xml:space="preserve">
+    <value>Niet in je bibliotheek</value>
+  </data>
+  <data name="InstallOptions.InstallLocation" xml:space="preserve">
+    <value>Installatielocatie</value>
+  </data>
+  <data name="InstallOptions.OptionalAddons" xml:space="preserve">
+    <value>Optionele add-ons</value>
+  </data>
+  <data name="InstallOptions.SelectAll" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="InstallOptions.SelectNone" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="Common.Actions.Install" xml:space="preserve">
+    <value>Installeren</value>
+  </data>
+  <data name="Debugger.Breakpoints.RemoveAll" xml:space="preserve">
+    <value>Alles verwijderen</value>
+  </data>
+  <data name="Debugger.Breakpoints.HitCount" xml:space="preserve">
+    <value>treffers: {0}</value>
+  </data>
+  <data name="Debugger.Breakpoints.PendingTooltip" xml:space="preserve">
+    <value>Wordt toegepast wanneer het script de volgende keer stopt</value>
+  </data>
+  <data name="Debugger.Breakpoints.Pending" xml:space="preserve">
+    <value>IN AFWACHTING</value>
+  </data>
+  <data name="Debugger.Breakpoints.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Debugger.Commands.Heading" xml:space="preserve">
+    <value>OPDRACHTEN</value>
+  </data>
+  <data name="Debugger.Refresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+  </data>
+  <data name="Debugger.Commands.FilterPlaceholder" xml:space="preserve">
+    <value>Filteren op naam, bijv. item</value>
+  </data>
+  <data name="Debugger.Commands.SessionRefreshNotice" xml:space="preserve">
+    <value>Gestopt. Vernieuw om modules op te nemen die het script heeft geïmporteerd.</value>
+  </data>
+  <data name="Debugger.Commands.SelectCommandHint" xml:space="preserve">
+    <value>Selecteer een opdracht om de syntaxis te zien.</value>
+  </data>
+  <data name="Debugger.Loading" xml:space="preserve">
+    <value>Laden...</value>
+  </data>
+  <data name="Debugger.Commands.Insert" xml:space="preserve">
+    <value>Invoegen</value>
+  </data>
+  <data name="Debugger.Commands.SyntaxHeading" xml:space="preserve">
+    <value>SYNTAXIS</value>
+  </data>
+  <data name="Debugger.Commands.ParametersHeading" xml:space="preserve">
+    <value>PARAMETERS</value>
+  </data>
+  <data name="Debugger.Console.Heading" xml:space="preserve">
+    <value>CONSOLE</value>
+  </data>
+  <data name="Debugger.Console.InputPlaceholder" xml:space="preserve">
+    <value>Evalueer tijdens een stop, of beantwoord Read-Host</value>
+  </data>
+  <data name="Debugger.Watch.Placeholder" xml:space="preserve">
+    <value>Expressie toevoegen, bijv. $total + 100</value>
+  </data>
+  <data name="Debugger.Watch.Add" xml:space="preserve">
+    <value>Toevoegen</value>
+  </data>
+  <data name="Debugger.Toolbar.Stop" xml:space="preserve">
+    <value>Stoppen (Shift+F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOver" xml:space="preserve">
+    <value>Stap over (F10)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepInto" xml:space="preserve">
+    <value>Stap in, of voer het geselecteerde script uit en stop op de eerste regel (F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOut" xml:space="preserve">
+    <value>Stap uit (Shift+F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.Save" xml:space="preserve">
+    <value>Opslaan (Ctrl+S)</value>
+  </data>
+  <data name="Debugger.Toolbar.DiscardDraft" xml:space="preserve">
+    <value>Concept verwerpen</value>
+  </data>
+  <data name="Debugger.Toolbar.Upload" xml:space="preserve">
+    <value>Uploaden naar server: vervang de serverkopie van dit script door de tekst in de editor</value>
+  </data>
+  <data name="Debugger.Panels.Commands" xml:space="preserve">
+    <value>Opdrachten</value>
+  </data>
+  <data name="Debugger.Attached.Tooltip" xml:space="preserve">
+    <value>Elk script van dit spel dat wordt uitgevoerd terwijl dit venster open is (installeren, spelen, verwijderen, naam- of sleutelwijziging), stopt bij de breakpoints.</value>
+  </data>
+  <data name="Debugger.Attached.Label" xml:space="preserve">
+    <value>GEKOPPELD</value>
+  </data>
+  <data name="Debugger.Editor.ParseErrors" xml:space="preserve">
+    <value>{0} parseerfout(en)</value>
+  </data>
+  <data name="Debugger.Drafts.Pending" xml:space="preserve">
+    <value>{0} concept(en) zijn opgeslagen voordat dit spel werd geïnstalleerd en zijn nog niet toegepast op de scripts.</value>
+  </data>
+  <data name="Debugger.Drafts.Apply" xml:space="preserve">
+    <value>Concepten toepassen</value>
+  </data>
+  <data name="Debugger.Drafts.Discard" xml:space="preserve">
+    <value>Verwerpen</value>
+  </data>
+  <data name="Debugger.Upload.Conflict" xml:space="preserve">
+    <value>De serverkopie van dit script is gewijzigd nadat het hier werd geopend. Uploaden overschrijft die wijzigingen.</value>
+  </data>
+  <data name="Debugger.Upload.OverwriteServerCopy" xml:space="preserve">
+    <value>Serverkopie overschrijven</value>
+  </data>
+  <data name="Debugger.Scripts.Heading" xml:space="preserve">
+    <value>SCRIPTS</value>
+  </data>
+  <data name="Debugger.Scripts.NotInstalledNotice" xml:space="preserve">
+    <value>Niet geïnstalleerd: de scripts van de server worden getoond. Wijzigingen worden als concept opgeslagen.</value>
+  </data>
+  <data name="Debugger.State.Running" xml:space="preserve">
+    <value>Draait</value>
+  </data>
+  <data name="Debugger.Editor.UnsavedChanges" xml:space="preserve">
+    <value>Niet-opgeslagen wijzigingen</value>
+  </data>
+  <data name="Debugger.Scripts.RunsElevatedTooltip" xml:space="preserve">
+    <value>Wordt met verhoogde rechten uitgevoerd. Het wordt gedebugd in het verhoogde proces via een pipe.</value>
+  </data>
+  <data name="Debugger.Scripts.Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Debugger.Scripts.OnServerTooltip" xml:space="preserve">
+    <value>Op de server. Nog niet geïnstalleerd; wijzigingen worden als concept opgeslagen.</value>
+  </data>
+  <data name="Debugger.Panels.Variables" xml:space="preserve">
+    <value>Variabelen</value>
+  </data>
+  <data name="Debugger.Panels.Watch" xml:space="preserve">
+    <value>Watch</value>
+  </data>
+  <data name="Debugger.Panels.CallStack" xml:space="preserve">
+    <value>Call stack</value>
+  </data>
+  <data name="Debugger.Panels.Breakpoints" xml:space="preserve">
+    <value>Breakpoints</value>
+  </data>
+  <data name="Debugger.Toolbar.Continue" xml:space="preserve">
+    <value>Doorgaan (F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.Run" xml:space="preserve">
+    <value>Het geselecteerde script los uitvoeren (F5)</value>
+  </data>
+  <data name="Debugger.Editor.CaretPosition" xml:space="preserve">
+    <value>Rg {0}, Kol {1}</value>
+  </data>
+  <data name="Debugger.Breakpoints.Line" xml:space="preserve">
+    <value>Regel {0}</value>
+  </data>
+  <data name="Debugger.Commands.AllModules" xml:space="preserve">
+    <value>Alle modules</value>
+  </data>
+  <data name="Debugger.Commands.AllTypes" xml:space="preserve">
+    <value>Alle typen</value>
+  </data>
+  <data name="Debugger.Commands.Loading" xml:space="preserve">
+    <value>Opdrachten laden...</value>
+  </data>
+  <data name="Debugger.Commands.Source.Session" xml:space="preserve">
+    <value>sessie</value>
+  </data>
+  <data name="Debugger.Commands.Source.Catalog" xml:space="preserve">
+    <value>catalogus</value>
+  </data>
+  <data name="Debugger.Commands.Count.All" xml:space="preserve">
+    <value>{0} opdrachten ({1})</value>
+  </data>
+  <data name="Debugger.Commands.Count.Filtered" xml:space="preserve">
+    <value>{0} van {1} opdrachten ({2})</value>
+  </data>
+  <data name="Debugger.NoScriptDebugged" xml:space="preserve">
+    <value>Er wordt geen script gedebugd.</value>
+  </data>
+  <data name="Debugger.Title.Default" xml:space="preserve">
+    <value>Scriptdebugger</value>
+  </data>
+  <data name="Debugger.State.Idle" xml:space="preserve">
+    <value>Inactief</value>
+  </data>
+  <data name="Debugger.State.Starting" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Debugger.State.Stopped" xml:space="preserve">
+    <value>Gestopt</value>
+  </data>
+  <data name="Debugger.State.Evaluating" xml:space="preserve">
+    <value>Evalueren</value>
+  </data>
+  <data name="Debugger.State.Stopping" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Debugger.State.WaitingForScript" xml:space="preserve">
+    <value>Wachten tot een script wordt uitgevoerd</value>
+  </data>
+  <data name="Debugger.Scripts.LoadFailed" xml:space="preserve">
+    <value>Kan de scripts van dit spel niet laden: {0}</value>
+  </data>
+  <data name="Debugger.Title.WithGame" xml:space="preserve">
+    <value>Scriptdebugger - {0}</value>
+  </data>
+  <data name="Debugger.Scripts.None" xml:space="preserve">
+    <value>Dit spel heeft geen scripts die de launcher uitvoert.</value>
+  </data>
+  <data name="Debugger.Drafts.SavedAsDraft" xml:space="preserve">
+    <value>Opgeslagen als concept. Het wordt naar het spel geschreven wanneer dit script voor het eerst wordt uitgevoerd.</value>
+  </data>
+  <data name="Debugger.Editor.Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
+  <data name="Debugger.Editor.SaveFailed" xml:space="preserve">
+    <value>Kan niet opslaan: {0}</value>
+  </data>
+  <data name="Debugger.Drafts.Discarded" xml:space="preserve">
+    <value>Concept verworpen</value>
+  </data>
+  <data name="Debugger.Upload.Uploaded" xml:space="preserve">
+    <value>{0} geüpload naar de server</value>
+  </data>
+  <data name="Debugger.Upload.ServerCopyChanged" xml:space="preserve">
+    <value>De serverkopie is gewijzigd nadat dit script werd geopend</value>
+  </data>
+  <data name="Debugger.Upload.Failed" xml:space="preserve">
+    <value>Kan niet uploaden: {0}</value>
+  </data>
+  <data name="Debugger.Drafts.Applied" xml:space="preserve">
+    <value>Concepten toegepast op de geïnstalleerde scripts</value>
+  </data>
+  <data name="Debugger.Run.RunWrapperNotDirect" xml:space="preserve">
+    <value>RunWrapper-scripts worden uitgevoerd wanneer het spel wordt gespeeld.</value>
+  </data>
+  <data name="Debugger.Run.InstallGameFirst" xml:space="preserve">
+    <value>Installeer het spel om de scripts uit te voeren. Breakpoints die je nu instelt, worden tijdens de installatie geraakt.</value>
+  </data>
+  <data name="Debugger.Run.InstallOwnerFirst" xml:space="preserve">
+    <value>Installeer {0} om de scripts uit te voeren. Breakpoints die je nu instelt, worden tijdens de installatie geraakt.</value>
+  </data>
+  <data name="Debugger.Run.Running" xml:space="preserve">
+    <value>{0} uitvoeren...</value>
+  </data>
+  <data name="Debugger.Output.Returned" xml:space="preserve">
+    <value>[debugger] {0} retourneerde {1}</value>
+  </data>
+  <data name="Debugger.Output.ReturnedNothing" xml:space="preserve">
+    <value>niets</value>
+  </data>
+  <data name="Debugger.Output.CouldNotRun" xml:space="preserve">
+    <value>[debugger] {0} kon niet worden uitgevoerd: {1}</value>
+  </data>
+  <data name="Debugger.Run.Failed" xml:space="preserve">
+    <value>Uitvoeren mislukt</value>
+  </data>
+  <data name="Debugger.Output.WroteUnsavedEdits" xml:space="preserve">
+    <value>[debugger] Niet-opgeslagen wijzigingen geschreven naar {0}</value>
+  </data>
+  <data name="Debugger.Output.WroteSavedDraft" xml:space="preserve">
+    <value>[debugger] Opgeslagen concept geschreven naar {0}</value>
+  </data>
+  <data name="Debugger.Output.RanWithoutDebugger" xml:space="preserve">
+    <value>[debugger] Een {0}-script is zonder debugger uitgevoerd omdat er al een ander script wordt gedebugd.</value>
+  </data>
+  <data name="Debugger.Run.ElevatedProcess" xml:space="preserve">
+    <value>Verhoogd (PID {0})</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrame" xml:space="preserve">
+    <value>Geen bron beschikbaar voor dit frame.</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrameShowingNearest" xml:space="preserve">
+    <value>Geen bron beschikbaar voor dit frame - het dichtstbijzijnde frame in dit script wordt getoond.</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunction" xml:space="preserve">
+    <value>Geen bron beschikbaar voor {0}.</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunctionShowingNearest" xml:space="preserve">
+    <value>Geen bron beschikbaar voor {0} - het dichtstbijzijnde frame in dit script wordt getoond.</value>
+  </data>
+  <data name="Debugger.Run.StoppedAtLine" xml:space="preserve">
+    <value>Gestopt op regel {0}</value>
+  </data>
+  <data name="Debugger.Run.Starting" xml:space="preserve">
+    <value>Starten...</value>
+  </data>
+  <data name="Debugger.Run.Evaluating" xml:space="preserve">
+    <value>Evalueren...</value>
+  </data>
+  <data name="Debugger.Run.Stopping" xml:space="preserve">
+    <value>Stoppen...</value>
+  </data>
+  <data name="Debugger.Output.Finished.Plain" xml:space="preserve">
+    <value>&lt; Voltooid in {0}s</value>
+  </data>
+  <data name="Debugger.Output.Finished.WithExitCode" xml:space="preserve">
+    <value>&lt; Voltooid in {0}s (afsluitcode {1})</value>
+  </data>
+  <data name="Debugger.Output.Failed.Plain" xml:space="preserve">
+    <value>&lt; Mislukt na {0}s</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCode" xml:space="preserve">
+    <value>&lt; Mislukt na {0}s (afsluitcode {1})</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithError" xml:space="preserve">
+    <value>&lt; Mislukt na {0}s: {1}</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCodeAndError" xml:space="preserve">
+    <value>&lt; Mislukt na {0}s (afsluitcode {1}): {2}</value>
+  </data>
+  <data name="Debugger.Run.FinishedWithErrors" xml:space="preserve">
+    <value>Voltooid met fouten</value>
+  </data>
+  <data name="Debugger.Document.Installed" xml:space="preserve">
+    <value>Geïnstalleerd</value>
+  </data>
+  <data name="Debugger.Document.Draft" xml:space="preserve">
+    <value>Concept (nog niet geïnstalleerd); wordt naar het spel geschreven wanneer dit script voor het eerst wordt uitgevoerd</value>
+  </data>
+  <data name="Debugger.Document.ServerCopy" xml:space="preserve">
+    <value>Serverkopie (niet geïnstalleerd)</value>
+  </data>
+  <data name="Debugger.Owner.Redistributable" xml:space="preserve">
+    <value>Redistributable</value>
+  </data>
+  <data name="Debugger.Owner.Tool" xml:space="preserve">
+    <value>Tool</value>
+  </data>
+  <data name="Debugger.Owner.Addon" xml:space="preserve">
+    <value>Add-on</value>
+  </data>
+  <data name="Debugger.Owner.Game" xml:space="preserve">
+    <value>Spel</value>
+  </data>
+  <data name="Debugger.ScriptType.Install" xml:space="preserve">
+    <value>Installeren</value>
+  </data>
+  <data name="Debugger.ScriptType.Uninstall" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Debugger.ScriptType.NameChange" xml:space="preserve">
+    <value>Naamwijziging</value>
+  </data>
+  <data name="Debugger.ScriptType.KeyChange" xml:space="preserve">
+    <value>Sleutelwijziging</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveUpload" xml:space="preserve">
+    <value>Spelstand uploaden</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveDownload" xml:space="preserve">
+    <value>Spelstand downloaden</value>
+  </data>
+  <data name="Debugger.ScriptType.DetectInstall" xml:space="preserve">
+    <value>Installatie detecteren</value>
+  </data>
+  <data name="Debugger.ScriptType.BeforeStart" xml:space="preserve">
+    <value>Voor start</value>
+  </data>
+  <data name="Debugger.ScriptType.AfterStop" xml:space="preserve">
+    <value>Na stop</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStarted" xml:space="preserve">
+    <value>Spel gestart</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStopped" xml:space="preserve">
+    <value>Spel gestopt</value>
+  </data>
+  <data name="Debugger.ScriptType.UserRegistration" xml:space="preserve">
+    <value>Gebruikersregistratie</value>
+  </data>
+  <data name="Debugger.ScriptType.UserLogin" xml:space="preserve">
+    <value>Gebruikerslogin</value>
+  </data>
+  <data name="Debugger.ScriptType.ApplicationStart" xml:space="preserve">
+    <value>Applicatiestart</value>
+  </data>
+  <data name="Debugger.ScriptType.Package" xml:space="preserve">
+    <value>Pakket</value>
+  </data>
+  <data name="Debugger.ScriptType.RunWrapper" xml:space="preserve">
+    <value>Run Wrapper</value>
+  </data>
+  <data name="Debugger.SourceTag.Installed" xml:space="preserve">
+    <value>geïnstalleerd</value>
+  </data>
+  <data name="Debugger.SourceTag.Draft" xml:space="preserve">
+    <value>concept</value>
+  </data>
+  <data name="Debugger.SourceTag.Server" xml:space="preserve">
+    <value>server</value>
+  </data>
+  <data name="Debugger.Variables.NotStopped" xml:space="preserve">
+    <value>Niet gestopt.</value>
+  </data>
+  <data name="Debugger.Variables.None" xml:space="preserve">
+    <value>Geen variabelen in dit bereik.</value>
+  </data>
+  <data name="Debugger.Variables.Loading" xml:space="preserve">
+    <value>(laden)</value>
+  </data>
+  <data name="Debugger.Variables.NoMembers" xml:space="preserve">
+    <value>(geen leden)</value>
+  </data>
+  <data name="Debugger.Watch.NotStopped" xml:space="preserve">
+    <value>(niet gestopt)</value>
+  </data>
+  <data name="Game.Tabs.Overview" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="Game.Tabs.Issues" xml:space="preserve">
+    <value>Problemen</value>
+  </data>
+  <data name="Game.Tabs.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Game.Tags.Heading" xml:space="preserve">
+    <value>TAGS</value>
+  </data>
+  <data name="Game.Overview.MediaHeading" xml:space="preserve">
+    <value>MEDIA</value>
+  </data>
+  <data name="Game.Overview.NotesHeading" xml:space="preserve">
+    <value>NOTITIES</value>
+  </data>
+  <data name="Game.Issues.PinnedTooltip" xml:space="preserve">
+    <value>Vastgezet door een beheerder</value>
+  </data>
+  <data name="Game.Details.Heading" xml:space="preserve">
+    <value>DETAILS</value>
+  </data>
+  <data name="Game.Details.Released" xml:space="preserve">
+    <value>Uitgebracht</value>
+  </data>
+  <data name="Game.Details.Players" xml:space="preserve">
+    <value>Spelers</value>
+  </data>
+  <data name="Game.Details.Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="Game.Details.OnDisk" xml:space="preserve">
+    <value>Op schijf</value>
+  </data>
+  <data name="Game.Details.Location" xml:space="preserve">
+    <value>Locatie</value>
+  </data>
+  <data name="Game.Tools.Heading" xml:space="preserve">
+    <value>TOOLS</value>
+  </data>
+  <data name="Game.Tools.Installed" xml:space="preserve">
+    <value>GEÏNSTALLEERD</value>
+  </data>
+  <data name="Game.Actions.Installing" xml:space="preserve">
+    <value>Installeren...</value>
+  </data>
+  <data name="Game.Actions.Update" xml:space="preserve">
+    <value>Bijwerken</value>
+  </data>
+  <data name="Game.Actions.Updating" xml:space="preserve">
+    <value>Bijwerken...</value>
+  </data>
+  <data name="Game.Actions.Starting" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Game.Actions.Stopping" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Game.Actions.Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Game.Actions.DebugScripts" xml:space="preserve">
+    <value>Scripts debuggen</value>
+  </data>
+  <data name="Game.Actions.OpenScriptDebugger" xml:space="preserve">
+    <value>Scriptdebugger openen</value>
+  </data>
+  <data name="Game.Actions.OpenPowerShellConsole" xml:space="preserve">
+    <value>PowerShell-console openen</value>
+  </data>
+  <data name="Game.Actions.AddToLibrary" xml:space="preserve">
+    <value>Toevoegen aan bibliotheek</value>
+  </data>
+  <data name="Game.Actions.BrowseFiles" xml:space="preserve">
+    <value>Bestanden doorbladeren</value>
+  </data>
+  <data name="Game.Actions.OpenManual" xml:space="preserve">
+    <value>Handleiding openen</value>
+  </data>
+  <data name="Game.Statistics.DownloadSize.Heading" xml:space="preserve">
+    <value>DOWNLOADGROOTTE</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Heading" xml:space="preserve">
+    <value>SPEELTIJD</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Heading" xml:space="preserve">
+    <value>LAATST GESPEELD</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Heading" xml:space="preserve">
+    <value>NU AAN HET SPELEN</value>
+  </data>
+  <data name="Game.Relay.Label" xml:space="preserve">
+    <value>Netwerkrelay</value>
+  </data>
+  <data name="Game.Relay.Heading" xml:space="preserve">
+    <value>NETWERKRELAY</value>
+  </data>
+  <data name="Game.Relay.PlayersHeading" xml:space="preserve">
+    <value>SPELERS</value>
+  </data>
+  <data name="Game.Relay.NoPlayers" xml:space="preserve">
+    <value>Er is verder niemand verbonden.</value>
+  </data>
+  <data name="Game.Relay.Disconnect" xml:space="preserve">
+    <value>Verbreken</value>
+  </data>
+  <data name="Game.Relay.Reconnect" xml:space="preserve">
+    <value>Opnieuw verbinden</value>
+  </data>
+  <data name="Game.Actions.Choose" xml:space="preserve">
+    <value>Kies een actie</value>
+  </data>
+  <data name="Presence.PlayingHeading" xml:space="preserve">
+    <value>SPEELT</value>
+  </data>
+  <data name="Game.Options.AddItem" xml:space="preserve">
+    <value>Item toevoegen</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Label" xml:space="preserve">
+    <value>Dit spel automatisch bijwerken</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
+    <value>Past updates voor spellen toe zodra er een nieuwe versie wordt gevonden. Teruggaan naar een vorige versie schakelt automatische updates uit.</value>
+  </data>
+  <data name="Game.Versions.NoneAvailable" xml:space="preserve">
+    <value>Er zijn geen andere versies beschikbaar om te installeren.</value>
+  </data>
+  <data name="Game.Saves.OnServerHeading" xml:space="preserve">
+    <value>OP DE SERVER</value>
+  </data>
+  <data name="Game.Saves.None" xml:space="preserve">
+    <value>Er zijn geen spelstandpaden ingesteld voor dit spel.</value>
+  </data>
+  <data name="Game.Saves.Latest" xml:space="preserve">
+    <value>NIEUWSTE</value>
+  </data>
+  <data name="Game.Saves.Download" xml:space="preserve">
+    <value>Deze spelstand downloaden</value>
+  </data>
+  <data name="Game.Saves.Delete" xml:space="preserve">
+    <value>Deze spelstand verwijderen</value>
+  </data>
+  <data name="Game.Manage.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Game.Versions.Unversioned" xml:space="preserve">
+    <value>(zonder versie)</value>
+  </data>
+  <data name="Game.Versions.DownloadSize" xml:space="preserve">
+    <value>Download: {0}</value>
+  </data>
+  <data name="Game.Versions.RollBack" xml:space="preserve">
+    <value>Terugdraaien</value>
+  </data>
+  <data name="Game.Saves.TotalSize" xml:space="preserve">
+    <value>{0} totaal</value>
+  </data>
+  <data name="Game.Saves.Age.JustNow" xml:space="preserve">
+    <value>zojuist</value>
+  </data>
+  <data name="Game.Saves.Age.Yesterday" xml:space="preserve">
+    <value>gisteren</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.One" xml:space="preserve">
+    <value>{0} week geleden</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.Other" xml:space="preserve">
+    <value>{0} weken geleden</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.One" xml:space="preserve">
+    <value>{0} maand geleden</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.Other" xml:space="preserve">
+    <value>{0} maanden geleden</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.One" xml:space="preserve">
+    <value>{0} jaar geleden</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.Other" xml:space="preserve">
+    <value>{0} jaar geleden</value>
+  </data>
+  <data name="Game.Options.Title" xml:space="preserve">
+    <value>Opties voor {0}</value>
+  </data>
+  <data name="Game.Options.Bounds.MinimumMaximum" xml:space="preserve">
+    <value>min. {0}, max. {1}</value>
+  </data>
+  <data name="Game.Options.Bounds.Minimum" xml:space="preserve">
+    <value>min. {0}</value>
+  </data>
+  <data name="Game.Options.Bounds.Maximum" xml:space="preserve">
+    <value>max. {0}</value>
+  </data>
+  <data name="Game.Tags.ShowLess" xml:space="preserve">
+    <value>Minder tonen</value>
+  </data>
+  <data name="Game.Tags.ShowMore" xml:space="preserve">
+    <value>+{0} meer</value>
+  </data>
+  <data name="Game.BackTo.Library" xml:space="preserve">
+    <value>Bibliotheek</value>
+  </data>
+  <data name="Game.BackTo.Depot" xml:space="preserve">
+    <value>Depot</value>
+  </data>
+  <data name="Game.Unknown" xml:space="preserve">
+    <value>Onbekend</value>
+  </data>
+  <data name="Game.Players.SinglePlayer" xml:space="preserve">
+    <value>Singleplayer</value>
+  </data>
+  <data name="Game.Players.Range" xml:space="preserve">
+    <value>{0}-{1} {2}</value>
+  </data>
+  <data name="Game.Players.UpTo" xml:space="preserve">
+    <value>tot {0} {1}</value>
+  </data>
+  <data name="Game.Multiplayer.Local" xml:space="preserve">
+    <value>Lokale multiplayer</value>
+  </data>
+  <data name="Game.Multiplayer.Lan" xml:space="preserve">
+    <value>LAN-multiplayer</value>
+  </data>
+  <data name="Game.Multiplayer.Online" xml:space="preserve">
+    <value>Online multiplayer</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
+    <value>{0}-{1} spelers</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
+    <value>Tot {0} spelers</value>
+  </data>
+  <data name="Game.Issues.Attachment.OpenFailed" xml:space="preserve">
+    <value>Kan bijlage niet openen</value>
+  </data>
+  <data name="Game.Issues.Attachment.TypeNotAllowed" xml:space="preserve">
+    <value>{0} is geen bestandstype dat de launcher opent.</value>
+  </data>
+  <data name="Game.Tools.Unknown" xml:space="preserve">
+    <value>Onbekende tool</value>
+  </data>
+  <data name="Game.Servers.Unnamed" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Game.Servers.StartsOnPlayerActivity" xml:space="preserve">
+    <value>Start wanneer iemand speelt</value>
+  </data>
+  <data name="Game.Servers.Stopped" xml:space="preserve">
+    <value>Gestopt</value>
+  </data>
+  <data name="Game.Issues.Resolved" xml:space="preserve">
+    <value>Opgelost</value>
+  </data>
+  <data name="Game.Issues.Unresolved" xml:space="preserve">
+    <value>Niet opgelost</value>
+  </data>
+  <data name="Game.Issues.Untitled" xml:space="preserve">
+    <value>Probleem zonder titel</value>
+  </data>
+  <data name="Game.Issues.ReportedOn" xml:space="preserve">
+    <value>Gemeld op {0}</value>
+  </data>
+  <data name="Game.Issues.ReportedByOn" xml:space="preserve">
+    <value>Gemeld door {0} op {1}</value>
+  </data>
+  <data name="Game.Issues.ResolvedOn" xml:space="preserve">
+    <value>Opgelost op {0}</value>
+  </data>
+  <data name="Game.Launch.ViaRuntime" xml:space="preserve">
+    <value>{0} (via {1})</value>
+  </data>
+  <data name="Game.Install.Complete" xml:space="preserve">
+    <value>Installatie voltooid!</value>
+  </data>
+  <data name="Game.Update.Preparing" xml:space="preserve">
+    <value>Update voorbereiden...</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabase" xml:space="preserve">
+    <value>Spel niet gevonden in lokale database</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabaseAfterImport" xml:space="preserve">
+    <value>Spel niet gevonden in lokale database na import</value>
+  </data>
+  <data name="Game.Install.AddedToQueue" xml:space="preserve">
+    <value>Toegevoegd aan downloadwachtrij</value>
+  </data>
+  <data name="Game.Update.Failed.Message" xml:space="preserve">
+    <value>Bijwerken mislukt: {0}</value>
+  </data>
+  <data name="Game.Update.Failed.Title" xml:space="preserve">
+    <value>Bijwerken mislukt</value>
+  </data>
+  <data name="Game.Launch.Starting" xml:space="preserve">
+    <value>Starten...</value>
+  </data>
+  <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
+    <value>Er zijn voor dit spel geen acties beschikbaar die compatibel zijn met {0}.</value>
+  </data>
+  <data name="Game.Launch.NoPlayAction" xml:space="preserve">
+    <value>Er is geen primaire actie ingesteld voor dit spel.</value>
+  </data>
+  <data name="Game.Launch.Failed.Message" xml:space="preserve">
+    <value>Starten mislukt: {0}</value>
+  </data>
+  <data name="Game.Launch.Failed.Title" xml:space="preserve">
+    <value>Starten mislukt</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettingsLanMode" xml:space="preserve">
+    <value>je launcherinstellingen, voor spellen met een LAN-modus</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettings" xml:space="preserve">
+    <value>je launcherinstellingen</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.Server" xml:space="preserve">
+    <value>de server</value>
+  </data>
+  <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
+    <value>Dit spel heeft via de Interposer eigen compatibiliteitsinstellingen meegekregen. Je kunt die instellingen hier desgewenst overschrijven.</value>
+  </data>
+  <data name="Game.Interposer.Notice.Added" xml:space="preserve">
+    <value>De launcher injecteert automatisch de Interposer-compatibiliteitslaag met de overschrijvende instellingen die hier zijn ingesteld.</value>
+  </data>
+  <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
+    <value>Automatische injectie van de Interposer-compatibiliteitslaag is uitgeschakeld in de instellingen. Geen van deze instellingen wordt toegepast.</value>
+  </data>
+  <data name="Game.Launch.StartingAction" xml:space="preserve">
+    <value>{0} starten...</value>
+  </data>
+  <data name="Game.Stop.Stopping" xml:space="preserve">
+    <value>Stoppen...</value>
+  </data>
+  <data name="Game.Stop.Failed" xml:space="preserve">
+    <value>Stoppen mislukt: {0}</value>
+  </data>
+  <data name="Game.Install.Preparing" xml:space="preserve">
+    <value>Installatie voorbereiden...</value>
+  </data>
+  <data name="Game.Library.Adding" xml:space="preserve">
+    <value>Toevoegen aan bibliotheek...</value>
+  </data>
+  <data name="Game.Install.CheckingOptions" xml:space="preserve">
+    <value>Beschikbare opties controleren...</value>
+  </data>
+  <data name="Game.FallbackTitle" xml:space="preserve">
+    <value>Spel</value>
+  </data>
+  <data name="Game.Install.Title" xml:space="preserve">
+    <value>{0} installeren</value>
+  </data>
+  <data name="Game.Install.Starting" xml:space="preserve">
+    <value>Installatie starten...</value>
+  </data>
+  <data name="Game.Install.Failed.Message" xml:space="preserve">
+    <value>Installeren mislukt: {0}</value>
+  </data>
+  <data name="Game.Install.Failed.Title" xml:space="preserve">
+    <value>Installeren mislukt</value>
+  </data>
+  <data name="Game.Manage.Title" xml:space="preserve">
+    <value>{0} beheren</value>
+  </data>
+  <data name="Game.Manage.Tabs.Options" xml:space="preserve">
+    <value>Opties</value>
+  </data>
+  <data name="Game.Manage.Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
+  <data name="Game.Manage.Tabs.Compatibility" xml:space="preserve">
+    <value>Compatibiliteit</value>
+  </data>
+  <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
+    <value>Opgeslagen! Wijzigingen worden toegepast wanneer het spel de volgende keer wordt gestart.</value>
+  </data>
+  <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="Game.Actions.Apply" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="Game.Manage.Tabs.Versions" xml:space="preserve">
+    <value>Versies</value>
+  </data>
+  <data name="Game.Manage.SaveFailed" xml:space="preserve">
+    <value>Kan niet opslaan: {0}</value>
+  </data>
+  <data name="Game.Versions.PreparingToSwitch" xml:space="preserve">
+    <value>Overschakelen naar versie {0} voorbereiden...</value>
+  </data>
+  <data name="Game.Manage.SwitchVersionFailed" xml:space="preserve">
+    <value>Kan niet van versie wisselen: {0}</value>
+  </data>
+  <data name="Game.Saves.DownloadFailed" xml:space="preserve">
+    <value>Spelstand downloaden mislukt</value>
+  </data>
+  <data name="Game.Saves.DeleteFailed" xml:space="preserve">
+    <value>Spelstand verwijderen mislukt</value>
+  </data>
+  <data name="Game.Manage.Tabs.Saves" xml:space="preserve">
+    <value>Spelstanden</value>
+  </data>
+  <data name="Game.Saves.UploadCurrent" xml:space="preserve">
+    <value>Huidige spelstand uploaden</value>
+  </data>
+  <data name="Game.Saves.Uploaded" xml:space="preserve">
+    <value>Geüpload</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Status" xml:space="preserve">
+    <value>Uploaden mislukt</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Title" xml:space="preserve">
+    <value>Spelstand uploaden mislukt</value>
+  </data>
+  <data name="Game.Manage.OpenFailed" xml:space="preserve">
+    <value>Kan beheervenster niet openen: {0}</value>
+  </data>
+  <data name="Game.Modify.Title" xml:space="preserve">
+    <value>{0} wijzigen</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalling" xml:space="preserve">
+    <value>Verwijderen...</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalled" xml:space="preserve">
+    <value>Verwijderd</value>
+  </data>
+  <data name="Game.Uninstall.Failed" xml:space="preserve">
+    <value>Verwijderen mislukt: {0}</value>
+  </data>
+  <data name="Game.Library.Added" xml:space="preserve">
+    <value>Toegevoegd aan bibliotheek</value>
+  </data>
+  <data name="Game.Library.AddFailed.Message" xml:space="preserve">
+    <value>Toevoegen mislukt: {0}</value>
+  </data>
+  <data name="Game.Library.AddFailed.Title" xml:space="preserve">
+    <value>Toevoegen aan bibliotheek mislukt</value>
+  </data>
+  <data name="Game.Library.Removing" xml:space="preserve">
+    <value>Uit bibliotheek verwijderen...</value>
+  </data>
+  <data name="Game.Library.Removed" xml:space="preserve">
+    <value>Uit bibliotheek verwijderd</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Message" xml:space="preserve">
+    <value>Verwijderen mislukt: {0}</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Title" xml:space="preserve">
+    <value>Verwijderen uit bibliotheek mislukt</value>
+  </data>
+  <data name="Game.Files.InstallDirectoryNotFound" xml:space="preserve">
+    <value>Installatiemap niet gevonden</value>
+  </data>
+  <data name="Game.Files.OpenFolderFailed" xml:space="preserve">
+    <value>Kan map niet openen: {0}</value>
+  </data>
+  <data name="Game.Manuals.FallbackTitle" xml:space="preserve">
+    <value>Handleiding</value>
+  </data>
+  <data name="Game.Manuals.OpenFailed" xml:space="preserve">
+    <value>Kan handleiding niet openen: {0}</value>
+  </data>
+  <data name="Game.Errors.NotInstalled" xml:space="preserve">
+    <value>Spel is niet geïnstalleerd</value>
+  </data>
+  <data name="Game.Errors.OpenConsoleFailed" xml:space="preserve">
+    <value>Kan console niet openen: {0}</value>
+  </data>
+  <data name="Game.Errors.OpenScriptDebuggerFailed" xml:space="preserve">
+    <value>Kan de scriptdebugger niet openen: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.SendFailed" xml:space="preserve">
+    <value>Kan de melding niet versturen: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Title" xml:space="preserve">
+    <value>Probleem gemeld</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Message" xml:space="preserve">
+    <value>Bedankt. Je melding is verstuurd en staat op het tabblad Problemen van het spel.</value>
+  </data>
+  <data name="Game.Actions.PlayWithoutUpdating" xml:space="preserve">
+    <value>Spelen zonder bijwerken</value>
+  </data>
+  <data name="Game.Actions.Configure" xml:space="preserve">
+    <value>Configureren</value>
+  </data>
+  <data name="Game.Actions.ViewManual" xml:space="preserve">
+    <value>Handleiding bekijken</value>
+  </data>
+  <data name="Game.Actions.Manage" xml:space="preserve">
+    <value>Beheren</value>
+  </data>
+  <data name="Game.Actions.ReportIssue" xml:space="preserve">
+    <value>Probleem melden</value>
+  </data>
+  <data name="Game.Actions.VerifyFiles" xml:space="preserve">
+    <value>Bestanden controleren</value>
+  </data>
+  <data name="Game.Actions.Uninstall" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Game.Actions.RemoveFromLibrary" xml:space="preserve">
+    <value>Uit bibliotheek verwijderen</value>
+  </data>
+  <data name="Browse.Collection" xml:space="preserve">
+    <value>Verzameling</value>
+  </data>
+  <data name="Library.Filters.MinimumPlayers" xml:space="preserve">
+    <value>Min. spelers</value>
+  </data>
+  <data name="Library.Filters.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Library.Filters.InstalledOnly" xml:space="preserve">
+    <value>Alleen geïnstalleerd</value>
+  </data>
+  <data name="Library.Search.Placeholder" xml:space="preserve">
+    <value>Spellen zoeken...</value>
+  </data>
+  <data name="Library.NoGamesFound.Title" xml:space="preserve">
+    <value>Geen spellen gevonden</value>
+  </data>
+  <data name="Library.NoGamesFound.Hint" xml:space="preserve">
+    <value>Probeer je filters of zoektermen aan te passen.</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Laden...</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Title" xml:space="preserve">
+    <value>Recent gespeeld</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Kicker" xml:space="preserve">
+    <value>GA VERDER WAAR JE GEBLEVEN WAS</value>
+  </data>
+  <data name="Library.Collections.Title" xml:space="preserve">
+    <value>Verzamelingen</value>
+  </data>
+  <data name="Library.AllGames" xml:space="preserve">
+    <value>Alle spellen</value>
+  </data>
+  <data name="Depot.Empty.Title" xml:space="preserve">
+    <value>Nog niets te zien</value>
+  </data>
+  <data name="Depot.Empty.Hint" xml:space="preserve">
+    <value>Spellen verschijnen hier zodra ze beschikbaar zijn op de server.</value>
+  </data>
+  <data name="Depot.Popular.Title" xml:space="preserve">
+    <value>Populair</value>
+  </data>
+  <data name="Depot.Popular.Kicker" xml:space="preserve">
+    <value>OP DEZE SERVER</value>
+  </data>
+  <data name="Depot.Search.Heading" xml:space="preserve">
+    <value>ZOEKEN</value>
+  </data>
+  <data name="Depot.Shelves.NewReleases" xml:space="preserve">
+    <value>Nieuwe releases</value>
+  </data>
+  <data name="Depot.Shelves.YourBacklog" xml:space="preserve">
+    <value>Je backlog</value>
+  </data>
+  <data name="Depot.Shelves.PlayTogether" xml:space="preserve">
+    <value>Samen spelen</value>
+  </data>
+  <data name="Depot.Rail.Filters" xml:space="preserve">
+    <value>FILTERS</value>
+  </data>
+  <data name="Depot.Rail.SearchTitles" xml:space="preserve">
+    <value>Titels zoeken…</value>
+  </data>
+  <data name="Depot.Rail.View" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="Depot.Rail.SortDirection" xml:space="preserve">
+    <value>Sorteervolgorde</value>
+  </data>
+  <data name="Depot.Rail.GroupBy" xml:space="preserve">
+    <value>Groeperen op</value>
+  </data>
+  <data name="Depot.Rail.MinimumPlayers" xml:space="preserve">
+    <value>Min. spelers</value>
+  </data>
+  <data name="Depot.Rail.InMyLibraryOnly" xml:space="preserve">
+    <value>Alleen in mijn bibliotheek</value>
+  </data>
+  <data name="Depot.Links.Heading" xml:space="preserve">
+    <value>BLADEREN</value>
+  </data>
+  <data name="Depot.Links.AllTitles" xml:space="preserve">
+    <value>Alle titels</value>
+  </data>
+  <data name="Depot.Links.NewReleases" xml:space="preserve">
+    <value>Nieuwe releases</value>
+  </data>
+  <data name="Depot.Links.PlayTogether" xml:space="preserve">
+    <value>Samen spelen</value>
+  </data>
+  <data name="Depot.Links.YourBacklog" xml:space="preserve">
+    <value>Je backlog</value>
+  </data>
+  <data name="Library.Rail.AllTitles" xml:space="preserve">
+    <value>ALLE TITELS</value>
+  </data>
+  <data name="Library.Rail.UpdateAvailable" xml:space="preserve">
+    <value>Update beschikbaar</value>
+  </data>
+  <data name="Shell.NavigationRail.Library" xml:space="preserve">
+    <value>Bibliotheek</value>
+  </data>
+  <data name="Shell.NavigationRail.Depot" xml:space="preserve">
+    <value>Depot</value>
+  </data>
+  <data name="Shell.NavigationRail.Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Depot.AllGamesTitle" xml:space="preserve">
+    <value>Depot — Alle spellen</value>
+  </data>
+  <data name="Library.LoadingLocalLibrary" xml:space="preserve">
+    <value>Lokale bibliotheek laden...</value>
+  </data>
+  <data name="Library.LoadingGames" xml:space="preserve">
+    <value>Spellen laden...</value>
+  </data>
+  <data name="Library.LoadGamesFailed" xml:space="preserve">
+    <value>Laden van spellen mislukt: {0}</value>
+  </data>
+  <data name="Library.UnknownTitle" xml:space="preserve">
+    <value>Onbekend</value>
+  </data>
+  <data name="Library.GamesCount.Online" xml:space="preserve">
+    <value>{0} van {1} spellen</value>
+  </data>
+  <data name="Library.GamesCount.Offline" xml:space="preserve">
+    <value>{0} van {1} spellen (offline)</value>
+  </data>
+  <data name="Library.Title" xml:space="preserve">
+    <value>Mijn bibliotheek</value>
+  </data>
+  <data name="Library.LoadingLibrary" xml:space="preserve">
+    <value>Bibliotheek laden...</value>
+  </data>
+  <data name="Library.LoadLibraryFailed" xml:space="preserve">
+    <value>Laden van bibliotheek mislukt: {0}</value>
+  </data>
+  <data name="Depot.Search.Placeholder" xml:space="preserve">
+    <value>{0:N0} titels zoeken…</value>
+  </data>
+  <data name="Depot.Genres.ShowFewer" xml:space="preserve">
+    <value>Minder tonen</value>
+  </data>
+  <data name="Depot.Genres.SeeAll" xml:space="preserve">
+    <value>Alles tonen</value>
+  </data>
+  <data name="Depot.LoadFailed" xml:space="preserve">
+    <value>Laden mislukt: {0}</value>
+  </data>
+  <data name="Depot.Search.Title" xml:space="preserve">
+    <value>Zoeken: {0}</value>
+  </data>
+  <data name="Packaging.Registry.DefaultValue" xml:space="preserve">
+    <value>(Standaard)</value>
+  </data>
+  <data name="Packaging.Registry.Value32Bit" xml:space="preserve">
+    <value>{0}  (32-bits)</value>
+  </data>
+  <data name="Packaging.Wizard.Back" xml:space="preserve">
+    <value>Vorige</value>
+  </data>
+  <data name="Packaging.Capture.RestartAsAdministrator" xml:space="preserve">
+    <value>Opnieuw starten als administrator</value>
+  </data>
+  <data name="Packaging.Capture.AdministratorRightsRequired" xml:space="preserve">
+    <value>Beheerdersrechten vereist</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Files" xml:space="preserve">
+    <value>BESTANDEN</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Registry" xml:space="preserve">
+    <value>REGISTER</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Processes" xml:space="preserve">
+    <value>PROCESSEN</value>
+  </data>
+  <data name="Packaging.Capture.MonitoringIndicator" xml:space="preserve">
+    <value>BEWAKEN</value>
+  </data>
+  <data name="Packaging.Capture.StopMonitoring" xml:space="preserve">
+    <value>Bewaking stoppen</value>
+  </data>
+  <data name="Packaging.Capture.UninstrumentedProcesses" xml:space="preserve">
+    <value>{0} proces(sen) gezien maar konden niet worden bewaakt.</value>
+  </data>
+  <data name="Packaging.Capture.DroppedEvents" xml:space="preserve">
+    <value>{0} gebeurtenis(sen) zijn verloren gegaan omdat het installatieprogramma ze sneller produceerde dan ze konden worden vastgelegd.</value>
+  </data>
+  <data name="Packaging.Capture.Log.Copy" xml:space="preserve">
+    <value>Log kopiëren</value>
+  </data>
+  <data name="Packaging.Capture.Log.Save" xml:space="preserve">
+    <value>Log opslaan...</value>
+  </data>
+  <data name="Packaging.Capture.Log.Heading" xml:space="preserve">
+    <value>LOG</value>
+  </data>
+  <data name="Packaging.Capture.Log.SaveTitle" xml:space="preserve">
+    <value>Opnamelog opslaan</value>
+  </data>
+  <data name="Packaging.Actions.Heading" xml:space="preserve">
+    <value>Hoe moet het spel worden gestart?</value>
+  </data>
+  <data name="Packaging.Actions.Description" xml:space="preserve">
+    <value>Acties bepalen hoe het spel kan worden gestart. Een primaire actie is vereist om het spel te starten. Je kunt extra acties toevoegen voor alternatieve startprofielen of configuratietools.</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
+    <value>Alle uitvoerbare bestanden tonen</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Tooltip" xml:space="preserve">
+    <value>Installatie- en verwijderprogramma's en redistributables worden standaard verborgen in de padlijsten</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Name" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Path" xml:space="preserve">
+    <value>Pad</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Arguments" xml:space="preserve">
+    <value>Argumenten</value>
+  </data>
+  <data name="Packaging.Actions.Columns.WorkingDirectory" xml:space="preserve">
+    <value>Werkmap</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Primary" xml:space="preserve">
+    <value>Primair</value>
+  </data>
+  <data name="Packaging.Actions.DefaultName" xml:space="preserve">
+    <value>Spelen</value>
+  </data>
+  <data name="Packaging.Actions.ExecutablePlaceholder" xml:space="preserve">
+    <value>Kies of typ een uitvoerbaar bestand</value>
+  </data>
+  <data name="Packaging.Actions.ShowExecutablesTooltip" xml:space="preserve">
+    <value>De uitvoerbare bestanden in dit pakket tonen</value>
+  </data>
+  <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
+    <value>Het opgegeven pad is geen bestand dat is geselecteerd om in dit pakket op te nemen.</value>
+  </data>
+  <data name="Packaging.Actions.Optional" xml:space="preserve">
+    <value>Optioneel</value>
+  </data>
+  <data name="Packaging.Actions.WorkingDirectoryTooltip" xml:space="preserve">
+    <value>{InstallDir} wordt vervangen door de map waarin de launcher het spel heeft geïnstalleerd.</value>
+  </data>
+  <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
+    <value>Het primaire startprofiel waarmee het spel wordt gestart.</value>
+  </data>
+  <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
+    <value>Deze actie nu uitvoeren om het pad en de argumenten te controleren</value>
+  </data>
+  <data name="Packaging.Actions.MoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="Packaging.Actions.MoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="Packaging.Actions.Remove" xml:space="preserve">
+    <value>Deze actie verwijderen</value>
+  </data>
+  <data name="Packaging.Actions.Add" xml:space="preserve">
+    <value>Actie toevoegen</value>
+  </data>
+  <data name="Packaging.Selection.SelectAll" xml:space="preserve">
+    <value>Alles selecteren</value>
+  </data>
+  <data name="Packaging.Selection.SelectNone" xml:space="preserve">
+    <value>Niets selecteren</value>
+  </data>
+  <data name="Packaging.Rescan" xml:space="preserve">
+    <value>Opnieuw scannen</value>
+  </data>
+  <data name="Packaging.Files.Heading" xml:space="preserve">
+    <value>Kies de bestanden die je wilt opnemen</value>
+  </data>
+  <data name="Packaging.Files.Swept" xml:space="preserve">
+    <value>{0} extra bestand(en) gevonden in de installatiemap die tijdens het bewaken niet zijn vastgelegd. Ze worden standaard opgenomen.</value>
+  </data>
+  <data name="Packaging.Files.PostInstall" xml:space="preserve">
+    <value>{0} bestand(en) zijn toegevoegd of gewijzigd nadat de installatie was voltooid; ze zijn gemarkeerd in de structuur hieronder.</value>
+  </data>
+  <data name="Packaging.InstallFolder.Heading" xml:space="preserve">
+    <value>Waar is het spel geïnstalleerd?</value>
+  </data>
+  <data name="Packaging.InstallFolder.Description" xml:space="preserve">
+    <value>Bestanden in het pakket worden relatief aan deze map opgeslagen.</value>
+  </data>
+  <data name="Packaging.Browse" xml:space="preserve">
+    <value>Bladeren...</value>
+  </data>
+  <data name="Packaging.InstallFolder.Placeholder" xml:space="preserve">
+    <value>Installatiemap</value>
+  </data>
+  <data name="Packaging.InstallFolder.ChooseTitle" xml:space="preserve">
+    <value>Kies de installatiemap</value>
+  </data>
+  <data name="Packaging.Details.LookUp" xml:space="preserve">
+    <value>Opzoeken...</value>
+  </data>
+  <data name="Packaging.Details.Heading" xml:space="preserve">
+    <value>Beschrijf het spel</value>
+  </data>
+  <data name="Packaging.Details.Title" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Label" xml:space="preserve">
+    <value>Sorteertitel</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Placeholder" xml:space="preserve">
+    <value>Standaard de titel</value>
+  </data>
+  <data name="Packaging.Details.Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="Packaging.Details.ReleasedOn" xml:space="preserve">
+    <value>Uitgebracht op</value>
+  </data>
+  <data name="Packaging.Details.Notes" xml:space="preserve">
+    <value>Notities</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Heading" xml:space="preserve">
+    <value>Metadata opzoeken</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Provider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="Packaging.Details.Metadata.AllSubProviders" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Search" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="Packaging.Details.Metadata.TitlePlaceholder" xml:space="preserve">
+    <value>Speltitel</value>
+  </data>
+  <data name="Packaging.Details.Metadata.UseSelected" xml:space="preserve">
+    <value>Selectie gebruiken</value>
+  </data>
+  <data name="Packaging.Monitor.InstallerPlaceholder" xml:space="preserve">
+    <value>Kies het installatieprogramma om te bewaken</value>
+  </data>
+  <data name="Packaging.Monitor.ChooseInstallerTitle" xml:space="preserve">
+    <value>Kies een installatieprogramma om te bewaken</value>
+  </data>
+  <data name="Packaging.Monitor.InstallersFileType" xml:space="preserve">
+    <value>Installatieprogramma's</value>
+  </data>
+  <data name="Packaging.Output.Heading" xml:space="preserve">
+    <value>Het pakket bouwen</value>
+  </data>
+  <data name="Packaging.Output.SaveToDisk" xml:space="preserve">
+    <value>Een .lcx-bestand opslaan</value>
+  </data>
+  <data name="Packaging.Output.FilePlaceholder" xml:space="preserve">
+    <value>Uitvoerbestand</value>
+  </data>
+  <data name="Packaging.Output.PublishToServer" xml:space="preserve">
+    <value>Publiceren naar de verbonden server</value>
+  </data>
+  <data name="Packaging.Output.PublishPermissionRequired" xml:space="preserve">
+    <value>Voor publiceren is een account nodig met toestemming om spellen op de server aan te maken.</value>
+  </data>
+  <data name="Packaging.Output.Options" xml:space="preserve">
+    <value>Opties</value>
+  </data>
+  <data name="Packaging.Output.PatchGameSpy" xml:space="preserve">
+    <value>GameSpy-verwijzingen patchen voor OpenSpy</value>
+  </data>
+  <data name="Packaging.Output.Compression.Label" xml:space="preserve">
+    <value>Compressie</value>
+  </data>
+  <data name="Packaging.Output.Build" xml:space="preserve">
+    <value>Pakket bouwen</value>
+  </data>
+  <data name="Packaging.Output.Done" xml:space="preserve">
+    <value>Klaar.</value>
+  </data>
+  <data name="Packaging.Output.SaveTitle" xml:space="preserve">
+    <value>Pakket opslaan als</value>
+  </data>
+  <data name="Packaging.Output.PackageFileType" xml:space="preserve">
+    <value>LANCommander-pakket</value>
+  </data>
+  <data name="Packaging.Customize.Heading" xml:space="preserve">
+    <value>Aanvullende wijzigingen</value>
+  </data>
+  <data name="Packaging.Customize.Description" xml:space="preserve">
+    <value>Breng nu eventuele aanvullende wijzigingen aan in de spelbestanden, zoals mods, configuratiewijzigingen, meegeleverde sjabloonprofielen, enz. Klik op de knop Opnieuw scannen wanneer je klaar bent om verder te gaan met verpakken.</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
+    <value>Uitvoeren en bewaken</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Tooltip" xml:space="preserve">
+    <value>Selecteer nog een uitvoerbaar bestand om uit te voeren en te bewaken op extra bestands- en registerwijzigingen</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Label" xml:space="preserve">
+    <value>Bladeren</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Tooltip" xml:space="preserve">
+    <value>De installatiemap openen</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Label" xml:space="preserve">
+    <value>Opnieuw instellen</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Tooltip" xml:space="preserve">
+    <value>Gebruik de map zoals die nu is als beginpunt en vergeet de wijzigingen hieronder.</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Baseline" xml:space="preserve">
+    <value>Basislijn</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Added" xml:space="preserve">
+    <value>Toegevoegd</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Changed" xml:space="preserve">
+    <value>Gewijzigd</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Removed" xml:space="preserve">
+    <value>Verwijderd</value>
+  </data>
+  <data name="Packaging.Tags.Added" xml:space="preserve">
+    <value>TOEGEVOEGD</value>
+  </data>
+  <data name="Packaging.Tags.Changed" xml:space="preserve">
+    <value>GEWIJZIGD</value>
+  </data>
+  <data name="Packaging.Tags.Removed" xml:space="preserve">
+    <value>VERWIJDERD</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Truncated" xml:space="preserve">
+    <value>Alleen de eerste 2.000 wijzigingen worden getoond. De aantallen hierboven zijn volledig en elk gewijzigd bestand wordt nog steeds in het pakket opgenomen.</value>
+  </data>
+  <data name="Packaging.Customize.ChoosePatchInstallerTitle" xml:space="preserve">
+    <value>Kies een patch- of mod-installatieprogramma om uit te voeren</value>
+  </data>
+  <data name="Packaging.Registry.Heading" xml:space="preserve">
+    <value>Kies de registerwijzigingen die opnieuw moeten worden aangemaakt</value>
+  </data>
+  <data name="Packaging.Registry.KeyCreated" xml:space="preserve">
+    <value>Sleutel aangemaakt</value>
+  </data>
+  <data name="Packaging.Tags.Created" xml:space="preserve">
+    <value>AANGEMAAKT</value>
+  </data>
+  <data name="Packaging.Registry.ValueWritten" xml:space="preserve">
+    <value>Waarde geschreven</value>
+  </data>
+  <data name="Packaging.Tags.Written" xml:space="preserve">
+    <value>GESCHREVEN</value>
+  </data>
+  <data name="Packaging.Actions.StepTitle" xml:space="preserve">
+    <value>Acties</value>
+  </data>
+  <data name="Packaging.Actions.NewName" xml:space="preserve">
+    <value>Actie {0}</value>
+  </data>
+  <data name="Packaging.Actions.Test.NotFound" xml:space="preserve">
+    <value>Kan {0} niet vinden.</value>
+  </data>
+  <data name="Packaging.Actions.Test.StartFailed" xml:space="preserve">
+    <value>Kan {0} niet starten: {1}</value>
+  </data>
+  <data name="Packaging.Actions.Summary.None" xml:space="preserve">
+    <value>Voeg minstens één actie toe zodat de launcher weet hoe het spel moet worden gestart.</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Incomplete" xml:space="preserve">
+    <value>{0} actie(s) hebben nog een naam en een pad nodig.</value>
+  </data>
+  <data name="Packaging.Actions.Summary.PathsMissing" xml:space="preserve">
+    <value>{0} actie(s). {1} verwijzen naar een bestand dat niet in het pakket zit.</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Ready" xml:space="preserve">
+    <value>{0} actie(s), {1} uitvoerbaar bestand(en) gevonden in de geselecteerde bestanden.</value>
+  </data>
+  <data name="Packaging.Capture.InstallerNotFound" xml:space="preserve">
+    <value>Dat installatieprogramma kan niet worden gevonden.</value>
+  </data>
+  <data name="Packaging.Capture.Log.Starting" xml:space="preserve">
+    <value>Opname van {0} starten...</value>
+  </data>
+  <data name="Packaging.Capture.StartFailed" xml:space="preserve">
+    <value>Kan bewaking niet starten: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.RestartingElevated" xml:space="preserve">
+    <value>Opname opnieuw starten met beheerdersrechten...</value>
+  </data>
+  <data name="Packaging.Capture.Log.ElevationFailed" xml:space="preserve">
+    <value>Kan niet opnieuw starten met verhoogde rechten: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Stopping" xml:space="preserve">
+    <value>Stoppen...</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopTimedOut" xml:space="preserve">
+    <value>De verpakkingsprocessen zijn niet op tijd afgesloten; er wordt toch doorgegaan.</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopError" xml:space="preserve">
+    <value>Fout bij stoppen: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.Captured" xml:space="preserve">
+    <value>{0} bestand(en) en {1} registerwijziging(en) vastgelegd.</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessesSeen" xml:space="preserve">
+    <value>Geziene processen:</value>
+  </data>
+  <data name="Packaging.Capture.Log.UnknownProcess" xml:space="preserve">
+    <value>(onbekend)</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessMonitored" xml:space="preserve">
+    <value>bewaakt</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessNotMonitored" xml:space="preserve">
+    <value>NIET bewaakt: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.TopDirectories" xml:space="preserve">
+    <value>Mappen met de meeste vastgelegde bestanden:</value>
+  </data>
+  <data name="Packaging.Capture.Log.FilesReportedAs" xml:space="preserve">
+    <value>bestanden gemeld als {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.InstallerExited" xml:space="preserve">
+    <value>Het installatieprogramma is afgesloten.</value>
+  </data>
+  <data name="Packaging.Capture.Log.StillRunning" xml:space="preserve">
+    <value>{0} gerelateerd(e) proces(sen) nog actief; bewaking gaat door.</value>
+  </data>
+  <data name="Packaging.Capture.TheInstaller" xml:space="preserve">
+    <value>Het installatieprogramma</value>
+  </data>
+  <data name="Packaging.Files.StepTitle" xml:space="preserve">
+    <value>Bestanden</value>
+  </data>
+  <data name="Packaging.Files.Selected" xml:space="preserve">
+    <value>{0} van {1} bestand(en) geselecteerd · {2}</value>
+  </data>
+  <data name="Packaging.InstallFolder.StepTitle" xml:space="preserve">
+    <value>Installatiemap</value>
+  </data>
+  <data name="Packaging.InstallFolder.NotDetected" xml:space="preserve">
+    <value>Er kon geen installatiemap worden gedetecteerd. Kies er een om verder te gaan.</value>
+  </data>
+  <data name="Packaging.InstallFolder.Detected" xml:space="preserve">
+    <value>Gedetecteerd op basis van {0} vastgelegd(e) bestand(en).</value>
+  </data>
+  <data name="Packaging.Details.StepTitle" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Packaging.Details.Metadata.ProvidersLoadFailed" xml:space="preserve">
+    <value>Kan metadataproviders niet laden: {0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.NoMatches" xml:space="preserve">
+    <value>Geen overeenkomsten gevonden.</value>
+  </data>
+  <data name="Packaging.Details.Metadata.SearchFailed" xml:space="preserve">
+    <value>Zoeken mislukt: {0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.EntryLoadFailed" xml:space="preserve">
+    <value>Kan dat item niet laden: {0}</value>
+  </data>
+  <data name="Packaging.Monitor.StepTitle" xml:space="preserve">
+    <value>Bewaking</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Monitoring" xml:space="preserve">
+    <value>Voltooi de installatie en stop daarna de bewaking.</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Finished" xml:space="preserve">
+    <value>Opname voltooid. Ga verder om te kiezen wat er in het pakket komt.</value>
+  </data>
+  <data name="Packaging.Wizard.Finish" xml:space="preserve">
+    <value>Voltooien</value>
+  </data>
+  <data name="Packaging.Output.Failed" xml:space="preserve">
+    <value>Verpakken mislukt.</value>
+  </data>
+  <data name="Packaging.Output.PublishedAndSaved" xml:space="preserve">
+    <value>Gepubliceerd naar de server en opgeslagen in {0}.</value>
+  </data>
+  <data name="Packaging.Output.Published" xml:space="preserve">
+    <value>Gepubliceerd naar de server.</value>
+  </data>
+  <data name="Packaging.Output.Saved" xml:space="preserve">
+    <value>Opgeslagen in {0}.</value>
+  </data>
+  <data name="Packaging.Output.Uploading" xml:space="preserve">
+    <value>Uploaden...</value>
+  </data>
+  <data name="Packaging.Output.UploadingProgress" xml:space="preserve">
+    <value>Uploaden... {0:0}%</value>
+  </data>
+  <data name="Packaging.Output.Importing" xml:space="preserve">
+    <value>Importeren op de server...</value>
+  </data>
+  <data name="Packaging.Output.Compression.NoCompression" xml:space="preserve">
+    <value>Geen compressie</value>
+  </data>
+  <data name="Packaging.Output.Compression.Fastest" xml:space="preserve">
+    <value>Snelst</value>
+  </data>
+  <data name="Packaging.Output.Compression.Optimal" xml:space="preserve">
+    <value>Optimaal</value>
+  </data>
+  <data name="Packaging.Output.Compression.SmallestSize" xml:space="preserve">
+    <value>Kleinste bestand</value>
+  </data>
+  <data name="Packaging.Wizard.Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="Packaging.Wizard.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Packaging.Customize.StepTitle" xml:space="preserve">
+    <value>Aanpassen</value>
+  </data>
+  <data name="Packaging.Customize.Status.Monitoring" xml:space="preserve">
+    <value>Voltooi de installatie van de patch of mod en stop daarna de bewaking.</value>
+  </data>
+  <data name="Packaging.Customize.Status.Finished" xml:space="preserve">
+    <value>Patchopname voltooid. Voer er nog een uit, breng handmatig meer wijzigingen aan of ga verder.</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taking" xml:space="preserve">
+    <value>Momentopname van de installatiemap maken...</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taken" xml:space="preserve">
+    <value>Basislijn vastgelegd: {0:N0} bestand(en) in {1}.</value>
+  </data>
+  <data name="Packaging.Customize.FolderMissing" xml:space="preserve">
+    <value>{0} bestaat nog niet.</value>
+  </data>
+  <data name="Packaging.Customize.ReadFolderFailed" xml:space="preserve">
+    <value>Kan de installatiemap niet lezen: {0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Scanning" xml:space="preserve">
+    <value>Zoeken naar wijzigingen...</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Failed" xml:space="preserve">
+    <value>Kan de installatiemap niet scannen: {0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.NoChanges" xml:space="preserve">
+    <value>Geen wijzigingen sinds de installatie is voltooid. ({0:N0} bestand(en) in de map.)</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Summary" xml:space="preserve">
+    <value>{0:N0} toegevoegd, {1:N0} gewijzigd, {2:N0} verwijderd.</value>
+  </data>
+  <data name="Packaging.Customize.InstallFolderNotFound" xml:space="preserve">
+    <value>De installatiemap kan niet worden gevonden.</value>
+  </data>
+  <data name="Packaging.Customize.OpenFolderFailed" xml:space="preserve">
+    <value>Kan de installatiemap niet openen: {0}</value>
+  </data>
+  <data name="Packaging.Registry.StepTitle" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Packaging.Registry.Selected" xml:space="preserve">
+    <value>{0} van {1} registerwaarde(n) geselecteerd. Waarden worden leeg aangemaakt — vul de belangrijke in voordat je publiceert.</value>
+  </data>
+  <data name="Settings.Saving" xml:space="preserve">
+    <value>Opslaan...</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.ChooseTitle" xml:space="preserve">
+    <value>Kies een installatiemap</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Placeholder" xml:space="preserve">
+    <value>Voer het pad van de installatiemap in...</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Label" xml:space="preserve">
+    <value>Aantal downloadpogingen</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
+    <value>Hoe vaak het downloaden en uitpakken van een spel opnieuw wordt geprobeerd voordat de installatie mislukt.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>Downloaden van andere launchers</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>Haal games naast de server ook op bij andere launchers in het netwerk, als de server dat toestaat. Wat zij niet kunnen sturen, komt van de server.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>Geïnstalleerde games delen</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>Laat andere launchers je geïnstalleerde games van deze computer ophalen. Bestanden die je hebt gewijzigd worden nooit gedeeld.</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>Peer-to-peer-poort</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>De TCP-poort waarmee andere launchers verbinden. 0 kiest een vrije poort. Een wijziging geldt zodra er niets wordt gedownload.</value>
+  </data>
+  <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
+    <value>Kies waar media worden opgeslagen</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Placeholder" xml:space="preserve">
+    <value>Pad voor het opslaan van mediabestanden...</value>
+  </data>
+  <data name="Settings.Notifications.Heading" xml:space="preserve">
+    <value>Meldingen</value>
+  </data>
+  <data name="Settings.Notifications.GameInstalled" xml:space="preserve">
+    <value>Spel geïnstalleerd</value>
+  </data>
+  <data name="Settings.Notifications.GameInstallFailed" xml:space="preserve">
+    <value>Installatie van spel mislukt</value>
+  </data>
+  <data name="Settings.Notifications.ChatMessageReceived" xml:space="preserve">
+    <value>Chatbericht ontvangen</value>
+  </data>
+  <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>Verzoeken om beheerdersrechten bij verpakken</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
+    <value>Geluidsthema</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.SystemDefault" xml:space="preserve">
+    <value>Systeemstandaard</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Silent" xml:space="preserve">
+    <value>Stil</value>
+  </data>
+  <data name="Settings.Compatibility.Heading" xml:space="preserve">
+    <value>Compatibiliteit</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Label" xml:space="preserve">
+    <value>LAN-spellen verbinden met de netwerkrelay van de server</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
+    <value>Schakel in om de netwerkrelay van de server te gebruiken (indien beschikbaar). Het verkeer van het spel wordt dan via de server geleid, zodat spelers elkaar zien alsof ze op hetzelfde netwerk zitten.</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
+    <value>Interposer automatisch injecteren</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
+    <value>Indien ingeschakeld injecteert de launcher automatisch de Interposer-compatibiliteitslaag. Dit is vereist voor gebruik van de netwerkrelay.</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
+    <value>INTERPOSER</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
+    <value>Stelt de standaardwaarden van de launcher in. Kan per spel worden overschreven.</value>
+  </data>
+  <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
+    <value>Toon de launcher boven je games en maak screenshots en opnames.</value>
+  </data>
+  <data name="Settings.Overlay.Heading" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Label" xml:space="preserve">
+    <value>In-game-overlay inschakelen</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
+    <value>Injecteert een overlay in gestarte games voor meldingen, screenshots en opnames. Injectie kan door anti-cheatsystemen worden gedetecteerd en kan tot bans leiden in onlinegames. Inschakelen op eigen risico.</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
+    <value>Sneltoets om te wisselen</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
+    <value>Opent en sluit de overlay. Modificatietoetsen worden gescheiden door komma&apos;s (bijv. &quot;Shift, Control&quot;).</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
+    <value>Modificatietoetsen (bijv. Shift)</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
+    <value>Toets (bijv. F1)</value>
+  </data>
+  <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
+    <value>Het logo van de game tonen wanneer de overlay open is</value>
+  </data>
+  <data name="Settings.Overlay.ShowNotifications" xml:space="preserve">
+    <value>Meldingen in de overlay tonen</value>
+  </data>
+  <data name="Settings.Overlay.MirrorOsNotifications" xml:space="preserve">
+    <value>Bureaubladmeldingen ook in de overlay tonen</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Label" xml:space="preserve">
+    <value>Overlay inschakelen voor 32-bitgames (experimenteel)</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
+    <value>32-bitgames zijn meestal oudere titels, die vaak via een vertaallaag zoals dgVoodoo draaien, waar de overlay de game kan laten vastlopen of crashen.</value>
+  </data>
+  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
+    <value>OPNAME</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
+    <value>Map voor screenshots</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Placeholder" xml:space="preserve">
+    <value>Systeemmap Afbeeldingen</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Label" xml:space="preserve">
+    <value>Map voor opnames</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Placeholder" xml:space="preserve">
+    <value>Systeemmap Video&apos;s</value>
+  </data>
+  <data name="Settings.Overlay.Codec" xml:space="preserve">
+    <value>Videocodec</value>
+  </data>
+  <data name="Settings.Overlay.Quality" xml:space="preserve">
+    <value>Kwaliteit</value>
+  </data>
+  <data name="Settings.Overlay.CaptureFps" xml:space="preserve">
+    <value>Framerate van opnames</value>
+  </data>
+  <data name="Settings.Overlay.UseHardwareEncoder" xml:space="preserve">
+    <value>Een hardware-encoder gebruiken indien beschikbaar</value>
+  </data>
+  <data name="Settings.Overlay.CaptureSystemAudio" xml:space="preserve">
+    <value>Systeemaudio opnemen</value>
+  </data>
+  <data name="Settings.Overlay.CaptureMicrophone" xml:space="preserve">
+    <value>Microfoon opnemen</value>
+  </data>
+  <data name="Plugins.Title" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Settings.Plugins.Description" xml:space="preserve">
+    <value>Plugins zoeken en installeren, pluginbronnen beheren.</value>
+  </data>
+  <data name="Settings.Plugins.Manage" xml:space="preserve">
+    <value>Plugins beheren</value>
+  </data>
+  <data name="Settings.Updates.Heading" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
+    <value>Controleren op updates</value>
+  </data>
+  <data name="Settings.Updates.UpdateNow" xml:space="preserve">
+    <value>Nu bijwerken</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.ChooseTitle" xml:space="preserve">
+    <value>Kies waar logbestanden worden geschreven</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Placeholder" xml:space="preserve">
+    <value>Pad voor logbestanden...</value>
+  </data>
+  <data name="Settings.Updates.Checking" xml:space="preserve">
+    <value>Controleren op updates...</value>
+  </data>
+  <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
+    <value>Voor het wijzigen van de interfacetaal moet de launcher opnieuw worden gestart.</value>
+  </data>
+  <data name="Common.PathPicker.Browse" xml:space="preserve">
+    <value>Bladeren...</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFile" xml:space="preserve">
+    <value>Kies een bestand</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFolder" xml:space="preserve">
+    <value>Kies een map</value>
+  </data>
+  <data name="Plugins.Installed.InstallFromFile" xml:space="preserve">
+    <value>Installeren uit bestand</value>
+  </data>
+  <data name="Plugins.RestartNotice" xml:space="preserve">
+    <value>Plugins worden geïnstalleerd, bijgewerkt en verwijderd wanneer de launcher opnieuw start.</value>
+  </data>
+  <data name="Plugins.Installed.Heading" xml:space="preserve">
+    <value>Geïnstalleerd</value>
+  </data>
+  <data name="Plugins.Installed.None" xml:space="preserve">
+    <value>Er zijn geen plugins geïnstalleerd.</value>
+  </data>
+  <data name="Plugins.Tags.Official.Tooltip" xml:space="preserve">
+    <value>Gepubliceerd op nuget.org door de LANCommander-organisatie</value>
+  </data>
+  <data name="Plugins.Tags.Official.Label" xml:space="preserve">
+    <value>OFFICIEEL</value>
+  </data>
+  <data name="Plugins.Tags.Required.Tooltip" xml:space="preserve">
+    <value>De server vereist deze plugin, dus hij kan niet worden verwijderd</value>
+  </data>
+  <data name="Plugins.Tags.Required.Label" xml:space="preserve">
+    <value>VEREIST</value>
+  </data>
+  <data name="Plugins.FaultedTooltip" xml:space="preserve">
+    <value>Het launcherlog vermeldt waarom</value>
+  </data>
+  <data name="Plugins.ReleaseNotes" xml:space="preserve">
+    <value>Release-opmerkingen</value>
+  </data>
+  <data name="Plugins.UpdateTo" xml:space="preserve">
+    <value>Bijwerken naar {0}</value>
+  </data>
+  <data name="Plugins.UndoTooltip" xml:space="preserve">
+    <value>De wijziging die op een herstart wacht ongedaan maken</value>
+  </data>
+  <data name="Plugins.Uninstall" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Plugins.Browse.Heading" xml:space="preserve">
+    <value>Bladeren</value>
+  </data>
+  <data name="Plugins.Browse.SearchPlaceholder" xml:space="preserve">
+    <value>Zoek naar plugins of voer een pakket-ID in</value>
+  </data>
+  <data name="Plugins.Browse.Search" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="Plugins.Browse.Searching" xml:space="preserve">
+    <value>Zoeken...</value>
+  </data>
+  <data name="Plugins.Browse.SearchError" xml:space="preserve">
+    <value>Een register kon niet worden doorzocht: {0}</value>
+  </data>
+  <data name="Plugins.Browse.NoResults" xml:space="preserve">
+    <value>Geen plugins gevonden. Schakel hieronder meer registers in om andere te vinden.</value>
+  </data>
+  <data name="Plugins.Update" xml:space="preserve">
+    <value>Bijwerken</value>
+  </data>
+  <data name="Plugins.Tags.Installed" xml:space="preserve">
+    <value>GEÏNSTALLEERD</value>
+  </data>
+  <data name="Plugins.Registries.Heading" xml:space="preserve">
+    <value>Registers</value>
+  </data>
+  <data name="Plugins.Registries.Description" xml:space="preserve">
+    <value>NuGet-registers waarin plugins worden geïndexeerd.</value>
+  </data>
+  <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
+    <value>Dit register gebruiken</value>
+  </data>
+  <data name="Plugins.Registries.NamePlaceholder" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Plugins.Registries.Test" xml:space="preserve">
+    <value>Testen</value>
+  </data>
+  <data name="Plugins.Registries.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Plugins.Registries.UsernamePlaceholder" xml:space="preserve">
+    <value>Gebruikersnaam (optioneel)</value>
+  </data>
+  <data name="Plugins.Registries.PasswordPlaceholder" xml:space="preserve">
+    <value>Wachtwoord of toegangstoken (optioneel)</value>
+  </data>
+  <data name="Plugins.Registries.Add" xml:space="preserve">
+    <value>+ Register toevoegen</value>
+  </data>
+  <data name="Plugins.Registries.IncludePrerelease" xml:space="preserve">
+    <value>Prereleaseversies van plugins aanbieden</value>
+  </data>
+  <data name="Plugins.InstallDialog.Title" xml:space="preserve">
+    <value>Een plugin installeren</value>
+  </data>
+  <data name="Plugins.InstallDialog.FileType" xml:space="preserve">
+    <value>Pluginpakketten</value>
+  </data>
+  <data name="Plugins.Pending.Installs" xml:space="preserve">
+    <value>{0} {1} wordt geïnstalleerd wanneer de launcher opnieuw start</value>
+  </data>
+  <data name="Plugins.Pending.Removed" xml:space="preserve">
+    <value>{0} wordt verwijderd wanneer de launcher opnieuw start</value>
+  </data>
+  <data name="Plugins.Registries.DefaultName" xml:space="preserve">
+    <value>Register {0}</value>
+  </data>
+  <data name="Plugins.Registries.TestConnecting" xml:space="preserve">
+    <value>Verbinden...</value>
+  </data>
+  <data name="Plugins.Registries.TestConnected" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="Plugins.Registries.MissingUrl" xml:space="preserve">
+    <value>Elk register heeft een URL of map nodig.</value>
+  </data>
+  <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
+    <value>Ingestelde registers moeten uniek zijn.</value>
+  </data>
+  <data name="Plugins.Registries.Saved" xml:space="preserve">
+    <value>Registers opgeslagen</value>
+  </data>
+  <data name="Plugins.Registries.SaveFailed" xml:space="preserve">
+    <value>Kan de registers niet opslaan: {0}</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Title" xml:space="preserve">
+    <value>Pluginwijziging mislukt</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Message" xml:space="preserve">
+    <value>De wijziging kon niet worden doorgevoerd: {0}</value>
+  </data>
+  <data name="Plugins.Source.Manual" xml:space="preserve">
+    <value>Handmatig</value>
+  </data>
+  <data name="Plugins.Source.File" xml:space="preserve">
+    <value>Bestand</value>
+  </data>
+  <data name="Plugins.Status.Running" xml:space="preserve">
+    <value>Draait</value>
+  </data>
+  <data name="Plugins.Status.NotLoaded" xml:space="preserve">
+    <value>Niet geladen</value>
+  </data>
+  <data name="Plugins.Status.TurnedOff" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+  </data>
+  <data name="Plugins.Status.InstallPending" xml:space="preserve">
+    <value>Wordt geïnstalleerd bij herstart</value>
+  </data>
+  <data name="Plugins.Status.UpdatePending" xml:space="preserve">
+    <value>Wordt bijgewerkt bij herstart</value>
+  </data>
+  <data name="Plugins.Status.RemovalPending" xml:space="preserve">
+    <value>Wordt verwijderd bij herstart</value>
+  </data>
+  <data name="Plugins.Byline" xml:space="preserve">
+    <value>{0} · door {1} · {2}</value>
+  </data>
+  <data name="Interposer.Editor.SetOwnList" xml:space="preserve">
+    <value>Mijn eigen lijst instellen</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Looking" xml:space="preserve">
+    <value>Netwerkadapters zoeken...</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.OtherRules" xml:space="preserve">
+    <value>Ook bewaard, zonder overeenkomende adapter hier:</value>
+  </data>
+  <data name="Interposer.Controllers.Kinds" xml:space="preserve">
+    <value>Soorten controllers</value>
+  </data>
+  <data name="Interposer.Controllers.Label" xml:space="preserve">
+    <value>Controllers</value>
+  </data>
+  <data name="Interposer.Controllers.Looking" xml:space="preserve">
+    <value>Controllers zoeken...</value>
+  </data>
+  <data name="Interposer.Controllers.None" xml:space="preserve">
+    <value>Er zijn geen controllers gedetecteerd.</value>
+  </data>
+  <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
+    <value>Audioapparaten zoeken...</value>
+  </data>
+  <data name="Interposer.Editor.AddItem" xml:space="preserve">
+    <value>Item toevoegen</value>
+  </data>
+  <data name="Interposer.Devices.Kicker" xml:space="preserve">
+    <value>APPARATEN</value>
+  </data>
+  <data name="Interposer.Devices.Description" xml:space="preserve">
+    <value>Stel in welke apparaten aan het spel worden gemeld wanneer het via de launcher wordt gestart.</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
+    <value>IDENTITEIT</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Description" xml:space="preserve">
+    <value>Onderschep de Windows-versie die aan het spel wordt gemeld.</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Kicker" xml:space="preserve">
+    <value>NETWERKRELAY</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Description" xml:space="preserve">
+    <value>Leid het netwerkverkeer van het spel via de netwerkrelay van de server om LAN-detectie over netwerken heen mogelijk te maken.</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Kicker" xml:space="preserve">
+    <value>LOGBOEK</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Description" xml:space="preserve">
+    <value>Bepaal wat er wordt gelogd wanneer de Interposer naar zijn sessielogboek schrijft.</value>
+  </data>
+  <data name="Interposer.Advanced.Kicker" xml:space="preserve">
+    <value>GEAVANCEERD</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Label" xml:space="preserve">
+    <value>Netwerkrelay</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
+    <value>Sta dit spel toe zijn verkeer via de netwerkrelay van de server te leiden.</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
+    <value>Discord Rich Presence</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
+    <value>De Rich Presence van het spel aan Discord doorgeven</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
+    <value>Gerapporteerde Windows-versie</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Description" xml:space="preserve">
+    <value>Voor oudere spellen die de Windows-versie controleren en vastlopen op alles wat nieuwer is dan ze kennen. Werkt als een compatibiliteitsmodus, zonder het spel met verhoogde rechten uit te voeren.</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
+    <value>Vastlopers bij opstarten met oude DirectInput verhelpen</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
+    <value>Voor DirectInput 3- en 7-spellen die bij het opstarten vastlopen of crashen tijdens het zoeken naar controllers.</value>
+  </data>
+  <data name="Interposer.Defaults.SetBy" xml:space="preserve">
+    <value>Standaard ingesteld door {0}</value>
+  </data>
+  <data name="Interposer.Values.On" xml:space="preserve">
+    <value>Aan</value>
+  </data>
+  <data name="Interposer.Values.Off" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="Interposer.Values.None" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="Interposer.Defaults.WithValue" xml:space="preserve">
+    <value>Standaard ({0})</value>
+  </data>
+  <data name="Interposer.Defaults.Default" xml:space="preserve">
+    <value>Standaard</value>
+  </data>
+  <data name="Interposer.Defaults.Value" xml:space="preserve">
+    <value>Standaard: {0}</value>
+  </data>
+  <data name="Interposer.Defaults.NotSet" xml:space="preserve">
+    <value>Standaard: niet ingesteld</value>
+  </data>
+  <data name="Interposer.Defaults.Items.One" xml:space="preserve">
+    <value>Standaard: {0} item</value>
+  </data>
+  <data name="Interposer.Defaults.Items.Other" xml:space="preserve">
+    <value>Standaard: {0} items</value>
+  </data>
+  <data name="Interposer.Filter.DefaultSomeShown" xml:space="preserve">
+    <value>Standaard (slechts enkele getoond)</value>
+  </data>
+  <data name="Interposer.Filter.DefaultAllShown" xml:space="preserve">
+    <value>Standaard (alle getoond)</value>
+  </data>
+  <data name="Interposer.Filter.ShowAll" xml:space="preserve">
+    <value>Alle tonen</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Label" xml:space="preserve">
+    <value>Netwerkadapters</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
+    <value>Filter de netwerkadapters die aan het spel worden gemeld. Handig voor spellen die alleen aan de standaardnetwerkadapter binden.</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
+    <value>Netwerkadapters selecteren</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
+    <value>niet verbonden</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.Subnet" xml:space="preserve">
+    <value>Subnet {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.AdapterAddress" xml:space="preserve">
+    <value>Adapteradres {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.NameMatching" xml:space="preserve">
+    <value>Naam komt overeen met {0}</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Mice" xml:space="preserve">
+    <value>Muizen</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Keyboards" xml:space="preserve">
+    <value>Toetsenborden</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Gamepads" xml:space="preserve">
+    <value>Gamepads</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Joysticks" xml:space="preserve">
+    <value>Joysticks</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Driving" xml:space="preserve">
+    <value>Stuurwielen en pedalen</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Flight" xml:space="preserve">
+    <value>Vluchtsticks</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.FirstPerson" xml:space="preserve">
+    <value>First-personcontrollers</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.ScreenPointer" xml:space="preserve">
+    <value>Lightguns en touchscreens</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Remote" xml:space="preserve">
+    <value>Afstandsbedieningen</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.DeviceControl" xml:space="preserve">
+    <value>Bedieningspanelen</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Supplemental" xml:space="preserve">
+    <value>Uitbreidingen, zoals roerpedalen</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
+    <value>Overig</value>
+  </data>
+  <data name="Interposer.Controllers.Description" xml:space="preserve">
+    <value>Filter de controllers die het spel kan detecteren.</value>
+  </data>
+  <data name="Interposer.Controllers.Selected" xml:space="preserve">
+    <value>Controllers of soorten controllers selecteren</value>
+  </data>
+  <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
+    <value>Niet aangesloten</value>
+  </data>
+  <data name="Interposer.Filter.NamePattern" xml:space="preserve">
+    <value>Naampatroon</value>
+  </data>
+  <data name="Interposer.AudioDevices.Label" xml:space="preserve">
+    <value>Audioapparaten</value>
+  </data>
+  <data name="Interposer.AudioDevices.Description" xml:space="preserve">
+    <value>Filter de audioapparaten die aan het spel worden gemeld. Handig om een specifiek invoer- of uitvoerapparaat af te dwingen.</value>
+  </data>
+  <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
+    <value>Geselecteerde apparaten</value>
+  </data>
+  <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
+    <value>Afspeelapparaten</value>
+  </data>
+  <data name="Interposer.AudioDevices.Recording" xml:space="preserve">
+    <value>Opnameapparaten</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.All" xml:space="preserve">
+    <value>Allemaal</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
+    <value>Audioapparaten selecteren</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
+    <value>Geen enkele</value>
+  </data>
+  <data name="Interposer.AudioDevices.WindowsDefault" xml:space="preserve">
+    <value>Windows-standaard</value>
+  </data>
+  <data name="Relay.Status.Connecting" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Relay.Status.Connected" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.One" xml:space="preserve">
+    <value>Verbonden · {0} andere speler</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.Other" xml:space="preserve">
+    <value>Verbonden · {0} andere spelers</value>
+  </data>
+  <data name="Relay.Status.Reconnecting" xml:space="preserve">
+    <value>Opnieuw verbinden</value>
+  </data>
+  <data name="Relay.Status.Failed" xml:space="preserve">
+    <value>Deelnemen mislukt</value>
+  </data>
+  <data name="Relay.Status.Off" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="Relay.Explanation.Connecting" xml:space="preserve">
+    <value>Verbinden met de netwerkrelay van de server...</value>
+  </data>
+  <data name="Relay.Explanation.Connected" xml:space="preserve">
+    <value>Verbonden met de relay.</value>
+  </data>
+  <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
+    <value>Verbonden met de relay. Je adres: {0}</value>
+  </data>
+  <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
+    <value>Verbinding verbroken, opnieuw proberen...</value>
+  </data>
+  <data name="Relay.Explanation.Failed" xml:space="preserve">
+    <value>De relayserver heeft de verbinding geweigerd. Probeer opnieuw te verbinden.</value>
+  </data>
+  <data name="Relay.Explanation.Off" xml:space="preserve">
+    <value>Niet verbonden met de relayserver.</value>
+  </data>
+  <data name="Relay.GameNotResponding" xml:space="preserve">
+    <value>Het spel reageerde niet. Mogelijk is het afgesloten.</value>
+  </data>
+  <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
+    <value>Offlinemodus - klik om opnieuw te verbinden</value>
+  </data>
+  <data name="Shell.OfflineMode.Label" xml:space="preserve">
+    <value>Offlinemodus</value>
+  </data>
+  <data name="Shell.Menu.EditProfile" xml:space="preserve">
+    <value>Profiel bewerken</value>
+  </data>
+  <data name="Shell.Menu.PackageGame" xml:space="preserve">
+    <value>Een spel verpakken</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
+    <value>Activiteitsstatus</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareEverything" xml:space="preserve">
+    <value>Delen wat ik speel</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
+    <value>Alleen de spelnaam delen</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
+    <value>Niet delen wat ik speel</value>
+  </data>
+  <data name="Shell.Menu.NetworkRelay" xml:space="preserve">
+    <value>Netwerkrelay</value>
+  </data>
+  <data name="Shell.Menu.BigScreenMode" xml:space="preserve">
+    <value>Groot-schermmodus</value>
+  </data>
+  <data name="Shell.Menu.ExitBigScreenMode" xml:space="preserve">
+    <value>Groot-schermmodus verlaten</value>
+  </data>
+  <data name="Shell.Menu.Exit" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="Shell.Menu.Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Shell.Connection.ConnectedTooltip" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
+    <value>Offline - klik om opnieuw te verbinden</value>
+  </data>
+  <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
+    <value>Bibliotheek synchroniseren</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Label" xml:space="preserve">
+    <value>Wachtwoord bevestigen</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Placeholder" xml:space="preserve">
+    <value>Bevestig je wachtwoord</value>
+  </data>
+  <data name="Authentication.Register.Submit" xml:space="preserve">
+    <value>Registreren</value>
+  </data>
+  <data name="Authentication.Login.RegisterInstead" xml:space="preserve">
+    <value>Nog geen account? Registreren</value>
+  </data>
+  <data name="Authentication.Register.SignInInstead" xml:space="preserve">
+    <value>Heb je al een account? Inloggen</value>
+  </data>
+  <data name="Authentication.Login.Or" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="Authentication.Login.SignInWithProvider" xml:space="preserve">
+    <value>Inloggen met {0}</value>
+  </data>
+  <data name="Chat.Title" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Authentication.Server.Connecting" xml:space="preserve">
+    <value>Verbinden...</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Heading" xml:space="preserve">
+    <value>Gevonden servers</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Rescan" xml:space="preserve">
+    <value>Opnieuw scannen</value>
+  </data>
+  <data name="Chat.Conversations.Heading" xml:space="preserve">
+    <value>CHATS</value>
+  </data>
+  <data name="Chat.Conversations.New" xml:space="preserve">
+    <value>Nieuwe chat</value>
+  </data>
+  <data name="Chat.Conversations.Delete" xml:space="preserve">
+    <value>Gesprek verwijderen</value>
+  </data>
+  <data name="Chat.Conversations.None.Title" xml:space="preserve">
+    <value>Nog geen gesprekken</value>
+  </data>
+  <data name="Chat.Conversations.None.Hint" xml:space="preserve">
+    <value>Start een nieuwe chat met de knop hierboven</value>
+  </data>
+  <data name="Chat.NewChat.SearchUsersPlaceholder" xml:space="preserve">
+    <value>Gebruikers zoeken…</value>
+  </data>
+  <data name="Chat.NewChat.Start" xml:space="preserve">
+    <value>Chat starten</value>
+  </data>
+  <data name="Chat.SelectConversation" xml:space="preserve">
+    <value>Selecteer een gesprek</value>
+  </data>
+  <data name="Chat.MessagePlaceholder" xml:space="preserve">
+    <value>Typ een bericht…</value>
+  </data>
+  <data name="Downloads.Title" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Common.Navigation.Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="Downloads.Page.Throughput" xml:space="preserve">
+    <value>DOORVOER</value>
+  </data>
+  <data name="Downloads.Page.Remaining" xml:space="preserve">
+    <value>RESTEREND</value>
+  </data>
+  <data name="Downloads.Page.ClearCompleted" xml:space="preserve">
+    <value>Voltooide wissen</value>
+  </data>
+  <data name="Downloads.Page.TransferQueue" xml:space="preserve">
+    <value>OVERDRACHTSWACHTRIJ</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Title" xml:space="preserve">
+    <value>Niets in de wachtrij</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
+    <value>Er staan nog geen spellen in de wachtrij.</value>
+  </data>
+  <data name="Downloads.Page.UpNext" xml:space="preserve">
+    <value>HIERNA</value>
+  </data>
+  <data name="Downloads.Page.RemoveFromQueue" xml:space="preserve">
+    <value>Uit wachtrij verwijderen</value>
+  </data>
+  <data name="Downloads.Page.UpdateTag" xml:space="preserve">
+    <value>UPDATE</value>
+  </data>
+  <data name="Downloads.Page.Finished" xml:space="preserve">
+    <value>VOLTOOID</value>
+  </data>
+  <data name="Downloads.Page.ViewInLibrary" xml:space="preserve">
+    <value>Bekijken in bibliotheek</value>
+  </data>
+  <data name="Downloads.Page.InstallFailedSuffix" xml:space="preserve">
+    <value> — installatie mislukt</value>
+  </data>
+  <data name="Verify.Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Verify.Title" xml:space="preserve">
+    <value>Bestanden controleren</value>
+  </data>
+  <data name="Verify.ProblemsFound" xml:space="preserve">
+    <value>PROBLEMEN GEVONDEN</value>
+  </data>
+  <data name="Verify.Tags.Missing" xml:space="preserve">
+    <value>ONTBREEKT</value>
+  </data>
+  <data name="Verify.Tags.Mismatch" xml:space="preserve">
+    <value>AFWIJKEND</value>
+  </data>
+  <data name="Verify.Tags.Repaired" xml:space="preserve">
+    <value>HERSTELD</value>
+  </data>
+  <data name="Verify.AllFilesMatch" xml:space="preserve">
+    <value>{0:N0} bestanden zijn gecontroleerd tegen de server. Er hoeft niets te worden hersteld.</value>
+  </data>
+  <data name="Verify.Counters.FilesChecked" xml:space="preserve">
+    <value>Gecontroleerde bestanden</value>
+  </data>
+  <data name="Verify.Counters.Matched" xml:space="preserve">
+    <value>Overeenkomend</value>
+  </data>
+  <data name="Verify.Counters.Mismatched" xml:space="preserve">
+    <value>Afwijkend</value>
+  </data>
+  <data name="Verify.Counters.Missing" xml:space="preserve">
+    <value>Ontbrekend</value>
+  </data>
+  <data name="Verify.Counters.ToRedownload" xml:space="preserve">
+    <value>Opnieuw te downloaden</value>
+  </data>
+  <data name="Verify.CheckAgain" xml:space="preserve">
+    <value>Opnieuw scannen</value>
+  </data>
+  <data name="InstallOptions.InstallTo" xml:space="preserve">
+    <value>Installeren in</value>
+  </data>
+  <data name="InstallOptions.WhatToInstall" xml:space="preserve">
+    <value>WAT TE INSTALLEREN</value>
+  </data>
+  <data name="InstallOptions.BaseGame" xml:space="preserve">
+    <value>Basisspel</value>
+  </data>
+  <data name="InstallOptions.Required" xml:space="preserve">
+    <value>vereist</value>
+  </data>
+  <data name="InstallOptions.Tools" xml:space="preserve">
+    <value>TOOLS</value>
+  </data>
+  <data name="InstallOptions.TotalDownload" xml:space="preserve">
+    <value>Totale download</value>
+  </data>
+  <data name="InstallOptions.OnDiskOnceInstalled" xml:space="preserve">
+    <value>{0} op schijf na installatie</value>
+  </data>
+  <data name="InstallOptions.Title" xml:space="preserve">
+    <value>Installatieopties</value>
+  </data>
+  <data name="InstallOptions.InstallGame" xml:space="preserve">
+    <value>{0} installeren</value>
+  </data>
+  <data name="InstallOptions.DownloadSize" xml:space="preserve">
+    <value>Downloadgrootte</value>
+  </data>
+  <data name="InstallOptions.SpaceRequired" xml:space="preserve">
+    <value>Benodigde ruimte</value>
+  </data>
+  <data name="Common.Actions.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Profile.Edit.Title" xml:space="preserve">
+    <value>Profiel bewerken</value>
+  </data>
+  <data name="Common.Actions.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Profile.Edit.Saving" xml:space="preserve">
+    <value>Opslaan...</value>
+  </data>
+  <data name="Profile.Edit.ChangesNotAllowed" xml:space="preserve">
+    <value>Deze server staat niet toe dat je je alias of avatar wijzigt.</value>
+  </data>
+  <data name="Profile.Avatar.Label" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
+  <data name="Profile.Avatar.Change" xml:space="preserve">
+    <value>Wijzigen...</value>
+  </data>
+  <data name="Profile.Avatar.Formats" xml:space="preserve">
+    <value>PNG, JPEG of WebP.</value>
+  </data>
+  <data name="Profile.Alias.Label" xml:space="preserve">
+    <value>Alias</value>
+  </data>
+  <data name="Profile.Alias.Hint" xml:space="preserve">
+    <value>Je naam zoals andere spelers die zien. Vervangt je gebruikersnaam.</value>
+  </data>
+  <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
+    <value>Kies een avatar</value>
+  </data>
+  <data name="Profile.Avatar.FileType" xml:space="preserve">
+    <value>Afbeeldingen</value>
+  </data>
+  <data name="Game.Issues.Report.Title" xml:space="preserve">
+    <value>Probleem melden</value>
+  </data>
+  <data name="Game.Issues.Report.TitleWithGame" xml:space="preserve">
+    <value>Probleem melden: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.Submit" xml:space="preserve">
+    <value>Versturen</value>
+  </data>
+  <data name="Game.Issues.Report.Uploading" xml:space="preserve">
+    <value>Uploaden...</value>
+  </data>
+  <data name="Game.Issues.Report.Submitting" xml:space="preserve">
+    <value>Versturen...</value>
+  </data>
+  <data name="Game.Issues.Report.Intro" xml:space="preserve">
+    <value>Beschrijf het probleem. Iedereen die dit spel kan zien, ziet je melding op het tabblad Problemen.</value>
+  </data>
+  <data name="Game.Issues.Report.TitlePlaceholder" xml:space="preserve">
+    <value>Titel, bijv. Crasht bij het laden van een spelstand</value>
+  </data>
+  <data name="Game.Issues.Report.DetailsPlaceholder" xml:space="preserve">
+    <value>Details (optioneel): wat er gebeurde en wat je aan het doen was</value>
+  </data>
+  <data name="Game.Issues.Report.AttachFiles" xml:space="preserve">
+    <value>Bestanden bijvoegen</value>
+  </data>
+  <data name="Game.Issues.Report.AttachmentsFileType" xml:space="preserve">
+    <value>Schermafbeeldingen, logs en crashdumps</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.One" xml:space="preserve">
+    <value>Schermafbeeldingen, logs of crashdumps: 1 bestand, elk max. {0}.</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.Other" xml:space="preserve">
+    <value>Schermafbeeldingen, logs of crashdumps: tot {0} bestanden, elk max. {1}.</value>
+  </data>
+  <data name="Common.Dialogs.Error" xml:space="preserve">
+    <value>Fout</value>
+  </data>
+  <data name="Common.Dialogs.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Updates.Notice.WhatsNew" xml:space="preserve">
+    <value>Wat is er nieuw</value>
+  </data>
+  <data name="Updates.Notice.WhatsNewVersion" xml:space="preserve">
+    <value>Nieuw in LANCommander {0}</value>
+  </data>
+  <data name="Updates.Notice.UpdatedTo" xml:space="preserve">
+    <value>De launcher is bijgewerkt naar versie {0}.</value>
+  </data>
+  <data name="Updates.Notice.UpdatedFromTo" xml:space="preserve">
+    <value>De launcher is bijgewerkt van versie {0} naar {1}.</value>
+  </data>
+  <data name="Updates.Failed" xml:space="preserve">
+    <value>Bijwerken mislukt</value>
+  </data>
+  <data name="Updates.Notice.Undone" xml:space="preserve">
+    <value>De update naar versie {0} is ongedaan gemaakt.</value>
+  </data>
+  <data name="Updates.Notice.UndoneStillInstalled" xml:space="preserve">
+    <value>De update naar versie {0} is ongedaan gemaakt; versie {1} is nog steeds geïnstalleerd.</value>
+  </data>
+  <data name="Updates.Window.Title" xml:space="preserve">
+    <value>LANCommander bijwerken</value>
+  </data>
+  <data name="Updates.Window.UpdatingToVersion" xml:space="preserve">
+    <value>Bijwerken naar versie {0}</value>
+  </data>
+  <data name="Common.Navigation.Previous" xml:space="preserve">
+    <value>Vorige</value>
+  </data>
+  <data name="Common.Navigation.Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="Manuals.Heading.One" xml:space="preserve">
+    <value>Handleiding</value>
+  </data>
+  <data name="Manuals.Heading.Other" xml:space="preserve">
+    <value>Handleidingen</value>
+  </data>
+  <data name="Manuals.Viewer.PreviousPage" xml:space="preserve">
+    <value>Vorige pagina</value>
+  </data>
+  <data name="Manuals.Viewer.NextPage" xml:space="preserve">
+    <value>Volgende pagina</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomOut" xml:space="preserve">
+    <value>Uitzoomen</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomIn" xml:space="preserve">
+    <value>Inzoomen</value>
+  </data>
+  <data name="Manuals.Viewer.PageOf" xml:space="preserve">
+    <value>Pagina {0} van {1}</value>
+  </data>
+  <data name="Manuals.Viewer.NoPages" xml:space="preserve">
+    <value>Geen pagina's</value>
+  </data>
+  <data name="Manuals.Viewer.Dpi" xml:space="preserve">
+    <value>{0} DPI</value>
+  </data>
+  <data name="Profile.DefaultName" xml:space="preserve">
+    <value>Speler</value>
+  </data>
+  <data name="Profile.Alias.Saved" xml:space="preserve">
+    <value>Alias opgeslagen</value>
+  </data>
+  <data name="Profile.Avatar.Updated" xml:space="preserve">
+    <value>Avatar bijgewerkt</value>
+  </data>
+  <data name="Profile.Avatar.Removed" xml:space="preserve">
+    <value>Avatar verwijderd</value>
+  </data>
+  <data name="Profile.Edit.ChangeFailed" xml:space="preserve">
+    <value>Je profiel kon niet worden gewijzigd. Bekijk het launcherlog voor details.</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Label" xml:space="preserve">
+    <value>{0} vrij op {1}</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Enough" xml:space="preserve">
+    <value>genoeg ruimte</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.NotEnough" xml:space="preserve">
+    <value>niet genoeg ruimte</value>
+  </data>
+  <data name="InstallOptions.Unknown" xml:space="preserve">
+    <value>Onbekend</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Expansion" xml:space="preserve">
+    <value>Uitbreiding</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Mod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="Authentication.Login.NotConnected" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="Authentication.Login.PasswordDisabled" xml:space="preserve">
+    <value>Inloggen met wachtwoord is uitgeschakeld. Log in met een externe provider.</value>
+  </data>
+  <data name="Authentication.Login.LoggingIn" xml:space="preserve">
+    <value>Inloggen...</value>
+  </data>
+  <data name="Authentication.Register.PasswordsDoNotMatch" xml:space="preserve">
+    <value>Wachtwoorden komen niet overeen</value>
+  </data>
+  <data name="Authentication.Register.Registering" xml:space="preserve">
+    <value>Registreren...</value>
+  </data>
+  <data name="Authentication.Register.Succeeded" xml:space="preserve">
+    <value>Registratie gelukt!</value>
+  </data>
+  <data name="Authentication.Register.Failed" xml:space="preserve">
+    <value>Registratie mislukt: {0}</value>
+  </data>
+  <data name="Authentication.Login.SigningInWithProvider" xml:space="preserve">
+    <value>Inloggen met {0}...</value>
+  </data>
+  <data name="Authentication.Login.TimedOut" xml:space="preserve">
+    <value>Inloggen is verlopen of geannuleerd.</value>
+  </data>
+  <data name="Updates.AvailableTooltip" xml:space="preserve">
+    <value>LANCommander {0} is beschikbaar. Klik om bij te werken.</value>
+  </data>
+  <data name="Shell.Startup.CheckingConnection" xml:space="preserve">
+    <value>Verbinding controleren...</value>
+  </data>
+  <data name="Shell.Startup.ConnectingToServer" xml:space="preserve">
+    <value>Verbinden met server...</value>
+  </data>
+  <data name="Shell.Startup.Authenticating" xml:space="preserve">
+    <value>Authenticeren...</value>
+  </data>
+  <data name="Shell.Startup.LoadingLibrary" xml:space="preserve">
+    <value>Bibliotheek laden...</value>
+  </data>
+  <data name="Shell.Startup.StartingOffline" xml:space="preserve">
+    <value>Server offline, starten in offlinemodus...</value>
+  </data>
+  <data name="Shell.Startup.SessionExpired" xml:space="preserve">
+    <value>Je sessie is verlopen. Log opnieuw in.</value>
+  </data>
+  <data name="Shell.Startup.Starting" xml:space="preserve">
+    <value>Starten...</value>
+  </data>
+  <data name="Updates.Window.Preparing" xml:space="preserve">
+    <value>Update voorbereiden...</value>
+  </data>
+  <data name="Authentication.Server.TestingConnection" xml:space="preserve">
+    <value>Verbinding testen...</value>
+  </data>
+  <data name="Shell.Navigation.Depot" xml:space="preserve">
+    <value>Depot</value>
+  </data>
+  <data name="Shell.Navigation.MyLibrary" xml:space="preserve">
+    <value>Mijn bibliotheek</value>
+  </data>
+  <data name="Shell.Navigation.Plugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Shell.Navigation.VerifyFiles" xml:space="preserve">
+    <value>Bestanden controleren</value>
+  </data>
+  <data name="Shell.Navigation.PackageGame" xml:space="preserve">
+    <value>Een spel verpakken</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Title" xml:space="preserve">
+    <value>Plugins geïnstalleerd</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.One" xml:space="preserve">
+    <value>De server vereist {0}. Start de launcher opnieuw om deze te gebruiken.</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.Other" xml:space="preserve">
+    <value>De server vereist {0}. Start de launcher opnieuw om deze te gebruiken.</value>
+  </data>
+  <data name="Verify.Status.Preparing" xml:space="preserve">
+    <value>Voorbereiden…</value>
+  </data>
+  <data name="Verify.Repair.Button.One" xml:space="preserve">
+    <value>1 bestand herstellen</value>
+  </data>
+  <data name="Verify.Repair.Button.Other" xml:space="preserve">
+    <value>{0:N0} bestanden herstellen</value>
+  </data>
+  <data name="Verify.Status.StillChecking" xml:space="preserve">
+    <value>Nog bezig met controleren — er kunnen er meer verschijnen</value>
+  </data>
+  <data name="Verify.Status.CheckIncomplete" xml:space="preserve">
+    <value>Controle niet voltooid — lijst is mogelijk onvolledig</value>
+  </data>
+  <data name="Verify.Notes.Repaired" xml:space="preserve">
+    <value>De ontbrekende of afwijkende bestanden zijn hersteld.</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
+    <value>De controle is niet voltooid. Er kan maar één bestand worden hersteld.</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
+    <value>De controle is niet voltooid. Er kunnen maar {0:N0} bestanden worden hersteld.</value>
+  </data>
+  <data name="Verify.Notes.Repair" xml:space="preserve">
+    <value>Alleen bestanden die ontbreken of afwijken, worden opnieuw van de server gedownload.</value>
+  </data>
+  <data name="Verify.Status.Checking" xml:space="preserve">
+    <value>Bestanden controleren aan de hand van het geïnstalleerde archief</value>
+  </data>
+  <data name="Verify.Status.AllMatch" xml:space="preserve">
+    <value>Alle bestanden komen overeen met het archief</value>
+  </data>
+  <data name="Verify.Status.CheckComplete" xml:space="preserve">
+    <value>Controle voltooid</value>
+  </data>
+  <data name="Verify.Status.CheckStopped" xml:space="preserve">
+    <value>Controle gestopt</value>
+  </data>
+  <data name="Verify.Status.Failed" xml:space="preserve">
+    <value>Controle mislukt</value>
+  </data>
+  <data name="Verify.Repair.Repairing.One" xml:space="preserve">
+    <value>1 bestand herstellen</value>
+  </data>
+  <data name="Verify.Repair.Repairing.Other" xml:space="preserve">
+    <value>{0:N0} bestanden herstellen</value>
+  </data>
+  <data name="Verify.Repair.Repaired.One" xml:space="preserve">
+    <value>1 bestand hersteld</value>
+  </data>
+  <data name="Verify.Repair.Repaired.Other" xml:space="preserve">
+    <value>{0:N0} bestanden hersteld</value>
+  </data>
+  <data name="Verify.Repair.Failed" xml:space="preserve">
+    <value>Herstellen mislukt</value>
+  </data>
+  <data name="Verify.FileStatus.DownloadedAgain" xml:space="preserve">
+    <value>opnieuw gedownload</value>
+  </data>
+  <data name="Verify.FileStatus.NotOnDisk" xml:space="preserve">
+    <value>niet op schijf</value>
+  </data>
+  <data name="Verify.FileStatus.CrcDetail" xml:space="preserve">
+    <value>crc {0:x8} → {1:x8}</value>
+  </data>
+  <data name="Downloads.Status.Starting" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Downloads.Status.EnumeratingFiles" xml:space="preserve">
+    <value>Bestanden inventariseren</value>
+  </data>
+  <data name="Downloads.Status.Moving" xml:space="preserve">
+    <value>Verplaatsen</value>
+  </data>
+  <data name="Downloads.Status.Downloading" xml:space="preserve">
+    <value>Downloaden</value>
+  </data>
+  <data name="Downloads.Status.InstallingRedistributables" xml:space="preserve">
+    <value>Redistributables installeren</value>
+  </data>
+  <data name="Downloads.Status.InstallingMods" xml:space="preserve">
+    <value>Mods installeren</value>
+  </data>
+  <data name="Downloads.Status.InstallingExpansions" xml:space="preserve">
+    <value>Uitbreidingen installeren</value>
+  </data>
+  <data name="Downloads.Status.InstallingAddons" xml:space="preserve">
+    <value>Add-ons installeren</value>
+  </data>
+  <data name="Downloads.Status.VerifyingFiles" xml:space="preserve">
+    <value>Bestanden controleren</value>
+  </data>
+  <data name="Downloads.Status.RunningScripts" xml:space="preserve">
+    <value>Scripts uitvoeren</value>
+  </data>
+  <data name="Downloads.Status.DownloadingSaves" xml:space="preserve">
+    <value>Spelstanden downloaden</value>
+  </data>
+  <data name="Downloads.Status.Canceled" xml:space="preserve">
+    <value>Geannuleerd</value>
+  </data>
+  <data name="Downloads.Duration.HoursMinutes" xml:space="preserve">
+    <value>{0}u {1:00}m</value>
+  </data>
+  <data name="Downloads.Duration.MinutesSeconds" xml:space="preserve">
+    <value>{0}m {1:00}s</value>
+  </data>
+  <data name="Downloads.Duration.Seconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="Downloads.GameFallback" xml:space="preserve">
+    <value>Spel</value>
+  </data>
+  <data name="Notifications.MessageInThread" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
+  <data name="Updates.Download.Downloading" xml:space="preserve">
+    <value>Update downloaden...</value>
+  </data>
+  <data name="Updates.Download.Progress" xml:space="preserve">
+    <value>Update downloaden ({0:0.0} van {1:0.0} MB)...</value>
+  </data>
+  <data name="Updates.Download.Failed" xml:space="preserve">
+    <value>De update kon niet worden gedownload: {0}</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Title" xml:space="preserve">
+    <value>Installaties bezig</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
+    <value>{0} wordt nog geïnstalleerd of wacht op installatie. Bijwerken annuleert alle installaties in de wachtrij.</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
+    <value>{0} spellen worden nog geïnstalleerd of wachten op installatie. Bijwerken annuleert alle installaties in de wachtrij.</value>
+  </data>
+  <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
+    <value>Toch bijwerken</value>
+  </data>
+  <data name="Protocol.CouldNotOpenLink" xml:space="preserve">
+    <value>Kan link niet openen</value>
+  </data>
+  <data name="Protocol.FailedToLaunch" xml:space="preserve">
+    <value>Starten mislukt</value>
+  </data>
+  <data name="Protocol.NotInstalled.Title" xml:space="preserve">
+    <value>Niet geïnstalleerd</value>
+  </data>
+  <data name="Protocol.NotInstalled.Game" xml:space="preserve">
+    <value>{0} is niet geïnstalleerd. Installeer het en open de link daarna opnieuw.</value>
+  </data>
+  <data name="Protocol.NotInstalled.ThisGame" xml:space="preserve">
+    <value>Dit spel is niet geïnstalleerd. Installeer het en open de link daarna opnieuw.</value>
+  </data>
+  <data name="Protocol.CouldNotJoinGame" xml:space="preserve">
+    <value>Kan niet deelnemen aan spel</value>
+  </data>
+  <data name="Protocol.CouldNotStartGame" xml:space="preserve">
+    <value>Kan spel niet starten</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Join" xml:space="preserve">
+    <value>De link vraagt om een Join-actie die {0} niet heeft. Mogelijk is de link gemaakt voor een andere versie van het spel.</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Play" xml:space="preserve">
+    <value>De link vraagt om een actie die {0} niet heeft. Mogelijk is de link gemaakt voor een andere versie van het spel.</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Join" xml:space="preserve">
+    <value>{0} heeft geen Join-actie die op deze computer kan worden uitgevoerd.</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Play" xml:space="preserve">
+    <value>{0} heeft geen actie die op deze computer kan worden uitgevoerd.</value>
+  </data>
+  <data name="Shell.Navigation.Library" xml:space="preserve">
+    <value>Bibliotheek</value>
+  </data>
+  <data name="Presence.PartySize" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Presence.TimeLeft" xml:space="preserve">
+    <value>nog {0}</value>
+  </data>
+  <data name="Presence.TimeElapsed" xml:space="preserve">
+    <value>{0} verstreken</value>
+  </data>
+  <data name="Settings.Sections.Games.Description" xml:space="preserve">
+    <value>Algemene instellingen voor spellen.</value>
+  </data>
+  <data name="Settings.Sections.Interface.Title" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="Settings.Sections.Interface.Description" xml:space="preserve">
+    <value>Wijzig het uiterlijk van de launcher.</value>
+  </data>
+  <data name="Settings.Sections.Notifications.Description" xml:space="preserve">
+    <value>Stel in hoe en wanneer meldingen worden getoond.</value>
+  </data>
+  <data name="Settings.Sections.Compatibility.Description" xml:space="preserve">
+    <value>Stel via de Interposer compatibiliteitsopties in voor spellen die via de launcher worden gestart.</value>
+  </data>
+  <data name="Settings.Sections.Plugins.Description" xml:space="preserve">
+    <value>Beheer de installatie en configuratie van plugins.</value>
+  </data>
+  <data name="Settings.Sections.Updates.Description" xml:space="preserve">
+    <value>Controleer op updates en installeer ze.</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Title" xml:space="preserve">
+    <value>Geavanceerd</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Description" xml:space="preserve">
+    <value>Scriptdebugging en logboek, voor het opsporen van problemen.</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Description" xml:space="preserve">
+    <value>Als er meerdere installatiemappen zijn ingesteld, vraagt het installatievenster in welke map het spel moet worden geïnstalleerd. De eerste map in de lijst is de standaardkeuze.</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Description" xml:space="preserve">
+    <value>Waar gesynchroniseerde covers, achtergronden, screenshots en andere spelmedia worden opgeslagen.</value>
+  </data>
+  <data name="Settings.Compatibility.WindowsOnly" xml:space="preserve">
+    <value>ALLEEN WINDOWS</value>
+  </data>
+  <data name="Settings.Plugins.Manager.Label" xml:space="preserve">
+    <value>Plugins en registers</value>
+  </data>
+  <data name="Settings.Footer" xml:space="preserve">
+    <value />
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Title" xml:space="preserve">
+    <value>Je bent helemaal bij</value>
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Description" xml:space="preserve">
+    <value>Dit is de nieuwste launcher die de server heeft.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Title" xml:space="preserve">
+    <value>Versie {0} is beschikbaar</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Description" xml:space="preserve">
+    <value>Bijwerken downloadt de update, sluit de launcher en start de nieuwe versie.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Title" xml:space="preserve">
+    <value>Versie {0} is klaar om te installeren</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Description" xml:space="preserve">
+    <value>De update is gedownload en klaar om te installeren. Start de launcher opnieuw om verder te gaan.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Title" xml:space="preserve">
+    <value>Automatisch bijwerken niet mogelijk</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Description" xml:space="preserve">
+    <value>Download de nieuwste versie handmatig om de launcher bij te werken.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Title" xml:space="preserve">
+    <value>Kan niet controleren op updates</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Description" xml:space="preserve">
+    <value>De server reageerde niet. Controleer de verbinding en probeer het opnieuw.</value>
+  </data>
+  <data name="Settings.Updates.Notice.Checking.Description" xml:space="preserve">
+    <value>Bij de server controleren op updates</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Label" xml:space="preserve">
+    <value>Launcherversie</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Description" xml:space="preserve">
+    <value>De huidige build van de launcher.</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Label" xml:space="preserve">
+    <value>Serverversie</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Description" xml:space="preserve">
+    <value>De huidige build van de verbonden server.</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Unknown" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Label" xml:space="preserve">
+    <value>Al het andere</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.One" xml:space="preserve">
+    <value>{0} optie</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
+    <value>{0} opties</value>
+  </data>
+  <data name="BigScreen.Actions.AddToLibrary" xml:space="preserve">
+    <value>Aan bibliotheek toevoegen</value>
+  </data>
+  <data name="BigScreen.Actions.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="BigScreen.Actions.Install" xml:space="preserve">
+    <value>Installeren</value>
+  </data>
+  <data name="BigScreen.Actions.Manage" xml:space="preserve">
+    <value>Beheren</value>
+  </data>
+  <data name="BigScreen.Actions.Play" xml:space="preserve">
+    <value>Spelen</value>
+  </data>
+  <data name="BigScreen.Actions.Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="BigScreen.Actions.Update" xml:space="preserve">
+    <value>Bijwerken</value>
+  </data>
+  <data name="BigScreen.Audio.NoOutput" xml:space="preserve">
+    <value>Geen uitvoer gevonden</value>
+  </data>
+  <data name="BigScreen.Audio.SoundTheme.None" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="BigScreen.Battery.Charging" xml:space="preserve">
+    <value>{0}% · wordt opgeladen</value>
+  </data>
+  <data name="BigScreen.Battery.Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="BigScreen.Battery.Remaining" xml:space="preserve">
+    <value>{0}% · nog ongeveer {1} u {2} min</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.One" xml:space="preserve">
+    <value>{0} apparaat verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.Other" xml:space="preserve">
+    <value>{0} apparaten verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Disconnect" xml:space="preserve">
+    <value>Verbreken</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Computer" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Gamepad" xml:space="preserve">
+    <value>Gamepad</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Headset" xml:space="preserve">
+    <value>Headset</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Keyboard" xml:space="preserve">
+    <value>Toetsenbord</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Mouse" xml:space="preserve">
+    <value>Muis</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Other" xml:space="preserve">
+    <value>Apparaat</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Phone" xml:space="preserve">
+    <value>Telefoon</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Speaker" xml:space="preserve">
+    <value>Luidspreker</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Off" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Pair" xml:space="preserve">
+    <value>Koppelen</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Searching" xml:space="preserve">
+    <value>Zoeken… {0} gevonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.Connected" xml:space="preserve">
+    <value>verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.NotPaired" xml:space="preserve">
+    <value>niet gekoppeld</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.PairedNotConnected" xml:space="preserve">
+    <value>gekoppeld, niet verbonden</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Unavailable" xml:space="preserve">
+    <value>Niet beschikbaar op dit apparaat</value>
+  </data>
+  <data name="BigScreen.Controllers.Gamepad" xml:space="preserve">
+    <value>Gamepad</value>
+  </data>
+  <data name="BigScreen.Controllers.None" xml:space="preserve">
+    <value>Geen verbonden</value>
+  </data>
+  <data name="BigScreen.Controllers.Prompts.Automatic" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="BigScreen.Controllers.Wired" xml:space="preserve">
+    <value>USB · Gamepad</value>
+  </data>
+  <data name="BigScreen.Controllers.Wireless" xml:space="preserve">
+    <value>Draadloos · Gamepad</value>
+  </data>
+  <data name="BigScreen.Depot.AllTitles" xml:space="preserve">
+    <value>Alle titels</value>
+  </data>
+  <data name="BigScreen.Depot.Backlog" xml:space="preserve">
+    <value>Je backlog</value>
+  </data>
+  <data name="BigScreen.Depot.Empty" xml:space="preserve">
+    <value>Nog niets om te tonen</value>
+  </data>
+  <data name="BigScreen.Depot.InLibrary" xml:space="preserve">
+    <value>IN BIBLIOTHEEK</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleases" xml:space="preserve">
+    <value>Nieuwe releases</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleasesKicker" xml:space="preserve">
+    <value>NIEUWE RELEASES</value>
+  </data>
+  <data name="BigScreen.Depot.OnThisServer" xml:space="preserve">
+    <value>OP DEZE SERVER</value>
+  </data>
+  <data name="BigScreen.Depot.PlayTogether" xml:space="preserve">
+    <value>Samen spelen</value>
+  </data>
+  <data name="BigScreen.Depot.Popular" xml:space="preserve">
+    <value>Populair</value>
+  </data>
+  <data name="BigScreen.Depot.PopularOnThisServer" xml:space="preserve">
+    <value>POPULAIR OP DEZE SERVER</value>
+  </data>
+  <data name="BigScreen.Downloads.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="BigScreen.Downloads.ClearFinished" xml:space="preserve">
+    <value>Voltooide wissen</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Description" xml:space="preserve">
+    <value>Installaties en updates in de wachtrij worden hier weergegeven.</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Title" xml:space="preserve">
+    <value>Niets aan het downloaden</value>
+  </data>
+  <data name="BigScreen.Downloads.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="BigScreen.Game.MediaSummary" xml:space="preserve">
+    <value>· {0} screenshots, {1} video's</value>
+  </data>
+  <data name="BigScreen.Game.PlayWithoutServer" xml:space="preserve">
+    <value>Spelen zonder met een server te verbinden</value>
+  </data>
+  <data name="BigScreen.Game.Players" xml:space="preserve">
+    <value>Tot {0} spelers</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.One" xml:space="preserve">
+    <value>{0} speler zit nu in dit spel</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.Other" xml:space="preserve">
+    <value>{0} spelers zitten nu in dit spel</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Location" xml:space="preserve">
+    <value>LOCATIE</value>
+  </data>
+  <data name="BigScreen.Game.Rail.OnDisk" xml:space="preserve">
+    <value>OP SCHIJF</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Players" xml:space="preserve">
+    <value>SPELERS</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Tools" xml:space="preserve">
+    <value>HULPMIDDELEN</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Version" xml:space="preserve">
+    <value>VERSIE</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Explanation" xml:space="preserve">
+    <value>Start het spel en maak direct verbinding met de server.</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Kicker" xml:space="preserve">
+    <value>NU ACTIEF</value>
+  </data>
+  <data name="BigScreen.Game.SinglePlayer" xml:space="preserve">
+    <value>Singleplayer</value>
+  </data>
+  <data name="BigScreen.Game.Stats.LastPlayed" xml:space="preserve">
+    <value>LAATST GESPEELD</value>
+  </data>
+  <data name="BigScreen.Game.Stats.NetworkRelay" xml:space="preserve">
+    <value>NETWERKRELAY</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayTime" xml:space="preserve">
+    <value>SPEELTIJD</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayingNow" xml:space="preserve">
+    <value>NU AAN HET SPELEN</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Issues" xml:space="preserve">
+    <value>Problemen</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.MediaKicker" xml:space="preserve">
+    <value>MEDIA</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Overview" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Servers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="BigScreen.Hints.Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="BigScreen.Hints.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="BigScreen.Hints.Change" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="BigScreen.Hints.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="BigScreen.Hints.Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="BigScreen.Hints.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="BigScreen.Hints.OpenMedia" xml:space="preserve">
+    <value>Media openen</value>
+  </data>
+  <data name="BigScreen.Hints.QuickSettings" xml:space="preserve">
+    <value>Snelle instellingen</value>
+  </data>
+  <data name="BigScreen.Hints.Search" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="BigScreen.Hints.Select" xml:space="preserve">
+    <value>Selecteren</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchSection" xml:space="preserve">
+    <value>Sectie wisselen</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchTab" xml:space="preserve">
+    <value>Tabblad wisselen</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Handheld" xml:space="preserve">
+    <value>Handheld</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Television" xml:space="preserve">
+    <value>Tv</value>
+  </data>
+  <data name="BigScreen.Keyboard.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Done" xml:space="preserve">
+    <value>Klaar</value>
+  </data>
+  <data name="BigScreen.Keyboard.Space" xml:space="preserve">
+    <value>Spatie</value>
+  </data>
+  <data name="BigScreen.Keyboard.Type" xml:space="preserve">
+    <value>Typen</value>
+  </data>
+  <data name="BigScreen.Library.AllGames" xml:space="preserve">
+    <value>ALLE SPELLEN</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Description" xml:space="preserve">
+    <value>Games moeten via het depot aan je bibliotheek worden toegevoegd.</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Title" xml:space="preserve">
+    <value>Je bibliotheek is nog leeg</value>
+  </data>
+  <data name="BigScreen.Library.RecentlyPlayed" xml:space="preserve">
+    <value>RECENT GESPEELD</value>
+  </data>
+  <data name="BigScreen.Library.TitleCount" xml:space="preserve">
+    <value>· {0} titels in de bibliotheek</value>
+  </data>
+  <data name="BigScreen.Navigation.Depot" xml:space="preserve">
+    <value>Depot</value>
+  </data>
+  <data name="BigScreen.Navigation.Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="BigScreen.Navigation.Library" xml:space="preserve">
+    <value>Bibliotheek</value>
+  </data>
+  <data name="BigScreen.Navigation.Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="BigScreen.Network.Connected" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="BigScreen.Network.Disconnected" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="BigScreen.Network.Ethernet" xml:space="preserve">
+    <value>Ethernet</value>
+  </data>
+  <data name="BigScreen.Network.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="BigScreen.Network.PassphrasePrompt" xml:space="preserve">
+    <value>Wachtwoord voor {0}</value>
+  </data>
+  <data name="BigScreen.Network.Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
+  <data name="BigScreen.Network.Secured" xml:space="preserve">
+    <value>Beveiligd</value>
+  </data>
+  <data name="BigScreen.Network.Title" xml:space="preserve">
+    <value>Netwerk</value>
+  </data>
+  <data name="BigScreen.Network.WiFi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="BigScreen.Power.LeaveBigScreen" xml:space="preserve">
+    <value>Groot scherm verlaten</value>
+  </data>
+  <data name="BigScreen.Power.QuitToDesktop" xml:space="preserve">
+    <value>Afsluiten naar bureaublad</value>
+  </data>
+  <data name="BigScreen.Power.Restart" xml:space="preserve">
+    <value>Opnieuw opstarten</value>
+  </data>
+  <data name="BigScreen.Power.ShutDown" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="BigScreen.Power.Sleep" xml:space="preserve">
+    <value>Slaapstand</value>
+  </data>
+  <data name="BigScreen.QuickSettings.AllSettings" xml:space="preserve">
+    <value>Alle instellingen</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Battery" xml:space="preserve">
+    <value>Batterij</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Brightness" xml:space="preserve">
+    <value>Helderheid</value>
+  </data>
+  <data name="BigScreen.QuickSettings.BrightnessUnavailable" xml:space="preserve">
+    <value>Helderheid regelen is op dit platform niet beschikbaar.</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Output" xml:space="preserve">
+    <value>Uitvoer</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Power" xml:space="preserve">
+    <value>Energie</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Title" xml:space="preserve">
+    <value>Snelle instellingen</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="BigScreen.QuickSettings.VolumeCaption" xml:space="preserve">
+    <value>Regel het hoofdvolume van dit systeem.</value>
+  </data>
+  <data name="BigScreen.Search.DepotPlaceholder" xml:space="preserve">
+    <value>Alles op deze server doorzoeken</value>
+  </data>
+  <data name="BigScreen.Search.LibraryPlaceholder" xml:space="preserve">
+    <value>Je bibliotheek doorzoeken</value>
+  </data>
+  <data name="BigScreen.Search.NoResults" xml:space="preserve">
+    <value>Geen titels gevonden</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Description" xml:space="preserve">
+    <value>Beheer de primaire audioapparaten en hun niveaus.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.InUse" xml:space="preserve">
+    <value>IN GEBRUIK</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Note" xml:space="preserve">
+    <value>Het standaardapparaat voor audio-uitvoer van dit systeem.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.OutputKicker" xml:space="preserve">
+    <value>UITVOER</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundTheme" xml:space="preserve">
+    <value>Geluidsthema</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundThemeDescription" xml:space="preserve">
+    <value>De geluiden die de launcher zelf maakt.</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundVolume" xml:space="preserve">
+    <value>Volume van geluidsthema</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.TestSound" xml:space="preserve">
+    <value>Testgeluid</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Title" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.UseOutput" xml:space="preserve">
+    <value>Deze uitvoer gebruiken</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Description" xml:space="preserve">
+    <value>Headsets, luidsprekers en controllers die met deze machine zijn gekoppeld.</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Handoff" xml:space="preserve">
+    <value>Dit apparaat kan niet via de launcher worden toegevoegd. Gebruik de systeeminstellingen.</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Kicker" xml:space="preserve">
+    <value>BLUETOOTH</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Search" xml:space="preserve">
+    <value>Naar apparaten zoeken</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Title" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="BigScreen.Settings.Caption" xml:space="preserve">
+    <value />
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Description" xml:space="preserve">
+    <value>Standaardinstellingen voor de Interposer configureren</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Interposer" xml:space="preserve">
+    <value>Interposer aan spellen toevoegen</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.InterposerDescription" xml:space="preserve">
+    <value>Nodig voor de relay, aanwezigheid en apparaatfilters per spel.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Note" xml:space="preserve">
+    <value>Opties per apparaat staan in de instellingen van de desktoplauncher, onder Compatibiliteit.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Relay" xml:space="preserve">
+    <value>Netwerkrelay joinen</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.RelayDescription" xml:space="preserve">
+    <value>Laat LAN-spellen via de server spelers op andere netwerken bereiken.</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Title" xml:space="preserve">
+    <value>Compatibiliteit</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPrompts" xml:space="preserve">
+    <value>Knopsymbolen</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPromptsDescription" xml:space="preserve">
+    <value>Welke symbolen de hintbalk toont. Auto volgt de laatst gebruikte controller.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Caption" xml:space="preserve">
+    <value>Controllers behouden hun spelernummer, ook als de verbinding wegvalt.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Connected" xml:space="preserve">
+    <value>VERBONDEN</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Description" xml:space="preserve">
+    <value>Controllers configureren die met dit systeem zijn verbonden.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Identify" xml:space="preserve">
+    <value>Identificeren</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.NoneConnected" xml:space="preserve">
+    <value>Geen controllers verbonden.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.PairingNote" xml:space="preserve">
+    <value>Zet de controller in koppelmodus. Lukt het koppelen niet, probeer dan de Bluetooth-instellingen van het systeem.</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.SwapPlayerOrder" xml:space="preserve">
+    <value>Spelervolgorde wisselen</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Title" xml:space="preserve">
+    <value>Controllers</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Vibration" xml:space="preserve">
+    <value>Trillen inschakelen</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.VibrationDescription" xml:space="preserve">
+    <value>Een korte puls wanneer een installatie klaar is.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.BrightnessUnavailable" xml:space="preserve">
+    <value>Helderheid regelen wordt op dit systeem niet ondersteund. Gebruik de systeeminstellingen.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Description" xml:space="preserve">
+    <value>Weergave-instellingen van dit systeem configureren.</value>
+  </data>
+  <data name="BigScreen.Settings.Display.PowerKicker" xml:space="preserve">
+    <value>ENERGIE</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Title" xml:space="preserve">
+    <value>Beeldscherm &amp; energie</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AddDirectory" xml:space="preserve">
+    <value>Een map toevoegen</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Attempts" xml:space="preserve">
+    <value>Installatiepogingen</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AttemptsDescription" xml:space="preserve">
+    <value>Hoe vaak een installatie opnieuw wordt geprobeerd voordat deze als mislukt wordt gemarkeerd.</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Description" xml:space="preserve">
+    <value>Game-instellingen configureren.</value>
+  </data>
+  <data name="BigScreen.Settings.Games.InstallDirectories" xml:space="preserve">
+    <value>INSTALLATIEMAPPEN</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Title" xml:space="preserve">
+    <value>Spellen</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Description" xml:space="preserve">
+    <value>De taal en indeling van de launcher.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Language" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LanguageDescription" xml:space="preserve">
+    <value>Wordt van kracht wanneer de launcher de volgende keer start.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Layout" xml:space="preserve">
+    <value>Indeling</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LayoutDescription" xml:space="preserve">
+    <value>De launcher optimaliseren voor een tv of een handheld.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LeaveDescription" xml:space="preserve">
+    <value>De modus Groot scherm verlaten.</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Title" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Description" xml:space="preserve">
+    <value>Hoe deze machine verbonden is, en de Wi-Fi-netwerken binnen bereik.</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Handoff" xml:space="preserve">
+    <value>Gebruik voor netwerken die meer dan een wachtwoord vragen, zoals een captive portal of een werkaanmelding, de systeeminstellingen.</value>
+  </data>
+  <data name="BigScreen.Settings.Network.InRange" xml:space="preserve">
+    <value>BINNEN BEREIK</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Join" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scan" xml:space="preserve">
+    <value>Scannen</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scanning" xml:space="preserve">
+    <value>Scannen…</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Title" xml:space="preserve">
+    <value>Netwerk</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ChatMessage" xml:space="preserve">
+    <value>Wanneer er een chatbericht binnenkomt</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Description" xml:space="preserve">
+    <value>Waarover de launcher je informeert, en hoe dat klinkt.</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>Wanneer een installatie beheerdersrechten nodig heeft</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallComplete" xml:space="preserve">
+    <value>Wanneer een installatie klaar is</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallFailed" xml:space="preserve">
+    <value>Wanneer een installatie mislukt</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Sound" xml:space="preserve">
+    <value>Meldingsgeluid</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Title" xml:space="preserve">
+    <value>Meldingen</value>
+  </data>
+  <data name="BigScreen.Settings.OpenSystemSettings" xml:space="preserve">
+    <value>Systeeminstellingen openen</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Check" xml:space="preserve">
+    <value>Controleren op updates</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Description" xml:space="preserve">
+    <value>De versie van de launcher, en die de server aanbiedt.</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Install" xml:space="preserve">
+    <value>Installeren</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Launcher" xml:space="preserve">
+    <value>Deze launcher</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Title" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="BigScreen.Library.SeeAll" xml:space="preserve">
+    <value>Alle games</value>
+  </data>
+  <data name="BigScreen.Library.BrowseTitle" xml:space="preserve">
+    <value>Je bibliotheek</value>
+  </data>
+  <data name="BigScreen.Depot.SeeAll" xml:space="preserve">
+    <value>Alle titels</value>
+  </data>
+  <data name="BigScreen.Depot.BrowseTitle" xml:space="preserve">
+    <value>Alles op deze server</value>
+  </data>
+  <data name="BigScreen.Manage.Working" xml:space="preserve">
+    <value>Bezig…</value>
+  </data>
+  <data name="BigScreen.Manage.Devices" xml:space="preserve">
+    <value>Apparaten</value>
+  </data>
+  <data name="BigScreen.Manage.AllOptions" xml:space="preserve">
+    <value>Alle opties</value>
+  </data>
+  <data name="BigScreen.Manage.InstallDirectory" xml:space="preserve">
+    <value>Installatielocatie</value>
+  </data>
+  <data name="BigScreen.Manage.Addons" xml:space="preserve">
+    <value>Add-ons</value>
+  </data>
+  <data name="BigScreen.Manage.Tools" xml:space="preserve">
+    <value>Hulpmiddelen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="BigScreen.Keyboard.TwoSticks" xml:space="preserve">
+    <value>Twee sticks</value>
+  </data>
+  <data name="BigScreen.Keyboard.OneCursor" xml:space="preserve">
+    <value>Eén cursor</value>
+  </data>
+  <data name="BigScreen.Keyboard.MoveCaret" xml:space="preserve">
+    <value>Cursor verplaatsen</value>
+  </data>
+  <data name="BigScreen.Keyboard.Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="BigScreen.Keyboard.CannotType" xml:space="preserve">
+    <value>Typen in andere vensters is op dit systeem niet beschikbaar. Installeer op Linux xdotool (X11), of wtype of ydotool (Wayland).</value>
+  </data>
+  <data name="BigScreen.Search.ToResults" xml:space="preserve">
+    <value>Resultaten</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotion" xml:space="preserve">
+    <value>Gyro-ondersteuning</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
+    <value>Invoer via de gyroscoop van compatibele controllers inschakelen.</value>
+  </data>
+</root>

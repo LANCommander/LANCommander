@@ -1,0 +1,26 @@
+@using LANCommander.Server.Services.PeerToPeer
+
+@* Whether an archive is prepared for peer-to-peer transfers *@
+@switch (Status)
+{
+    case ArchivePeerToPeerStatus.Prepared:
+        <Tag Caps Small Success title="Launchers can transfer this archive between each other">Ready</Tag>
+        break;
+    case ArchivePeerToPeerStatus.Preparing:
+        <Tag Caps Small Info title="The archive is being prepared in the background">Preparing</Tag>
+        break;
+    case ArchivePeerToPeerStatus.Stale:
+        <Tag Caps Small Warning title="The archive changed after it was prepared. Prepare it again to transfer it peer-to-peer">Outdated</Tag>
+        break;
+    case ArchivePeerToPeerStatus.NotPrepared:
+        <Tag Caps Small title="Launchers download this archive from the server only">Not prepared</Tag>
+        break;
+    case ArchivePeerToPeerStatus.Missing:
+        <Tag Caps Small Danger title="The archive file is missing">Missing</Tag>
+        break;
+}
+
+@code {
+    /// <summary>Null shows nothing, for an archive whose status hasn't been read yet.</summary>
+    [Parameter] public ArchivePeerToPeerStatus? Status { get; set; }
+}

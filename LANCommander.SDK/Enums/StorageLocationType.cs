@@ -10,6 +10,8 @@ namespace LANCommander.SDK.Enums
     {
         Archive,
         Save,
-        Media
+        Media,
+        IssueAttachment,
+        MatchAttachment
     }
 }

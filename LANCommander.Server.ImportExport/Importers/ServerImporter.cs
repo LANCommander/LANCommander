@@ -37,6 +37,13 @@ public class ServerImporter(
     {
         var server = manifestMapper.ToData(record);
 
+        // Each of these is queued and imported by its own importer once the server exists; saving
+        // the mapped copies here as well would add them twice
+        server.Actions = null;
+        server.Scripts = null;
+        server.ServerConsoles = null;
+        server.HttpPaths = null;
+
         try
         {
             await serverService.AddAsync(server);
@@ -63,6 +70,7 @@ public class ServerImporter(
 
         try
         {
+            record.Id = existing.Id;
             existing.Name = record.Name;
             existing.Path = record.Path;
             existing.WorkingDirectory = record.WorkingDirectory;
@@ -72,16 +80,22 @@ public class ServerImporter(
             existing.Autostart = record.Autostart;
             existing.AutostartMethod = record.AutostartMethod;
             existing.AutostartDelay = record.AutostartDelay;
-            existing.ContainerId = record.ContainerId;
+            existing.Engine = Enum.TryParse<Settings.Enums.ServerEngine>(record.Engine, out var engine) ? engine : Settings.Enums.ServerEngine.Local;
+            existing.EngineExtensionId = record.EngineExtensionId ?? "";
+            existing.EngineSettings = record.EngineSettings ?? "";
             existing.UseShellExecute = record.UseShellExecute;
             existing.Game = await gameService.FirstOrDefaultAsync(g =>
                 g.Id.ToString() == record.Game || g.Title == record.Game);
-            existing.CreatedBy = await userService.GetAsync(record.CreatedBy);
-            existing.CreatedOn = record.CreatedOn;
-            existing.UpdatedBy = await userService.GetAsync(record.UpdatedBy);
-            existing.UpdatedOn = DateTime.Now;
             existing.ProcessTerminationMethod = record.ProcessTerminationMethod;
-            
+            existing.CreatedOn = record.CreatedOn;
+            existing.UpdatedOn = DateTime.Now;
+
+            if (!String.IsNullOrWhiteSpace(record.CreatedBy))
+                existing.CreatedBy = await userService.GetAsync(record.CreatedBy);
+
+            if (!String.IsNullOrWhiteSpace(record.UpdatedBy))
+                existing.UpdatedBy = await userService.GetAsync(record.UpdatedBy);
+
             await serverService.UpdateAsync(existing);
 
             AddAsset(new ImportAssetArchiveEntry

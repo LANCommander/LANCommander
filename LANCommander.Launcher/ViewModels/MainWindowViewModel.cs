@@ -1,9 +1,13 @@
 using System;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LANCommander.Launcher.Services;
+using LANCommander.Launcher.Services.Platform;
+using LANCommander.Launcher.ViewModels.BigScreen;
 using LANCommander.SDK.Providers;
+using LANCommander.SDK.Exceptions;
 using LANCommander.SDK.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -17,10 +21,26 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly AuthenticationService _authenticationService;
     private readonly SettingsProvider<Settings.Settings> _settingsProvider;
     private readonly ILogger<MainWindowViewModel> _logger;
+    private volatile bool _requiresSignIn;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLogoVisible))]
+    [NotifyPropertyChangedFor(nameof(IsLogoVisible), nameof(DisplayedView), nameof(IsBigScreenShellActive))]
     private ViewModelBase _currentView;
+
+    private BigScreenShellViewModel? _bigScreen;
+
+    /// <summary>Big screen mode's own shell, over the same child view models as the desktop shell.</summary>
+    public BigScreenShellViewModel BigScreen => _bigScreen ??= new BigScreenShellViewModel(
+        _serviceProvider, ShellViewModel, StatusBar, () => ExitBigScreenModeCommand.Execute(null));
+
+    /// <summary>
+    /// What the window shows: the big screen shell in place of the desktop one while in big screen
+    /// mode; sign-in and server selection are the same in both.
+    /// </summary>
+    public ViewModelBase DisplayedView => IsBigScreenShellActive ? BigScreen : CurrentView;
+
+    /// <summary>Whether the big screen shell is showing, which draws its own top strip in place of the title bar.</summary>
+    public bool IsBigScreenShellActive => IsBigScreenMode && CurrentView is ShellViewModel;
 
     [ObservableProperty]
     private string _title = "LANCommander Launcher";
@@ -29,10 +49,22 @@ public partial class MainWindowViewModel : ViewModelBase
     private bool _isShellActive;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotBigScreenMode))]
+    [NotifyPropertyChangedFor(nameof(IsNotBigScreenMode), nameof(DisplayedView), nameof(IsBigScreenShellActive))]
     private bool _isBigScreenMode;
 
     public bool IsNotBigScreenMode => !IsBigScreenMode;
+
+    /// <summary>The launcher version the server offers, shown as a badge beside the profile button.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsUpdateAvailable), nameof(UpdateToolTip))]
+    private string? _availableUpdateVersion;
+
+    public bool IsUpdateAvailable => AvailableUpdateVersion != null;
+
+    public string UpdateToolTip => Localize(Strings.Updates.AvailableTooltip, AvailableUpdateVersion);
+
+    /// <summary>Status items (battery/volume/time) shown in the title bar in big screen mode.</summary>
+    public BigScreenStatusViewModel StatusBar { get; }
 
     public bool IsLogoVisible => CurrentView != ServerSelectionViewModel && CurrentView != LoginViewModel;
     public bool ShowTitlebarTint => !IsShellActive || ShellViewModel.IsTitlebarTinted;
@@ -57,6 +89,9 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private Task InstallUpdateAsync() => _serviceProvider.GetRequiredService<UpdateInstaller>().InstallAsync();
+
+    [RelayCommand]
     private void ExitLauncher()
     {
         ExitLauncherRequested?.Invoke(this, EventArgs.Empty);
@@ -66,6 +101,16 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         IsShellActive = value is ShellViewModel;
         OnPropertyChanged(nameof(ShowTitlebarTint));
+    }
+
+    partial void OnIsBigScreenModeChanged(bool value)
+    {
+        UpdateSplashLayout();
+
+        if (value)
+            StatusBar.Start();
+        else
+            StatusBar.Stop();
     }
 
     public SplashViewModel SplashViewModel { get; }
@@ -85,6 +130,10 @@ public partial class MainWindowViewModel : ViewModelBase
         _settingsProvider = settingsProvider;
         _logger = serviceProvider.GetRequiredService<ILogger<MainWindowViewModel>>();
 
+        StatusBar = new BigScreenStatusViewModel(
+            serviceProvider.GetRequiredService<IBatteryService>(),
+            serviceProvider.GetRequiredService<IVolumeService>());
+
         SplashViewModel = new SplashViewModel();
         ServerSelectionViewModel = new ServerSelectionViewModel(connectionClient, settingsProvider, serviceProvider.GetRequiredService<BeaconClient>());
         LoginViewModel = new LoginViewModel(connectionClient, authenticationService, serviceProvider.GetRequiredService<AuthenticationClient>(), settingsProvider);
@@ -102,6 +151,16 @@ public partial class MainWindowViewModel : ViewModelBase
         LoginViewModel.LoginSucceeded += OnLoginSucceeded;
         LoginViewModel.ChangeServerRequested += OnChangeServerRequested;
         ShellViewModel.LogoutRequested += OnLogoutRequested;
+        serviceProvider.GetRequiredService<AuthenticationSession>().SessionExpired += OnSessionExpired;
+
+        // The update badge follows the update service, which checks on its own threads
+        var updateService = serviceProvider.GetRequiredService<UpdateService>();
+
+        // An update downloaded in an earlier session is already waiting
+        _availableUpdateVersion = updateService.IsUpdateAvailable ? updateService.AvailableVersion : null;
+
+        updateService.StateChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+            AvailableUpdateVersion = updateService.IsUpdateAvailable ? updateService.AvailableVersion : null);
 
         // Start with splash screen
         _currentView = SplashViewModel;
@@ -109,6 +168,8 @@ public partial class MainWindowViewModel : ViewModelBase
         // Restore big screen mode from settings or command line
         if (settingsProvider.CurrentValue.Window.BigScreenMode)
             _isBigScreenMode = true;
+
+        UpdateSplashLayout();
     }
 
     /// <summary>
@@ -118,22 +179,49 @@ public partial class MainWindowViewModel : ViewModelBase
     public void SetBigScreenMode()
     {
         _isBigScreenMode = true;
+        UpdateSplashLayout();
+    }
+
+    /// <summary>The loading screen follows big screen mode, and its TV or handheld layout.</summary>
+    private void UpdateSplashLayout()
+    {
+        SplashViewModel.IsBigScreen = IsBigScreenMode;
+        SplashViewModel.DesignWidth = _settingsProvider.CurrentValue.BigScreen.Layout == Settings.BigScreenLayout.Handheld ? 1280 : 1920;
     }
 
     public async Task InitializeAsync()
     {
-        SplashViewModel.UpdateStatus("Checking connection...");
+        // Big screen mode may have been restored from settings / command line by setting the backing
+        // field directly (which doesn't fire OnIsBigScreenModeChanged), so start polling here too.
+        if (IsBigScreenMode)
+            StatusBar.Start();
+
+        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.CheckingConnection));
         
         // Check if we have a saved server address and valid token
         var settings = _settingsProvider.CurrentValue;
         
         if (settings.Authentication?.ServerAddress != null)
         {
-            SplashViewModel.UpdateStatus("Connecting to server...");
-            await _connectionClient.UpdateServerAddressAsync(settings.Authentication.ServerAddress.ToString());
+            SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.ConnectingToServer));
+            // Probe the saved address before discovery or RPC connection attempts.
+            var serverOnline = await _connectionClient.PingAsync(settings.Authentication.ServerAddress);
 
-            // Check if server is reachable
-            var serverOnline = await _connectionClient.PingAsync();
+            if (serverOnline)
+            {
+                try
+                {
+                    await _connectionClient.UpdateServerAddressAsync(settings.Authentication.ServerAddress.ToString());
+                }
+                catch (InvalidAddressException ex)
+                {
+                    _logger.LogWarning(ex, "Saved server became unreachable during connection");
+                    serverOnline = false;
+                }
+            }
+
+            if (!serverOnline)
+                await _connectionClient.EnableOfflineModeAsync();
             
             if (_authenticationService.HasStoredCredentials())
             {
@@ -141,19 +229,26 @@ public partial class MainWindowViewModel : ViewModelBase
                 {
                     try
                     {
-                        SplashViewModel.UpdateStatus("Authenticating...");
+                        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.Authenticating));
                         // Try to login with stored credentials
                         await _authenticationService.Login();
                         
-                        if (_connectionClient.IsConnected())
+                        if (!_requiresSignIn)
                         {
-                            SplashViewModel.UpdateStatus("Loading library...");
+                            SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
                             // Token is valid - go directly to shell in online mode
                             ShellViewModel.SetOfflineMode(false);
                             await ShellViewModel.InitializeAsync();
-                            CurrentView = ShellViewModel;
+                            if (!_requiresSignIn)
+                                CurrentView = ShellViewModel;
                             return;
                         }
+                    }
+                    catch (AuthFailedException ex)
+                    {
+                        LoginViewModel.StatusMessage = ex.Message;
+                        LoginViewModel.HasError = true;
+                        _logger.LogWarning(ex, "Stored authentication session is no longer valid");
                     }
                     catch (Exception ex)
                     {
@@ -165,8 +260,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 {
                     // Server offline but we have stored credentials - go to shell in offline mode
                     _logger.LogInformation("Server unreachable, starting in offline mode with stored credentials");
-                    SplashViewModel.UpdateStatus("Server offline, starting in offline mode...");
-                    await _connectionClient.EnableOfflineModeAsync();
+                    SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.StartingOffline));
                     ShellViewModel.SetOfflineMode(true);
                     await ShellViewModel.InitializeAsync();
                     CurrentView = ShellViewModel;
@@ -205,14 +299,45 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async void OnLoginSucceeded(object? sender, EventArgs e)
     {
+        _requiresSignIn = false;
         // Show the splash screen with a loading message while initializing
-        SplashViewModel.UpdateStatus("Loading library...");
+        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
         CurrentView = SplashViewModel;
 
         // Initialize shell fully before switching view to avoid rendering uninitialized state
         ShellViewModel.SetOfflineMode(false);
         await ShellViewModel.InitializeAsync();
-        CurrentView = ShellViewModel;
+        if (!_requiresSignIn)
+            CurrentView = ShellViewModel;
+    }
+
+    private void OnSessionExpired(object? sender, EventArgs e)
+    {
+        _requiresSignIn = true;
+        Dispatcher.UIThread.Post(async () =>
+        {
+            try
+            {
+                if (!_requiresSignIn)
+                    return;
+
+                LoginViewModel.Password = string.Empty;
+                LoginViewModel.PasswordConfirmation = string.Empty;
+                LoginViewModel.IsRegistering = false;
+                LoginViewModel.IsServerOffline = false;
+                LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
+                LoginViewModel.StatusMessage = Localize(Strings.Shell.Startup.SessionExpired);
+                LoginViewModel.HasError = true;
+                CurrentView = LoginViewModel;
+                await _connectionClient.DisconnectAsync();
+                await LoginViewModel.LoadAuthenticationProvidersAsync();
+                LoginViewModel.AutoRedirectToProvider = false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Could not finish returning to sign-in after the session expired");
+            }
+        });
     }
 
     private void OnChangeServerRequested(object? sender, EventArgs e)

@@ -1,0 +1,52 @@
+@page "/Settings/Integrations/PCGamingWiki"
+@using LANCommander.Server.Settings
+@using Microsoft.Extensions.Options
+@inject IOptions<Settings> Settings
+@inject SettingsProvider<Settings> SettingsProvider
+@inject NotificationService Notifications
+@attribute [Authorize(Roles = RoleService.AdministratorRoleName)]
+
+<PageHeader Title="PCGamingWiki">
+    <Extra>
+        <Button Primary OnClick="Save">Save</Button>
+    </Extra>
+</PageHeader>
+
+<PageContent>
+    <Typography Secondary>
+        PCGamingWiki metadata works without any credentials. Supplying a bot password unlocks their
+        <a href="https://www.pcgamingwiki.com/wiki/Special:CargoTables" target="_blank">Cargo</a> API, which returns
+        structured data instead of requiring us to scrape the rendered page. Create one at
+        <a href="https://www.pcgamingwiki.com/wiki/Special:BotPasswords" target="_blank">Special:BotPasswords</a> and grant it
+        <Typography Strong>Create, query and delete data through the Cargo extension</Typography>.
+    </Typography>
+
+    <Form Model="Settings.Value" OnSubmit="Save">
+        <FormItem Label="Username" Help="Your bot password username, in Account@@BotName form.">
+            <TextInput @bind-Value="Settings.Value.Server.PcGamingWiki.Username" />
+        </FormItem>
+
+        <FormItem Label="Bot Password">
+            <PasswordInput @bind-Value="Settings.Value.Server.PcGamingWiki.BotPassword" />
+        </FormItem>
+    </Form>
+</PageContent>
+
+@code {
+    void Save()
+    {
+        try
+        {
+            SettingsProvider.Update(s =>
+            {
+                s.Server.PcGamingWiki = Settings.Value.Server.PcGamingWiki;
+            });
+
+            Notifications.Success("Settings saved!");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "The settings could not be saved");
+        }
+    }
+}

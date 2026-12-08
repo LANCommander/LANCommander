@@ -1,4 +1,4 @@
-using LANCommander.SDK.Enums;
+﻿using LANCommander.SDK.Enums;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -13,8 +13,9 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Factories;
-using LANCommander.SDK.Plugins;
-using LANCommander.SDK.PowerShell.Extensions;
+using LANCommander.SDK.Helpers;
+using LANCommander.SDK.PowerShell.Debugging;
+using LANCommander.SDK.PowerShell.Debugging.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Settings = LANCommander.SDK.Models.Settings;
@@ -24,23 +25,25 @@ namespace LANCommander.SDK.PowerShell
     public class PowerShellScript
     {
         public ScriptType Type { get; private set; }
-        private string Contents { get; set; }           = "";
-        public string WorkingDirectory { get; private set; }   = "";
-        private bool ShellExecute { get; set; }         = false;
-        public bool RunAsAdmin { get; private set; }       = false;
-        private bool IgnoreWow64 { get; set; }          = false;
-        private bool Debug { get; set; }                = false;
+        private string Contents { get; set; } = "";
+        public string WorkingDirectory { get; private set; } = "";
+        private bool ShellExecute { get; set; } = false;
+        public bool RunAsAdmin { get; private set; } = false;
+        private bool IgnoreWow64 { get; set; } = false;
+        private bool Debug { get; set; } = false;
         public PowerShellVariableList Variables { get; private set; }
         public Dictionary<string, string> Arguments { get; private set; }
 
-        private TaskCompletionSource<string> Input { get; set; }
-        
+        /// <summary>The file passed to <see cref="UseFile"/>, or null for inline scripts.</summary>
+        public string FilePath { get; private set; }
+
         private IntPtr _wow64 = IntPtr.Zero;
         private readonly IServiceProvider ServiceProvider;
         private readonly ILogger<PowerShellScript> Logger;
         private IEnumerable<IScriptDebugger> Debuggers { get; set; }
         private System.Management.Automation.PowerShell Context { get; set; }
         private IScriptDebugContext DebugContext { get; set; }
+        private DebugSession _debugSession;
 
         private const string Logo = @"
    __   ___   _  _______                              __       
@@ -55,24 +58,39 @@ namespace LANCommander.SDK.PowerShell
             ScriptType type,
             IOptions<Settings> settings)
         {
-            
             Type = type;
-            Variables = new PowerShellVariableList();
-            Arguments = new Dictionary<string, string>();
-            
+            Variables = [];
+            Arguments = [];
+
             // Instantiate a new scope
             ServiceProvider = serviceProvider;
             Logger = ServiceProvider.GetRequiredService<ILogger<PowerShellScript>>();
 
             var settingsProvider = ServiceProvider.GetService<ISettingsProvider>();
-            
+
             Debug = settingsProvider.CurrentValue.Debug.EnableScriptDebugging;
-            
+
             IgnoreWow64Redirection();
         }
 
         public PowerShellScript UseFile(string path)
         {
+            FilePath = path;
+
+            // A debugger watching this script gets the chance to write unsaved edits or a draft to the
+            // file first, so what runs (and what an elevated child process reads) is what the editor shows.
+            if (Identity is { } identity)
+            {
+                try
+                {
+                    Broker?.PrepareScriptFile(identity, path);
+                }
+                catch (Exception ex)
+                {
+                    Logger?.LogWarning(ex, "The script debugger could not prepare {ScriptPath}", path);
+                }
+            }
+
             Contents = File.ReadAllText(path);
 
             if (RequiresAdmin())
@@ -151,7 +169,10 @@ namespace LANCommander.SDK.PowerShell
         {
             try
             {
-                Context?.Stop();
+                if (_debugSession is { } session)
+                    session.RequestStop();
+                else
+                    Context?.Stop();
             }
             catch (Exception ex)
             {
@@ -166,189 +187,151 @@ namespace LANCommander.SDK.PowerShell
             return this;
         }
 
-        private bool RequiresAdmin()
+        private IScriptDebugBroker Broker => ServiceProvider.GetService<IScriptDebugBroker>();
+
+        /// <summary>
+        /// What this script is, for the script debugger: derived from the <c>.lancommander/&lt;id&gt;/&lt;Type&gt;.ps1</c>
+        /// path it was loaded from and the manifest variables it was given. Null for inline scripts.
+        /// </summary>
+        public ScriptIdentity Identity
         {
-            var pattern = @"^#(\s?Requires\s?Admin|Requires -RunAsAdministrator)\s*";
-            
-            return Regex.IsMatch(Contents, pattern);
+            get
+            {
+                if (!ScriptHelper.TryParseScriptFilePath(FilePath, out var installDirectory, out var ownerId, out var type))
+                    return null;
+
+                var ownerKind = HasVariable("RedistributableManifest") ? ScriptOwnerKind.Redistributable
+                    : HasVariable("ToolManifest") ? ScriptOwnerKind.Tool
+                    : ScriptOwnerKind.Game;
+
+                var gameId = (Variables.FirstOrDefault(v => v.Name == "GameManifest")?.Value as LANCommander.SDK.Models.Manifest.Game)?.Id;
+
+                return new ScriptIdentity(new ScriptKey(ownerId, type), ownerKind, gameId, installDirectory, FilePath);
+            }
         }
 
-        public async Task<T> ExecuteAsync<T>()
+        /// <summary>True when a script debugger will attach to this script when it runs.</summary>
+        public bool IsDebuggerAttached
         {
-            T result = default;
-            
-            var initialSessionState = InitialSessionState.CreateDefault();
+            get
+            {
+                try
+                {
+                    return Identity is { } identity && Broker?.IsAttached(identity) == true;
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+            }
+        }
 
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                initialSessionState.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+        private bool HasVariable(string name) => Variables.Any(v => v.Name == name);
 
-            initialSessionState.AddCustomCmdlets();
+        private bool RequiresAdmin()
+        {
+            var pattern = @"^[ \t]*#(\s?Requires\s?Admin|Requires -RunAsAdministrator)";
 
-            RegisterPluginCmdlets(initialSessionState);
+            return Regex.IsMatch(Contents, pattern, RegexOptions.Multiline | RegexOptions.IgnoreCase);
+        }
+
+        public async Task<T?> ExecuteAsync<T>()
+        {
+            var attachment = await TryAttachDebuggerAsync();
+
+            if (attachment is not null)
+                return await ExecuteUnderDebuggerAsync<T>(attachment);
+
+            T? result = default;
 
             DisableWow64Redirection();
 
-            using (Runspace runspace = RunspaceFactory.CreateRunspace(initialSessionState))
+            var builder = new PowerShellRunspaceBuilder(ServiceProvider, Logger);
+
+            using Runspace runspace = builder.Open();
+
+            builder.Initialize(runspace, WorkingDirectory, Type, Variables, Logo);
+
+            Context = System.Management.Automation.PowerShell.Create();
+
+            Context.Runspace = runspace;
+
+            DebugContext = new PowerShellDebugContext(Context);
+
+            await DebugAsync(async dbg =>
             {
-                runspace.Open();
-                
-                var modulesPath = AppPaths.GetConfigPath("Modules");
+                await dbg.StartAsync(DebugContext);
+            });
 
-                var moduleSources = new List<string>();
+            Context.AddScript("Write-Host $Logo");
+            Context.AddScript(Contents);
 
-                if (Directory.Exists(modulesPath))
-                    moduleSources.AddRange(Directory.GetDirectories(modulesPath));
+            Context.Streams.Information.DataAdded += Information_DataAdded;
+            Context.Streams.Verbose.DataAdded += Verbose_DataAdded;
+            Context.Streams.Debug.DataAdded += Debug_DataAdded;
+            Context.Streams.Warning.DataAdded += Warning_DataAdded;
+            Context.Streams.Error.DataAdded += Error_DataAdded;
 
-                moduleSources.AddRange(GetPluginModulePaths());
+            if (Debug && HasLegacyDebuggers())
+            {
+                AddDebugHeader();
+            }
 
-                foreach (var moduleDirectory in moduleSources)
+            try
+            {
+                Logger.LogInformation("Executing PowerShell script of type {ScriptType}", Type);
+                var results = await Context.InvokeAsync();
+
+                if (Context.HadErrors)
                 {
-                    try
+                    foreach (var error in Context.Streams.Error)
                     {
-                        using var import = System.Management.Automation.PowerShell.Create();
+                        Logger.LogError("Script error: {InvocationName} : {ErrorMessage}", error.InvocationInfo?.InvocationName, error.Exception?.Message);
 
-                        import.Runspace = runspace;
-
-                        import.AddCommand("Import-Module")
-                            .AddParameter("Name", moduleDirectory)
-                            .AddParameter("ErrorAction", "Stop");
-
-                        import.Invoke();
-
-                        if (import.HadErrors)
-                            foreach (var error in import.Streams.Error)
-                                Logger.LogWarning("Failed to load module {ModuleDirectory}: {ErrorMessage}", moduleDirectory, error.Exception?.Message);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.LogWarning(ex, "Failed to load module {ModuleDirectory}", moduleDirectory);
+                        await DebugAsync(async dbg =>
+                        {
+                            await dbg.OutputAsync(DebugContext, LogLevel.Error, "{InvocationName} : {ErrorMessage}", error.InvocationInfo?.InvocationName, error.Exception?.Message);
+                        });
                     }
                 }
 
-                // Ensure TLS 1.2 is available for web requests (GitHub, etc.)
-                using (var tls = System.Management.Automation.PowerShell.Create())
+                var returnValue = Context.Runspace.SessionStateProxy.PSVariable.GetValue("Return");
+
+                if (returnValue is null && results is { Count: > 0 })
+                    returnValue = results[^1];
+
+                if (returnValue is not null)
                 {
-                    tls.Runspace = runspace;
-                    tls.AddScript("[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12");
-                    tls.Invoke();
+                    result = ConvertResult<T>(returnValue);
+
+                    if (result is null)
+                        Logger.LogWarning("Script returned a value but it could not be converted to {ExpectedType}", typeof(T).Name);
                 }
-
-                runspace.SessionStateProxy.Path.SetLocation(WorkingDirectory);
-
-                foreach (var variable in Variables)
+                else
                 {
-                    runspace.SessionStateProxy.SetVariable(variable.Name, variable.Value);
+                    Logger.LogWarning("Script did not return a value via $Return or the pipeline");
                 }
-
-                runspace.SessionStateProxy.SetVariable("Logo", Logo);
-                runspace.SessionStateProxy.SetVariable("ScriptType", Type);
-                runspace.SessionStateProxy.SetVariable("WorkingDirectory", WorkingDirectory);
-                
-                // Store services in session state for cmdlets to access
-                var settingsProvider = ServiceProvider.GetService<ISettingsProvider>();
-                if (settingsProvider != null)
-                {
-                    runspace.SessionStateProxy.SetVariable("LANCommander.SDK.ISettingsProvider", settingsProvider);
-                }
-
-                var apiRequestFactory = ServiceProvider.GetService<ApiRequestFactory>();
-                if (apiRequestFactory != null)
-                {
-                    runspace.SessionStateProxy.SetVariable("LANCommander.SDK.ApiRequestFactory", apiRequestFactory);
-                }
-                
-                // Logger will be created when first cmdlet runs and sets host UI in session state (see AsyncCmdlet)
-                
-                Context = System.Management.Automation.PowerShell.Create();
-
-                Context.Runspace = runspace;
-
-                DebugContext = new PowerShellDebugContext(Context);
-
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Could not execute script");
+            }
+            finally
+            {
                 await DebugAsync(async dbg =>
                 {
-                    await dbg.StartAsync(DebugContext);
+                    await dbg.EndAsync(DebugContext);
                 });
 
-                Context.AddScript("Write-Host $Logo");
-                Context.AddScript(Contents);
-
-                Context.Streams.Information.DataAdded += Information_DataAdded;
-                Context.Streams.Verbose.DataAdded += Verbose_DataAdded;
-                Context.Streams.Debug.DataAdded += Debug_DataAdded;
-                Context.Streams.Warning.DataAdded += Warning_DataAdded;
-                Context.Streams.Error.DataAdded += Error_DataAdded;
-
-                if (Debug) {
-                    Context.AddScript("Write-Host '--------- DEBUG ---------'");
-                    Context.AddScript("Write-Host \"Script Type: $ScriptType\"");
-                    Context.AddScript("Write-Host \"Working Directory: $WorkingDirectory\"");
-                    Context.AddScript("Write-Host 'Variables:'");
-
-                    foreach (var variable in Variables)
-                    {
-                        Context.AddScript($"Write-Host '    ${variable.Name}'");
-                    }
-
-                    Context.AddScript("Write-Host ''");
-                    Context.AddScript("Write-Host 'Enter \"exit\" to continue'");
-                }
-
-                try
-                {
-                    var results = await Context.InvokeAsync();
-
-                    if (Context.HadErrors)
-                    {
-                        foreach (var error in Context.Streams.Error)
-                        {
-                            Logger.LogError("Script error: {InvocationName} : {ErrorMessage}", error.InvocationInfo?.InvocationName, error.Exception?.Message);
-
-                            await DebugAsync(async dbg =>
-                            {
-                                await dbg.OutputAsync(DebugContext, LogLevel.Error, "{InvocationName} : {ErrorMessage}", error.InvocationInfo?.InvocationName, error.Exception?.Message);
-                            });
-                        }
-                    }
-
-                    var returnValue = Context.Runspace.SessionStateProxy.PSVariable.GetValue("Return");
-
-                    if (returnValue == null && results != null && results.Count > 0)
-                        returnValue = results[results.Count - 1];
-
-                    if (returnValue != null)
-                    {
-                        result = ConvertResult<T>(returnValue);
-
-                        if (result == null)
-                            Logger.LogWarning("Script returned a value but it could not be converted to {ExpectedType}", typeof(T).Name);
-                    }
-                    else
-                    {
-                        Logger.LogWarning("Script did not return a value via $Return or the pipeline");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError(ex, "Could not execute script");
-                }
-                finally
+                if (Debug && HasLegacyDebuggers())
                 {
                     await DebugAsync(async dbg =>
                     {
-                        await dbg.EndAsync(DebugContext);
+                        await dbg.BreakAsync(DebugContext);
                     });
-
-                    if (Debug)
-                    {
-                        await DebugAsync(async dbg =>
-                        {
-                            await dbg.BreakAsync(DebugContext);
-                        });
-                    }
-
-                    Context.Dispose();
                 }
+
+                Context.Dispose();
             }
 
             RevertWow64Redirection();
@@ -356,97 +339,139 @@ namespace LANCommander.SDK.PowerShell
             return result;
         }
 
-        private void RegisterPluginCmdlets(InitialSessionState initialSessionState)
+        private async Task<ScriptDebugAttachment> TryAttachDebuggerAsync()
         {
-            IEnumerable<IPluginPowerShellExtension> extensions;
+            var broker = Broker;
+
+            if (broker is null || Identity is not { } identity)
+                return null;
 
             try
             {
-                extensions = ServiceProvider.GetServices<IPluginPowerShellExtension>();
+                return await broker.TryAttachAsync(identity);
             }
             catch (Exception ex)
             {
-                Logger?.LogWarning(ex, "Could not resolve plugin PowerShell extensions");
-                return;
+                Logger.LogWarning(ex, "The script debugger could not attach to the {ScriptType} script; running it normally", Type);
+                return null;
             }
+        }
 
-            foreach (var extension in extensions)
+        /// <summary>
+        /// Runs the script under the interactive debugger. The runspace is prepared exactly as it is for a
+        /// normal run, and the result is read back the same way, so the script cannot tell the difference.
+        /// </summary>
+        private async Task<T?> ExecuteUnderDebuggerAsync<T>(ScriptDebugAttachment attachment)
+        {
+            var builder = new PowerShellRunspaceBuilder(ServiceProvider, Logger);
+            var session = new DebugSession(attachment.Sink);
+
+            _debugSession = session;
+
+            try
             {
-                IEnumerable<Type> cmdletTypes;
-
                 try
                 {
-                    cmdletTypes = extension.GetCmdletTypes() ?? Enumerable.Empty<Type>();
+                    attachment.SessionStarted(session);
                 }
                 catch (Exception ex)
                 {
-                    Logger?.LogWarning(ex, "Plugin PowerShell extension {Extension} failed to enumerate cmdlet types", extension.GetType().FullName);
-                    continue;
+                    Logger.LogWarning(ex, "The script debugger failed to observe the {ScriptType} script session", Type);
                 }
 
-                foreach (var cmdletType in cmdletTypes)
-                {
-                    try
-                    {
-                        var attribute = cmdletType.GetCustomAttribute<CmdletAttribute>();
+                var variableNames = String.Join(", ", Variables.Select(v => "$" + v.Name));
 
-                        if (attribute == null)
+                attachment.Sink.WriteLine(ConsoleOutputKind.System, $"[debugger] {Type} script attached: {FilePath}");
+                attachment.Sink.WriteLine(ConsoleOutputKind.System, $"[debugger] Variables: {variableNames}");
+
+                Logger.LogInformation("Executing PowerShell script of type {ScriptType} under the script debugger", Type);
+
+                session.Start(new DebugLaunchRequest
+                {
+                    ScriptPath = FilePath,
+                    ScriptContents = Contents,
+                    Breakpoints = attachment.Breakpoints,
+                    StepIntoOnStart = attachment.StepIntoOnStart,
+                    Preamble = "Write-Host $Logo",
+                    OnPipelineThreadStarted = DisableWow64Redirection,
+                    OnPipelineThreadCompleted = RevertWow64Redirection,
+                    OpenRunspace = host =>
+                    {
+                        var runspace = builder.Open(host, PSThreadOptions.UseCurrentThread);
+
+                        builder.Initialize(runspace, WorkingDirectory, Type, Variables, Logo);
+
+                        return runspace;
+                    },
+                    CaptureResult = (powerShell, output) =>
+                    {
+                        foreach (var error in powerShell.Streams.Error)
+                            Logger.LogError("Script error: {InvocationName} : {ErrorMessage}", error.InvocationInfo?.InvocationName, error.Exception?.Message);
+
+                        var returnValue = powerShell.Runspace.SessionStateProxy.PSVariable.GetValue("Return");
+
+                        if (returnValue is null && output.Count > 0)
+                            returnValue = output[^1];
+
+                        if (returnValue is null)
                         {
-                            Logger?.LogWarning("Plugin cmdlet type {CmdletType} is missing a [Cmdlet] attribute and was skipped", cmdletType.FullName);
-                            continue;
+                            Logger.LogWarning("Script did not return a value via $Return or the pipeline");
+                            return null;
                         }
 
-                        var cmdletName = $"{attribute.VerbName}-{attribute.NounName}";
+                        var converted = ConvertResult<T>(returnValue);
 
-                        initialSessionState.Commands.Add(new SessionStateCmdletEntry(cmdletName, cmdletType, null));
+                        if (converted is null)
+                            Logger.LogWarning("Script returned a value but it could not be converted to {ExpectedType}", typeof(T).Name);
 
-                        Logger?.LogDebug("Registered plugin cmdlet {CmdletName} from {CmdletType}", cmdletName, cmdletType.FullName);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger?.LogWarning(ex, "Could not register plugin cmdlet {CmdletType}", cmdletType.FullName);
-                    }
-                }
-            }
-        }
+                        return converted;
+                    },
+                });
 
-        private IEnumerable<string> GetPluginModulePaths()
-        {
-            IEnumerable<IPluginPowerShellExtension> extensions;
+                var completion = await session.Completion;
 
-            try
-            {
-                extensions = ServiceProvider.GetServices<IPluginPowerShellExtension>();
+                if (completion.Faulted)
+                    Logger.LogError("Could not execute script: {ErrorMessage}", completion.ErrorMessage);
+
+                return completion.Result is T typed ? typed : default;
             }
             catch (Exception ex)
             {
-                Logger?.LogWarning(ex, "Could not resolve plugin PowerShell extensions");
-                yield break;
+                Logger.LogError(ex, "Could not execute script");
+
+                return default;
             }
-
-            foreach (var extension in extensions)
+            finally
             {
-                IEnumerable<string> modulePaths;
-
-                try
-                {
-                    modulePaths = extension.GetModulePaths() ?? Enumerable.Empty<string>();
-                }
-                catch (Exception ex)
-                {
-                    Logger?.LogWarning(ex, "Plugin PowerShell extension {Extension} failed to enumerate module paths", extension.GetType().FullName);
-                    continue;
-                }
-
-                foreach (var modulePath in modulePaths)
-                {
-                    if (!string.IsNullOrWhiteSpace(modulePath))
-                        yield return modulePath;
-                }
+                _debugSession = null;
+                session.Dispose();
             }
         }
 
-        private static T ConvertResult<T>(object value)
+        private bool HasLegacyDebuggers()
+        {
+            Debuggers ??= ServiceProvider.GetServices<IScriptDebugger>();
+
+            return Debuggers.Any();
+        }
+
+        private void AddDebugHeader()
+        {
+            Context.AddScript("Write-Host '--------- DEBUG ---------'");
+            Context.AddScript("Write-Host \"Script Type: $ScriptType\"");
+            Context.AddScript("Write-Host \"Working Directory: $WorkingDirectory\"");
+            Context.AddScript("Write-Host 'Variables:'");
+
+            foreach (var variable in Variables)
+            {
+                Context.AddScript($"Write-Host '    ${variable.Name}'");
+            }
+
+            Context.AddScript("Write-Host ''");
+            Context.AddScript("Write-Host 'Enter \"exit\" to continue'");
+        }
+
+        private static T? ConvertResult<T>(object value)
         {
             // Unwrap PSObject wrapper
             var psObj = value as PSObject;
@@ -498,8 +523,7 @@ namespace LANCommander.SDK.PowerShell
 
         private async Task DebugAsync(Func<IScriptDebugger, Task> action)
         {
-            if (Debuggers == null)
-                Debuggers = ServiceProvider.GetServices<IScriptDebugger>();
+            Debuggers ??= ServiceProvider.GetServices<IScriptDebugger>();
 
             foreach (var debugger in Debuggers)
             {
@@ -507,8 +531,11 @@ namespace LANCommander.SDK.PowerShell
             }
         }
 
-        private async void Error_DataAdded(object sender, DataAddedEventArgs e)
+        private async void Error_DataAdded(object? sender, DataAddedEventArgs e)
         {
+            if (sender is null)
+                return;
+
             var record = ((PSDataCollection<ErrorRecord>)sender)[e.Index];
 
             await DebugAsync(async dbg =>
@@ -518,18 +545,24 @@ namespace LANCommander.SDK.PowerShell
             });
         }
 
-        private async void Warning_DataAdded(object sender, DataAddedEventArgs e)
+        private async void Warning_DataAdded(object? sender, DataAddedEventArgs e)
         {
+            if (sender is null)
+                return;
+
             var record = ((PSDataCollection<WarningRecord>)sender)[e.Index];
-            
+
             await DebugAsync(async dbg =>
             {
                 await dbg.OutputAsync(DebugContext, LogLevel.Warning, record.Message);
             });
         }
 
-        private async void Debug_DataAdded(object sender, DataAddedEventArgs e)
+        private async void Debug_DataAdded(object? sender, DataAddedEventArgs e)
         {
+            if (sender is null)
+                return;
+
             var record = ((PSDataCollection<DebugRecord>)sender)[e.Index];
 
             await DebugAsync(async dbg =>
@@ -538,8 +571,11 @@ namespace LANCommander.SDK.PowerShell
             });
         }
 
-        private async void Verbose_DataAdded(object sender, DataAddedEventArgs e)
+        private async void Verbose_DataAdded(object? sender, DataAddedEventArgs e)
         {
+            if (sender is null)
+                return;
+
             var record = ((PSDataCollection<VerboseRecord>)sender)[e.Index];
 
             await DebugAsync(async dbg =>
@@ -548,10 +584,13 @@ namespace LANCommander.SDK.PowerShell
             });
         }
 
-        private async void Information_DataAdded(object sender, DataAddedEventArgs e)
+        private async void Information_DataAdded(object? sender, DataAddedEventArgs e)
         {
+            if (sender is null)
+                return;
+
             var record = ((PSDataCollection<InformationRecord>)sender)[e.Index];
-            
+
             await DebugAsync(async dbg =>
             {
                 await dbg.OutputAsync(DebugContext, LogLevel.Information, (record.MessageData as HostInformationMessage).Message);

@@ -13,8 +13,13 @@ If the user does not have an account registered on the server, they can register
 
 After logging in, the launcher will immediately start syncing the user's accessible games from the server. Once the sync is complete the user is free to start installing any games listed.
 
+## Offline Mode
+If the last server you used is unreachable, the launcher checks the saved address with a five-second timeout before falling back to offline mode. With stored sign-in credentials, it opens your cached library so you can play installed games without the server. Downloads and syncing require a connection.
+
+Without stored credentials, the launcher shows the login screen with the server marked offline. You can change servers from there.
+
 ## Changing the Install Location
-By default, the launcher will install games to `C:\Games` on Windows. This can be changed in settings by hovering over your username in the top right and clicking **Settings** in the dropdown.
+By default, the launcher will install games to `C:\Games` on Windows. This can be changed in settings by hovering over your username in the top right and clicking **Settings** in the dropdown. Install directories are in the **Games** section.
 
 ![Launcher Settings](./_Assets/Settings.png)
 
@@ -31,6 +36,19 @@ By clicking the filter icon in the bottom right, you can filter games based on s
 The launcher has the ability to queue up multiple game installs by utilizing a download queue. Simply start installing multiple games and click the bottom bar to see the queue's current progress.
 
 ![Launcher Download Queue](./_Assets/Download%20Queue.png)
+
+## Seeing Who's Playing
+While someone on the server is in a game, their name is highlighted in chat, and the game's page lists them under **Playing Now**. Hovering over a highlighted name (or moving to it with a controller) shows a card with the game's icon, its title, and how long they have been playing.
+
+Games run through the LANCommander Interposer can report more: the map, the score, or how full the party is. The card shows these too, whether or not Discord is running.
+
+To choose what others see, open the menu under your name and pick an option under **Activity Status**:
+
+- **Share what I'm playing**: the game and everything it reports. This is the default.
+- **Share only the game**: the game and how long you have been playing, without the details it reports.
+- **Don't share what I'm playing**: nothing. You never show as playing.
+
+The menu offers this only while the launcher is connected to a server that supports it.
 
 ## Refreshing Games
 If a new game is available or a user's list of accessible games has changed, click the import button at the top of the application next to the user's name to sync the list of games from the server.

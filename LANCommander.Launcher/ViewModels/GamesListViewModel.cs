@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using LANCommander.Launcher.ViewModels.Components;
@@ -22,7 +23,11 @@ public partial class GamesListViewModel : GamesCollectionViewModel
 
     private IEnumerable<ListItem>? _depotItems;
 
-    public override string ViewTitle => "Depot — All Games";
+    // Startup fires the background depot load and the post-import reload concurrently; each
+    // clears _allGames before awaiting, so unserialized runs append both result sets.
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
+
+    public override string ViewTitle => Localize(Strings.Depot.AllGamesTitle);
     public override bool ShowInLibraryFilter => true;
     public override bool ShowInstalledFilter => false;
 
@@ -40,9 +45,23 @@ public partial class GamesListViewModel : GamesCollectionViewModel
     [RelayCommand]
     private async Task LoadGamesInternalAsync()
     {
+        await _loadLock.WaitAsync();
+
+        try
+        {
+            await LoadGamesCoreAsync();
+        }
+        finally
+        {
+            _loadLock.Release();
+        }
+    }
+
+    private async Task LoadGamesCoreAsync()
+    {
         IsLoading = true;
         HasError = false;
-        StatusMessage = IsOfflineMode ? "Loading local library..." : "Loading games...";
+        StatusMessage = IsOfflineMode ? Localize(Strings.Library.LoadingLocalLibrary) : Localize(Strings.Library.LoadingGames);
         Games.Clear();
         _allGames.Clear();
         AvailableGenres.Clear();
@@ -75,7 +94,7 @@ public partial class GamesListViewModel : GamesCollectionViewModel
                     {
                         if (item.DataItem is SDK.Models.DepotGame depotGame)
                         {
-                            if (depotGame.Type == GameType.Mod || depotGame.Type == GameType.Expansion)
+                            if (!depotGame.ShowInLibrary)
                                 continue;
 
                             var inLibrary = await libraryService.IsInLibraryAsync(depotGame.Id);
@@ -108,7 +127,7 @@ public partial class GamesListViewModel : GamesCollectionViewModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load games from depot");
-            StatusMessage = $"Failed to load games: {ex.Message}";
+            StatusMessage = Localize(Strings.Library.LoadGamesFailed, ex.Message);
             HasError = true;
         }
         finally
@@ -155,8 +174,9 @@ public partial class GamesListViewModel : GamesCollectionViewModel
                     var sdkGame = new SDK.Models.Game
                     {
                         Id          = localGame.Id,
-                        Title       = localGame.Title ?? "Unknown",
+                        Title       = localGame.Title ?? Localize(Strings.Library.UnknownTitle),
                         SortTitle   = localGame.SortTitle,
+                        Notes       = localGame.Notes,
                         Description = localGame.Description,
                         ReleasedOn  = localGame.ReleasedOn ?? DateTime.MinValue
                     };

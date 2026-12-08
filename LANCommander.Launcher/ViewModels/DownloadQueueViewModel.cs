@@ -38,6 +38,9 @@ public partial class DownloadQueueViewModel : ViewModelBase
     private readonly TaskbarProgressService _taskbarProgressService;
     private InstallService? _installService;
 
+    /// <summary>Set only by the debug download fixture; always false in release builds.</summary>
+    private bool _fixtureActive;
+
     [ObservableProperty]
     private bool _isExpanded;
 
@@ -65,6 +68,10 @@ public partial class DownloadQueueViewModel : ViewModelBase
     [ObservableProperty]
     private string _timeRemainingText = string.Empty;
 
+    /// <summary>Just the duration ("3m 47s"), for places that already label it as remaining.</summary>
+    [ObservableProperty]
+    private string _timeRemainingValue = string.Empty;
+
     [ObservableProperty]
     private bool _hasActiveDownload;
 
@@ -73,6 +80,13 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _hasCompletedItems;
+
+    [ObservableProperty]
+    private bool _hasFailedItems;
+
+    /// <summary>Completed or failed: the items the "finished" group and Clear completed act on.</summary>
+    [ObservableProperty]
+    private bool _hasFinishedItems;
 
     [ObservableProperty]
     private bool _hasItems;
@@ -111,6 +125,11 @@ public partial class DownloadQueueViewModel : ViewModelBase
         _installService.OnInstallFail += OnInstallFail;
 
         RefreshQueue();
+
+#if DEBUG
+        if (IsFixtureRequested)
+            _ = SeedFixtureAsync();
+#endif
     }
 
     private Task OnQueueChanged()
@@ -150,11 +169,17 @@ public partial class DownloadQueueViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
-    private Task OnProgress(InstallProgress progress)
+    private Task OnProgress(InstallProgress liveProgress)
     {
+        // The SDK clients reuse one InstallProgress instance and keep mutating it on the install
+        // thread. Copy it now, so the posted update shows this event's values rather than
+        // whatever the shared instance holds by the time the UI thread gets to it.
+        var progress = Snapshot(liveProgress);
+
         Dispatcher.UIThread.Post(() =>
         {
-            var item = QueueItems.FirstOrDefault(i => i.Id == progress.Game?.Id);
+            var entityId = progress.Game?.Id ?? progress.Tool?.Id ?? progress.Redistributable?.Id;
+            var item = entityId == null ? null : QueueItems.FirstOrDefault(i => i.Id == entityId);
 
             // Progress can arrive out-of-band when nothing is queued (e.g. a game-launch
             // sub-operation). Treat the event as a real install only if it maps to a queue
@@ -169,18 +194,31 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
             _taskbarProgressService.Report(progress);
 
+            // InstallProgress.Progress is NaN until the archive size is known
+            var percent = progress.TotalBytes > 0 && !float.IsNaN(progress.Progress) ? progress.Progress : 0f;
+
             CurrentStatus = GetDisplayName(progress.Status);
-            CurrentProgress = progress.Progress;
+            CurrentProgress = percent;
             CurrentTransferSpeed = progress.TransferSpeed;
 
-            // Format progress text
-            var bytesDownloaded = ByteSize.FromBytes(progress.BytesTransferred);
-            var totalBytes = ByteSize.FromBytes(progress.TotalBytes);
+            // Format progress text. While streaming past files already on disk, surface the phase
+            // itself, since the footer otherwise only shows the status in a tooltip
+            if (progress.Status == InstallStatus.VerifyingFiles)
+            {
+                CurrentProgressText = $"{CurrentStatus} · {percent:P0}";
+            }
+            else
+            {
+                // Fixed decimal places keep the text width stable between ticks; the default
+                // "0.##" format drops trailing zeros and makes the footer layout jitter
+                var bytesDownloaded = ByteSize.FromBytes(progress.BytesTransferred).ToString("0.00");
+                var totalBytes = ByteSize.FromBytes(progress.TotalBytes).ToString("0.00");
 
-            CurrentProgressText = $"{bytesDownloaded} / {totalBytes} ({progress.Progress:P0})";
+                CurrentProgressText = $"{bytesDownloaded} / {totalBytes} ({percent:P0})";
+            }
 
             // Format transfer speed
-            TransferSpeedText = $"{ByteSize.FromBytes(progress.TransferSpeed)}/s";
+            TransferSpeedText = progress.TransferSpeed > 0 ? $"{ByteSize.FromBytes(progress.TransferSpeed).ToString("0.0")}/s" : string.Empty;
 
             // Format time remaining
             var bytesRemaining = progress.TotalBytes - progress.BytesTransferred;
@@ -193,17 +231,19 @@ public partial class DownloadQueueViewModel : ViewModelBase
                 string remaining;
 
                 if (ts.TotalHours >= 1)
-                    remaining = $"{(int)ts.TotalHours}h {ts.Minutes}m";
+                    remaining = Localize(Strings.Downloads.Duration.HoursMinutes, (int)ts.TotalHours, ts.Minutes);
                 else if (ts.TotalMinutes >= 1)
-                    remaining = $"{ts.Minutes}m {ts.Seconds}s";
+                    remaining = Localize(Strings.Downloads.Duration.MinutesSeconds, ts.Minutes, ts.Seconds);
                 else
-                    remaining = $"{ts.Seconds}s";
+                    remaining = Localize(Strings.Downloads.Duration.Seconds, ts.Seconds);
 
-                TimeRemainingText = Localize("TimeRemaining", remaining);
+                TimeRemainingText = Localize(Strings.Downloads.TimeRemaining, remaining);
+                TimeRemainingValue = remaining;
             }
             else
             {
                 TimeRemainingText = string.Empty;
+                TimeRemainingValue = string.Empty;
             }
 
             // Update the matching queue item. May be null for a sub-install (e.g. an addon)
@@ -211,7 +251,7 @@ public partial class DownloadQueueViewModel : ViewModelBase
             // footer/taskbar above still reflect it.
             if (item != null)
             {
-                item.UpdateProgress(progress.Status, progress.Progress, progress.TransferSpeed, progress.BytesTransferred, progress.TotalBytes);
+                item.UpdateProgress(progress.Status, percent, progress.TransferSpeed, progress.BytesTransferred, progress.TotalBytes);
 
                 // Ensure footer visibility and CurrentItem are up-to-date
                 // without waiting for the next OnQueueChanged cycle
@@ -225,14 +265,30 @@ public partial class DownloadQueueViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
+    private static InstallProgress Snapshot(InstallProgress progress) => new()
+    {
+        Game = progress.Game,
+        Tool = progress.Tool,
+        Redistributable = progress.Redistributable,
+        Title = progress.Title,
+        IconId = progress.IconId,
+        Status = progress.Status,
+        Indeterminate = progress.Indeterminate,
+        TransferSpeed = progress.TransferSpeed,
+        BytesTransferred = progress.BytesTransferred,
+        TotalBytes = progress.TotalBytes,
+        TimeRemaining = progress.TimeRemaining,
+    };
+
     private Task OnInstallComplete(Data.Models.Game game)
     {
         _logger.LogInformation("Install complete for game {GameTitle}", game.Title);
 
-        _taskbarProgressService.ClearProgress();
-
+        // Clear on the UI thread, behind any progress updates already posted for this install;
+        // clearing here directly let those land afterwards and put the finished bar back
         Dispatcher.UIThread.Post(() =>
         {
+            _taskbarProgressService.ClearProgress();
             RefreshQueue();
             InstallCompleted?.Invoke(this, game.Id);
         });
@@ -280,17 +336,21 @@ public partial class DownloadQueueViewModel : ViewModelBase
             _logger.LogWarning(ex, "Failed to resolve media for notification");
         }
 
-        _notificationService.NotifyInstallComplete(game.Title ?? "Game", iconPath, gridPath, game.Id);
+        _notificationService.NotifyInstallComplete(game.Title ?? Localize(Strings.Downloads.GameFallback), iconPath, gridPath, game.Id);
     }
 
     private Task OnInstallFail(Data.Models.Game game)
     {
         _logger.LogError("Install failed for game {GameTitle}", game.Title);
 
-        _taskbarProgressService.SetError();
-        _notificationService.NotifyInstallFailed(game.Title ?? "Game", game.Id);
+        _notificationService.NotifyInstallFailed(game.Title ?? Localize(Strings.Downloads.GameFallback), game.Id);
 
-        Dispatcher.UIThread.Post(RefreshQueue);
+        // Same ordering as OnInstallComplete: queued progress must not overwrite the error state
+        Dispatcher.UIThread.Post(() =>
+        {
+            _taskbarProgressService.SetError();
+            RefreshQueue();
+        });
         
         return Task.CompletedTask;
     }
@@ -302,7 +362,9 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
     private async Task RefreshQueueAsync()
     {
-        if (_installService == null)
+        // A debug fixture owns the queue (see DownloadQueueViewModel.Fixture.cs); don't let the
+        // empty real queue wipe it.
+        if (_installService == null || _fixtureActive)
             return;
 
         // All callers run on the UI dispatcher, so this guard needs no locking.
@@ -337,15 +399,20 @@ public partial class DownloadQueueViewModel : ViewModelBase
             return;
 
         var sourceIds = _installService.Queue.Select(i => i.Id).ToHashSet();
+        var seenIds = new HashSet<Guid>();
+        var added = new List<InstallQueueItemViewModel>();
 
-        // Remove items no longer in the service queue
-        for (int i = QueueItems.Count - 1; i >= 0; i--)
+        // Remove items no longer in the service queue, and any duplicate VMs for the same item
+        for (int i = 0; i < QueueItems.Count; )
         {
-            if (!sourceIds.Contains(QueueItems[i].Id))
+            if (!sourceIds.Contains(QueueItems[i].Id) || !seenIds.Add(QueueItems[i].Id))
                 QueueItems.RemoveAt(i);
+            else
+                i++;
         }
 
-        // Add or update items
+        // Add or update items. This must not await: refreshes can be posted back to back, and
+        // yielding between the lookup and the insert lets each one add its own VM for the same item.
         for (int i = 0; i < _installService.Queue.Count; i++)
         {
             var source = _installService.Queue[i];
@@ -365,26 +432,56 @@ public partial class DownloadQueueViewModel : ViewModelBase
             else
             {
                 var vm = new InstallQueueItemViewModel(source);
-                
-                await ResolveCoverArt(vm);
-                await ResolveIcon(vm);
 
                 if (i < QueueItems.Count)
                     QueueItems.Insert(i, vm);
                 else
                     QueueItems.Add(vm);
+
+                added.Add(vm);
             }
         }
 
-        // Update state flags
+        UpdateStateFlags();
+
+        foreach (var vm in added)
+        {
+            await ResolveCoverArt(vm);
+            await ResolveIcon(vm);
+        }
+    }
+
+    private void UpdateStateFlags()
+    {
         HasActiveDownload = QueueItems.Any(i => i.IsActive);
         HasQueuedItems = QueueItems.Any(i => i.Status == InstallStatus.Queued);
         HasCompletedItems = QueueItems.Any(i => i.Status == InstallStatus.Complete);
+        HasFailedItems = QueueItems.Any(i => i.Status == InstallStatus.Failed);
+        HasFinishedItems = HasCompletedItems || HasFailedItems;
         HasItems = QueueItems.Any();
         ActiveCount = QueueItems.Count(i => i.IsActive || i.Status == InstallStatus.Queued);
         HasPendingItems = ActiveCount > 0;
 
+        var previousItemId = CurrentItem?.Id;
+
         CurrentItem = QueueItems.FirstOrDefault(i => i.IsActive);
+
+        // Don't let the last download's figures linger into the next one. Back-to-back items
+        // usually never pass through "no active download" between refreshes, so also reset when
+        // the active item changes; the new item's own progress events fill these in again.
+        if (!HasActiveDownload || CurrentItem?.Id != previousItemId)
+        {
+            if (HasActiveDownload)
+                _taskbarProgressService.ClearProgress();
+
+            CurrentStatus = string.Empty;
+            CurrentProgress = 0;
+            CurrentTransferSpeed = 0;
+            CurrentProgressText = string.Empty;
+            TransferSpeedText = string.Empty;
+            TimeRemainingText = string.Empty;
+            TimeRemainingValue = string.Empty;
+        }
 
         // Auto-expand when there's an active download
         if (HasActiveDownload && !IsExpanded)
@@ -539,6 +636,25 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
     private static string GetDisplayName(InstallStatus status)
     {
+        switch (status)
+        {
+            case InstallStatus.Queued: return Localize(Strings.Downloads.Status.Queued);
+            case InstallStatus.Complete: return Localize(Strings.Downloads.Status.Complete);
+            case InstallStatus.Failed: return Localize(Strings.Downloads.Status.Failed);
+            case InstallStatus.Starting: return Localize(Strings.Downloads.Status.Starting);
+            case InstallStatus.EnumeratingFiles: return Localize(Strings.Downloads.Status.EnumeratingFiles);
+            case InstallStatus.Moving: return Localize(Strings.Downloads.Status.Moving);
+            case InstallStatus.Downloading: return Localize(Strings.Downloads.Status.Downloading);
+            case InstallStatus.InstallingRedistributables: return Localize(Strings.Downloads.Status.InstallingRedistributables);
+            case InstallStatus.InstallingMods: return Localize(Strings.Downloads.Status.InstallingMods);
+            case InstallStatus.InstallingExpansions: return Localize(Strings.Downloads.Status.InstallingExpansions);
+            case InstallStatus.InstallingAddons: return Localize(Strings.Downloads.Status.InstallingAddons);
+            case InstallStatus.VerifyingFiles: return Localize(Strings.Downloads.Status.VerifyingFiles);
+            case InstallStatus.RunningScripts: return Localize(Strings.Downloads.Status.RunningScripts);
+            case InstallStatus.DownloadingSaves: return Localize(Strings.Downloads.Status.DownloadingSaves);
+            case InstallStatus.Canceled: return Localize(Strings.Downloads.Status.Canceled);
+        }
+
         var member = typeof(InstallStatus).GetField(status.ToString());
         var display = member?.GetCustomAttribute<DisplayAttribute>();
         
@@ -570,7 +686,11 @@ public partial class InstallQueueItemViewModel : ViewModelBase
     private long _bytesDownloaded;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TotalSizeText))]
     private long _totalBytes;
+
+    /// <summary>Total size for list rows, e.g. "4.7 GB"; empty until the size is known.</summary>
+    public string TotalSizeText => TotalBytes > 0 ? ByteSize.FromBytes(TotalBytes).ToString("0.##") : string.Empty;
 
     [ObservableProperty]
     private Guid _coverId;
@@ -592,6 +712,13 @@ public partial class InstallQueueItemViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isUpdate;
+
+    /// <summary>
+    /// Phosphor icon name shown in place of art when the item has no icon or cover,
+    /// chosen by what is being installed (game, addon, tool, redistributable).
+    /// </summary>
+    [ObservableProperty]
+    private string _fallbackIconValue = "GameController";
 
     [ObservableProperty]
     private ObservableCollection<InstallTaskItemViewModel> _tasks = new();
@@ -615,7 +742,11 @@ public partial class InstallQueueItemViewModel : ViewModelBase
     private string _percentText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusKickerText))]
     private string _statusText = string.Empty;
+
+    /// <summary>Status as an uppercase kicker ("DOWNLOADING"); the UI has no text-transform.</summary>
+    public string StatusKickerText => StatusText.ToUpperInvariant();
 
     [ObservableProperty]
     private string? _completedOnText;
@@ -644,7 +775,7 @@ public partial class InstallQueueItemViewModel : ViewModelBase
     private Axis[] _speedYAxes = { new Axis {
         IsVisible = true,
         MinLimit = 0,
-        LabelsPaint = new SolidColorPaint(SKColors.Gray),
+        LabelsPaint = new SolidColorPaint(SKColor.Parse("#8C8C8C")), // TextTertiary
         TextSize = 10,
         SeparatorsPaint = null,
         Labeler = v => $"{ByteSize.FromBytes(v).MegaBytes:0.#}",
@@ -658,8 +789,9 @@ public partial class InstallQueueItemViewModel : ViewModelBase
             {
                 Values = _speedValues,
                 GeometrySize = 0,
-                Stroke = new SolidColorPaint(SKColors.DodgerBlue, 2),
-                Fill = new SolidColorPaint(SKColors.DodgerBlue.WithAlpha(40)),
+                // Brand accent (AccentText, #4096FF) rather than DodgerBlue
+                Stroke = new SolidColorPaint(SKColor.Parse("#4096FF"), 2),
+                Fill = new SolidColorPaint(SKColor.Parse("#4096FF").WithAlpha(40)),
                 LineSmoothness = 0.3,
                 AnimationsSpeed = TimeSpan.FromMilliseconds(150),
                 YToolTipLabelFormatter = point => $"{ByteSize.FromBytes(point.Coordinate.PrimaryValue).MegaBytes:0.##} MB/s",
@@ -686,8 +818,8 @@ public partial class InstallQueueItemViewModel : ViewModelBase
 
     public bool HasSpeedData => true;
     public string SpeedChartLabel => IsActive
-        ? Localize("TransferSpeed")
-        : Localize("TransferSpeedHistory");
+        ? Localize(Strings.Downloads.Chart.TransferSpeed)
+        : Localize(Strings.Downloads.Chart.TransferSpeedHistory);
 
     public InstallQueueItemViewModel()
     {
@@ -702,6 +834,7 @@ public partial class InstallQueueItemViewModel : ViewModelBase
         CoverId = item.CoverId;
         IconId = item.IconId;
         IsUpdate = item.IsUpdate;
+        FallbackIconValue = GetFallbackIconValue(item);
 
         // Resolve cover and icon media from the underlying game/redist model
         if (item is InstallQueueGame gameItem)
@@ -728,6 +861,30 @@ public partial class InstallQueueItemViewModel : ViewModelBase
         }
 
         ApplyMetrics(item);
+    }
+
+    private static string GetFallbackIconValue(IInstallQueueItem item)
+    {
+        // Addons are queued as games, so the game type decides between game, expansion and mod
+        if (item is InstallQueueGame { Game: { } game })
+        {
+#pragma warning disable CS0618 // legacy standalone types still arrive from older servers
+            return game.Type switch
+            {
+                GameType.Expansion or GameType.StandaloneExpansion => "PuzzlePiece",
+                GameType.Mod or GameType.StandaloneMod => "Wrench",
+                _ => "GameController",
+            };
+#pragma warning restore CS0618
+        }
+
+        return item.ItemType switch
+        {
+            InstallPlanItemType.Addon => "PuzzlePiece",
+            InstallPlanItemType.Tool => "Toolbox",
+            InstallPlanItemType.Redistributable => "Package",
+            _ => "GameController",
+        };
     }
 
     /// <summary>
@@ -778,25 +935,25 @@ public partial class InstallQueueItemViewModel : ViewModelBase
 
         if (Status == InstallStatus.Complete)
         {
-            ProgressText = Localize("InstallStatusComplete");
+            ProgressText = Localize(Strings.Downloads.Status.Complete);
             SpeedText = string.Empty;
             PercentText = string.Empty;
-            StatusText = Localize("InstallStatusComplete");
+            StatusText = Localize(Strings.Downloads.Status.Complete);
             CompletedOnText = item.CompletedOn?.ToString("g");
         }
         else if (Status == InstallStatus.Failed)
         {
-            ProgressText = Localize("InstallStatusFailed");
+            ProgressText = Localize(Strings.Downloads.Status.Failed);
             SpeedText = string.Empty;
             PercentText = string.Empty;
-            StatusText = Localize("InstallStatusFailed");
+            StatusText = Localize(Strings.Downloads.Status.Failed);
         }
         else if (Status == InstallStatus.Queued)
         {
-            ProgressText = Localize("InstallStatusQueued");
+            ProgressText = Localize(Strings.Downloads.Status.Queued);
             SpeedText = string.Empty;
             PercentText = string.Empty;
-            StatusText = Localize("InstallStatusQueued");
+            StatusText = Localize(Strings.Downloads.Status.Queued);
         }
         else
         {
@@ -817,6 +974,25 @@ public partial class InstallQueueItemViewModel : ViewModelBase
 
     private static string GetDisplayName(InstallStatus status)
     {
+        switch (status)
+        {
+            case InstallStatus.Queued: return Localize(Strings.Downloads.Status.Queued);
+            case InstallStatus.Complete: return Localize(Strings.Downloads.Status.Complete);
+            case InstallStatus.Failed: return Localize(Strings.Downloads.Status.Failed);
+            case InstallStatus.Starting: return Localize(Strings.Downloads.Status.Starting);
+            case InstallStatus.EnumeratingFiles: return Localize(Strings.Downloads.Status.EnumeratingFiles);
+            case InstallStatus.Moving: return Localize(Strings.Downloads.Status.Moving);
+            case InstallStatus.Downloading: return Localize(Strings.Downloads.Status.Downloading);
+            case InstallStatus.InstallingRedistributables: return Localize(Strings.Downloads.Status.InstallingRedistributables);
+            case InstallStatus.InstallingMods: return Localize(Strings.Downloads.Status.InstallingMods);
+            case InstallStatus.InstallingExpansions: return Localize(Strings.Downloads.Status.InstallingExpansions);
+            case InstallStatus.InstallingAddons: return Localize(Strings.Downloads.Status.InstallingAddons);
+            case InstallStatus.VerifyingFiles: return Localize(Strings.Downloads.Status.VerifyingFiles);
+            case InstallStatus.RunningScripts: return Localize(Strings.Downloads.Status.RunningScripts);
+            case InstallStatus.DownloadingSaves: return Localize(Strings.Downloads.Status.DownloadingSaves);
+            case InstallStatus.Canceled: return Localize(Strings.Downloads.Status.Canceled);
+        }
+
         var member = typeof(InstallStatus).GetField(status.ToString());
         var display = member?.GetCustomAttribute<DisplayAttribute>();
         

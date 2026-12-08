@@ -1,215 +1,216 @@
 @page "/Settings/Integrations/HQ"
 @using LANCommander.Server.Settings
-@using LANCommander.HQ.SDK
+@using LANCommander.Server.UI.Components
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.Extensions.Options
-@implements IDisposable
 @inject IOptions<Settings> Settings
 @inject SettingsProvider<Settings> SettingsProvider
-@inject HQClient HqClient
+@inject IHqConnectionState HqConnection
+@inject HqAuthorizationStateStore HqAuthorizationState
+@inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
-@inject IMessageService MessageService
+@inject NotificationService Notifications
 @inject IJSRuntime JS
-@inject ILogger<HQ> Logger
 @attribute [Authorize(Roles = RoleService.AdministratorRoleName)]
 
 <PageHeader Title="LANCommander HQ">
-    <PageHeaderExtra>
-        <a class="ant-btn ant-btn-text ant-btn-icon-only" href="https://lancommander.app/HQ">
-            <Icon Type="question" Theme="IconThemeType.Outline"/>
-        </a>
-        <Button OnClick="Save" Type="@ButtonType.Primary">Save</Button>
-    </PageHeaderExtra>
+    <Extra>
+        <Button Text Icon="IconType.Question" Href="https://lancommander.app/HQ" NewTab title="About HQ" />
+        <Button Primary OnClick="Save">Save</Button>
+    </Extra>
 </PageHeader>
 
 <PageContent>
-    @if (_connected)
-    {
-        @if (_isPremium)
+    @* Named context so it does not collide with other templates on the page. *@
+    <HqConnectionProvider Context="connection" OnConnectionChanged="OnConnectionChanged">
+        @switch (connection.Status)
         {
-            <Result Status="ResultStatus.Success" Title="Premium Account" SubTitle="Thank you for supporting LANCommander!">
-                <Extra>
-                    <a href="https://hq.lancommander.app/Account" class="ant-btn ant-btn-primary">Account</a>
-                    <Button Danger OnClick="Disconnect">Unlink</Button>
-                </Extra>
-            </Result>
-        }
-        else
-        {
-            <Result Status="ResultStatus.Success" Title="Basic Account">
-                <ChildContent>
-                    <Text>Your server is linked to a basic account. Upgrade your account to access the following features:</Text>
-                    <ul>
-                        <li>Access premium metadata providers</li>
-                        <li>Curated/enhanced metadata</li>
-                        <li>Support future LANCommander development!</li>
-                    </ul>
-                </ChildContent>
-                <Extra>
-                    <a href="https://hq.lancommander.app/Account" class="ant-btn ant-btn-primary">Upgrade</a>
-                    <Button Danger OnClick="Disconnect">Unlink</Button>
-                </Extra>
-            </Result>
-        }
-    }
-    else
-    {
-        <Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Middle">
-            <Text>Connect your server to LANCommander HQ for access to expanded metadata providers, faster lookups, and premium features. All through one account.</Text>
-        
-            <Alert Type="AlertType.Info" Message="Not Connected" ShowIcon="true" />
-            
-            <Flex Gap="FlexGap.Middle" Justify="FlexJustify.Center">
-                <Card Title="Basic" Class="hq-feature-card hq-feature-card-basic">
-                    <Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Small">
-                        <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                            <Icon Type="check" Theme="IconThemeType.Outline"/>
-                            <Text>Access more metadata providers</Text>
-                        </Flex>
-                        <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                            <Icon Type="check" Theme="IconThemeType.Outline"/>
-                            <Text>Faster metadata lookups</Text>
-                        </Flex>
-                        <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                            <Icon Type="check" Theme="IconThemeType.Outline"/>
-                            <Text>One-time authentication</Text>
-                        </Flex>
-                        <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                            <Icon Type="check" Theme="IconThemeType.Outline"/>
-                            <Text>No additional server setup</Text>
-                        </Flex>
-                    </Flex>
-                </Card>
-                
-                <Card Title="Premium" Class="hq-feature-card hq-feature-card-premium">
-                    <Extra>
-                        $5/mo
-                    </Extra>
+            case HqConnectionStatus.Unknown:
+                <Flex Justify="Justify.Center" Style="padding: 32px">
+                    <Spin Tip="Checking your connection to LANCommander HQ..." />
+                </Flex>
+                break;
+
+            case HqConnectionStatus.Connected when connection.IsPremium:
+                <Result Success Title="Premium Account" SubTitle="@($"Thank you for supporting LANCommander{(connection.Username is null ? "" : $", {connection.Username}")}!")">
+                    <Button Primary Href="https://hq.lancommander.app/Account">Account</Button>
+                    <Button Danger OnClick="DisconnectAsync">Unlink</Button>
+                </Result>
+                break;
+
+            case HqConnectionStatus.Connected:
+                <Result Success Title="Basic Account" SubTitle="@connection.Username">
+                    <Content>
+                        <Typography>Your server is linked to a basic account. Upgrade your account to access the following features:</Typography>
+                        <ul>
+                            <li>Access premium metadata providers</li>
+                            <li>Curated/enhanced metadata</li>
+                            <li>Support future LANCommander development!</li>
+                        </ul>
+                    </Content>
                     <ChildContent>
-                        <Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Small">
-                            <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                                <Icon Type="check" Theme="IconThemeType.Outline"/>
-                                <Text>Everything in Basic</Text>
-                            </Flex>
-                            <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                                <Icon Type="check" Theme="IconThemeType.Outline"/>
-                                <Text>Premium metadata providers</Text>
-                            </Flex>
-                            <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                                <Icon Type="check" Theme="IconThemeType.Outline"/>
-                                <Text>Curated & enhanced metadata</Text>
-                            </Flex>
-                            <Flex Gap="FlexGap.Small" Align="FlexAlign.Center">
-                                <Icon Type="check" Theme="IconThemeType.Outline"/>
-                                <Text>Supports LANCommander development</Text>
-                            </Flex>
-                        </Flex>
+                        <Button Primary Href="https://hq.lancommander.app/Account">Upgrade</Button>
+                        <Button Danger OnClick="DisconnectAsync">Unlink</Button>
                     </ChildContent>
-                </Card>
-            </Flex>
+                </Result>
+                break;
 
-            <Flex Justify="FlexJustify.Center">
-                <Button Block Type="ButtonType.Primary" OnClick="Connect" Loading="_awaitingAuth" Style="max-width: 33%">Connect to HQ</Button>
-            </Flex>
-        </Flex>
-    }
+            case HqConnectionStatus.Unauthorized:
+                <Result Warning Title="Reconnect to LANCommander HQ" SubTitle="@UnauthorizedSubtitle">
+                    <Content>
+                        <Typography Secondary>@connection.LastError</Typography>
+                    </Content>
+                    <ChildContent>
+                        <Button Primary OnClick="ConnectAsync" Loading="_awaitingAuth">Reconnect</Button>
+                        <Button Danger OnClick="DisconnectAsync">Unlink</Button>
+                    </ChildContent>
+                </Result>
+                break;
 
-    <Divider Text="Advanced" />
+            case HqConnectionStatus.Unreachable:
+                @* The credential is not implicated here, so it is deliberately left in place. *@
+                <Result Warning Title="Can't reach LANCommander HQ" SubTitle="@UnreachableSubtitle(connection)">
+                    <Content>
+                        <Typography Secondary>@connection.LastError</Typography>
+                    </Content>
+                    <ChildContent>
+                        <Button Primary OnClick="RetryAsync" Loading="_retrying">Retry</Button>
+                        <Button Danger OnClick="DisconnectAsync">Unlink</Button>
+                    </ChildContent>
+                </Result>
+                break;
 
-    <Form Model="Settings.Value" Layout="@FormLayout.Vertical">
+            default:
+                <Flex Vertical Gap="Gap.Medium">
+                    <Typography>Connect your server to LANCommander HQ for access to expanded metadata providers, faster lookups, and premium features. All through one account.</Typography>
+
+                    <Alert Info>Not Connected</Alert>
+
+                    <HqFeatureCards />
+
+                    <Flex Justify="Justify.Center">
+                        <Button Block Primary OnClick="ConnectAsync" Loading="_awaitingAuth" Style="max-width: 33%">Connect to HQ</Button>
+                    </Flex>
+                </Flex>
+                break;
+        }
+    </HqConnectionProvider>
+
+    <Divider>Advanced</Divider>
+
+    <Form Model="Settings.Value" OnSubmit="Save">
         <FormItem Label="Base URL">
-            <Input @bind-Value="context.Server.HQ.BaseUrl" />
+            <TextInput @bind-Value="Settings.Value.Server.HQ.BaseUrl" />
         </FormItem>
     </Form>
 </PageContent>
 
 @code {
-    bool _connected;
-    bool _isPremium;
     bool _awaitingAuth;
+    bool _retrying;
 
-    Timer? _pollTimer;
+    // Deliberately not phrased around the access token expiring — that is renewed automatically
+    // now. Reaching this state means the session itself ended: revoked from the account page,
+    // idled out, or invalidated because the credential was used from somewhere else.
+    const string UnauthorizedSubtitle =
+        "This server's connection to LANCommander HQ has ended and must be set up again.";
 
-    protected override async Task OnInitializedAsync()
+    static string UnreachableSubtitle(HqConnectionSnapshot connection) =>
+        connection.Username is null
+            ? "Your credentials are still stored and will be used once HQ is reachable again."
+            : $"Still linked to {connection.Username}. Your credentials are stored and will be used once HQ is reachable again.";
+
+    Task OnConnectionChanged(HqConnectionSnapshot connection)
     {
-        await CheckStatus();
+        // The callback endpoint verifies before it responds, so this event is the signal that the
+        // popup finished. It fires unconditionally for that path, so a retry that fails exactly as
+        // the last one did still reaches us. This replaces polling the stored token every two
+        // seconds.
+        if (_awaitingAuth)
+        {
+            _awaitingAuth = false;
+
+            if (connection.Status == HqConnectionStatus.Connected)
+            {
+                Notifications.Success("Successfully connected to LANCommander HQ!");
+            }
+            else
+            {
+                // Not "connected but unverified" — the exchange itself can fail, in which case the
+                // server never connected at all. Disconnected lands here too; it used to fall
+                // through silently and leave the administrator with no feedback whatsoever.
+                Notifications.Error(string.IsNullOrWhiteSpace(connection.LastError)
+                    ? "Could not connect to LANCommander HQ. Check the server logs for details."
+                    : connection.LastError);
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
-    async Task CheckStatus()
+    async Task ConnectAsync()
     {
-        _connected = false;
-        _isPremium = false;
-
-        var hqSettings = SettingsProvider.CurrentValue.Server.HQ;
-
-        if (!hqSettings.IsAuthenticated)
-            return;
-
         try
         {
-            var client = new HQClient(new HQClientOptions
-            {
-                BaseAddress = new Uri(hqSettings.BaseUrl),
-                Token = hqSettings.AccessToken,
-            });
+            var baseUrl = Settings.Value.Server.HQ.BaseUrl.TrimEnd('/');
+            var callbackUrl = NavigationManager.BaseUri.TrimEnd('/') + "/api/HQ/Callback";
+            var tokenRelayUrl = $"{baseUrl}/Auth/TokenRelay?returnUrl={Uri.EscapeDataString(callbackUrl)}";
+            var loginUrl = $"{baseUrl}/Auth/Login?returnUrl={Uri.EscapeDataString(tokenRelayUrl)}";
 
-            var profile = await client.Auth.GetCurrentUserAsync();
+            // Marks this administrator as having started the flow. The callback rejects tokens that
+            // don't correspond to a login someone deliberately began here.
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
 
-            if (profile is not null)
-            {
-                _connected = true;
-                _isPremium = profile.IsPremium;
-            }
+            HqAuthorizationState.Issue(authState.User.Identity?.Name);
+
+            _awaitingAuth = true;
+
+            await JS.InvokeVoidAsync("open", loginUrl, "hq_auth", "width=600,height=700,menubar=no,toolbar=no");
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Failed to verify connection to LANCommander HQ.");
+            _awaitingAuth = false;
+
+            Notifications.Error(ex, "Could not start connecting to LANCommander HQ");
         }
     }
 
-    async Task Connect()
+    async Task RetryAsync()
     {
-        var baseUrl = Settings.Value.Server.HQ.BaseUrl.TrimEnd('/');
-        var callbackUrl = NavigationManager.BaseUri.TrimEnd('/') + "/api/hq/callback";
-        var tokenRelayUrl = $"{baseUrl}/Auth/TokenRelay?returnUrl={Uri.EscapeDataString(callbackUrl)}";
-        var loginUrl = $"{baseUrl}/Auth/Login?returnUrl={Uri.EscapeDataString(tokenRelayUrl)}";
+        _retrying = true;
 
-        await JS.InvokeVoidAsync("open", loginUrl, "hq_auth", "width=600,height=700,menubar=no,toolbar=no");
-
-        _awaitingAuth = true;
-
-        _pollTimer = new Timer(async _ =>
+        try
         {
-            if (SettingsProvider.CurrentValue.Server.HQ.IsAuthenticated)
-            {
-                await InvokeAsync(async () =>
-                {
-                    _awaitingAuth = false;
-                    StopPolling();
-                    await CheckStatus();
-
-                    if (_connected)
-                        MessageService.Success("Successfully connected to LANCommander HQ!");
-                    else
-                        MessageService.Error("Connected to LANCommander HQ, but your account could not be verified. Check the server logs for details.");
-
-                    StateHasChanged();
-                });
-            }
-        }, null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+            await HqConnection.VerifyAsync();
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Failed to verify connection to LANCommander HQ");
+        }
+        finally
+        {
+            _retrying = false;
+        }
     }
 
-    async Task Disconnect()
+    async Task DisconnectAsync()
     {
-        SettingsProvider.Update(s =>
+        try
         {
-            s.Server.HQ.AccessToken = string.Empty;
-            s.Server.HQ.TokenExpiresAt = null;
-        });
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
 
-        _connected = false;
-        _isPremium = false;
+            HqAuthorizationState.Revoke(authState.User.Identity?.Name);
 
-        MessageService.Success("Disconnected from LANCommander HQ.");
+            await HqConnection.DisconnectAsync();
+
+            _awaitingAuth = false;
+
+            Notifications.Success("Disconnected from LANCommander HQ.");
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "Could not disconnect from LANCommander HQ");
+        }
     }
 
     void Save()
@@ -221,23 +222,11 @@
                 s.Server.HQ.BaseUrl = Settings.Value.Server.HQ.BaseUrl;
             });
 
-            MessageService.Success("Settings saved!");
+            Notifications.Success("Settings saved!");
         }
         catch (Exception ex)
         {
-            MessageService.Error("An unknown error occurred.");
-            Logger.LogError(ex, "An unknown error occurred.");
+            Notifications.Error(ex, "The settings could not be saved");
         }
-    }
-
-    void StopPolling()
-    {
-        _pollTimer?.Dispose();
-        _pollTimer = null;
-    }
-
-    public void Dispose()
-    {
-        StopPolling();
     }
 }

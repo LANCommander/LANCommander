@@ -4,9 +4,11 @@ using LANCommander.SDK.Enums;
 using LANCommander.SDK.Services;
 using LANCommander.Server.Data.Models;
 using LANCommander.Server.ImportExport;
+using LANCommander.Server.ImportExport.Services;
 using LANCommander.Server.Services;
 using LANCommander.Server.Services.Extensions;
 using LANCommander.Server.Services.Mappers;
+using LANCommander.Server.Services.ServerSources;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -29,13 +31,14 @@ public static class GameEndpoints
         group.MapGet("/{id:guid}/Actions", GetActionsByIdAsync);
         group.MapGet("/{id:guid}/Addons", GetAddonsByIdAsync);
         group.MapGet("/{id:guid}/Tools", GetToolsByIdAsync);
+        group.MapGet("/{id:guid}/Servers", GetServersByIdAsync);
         group.MapGet("/{id:guid}/Scripts", GetScriptsByIdAsync);
         group.MapGet("/{id:guid}/Started", StartedAsync);
         group.MapGet("/{id:guid}/Stopped", StoppedAsync);
         group.MapGet("/{id:guid}/Updates", GetUpdatesAsync);
         group.MapGet("/{id:guid}/CheckForUpdate", CheckForUpdateAsync);
         group.MapGet("/{id:guid}/Download", DownloadAsync).AllowAnonymous();
-        group.MapGet("/{id:guid}/Import", ImportAsync).RequireAuthorization(RoleService.AdministratorRoleName);
+        group.MapPost("/Import/{objectKey:guid}", ImportAsync).RequireAuthorization(RoleService.AdministratorRoleName);
         group.MapPost("/UploadArchive", UploadArchiveAsync).RequireAuthorization(RoleService.AdministratorRoleName);
     }
 
@@ -63,6 +66,15 @@ public static class GameEndpoints
 
             return games.Select(sdkMapper.ToSdk).ToList();
         }, TimeSpan.MaxValue, tags: ["Games"]);
+
+        // Unpublished games are hidden from launcher users; administrators still see everything.
+        if (!userPrincipal.IsInRole(RoleService.AdministratorRoleName))
+        {
+            var unpublishedIds = await gameService.GetUnpublishedGameIdsAsync();
+
+            if (unpublishedIds.Count > 0)
+                mappedGames = mappedGames.Where(g => !unpublishedIds.Contains(g.Id)).ToList();
+        }
 
         foreach (var mappedGame in mappedGames)
         {
@@ -118,8 +130,27 @@ public static class GameEndpoints
                 .AsNoTracking()
                 .AsSplitQuery()
                 .GetAsync(id);
-                
-            return manifestMapper.ToManifest(result);
+
+            if (result == null)
+                return null;
+
+            var manifest = manifestMapper.ToManifest(result);
+
+            // Actions, scripts, redistributables and the option schema belong to versions; the game's
+            // own rows span every version, so describe the latest version's config instead
+            var latest = await gameService.GetManifestAsync(id);
+
+            if (latest != null)
+            {
+                manifest.VersionId = latest.VersionId;
+                manifest.Actions = latest.Actions;
+                manifest.Scripts = latest.Scripts;
+                manifest.SavePaths = latest.SavePaths;
+                manifest.Redistributables = latest.Redistributables;
+                manifest.OptionSchema = latest.OptionSchema;
+            }
+
+            return manifest;
         }, TimeSpan.MaxValue, tags: ["Games", $"Games/{id}"]);
 
         if (game != null)
@@ -151,9 +182,27 @@ public static class GameEndpoints
     {
         var versions = await cache.GetOrSetAsync($"Games/{id}/Versions", async _ =>
         {
-            var results = await gameVersionService.GetAllAsync(id);
+            var results = (await gameVersionService.GetAllAsync(id)).ToList();
 
-            return results.Select(sdkMapper.ToSdk).ToList();
+            var mapped = results.Select(sdkMapper.ToSdk).ToList();
+
+            // A version without its own archive uses the files of the newest archive at or below it
+            Guid? effectiveArchiveId = null;
+
+            foreach (var version in mapped.OrderBy(v => v.SortOrder).ThenBy(v => v.CreatedOn))
+            {
+                if (version.ArchiveId is Guid archiveId && archiveId != Guid.Empty)
+                    effectiveArchiveId = archiveId;
+
+                version.EffectiveArchiveId = effectiveArchiveId;
+            }
+
+            // Launchers see published versions, plus the one they're offered when none is published yet
+            var current = results.FirstOrDefault(v => v.Published) ?? results.FirstOrDefault();
+
+            return mapped
+                .Where(v => results.Any(r => r.Id == v.Id && (r.Published || r.Id == current?.Id)))
+                .ToList();
         }, tags: ["Games", $"Games/{id}"]);
 
         return TypedResults.Ok(versions);
@@ -206,10 +255,25 @@ public static class GameEndpoints
         [FromServices] IFusionCache cache,
         [FromServices] SdkMapper sdkMapper,
         [FromServices] ILogger<Game> logger,
+        [FromServices] GameVersionService gameVersionService,
+        [FromServices] ServerManager serverManager,
         ClaimsPrincipal userPrincipal,
-        Guid id)
+        Guid id,
+        string? versionIds)
     {
-        var actions = await cache.GetOrSetAsync<IEnumerable<SDK.Models.Action>>($"Games/{id}/Actions", async _ =>
+        // The versions the client has installed, for the game and any addons; others use their latest
+        var requestedVersionIds = (versionIds ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(v => Guid.TryParse(v, out var parsed) ? parsed : Guid.Empty)
+            .Where(v => v != Guid.Empty)
+            .OrderBy(v => v)
+            .ToList();
+
+        var cacheKey = requestedVersionIds.Count > 0
+            ? $"Games/{id}/Actions/{String.Join(',', requestedVersionIds)}"
+            : $"Games/{id}/Actions";
+
+        var actions = await cache.GetOrSetAsync<IEnumerable<SDK.Models.Action>>(cacheKey, async _ =>
         {
             var game = await gameService
                 .Query(q =>
@@ -225,10 +289,26 @@ public static class GameEndpoints
                 .AsSplitQuery()
                 .GetAsync(id);
 
+            // Each game's actions are those of one version: the requested one when it belongs to the
+            // game, else the one launchers are offered. Rows not yet assigned to a version always apply.
+            async Task<IEnumerable<Data.Models.Action>> VersionActionsAsync(Game owner)
+            {
+                var ownerVersions = (await gameVersionService.GetAllAsync(owner.Id)).ToList();
+
+                var versionId = ownerVersions.FirstOrDefault(v => requestedVersionIds.Contains(v.Id))?.Id
+                    ?? (ownerVersions.FirstOrDefault(v => v.Published) ?? ownerVersions.FirstOrDefault())?.Id;
+
+                return owner.Actions
+                    .Where(a => a.GameVersionId == null || versionId == null || a.GameVersionId == versionId)
+                    .OrderBy(a => a.SortOrder);
+            }
+
             var dataActions = new List<Data.Models.Action>();
 
-            dataActions.AddRange(game.Actions.OrderBy(a => a.SortOrder));
-            dataActions.AddRange(game.DependentGames.Where(dg => dg.Type == GameType.Expansion || dg.Type == GameType.Mod).OrderBy(dg => String.IsNullOrWhiteSpace(dg.SortTitle) ? dg.Title : dg.SortTitle).SelectMany(dg => dg.Actions.OrderBy(a => a.SortOrder)));
+            dataActions.AddRange(await VersionActionsAsync(game));
+
+            foreach (var addon in game.Addons.OrderBy(dg => String.IsNullOrWhiteSpace(dg.SortTitle) ? dg.Title : dg.SortTitle))
+                dataActions.AddRange(await VersionActionsAsync(addon));
 
             var mappedActions = dataActions.Select(sdkMapper.ToSdk).ToList();
 
@@ -243,11 +323,16 @@ public static class GameEndpoints
                     // the installed game instead of filtering it out.
                     mappedAction.GameId = game.Id;
 
-                    if (!String.IsNullOrWhiteSpace(server.Host))
-                        mappedAction.Variables["ServerHost"] = server.Host;
+                    var address = serverManager.GetAddress(server);
 
-                    if (server.Port > 0)
-                        mappedAction.Variables["ServerPort"] = server.Port.ToString();
+                    if (!String.IsNullOrWhiteSpace(address.Host))
+                        mappedAction.Variables["ServerHost"] = address.Host;
+
+                    if (address.Port > 0)
+                        mappedAction.Variables["ServerPort"] = address.Port.ToString();
+
+                    // Lets the launcher offer this action as the server's Connect button
+                    mappedAction.Variables[ActionTypes.ServerIdVariable] = server.Id.ToString();
 
                     mappedActions.Add(mappedAction);
                 }
@@ -271,7 +356,7 @@ public static class GameEndpoints
                 .Include(g => g.Archives)
                 .AsSplitQuery()
                 .AsNoTracking()
-                .GetAsync(g => g.BaseGameId == id && (g.Type == GameType.Expansion || g.Type == GameType.Mod));
+                .GetAsync(g => g.BaseGameId == id && g.Type != GameType.MainGame && !g.ShowInLibrary);
 
             return results.Select(sdkMapper.ToSdk).ToList();
         }, tags: ["Games", $"Games/{id}"]);
@@ -299,6 +384,90 @@ public static class GameEndpoints
         return TypedResults.Ok(tools);
     }
 
+    /// <summary>
+    /// The game's servers that a player could join: those running now, and those that start when
+    /// someone plays. Not cached, since the status is live.
+    /// </summary>
+    internal static async Task<IResult> GetServersByIdAsync(
+        [FromServices] ServerService serverService,
+        [FromServices] ServerManager serverManager,
+        [FromServices] ServerSourceRegistry serverSources,
+        Guid id)
+    {
+        var servers = await serverService
+            .AsNoTracking()
+            .GetAsync(s => s.GameId == id);
+
+        var results = new List<SDK.Models.GameServer>();
+
+        foreach (var server in servers.OrderBy(s => s.Name))
+        {
+            var startsOnPlayerActivity = server.Autostart && server.AutostartMethod == ServerAutostartMethod.OnPlayerActivity;
+
+            SDK.Models.GameServerStatus status;
+
+            try
+            {
+                status = (await serverManager.GetStatusAsync(server.Id)) switch
+                {
+                    Services.Enums.ServerProcessStatus.Running => SDK.Models.GameServerStatus.Running,
+                    Services.Enums.ServerProcessStatus.Starting => SDK.Models.GameServerStatus.Starting,
+                    Services.Enums.ServerProcessStatus.Stopping => SDK.Models.GameServerStatus.Stopping,
+                    Services.Enums.ServerProcessStatus.Error => SDK.Models.GameServerStatus.Error,
+                    _ => SDK.Models.GameServerStatus.Stopped,
+                };
+            }
+            catch
+            {
+                status = SDK.Models.GameServerStatus.Stopped;
+            }
+
+            var isUp = status is SDK.Models.GameServerStatus.Running or SDK.Models.GameServerStatus.Starting;
+
+            if (!isUp && !startsOnPlayerActivity)
+                continue;
+
+            var address = serverManager.GetAddress(server);
+
+            results.Add(new SDK.Models.GameServer
+            {
+                Id = server.Id,
+                Name = server.Name,
+                Host = address.Host,
+                Port = address.Port,
+                Status = status,
+                StartsOnPlayerActivity = startsOnPlayerActivity,
+            });
+        }
+
+        // Servers plugins list for the game that are up
+        foreach (var external in serverSources.GetServers().Where(s => s.Server.GameId == id))
+        {
+            var status = external.Status switch
+            {
+                Services.Enums.ServerProcessStatus.Running => SDK.Models.GameServerStatus.Running,
+                Services.Enums.ServerProcessStatus.Starting => SDK.Models.GameServerStatus.Starting,
+                _ => (SDK.Models.GameServerStatus?)null,
+            };
+
+            if (status == null)
+                continue;
+
+            results.Add(new SDK.Models.GameServer
+            {
+                Id = external.Id,
+                Name = external.Server.Name,
+                Host = external.Server.Host,
+                Port = external.Server.Port,
+                Status = status.Value,
+            });
+        }
+
+        results = results.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+        return TypedResults.Ok(results);
+    }
+
     internal static async Task<IResult> GetScriptsByIdAsync(
         [FromServices] ScriptService scriptService,
         [FromServices] IFusionCache cache,
@@ -324,8 +493,11 @@ public static class GameEndpoints
         [FromServices] PlaySessionService playSessionService,
         [FromServices] ServerManager serverManager,
         [FromServices] IServiceScopeFactory scopeFactory,
+        [FromServices] LANCommander.Server.Services.MatchStatistics.MatchNotificationDispatcher matchNotificationDispatcher,
         ClaimsPrincipal userPrincipal,
-        Guid id)
+        Guid id,
+        [FromQuery] Guid? serverId = null,
+        [FromQuery] string? alias = null)
     {
         var user = await userService.GetAsync(userPrincipal?.Identity?.Name);
         var game = await gameService.GetAsync(id);
@@ -334,6 +506,8 @@ public static class GameEndpoints
             return TypedResults.BadRequest();
 
         #region Start recording play session
+        // Older launchers send neither; newer ones send the server a connect action pointed at and
+        // the name the player plays under, which link the player to match statistics
         var activeSessions = await playSessionService
             .Include(ps => ps.Game)
             .GetAsync(ps => ps.UserId == user.Id && ps.End == null);
@@ -341,7 +515,16 @@ public static class GameEndpoints
         foreach (var activeSession in activeSessions)
             await playSessionService.EndSessionAsync(game.Id, activeSession.UserId);
 
-        await playSessionService.StartSessionAsync(game.Id, user.Id);
+        await playSessionService.StartSessionAsync(game.Id, user.Id, serverId, alias);
+
+        // A match may already be reporting the player under that name
+        if (!string.IsNullOrWhiteSpace(alias))
+        {
+            var gameId = game.Id;
+
+            matchNotificationDispatcher.Post($"linking players of game {gameId}", (services, cancellationToken) =>
+                services.GetRequiredService<LANCommander.Server.Services.MatchStatistics.PlayerIdentityService>().ResolveOpenMatchesAsync(gameId, serverId, cancellationToken));
+        }
         #endregion
 
         #region Autostart Servers
@@ -431,11 +614,12 @@ public static class GameEndpoints
         [FromServices] SdkMapper sdkMapper,
         [FromServices] ILogger<Game> logger,
         Guid id,
-        string version)
+        string? version,
+        Guid? versionId)
     {
         try
         {
-            var archives = await gameService.GetUpdatesAsync(id, version);
+            var archives = await gameService.GetUpdatesAsync(id, version ?? string.Empty, versionId);
             var mapped = archives.Select(sdkMapper.ToSdk).ToList();
 
             return TypedResults.Ok(mapped);
@@ -451,13 +635,12 @@ public static class GameEndpoints
         [FromServices] GameService gameService,
         [FromServices] ILogger<Game> logger,
         Guid id,
-        string version)
+        string? version,
+        Guid? versionId)
     {
         try
         {
-            var currentVersion = await gameService.GetVersionAsync(id);
-
-            return TypedResults.Ok(version != currentVersion);
+            return TypedResults.Ok(await gameService.HasUpdateAsync(id, versionId, version));
         }
         catch (Exception ex)
         {
@@ -529,69 +712,51 @@ public static class GameEndpoints
     }
 
     internal static async Task<IResult> ImportAsync(
-        [FromServices] ArchiveService archiveService,
-        [FromServices] ImportContext importContext,
+        [FromServices] ImportRunner importRunner,
         [FromServices] ILogger<Game> logger,
-        Guid id)
+        Guid objectKey,
+        [FromBody] SDK.Models.ImportRequest request = null)
     {
         try
         {
-            var path = await archiveService.GetArchiveFileLocationAsync(id.ToString());
+            var result = await importRunner.RunAsync(
+                objectKey,
+                request?.StorageLocationId,
+                ManifestType.Game);
 
-            var result = await importContext.InitializeImportAsync(path);
-
-            return TypedResults.Ok(result);
+            return TypedResults.Ok(new SDK.Models.ImportResponse
+            {
+                RecordId = result.RecordId,
+                ManifestType = result.ManifestType,
+                ImportedCount = result.ImportedCount,
+            });
         }
         catch (Exception ex)
         {
-            logger?.LogError(ex, "Failed to import game with object key {ObjectKey}", id);
-            
+            logger?.LogError(ex, "Failed to import game with object key {ObjectKey}", objectKey);
+
             return TypedResults.BadRequest(ex.Message);
         }
     }
 
     internal static async Task<IResult> UploadArchiveAsync(
         [FromServices] ArchiveService archiveService,
-        [FromServices] StorageLocationService storageLocationService,
+        [FromServices] GameVersionService gameVersionService,
         [FromServices] ILogger<Game> logger,
         SDK.Models.UploadArchiveRequest request)
     {
         try
         {
-            var storageLocation =
-                await storageLocationService.GetOrDefaultAsync(request.StorageLocationId, StorageLocationType.Archive);
-            
-            var existingArchive = await archiveService.FirstOrDefaultAsync(a => a.GameId == request.Id && a.Version == request.Version);
-            var existingArchivePath = await archiveService.GetArchiveFileLocationAsync(existingArchive);
+            var (archive, targetVersionId) = await archiveService.CompleteUploadAsync(
+                request.ObjectKey,
+                request.StorageLocationId,
+                request.Version,
+                a => a.GameId = request.Id,
+                a => a.GameId == request.Id && a.Version == request.Version);
 
-            if (existingArchive == null)
-            {
-                existingArchive.ObjectKey = request.ObjectKey.ToString();
-                existingArchive.StorageLocation = storageLocation;
-                
-                var uploadedArchivePath = await archiveService.GetArchiveFileLocationAsync(existingArchive);
-                
-                existingArchive.CompressedSize = new FileInfo(uploadedArchivePath).Length;
+            await gameVersionService.LinkArchiveAsync(archive.Id, targetVersionId, request.Changelog);
 
-                await archiveService.UpdateAsync(existingArchive);
-                
-                File.Delete(existingArchivePath);
-            }
-            else
-            {
-                var archive = new Archive
-                {
-                    ObjectKey = request.ObjectKey.ToString(),
-                    GameId = request.Id,
-                    StorageLocation = storageLocation
-                };
-                
-                var uploadedArchivePath = await archiveService.GetArchiveFileLocationAsync(archive);
-
-                archive.CompressedSize = new FileInfo(uploadedArchivePath).Length;
-
-                await archiveService.AddAsync(archive);
-            }
+            await archiveService.PublishUploadedAsync(archive.Id);
 
             return TypedResults.Ok();
         }

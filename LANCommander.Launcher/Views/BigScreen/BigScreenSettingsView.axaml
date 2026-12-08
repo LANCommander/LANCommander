@@ -1,0 +1,561 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             xmlns:input="using:LANCommander.Launcher.Input"
+             xmlns:platform="using:LANCommander.Launcher.Services.Platform"
+             xmlns:settings="using:LANCommander.Launcher.Settings"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenSettingsView"
+             x:DataType="bsvm:BigScreenSettingsViewModel">
+
+    <!-- Its rows' styles (SetLabel, SetCaption, SetRow…) are in the theme, shared with Manage -->
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="{DynamicResource BsStripHeight}" BorderBrush="#12FFFFFF" BorderThickness="0,0,0,1" />
+
+        <!-- ── Sections: the desktop list, plus the ones a shell has to own ── -->
+        <Border DockPanel.Dock="Left" Width="{DynamicResource BsSettingsRailWidth}" BorderBrush="#12FFFFFF" BorderThickness="0,0,1,0" Classes="BsNavGroup">
+            <ScrollViewer VerticalScrollBarVisibility="Hidden">
+                <ItemsControl x:Name="Rail" ItemsSource="{Binding Sections}" Padding="16,34,16,34">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="bsvm:BigScreenSettingsSection">
+                            <StackPanel>
+                                <Rectangle Height="1" Fill="#14FFFFFF" Margin="20,14" IsVisible="{Binding StartsGroup}" />
+                                <Button Classes="Bs BsNav" Classes.Selected="{Binding IsSelected}" Margin="0,0,0,2"
+                                        Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).SelectSectionCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                                            <Icon Type="Regular" Value="{Binding Icon}" Width="22" Height="22" Color="#D9D9D9" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Classes="BsMono" Text="{Binding Badge}" IsVisible="{Binding HasBadge}"
+                                                   FontSize="{DynamicResource BsRowSubFont}" Foreground="#A6A6A6" VerticalAlignment="Center" />
+                                        <Ellipse Grid.Column="2" Width="10" Height="10" Fill="#4096FF" IsVisible="{Binding HasDot}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <ScrollViewer x:Name="ContentScroller" Classes="BsFadeTop" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+            <!-- A group for the D-pad: Up and Down stay in the section, Right from the rail comes in at its top -->
+            <StackPanel x:Name="ContentGroup" Classes="BsNavGroup BsNavEntryFirst" Margin="44,30,64,40" Spacing="10">
+                <TextBlock Text="{Binding SelectedSection.Title}" FontSize="{DynamicResource BsSettingsTitleFont}" FontWeight="Bold" Foreground="#FFFFFF" />
+                <TextBlock Text="{Binding SelectedSection.Description}" FontSize="{DynamicResource BsRowSubFont}" Foreground="#A6A6A6" Margin="0,0,0,18" TextWrapping="Wrap" />
+
+                <!-- ── Games ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsGames}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Settings.Games.InstallDirectories}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Desktop.InstallDirectories}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:InstallDirectoryItem">
+                                        <Border Classes="SetRow">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                                <TextBlock Classes="SetLabel BsMono" Text="{Binding Path}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <Button Grid.Column="1" Classes="Bs BsAction" Margin="12,0,0,0" IsEnabled="{Binding CanMoveUp}"
+                                                        Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).Desktop.MoveInstallDirectoryUpCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Icon Type="Regular" Value="CaretUp" Width="18" Height="18" Color="#D9D9D9" />
+                                                </Button>
+                                                <Button Grid.Column="2" Classes="Bs BsAction" Margin="12,0,0,0" IsEnabled="{Binding CanMoveDown}"
+                                                        Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).Desktop.MoveInstallDirectoryDownCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Icon Type="Regular" Value="CaretDown" Width="18" Height="18" Color="#D9D9D9" />
+                                                </Button>
+                                                <Button Grid.Column="3" Classes="Bs BsAction" Margin="12,0,0,0"
+                                                        Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).Desktop.RemoveInstallDirectoryCommand}"
+                                                        CommandParameter="{Binding}" Content="{Localize BigScreen.Downloads.Remove}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="Bs BsRow" Command="{Binding Desktop.AddInstallDirectoryCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Icon Type="Regular" Value="Plus" Width="20" Height="20" Color="#D9D9D9" VerticalAlignment="Center" />
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Games.AddDirectory}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="BsCard BsSliderRow" Padding="24,18">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Games.Attempts}" />
+                                    <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Games.AttemptsDescription}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Classes="BsMono" Text="{Binding Desktop.MaxInstallAttempts}" FontSize="{DynamicResource BsRowTitleFont}" VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider Classes="Bs" Minimum="1" Maximum="20" SmallChange="1" Value="{Binding Desktop.MaxInstallAttempts}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.PeerToPeerEnabled}" BorderThickness="0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="SetLabel" Text="{Localize Settings.Games.PeerToPeer.Label}" />
+                                    <TextBlock Classes="SetCaption" Text="{Localize Settings.Games.PeerToPeer.Description}" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.PeerToPeerEnabled, Mode=OneWay}" />
+                            </Grid>
+                        </ToggleButton>
+                    </Border>
+
+                    <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding Desktop.PeerToPeerEnabled}">
+                        <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.PeerToPeerSeed}" BorderThickness="0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="SetLabel" Text="{Localize Settings.Games.PeerToPeerSeed.Label}" />
+                                    <TextBlock Classes="SetCaption" Text="{Localize Settings.Games.PeerToPeerSeed.Description}" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.PeerToPeerSeed, Mode=OneWay}" />
+                            </Grid>
+                        </ToggleButton>
+                    </Border>
+                </StackPanel>
+
+                <!-- ── Interface ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsInterface}">
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <Button Classes="Bs BsRow Set" Command="{Binding NextLanguageCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Interface.Language}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Interface.LanguageDescription}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Desktop.SelectedCultureItem.DisplayName, FallbackValue=''}" FontSize="{DynamicResource BsRowTitleFont}" VerticalAlignment="Center" />
+                                        <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Border Classes="SetRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Interface.Layout}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Interface.LayoutDescription}" />
+                                    </StackPanel>
+                                    <views:SegmentedLayout Grid.Column="1" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="SetRow" BorderThickness="0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Power.LeaveBigScreen}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Interface.LeaveDescription}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="Bs BsAction" Command="{Binding Shell.ExitBigScreenCommand}" Content="{Localize BigScreen.Power.LeaveBigScreen}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ── Audio ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsAudio}">
+                    <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding System.IsOutputSupported}">
+                        <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Settings.Audio.OutputKicker}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding System.IsOutputSupported}">
+                        <ItemsControl ItemsSource="{Binding System.Outputs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="bsvm:AudioOutputItem">
+                                    <Button Classes="Bs BsRow Set"
+                                            Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).System.SelectOutputCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Panel Width="26" Height="26" Margin="0,0,20,0" VerticalAlignment="Center">
+                                                <Ellipse Stroke="#8C8C8C" StrokeThickness="2" IsVisible="{Binding !IsSelected}" />
+                                                <Ellipse Fill="#177DDC" IsVisible="{Binding IsSelected}" />
+                                                <Ellipse Width="10" Height="10" Fill="#FFFFFF" IsVisible="{Binding IsSelected}" />
+                                            </Panel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Classes="SetLabel" Text="{Binding Name}" />
+                                                <TextBlock Classes="SetCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="BsTag Accent" IsVisible="{Binding IsSelected}">
+                                                <TextBlock Text="{Localize BigScreen.Settings.Audio.InUse}" />
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <Border Classes="BsSliderRow" Padding="24,18" IsVisible="{Binding System.IsVolumeSupported}">
+                                <StackPanel Spacing="14">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.QuickSettings.Volume}" />
+                                        <TextBlock Grid.Column="1" Classes="BsMono" Text="{Binding System.Status.Volume}" FontSize="{DynamicResource BsRowTitleFont}" />
+                                    </Grid>
+                                    <Slider Classes="Bs" Value="{Binding System.Status.Volume}" />
+                                </StackPanel>
+                            </Border>
+                            <Button Classes="Bs BsRow Set" Command="{Binding NextSoundThemeCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Audio.SoundTheme}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Audio.SoundThemeDescription}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding System.SelectedSoundTheme.Name, FallbackValue=''}" FontSize="{DynamicResource BsRowTitleFont}" VerticalAlignment="Center" />
+                                        <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Border Classes="BsSliderRow" Padding="24,18" IsVisible="{Binding System.HasSoundThemes}">
+                                <StackPanel Spacing="14">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Audio.SoundVolume}" />
+                                        <TextBlock Grid.Column="1" Classes="BsMono" Text="{Binding System.SoundVolume}" FontSize="{DynamicResource BsRowTitleFont}" />
+                                    </Grid>
+                                    <Slider Classes="Bs" Value="{Binding System.SoundVolume}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Classes="SetNote" Text="{Localize BigScreen.Settings.Audio.Note}" />
+                </StackPanel>
+
+                <!-- ── Controllers, and the Bluetooth that pairs them ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsControllers}">
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Settings.Controllers.Connected}" VerticalAlignment="Center" />
+                        <Border Classes="BsCount">
+                            <TextBlock Text="{Binding System.Controllers.Controllers.Count}" />
+                        </Border>
+                    </StackPanel>
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <Panel>
+                            <TextBlock Classes="SetCaption" Margin="24,24" Text="{Localize BigScreen.Settings.Controllers.NoneConnected}"
+                                       IsVisible="{Binding !System.HasControllers}" />
+                            <ItemsControl ItemsSource="{Binding System.Controllers.Controllers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="input:ConnectedController">
+                                        <Button Classes="Bs BsRow Set ControllerRow"
+                                                Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).System.IdentifyCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                                <Border Width="44" Height="44" CornerRadius="6" Background="#282828" BorderBrush="#1FFFFFFF" BorderThickness="1" Margin="0,0,20,0">
+                                                    <TextBlock Text="{Binding PlayerNumber, Converter={x:Static bs:BigScreenConverters.Player}}"
+                                                               FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Classes="SetLabel" Text="{Binding Name}" />
+                                                    <TextBlock Classes="SetCaption" Text="{Binding Connection, Converter={x:Static bs:BigScreenConverters.ControllerConnection}}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" Margin="0,0,20,0" VerticalAlignment="Center"
+                                                            IsVisible="{Binding BatteryPercent, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                    <Icon Type="Regular" Value="BatteryHigh" Width="22" Height="22" Color="#D9D9D9" />
+                                                    <TextBlock Classes="BsMono" Text="{Binding BatteryPercent, Converter={x:Static bs:BigScreenConverters.BatteryText}}" FontSize="{DynamicResource BsRowSubFont}" />
+                                                </StackPanel>
+                                                <Border Grid.Column="3" CornerRadius="6" Background="#282828" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                                                        Padding="20,12" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Localize BigScreen.Settings.Controllers.Identify}" FontSize="{DynamicResource BsRowSubFont}" Foreground="#D9D9D9" FontWeight="Medium" />
+                                                </Border>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Panel>
+                    </Border>
+
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <Border Classes="SetRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Controllers.ButtonPrompts}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Controllers.ButtonPromptsDescription}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" CornerRadius="6" Background="#141414" Padding="4" VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding System.PromptOptions}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="bsvm:SegmentOption">
+                                                    <Button Classes="Bs BsSegment" Classes.Selected="{Binding IsSelected}" Content="{Binding Label}"
+                                                            Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).System.SelectPromptStyleCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding System.Vibration}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Controllers.Vibration}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Controllers.VibrationDescription}" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                                  IsChecked="{Binding System.Vibration, Mode=OneWay}" VerticalAlignment="Center" />
+                                </Grid>
+                            </ToggleButton>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding System.KeyboardMotion}" BorderThickness="0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Controllers.KeyboardMotion}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Controllers.KeyboardMotionDescription}" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                                  IsChecked="{Binding System.KeyboardMotion, Mode=OneWay}" VerticalAlignment="Center" />
+                                </Grid>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,8,0,0" IsVisible="{Binding System.IsBluetoothSupported}">
+                        <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Settings.Bluetooth.Kicker}" VerticalAlignment="Center" />
+                        <Ellipse Width="10" Height="10" VerticalAlignment="Center"
+                                 Fill="{Binding System.IsBluetoothEnabled, Converter={x:Static bs:BigScreenConverters.OnlineBrush}}" />
+                        <TextBlock Text="{Binding System.BluetoothSummary}" FontSize="{DynamicResource BsRowSubFont}" Foreground="#A6A6A6" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <views:BluetoothDeviceList IsVisible="{Binding System.IsBluetoothSupported}" />
+                    <TextBlock Classes="SetNote" Text="{Localize BigScreen.Settings.Controllers.PairingNote}" />
+                </StackPanel>
+
+                <!-- ── Bluetooth ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsBluetooth}">
+                    <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding System.IsBluetoothSupported}">
+                        <ToggleButton Classes="BsToggleRow" IsChecked="{Binding System.IsBluetoothEnabled}" IsEnabled="{Binding System.CanToggleBluetooth}" BorderThickness="0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Bluetooth.Title}" />
+                                    <TextBlock Classes="SetCaption" Text="{Binding System.BluetoothSummary}" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                              IsChecked="{Binding System.IsBluetoothEnabled, Mode=OneWay}" VerticalAlignment="Center" />
+                            </Grid>
+                        </ToggleButton>
+                    </Border>
+                    <views:BluetoothDeviceList IsVisible="{Binding System.IsBluetoothEnabled}" />
+                    <views:SystemSettingsHandoff Page="{x:Static platform:SystemSettingsPage.Bluetooth}"
+                                                 Message="{Localize BigScreen.Settings.Bluetooth.Handoff}" />
+                </StackPanel>
+
+                <!-- ── Network ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsNetwork}">
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <Border Classes="SetRow">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Icon Type="Regular" Value="{Binding System.IsWireless, Converter={x:Static bs:BigScreenConverters.NetworkIcon}}"
+                                          Width="24" Height="24" Color="#D9D9D9" Margin="0,0,20,0" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Binding System.NetworkTitle}" />
+                                        <TextBlock Classes="SetCaption" Text="{Binding System.NetworkSummary}" />
+                                    </StackPanel>
+                                    <Ellipse Grid.Column="2" Width="12" Height="12" VerticalAlignment="Center"
+                                             Fill="{Binding System.IsConnected, Converter={x:Static bs:BigScreenConverters.OnlineBrush}}" />
+                                </Grid>
+                            </Border>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding System.IsWirelessEnabled}" IsEnabled="{Binding System.CanToggleWireless}"
+                                          IsVisible="{Binding System.SupportsWireless}" BorderThickness="0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Network.WiFi}" VerticalAlignment="Center" />
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False"
+                                                  IsChecked="{Binding System.IsWirelessEnabled, Mode=OneWay}" VerticalAlignment="Center" />
+                                </Grid>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding System.SupportsWireless}">
+                        <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Settings.Network.InRange}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize BigScreen.Settings.Network.Scanning}" FontSize="{DynamicResource BsRowSubFont}" Foreground="#8C8C8C"
+                                   IsVisible="{Binding System.IsScanning}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="BsCard" ClipToBounds="True" IsVisible="{Binding System.SupportsWireless}">
+                        <ItemsControl ItemsSource="{Binding System.WirelessNetworks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="bsvm:WirelessNetworkItem">
+                                    <Button Classes="Bs BsRow Set"
+                                            Command="{Binding $parent[views:BigScreenSettingsView].((bsvm:BigScreenSettingsViewModel)DataContext).System.JoinNetworkCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Icon Type="Regular" Value="{Binding SignalIcon}" Width="24" Height="24" Color="#D9D9D9" Margin="0,0,20,0" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Classes="SetLabel" Text="{Binding Name}" />
+                                                <TextBlock Classes="SetCaption" Text="{Binding Description}" />
+                                            </StackPanel>
+                                            <Icon Grid.Column="2" Type="Regular" Value="Lock" Width="20" Height="20" Color="#8C8C8C" VerticalAlignment="Center"
+                                                  IsVisible="{Binding IsSecured}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <views:SystemSettingsHandoff Page="{x:Static platform:SystemSettingsPage.Network}"
+                                                 Message="{Localize BigScreen.Settings.Network.Handoff}" />
+                </StackPanel>
+
+                <!-- ── Display and power ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsDisplay}">
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <Border Classes="BsSliderRow" Padding="24,18">
+                                <StackPanel Spacing="14" Opacity="{Binding System.IsBrightnessSupported, Converter={x:Static bs:BigScreenConverters.EnabledOpacity}}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="SetLabel" Text="{Localize BigScreen.QuickSettings.Brightness}" />
+                                            <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Display.BrightnessUnavailable}" IsVisible="{Binding !System.IsBrightnessSupported}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="BsMono" Text="{Binding System.Brightness}" FontSize="{DynamicResource BsRowTitleFont}" />
+                                    </Grid>
+                                    <Slider Classes="Bs" Value="{Binding System.Brightness}" IsEnabled="{Binding System.IsBrightnessSupported}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="SetRow" BorderThickness="0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Interface.Layout}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Interface.LayoutDescription}" />
+                                    </StackPanel>
+                                    <views:SegmentedLayout Grid.Column="1" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Settings.Display.PowerKicker}" />
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <Button Classes="Bs BsAction" Command="{Binding System.SleepCommand}" IsVisible="{Binding System.CanSleep}" Content="{Localize BigScreen.Power.Sleep}" />
+                        <Button Classes="Bs BsAction" Command="{Binding System.RestartCommand}" IsVisible="{Binding System.CanRestart}" Content="{Localize BigScreen.Power.Restart}" />
+                        <Button Classes="Bs BsAction" Command="{Binding System.ShutDownCommand}" IsVisible="{Binding System.CanShutDown}" Content="{Localize BigScreen.Power.ShutDown}" />
+                        <Button Classes="Bs BsAction" Command="{Binding Shell.ExitBigScreenCommand}" Content="{Localize BigScreen.Power.LeaveBigScreen}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ── Notifications ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsNotifications}">
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.NotifyOnInstallComplete}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Notifications.InstallComplete}" VerticalAlignment="Center" />
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.NotifyOnInstallComplete, Mode=OneWay}" />
+                                </Grid>
+                            </ToggleButton>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.NotifyOnInstallFailed}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Notifications.InstallFailed}" VerticalAlignment="Center" />
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.NotifyOnInstallFailed, Mode=OneWay}" />
+                                </Grid>
+                            </ToggleButton>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.NotifyOnChatMessage}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Notifications.ChatMessage}" VerticalAlignment="Center" />
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.NotifyOnChatMessage, Mode=OneWay}" />
+                                </Grid>
+                            </ToggleButton>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.NotifyOnElevationRequired}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Notifications.ElevationRequired}" VerticalAlignment="Center" />
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.NotifyOnElevationRequired, Mode=OneWay}" />
+                                </Grid>
+                            </ToggleButton>
+                            <Button Classes="Bs BsRow" Command="{Binding NextNotificationSoundCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Notifications.Sound}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Desktop.SelectedSoundTheme, Converter={x:Static vm:SettingsViewModel.SoundThemeNameConverter}}"
+                                                   FontSize="{DynamicResource BsRowTitleFont}" VerticalAlignment="Center" />
+                                        <Icon Type="Regular" Value="CaretRight" Width="18" Height="18" Color="#8C8C8C" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ── Compatibility ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsCompatibility}">
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.JoinNetworkRelay}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Compatibility.Relay}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Compatibility.RelayDescription}" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.JoinNetworkRelay, Mode=OneWay}" />
+                                </Grid>
+                            </ToggleButton>
+                            <ToggleButton Classes="BsToggleRow" IsChecked="{Binding Desktop.AddInterposerToGames}" BorderThickness="0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Compatibility.Interposer}" />
+                                        <TextBlock Classes="SetCaption" Text="{Localize BigScreen.Settings.Compatibility.InterposerDescription}" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="BsSwitch" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding Desktop.AddInterposerToGames, Mode=OneWay}" />
+                                </Grid>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Classes="SetNote" Text="{Localize BigScreen.Settings.Compatibility.Note}" />
+                </StackPanel>
+
+                <!-- ── Updates ── -->
+                <StackPanel Classes="Section" IsVisible="{Binding IsUpdates}">
+                    <Border Classes="BsCard" Padding="24,22">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Icon Type="Regular" Value="{Binding Desktop.UpdateIcon}" Width="28" Height="28" Color="#D9D9D9" Margin="0,0,20,0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Classes="SetLabel" Text="{Binding Desktop.UpdateTitle}" />
+                                <TextBlock Classes="SetCaption" Text="{Binding Desktop.UpdateDescription}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <Button Classes="Bs BsAction" Command="{Binding Desktop.CheckForUpdatesCommand}" IsEnabled="{Binding !Desktop.IsUpdateBusy}"
+                                        Content="{Localize BigScreen.Settings.Updates.Check}" IsVisible="{Binding Desktop.IsUpdateSupported}" />
+                                <Button Classes="Bs BsAction Accent" Command="{Binding Desktop.InstallUpdateCommand}" IsVisible="{Binding Desktop.CanInstallUpdate}"
+                                        Content="{Localize BigScreen.Settings.Updates.Install}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Classes="BsCard" ClipToBounds="True">
+                        <StackPanel>
+                            <Border Classes="SetRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Updates.Launcher}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="BsMono" Text="{Binding Desktop.CurrentVersion}" FontSize="{DynamicResource BsRowTitleFont}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="SetRow" BorderThickness="0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="SetLabel" Text="{Localize BigScreen.Settings.Updates.Server}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="BsMono" Text="{Binding Desktop.ServerVersionText}" FontSize="{DynamicResource BsRowTitleFont}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

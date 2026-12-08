@@ -187,25 +187,37 @@ public static class GameContextMenu
         var items = new List<Control>
         {
             // Primary action (state-driven)
-            Item("Install", vm, "InstallCommand", visiblePath: "IsInstalled", visibleInvert: true, enabledPath: "CanInstall"),
-            Item("Play", vm, "PlayCommand", visiblePath: "IsInstalled"),
-            Item("Update", vm, "UpdateGameCommand", visiblePath: "ShowUpdateLabel"),
-            Item("Play Without Updating", vm, "PlayOrStopCommand", visiblePath: "IsUpdateAvailable"),
+            Item(Localize(Strings.Common.Actions.Install), vm, "InstallCommand", visiblePath: "IsInstalled", visibleInvert: true, enabledPath: "CanInstall"),
+            Item(Localize(Strings.Common.Actions.Play), vm, "PlayCommand", visiblePath: "IsInstalled"),
+            Item(Localize(Strings.Game.Actions.Update), vm, "UpdateGameCommand", visiblePath: "ShowUpdateLabel"),
+            Item(Localize(Strings.Game.Actions.PlayWithoutUpdating), vm, "PlayOrStopCommand", visiblePath: "IsUpdateAvailable"),
         };
 
         // Dynamic, game-defined secondary actions
         foreach (var action in vm.SecondaryActions)
             items.Add(new MenuItem { Header = action.Name, Command = action.RunCommand });
 
+        // Config actions, kept apart from the ways to play
+        if (vm.ConfigActions.Count > 0)
+        {
+            items.Add(new Separator());
+            items.Add(GroupHeading(Localize(Strings.Game.Actions.Configure)));
+
+            foreach (var action in vm.ConfigActions)
+                items.Add(new MenuItem { Header = action.Name, Command = action.RunCommand });
+        }
+
         items.Add(Separator(vm, "IsInstalled"));
-        items.Add(Item("Browse Files", vm, "BrowseFilesCommand", visiblePath: "IsInstalled"));
-        items.Add(Item("View Manual", vm, "OpenFirstManualCommand", visiblePath: "HasManuals"));
-        items.Add(Item("Manage", vm, "ManageCommand", visiblePath: "CanManage"));
+        items.Add(Item(Localize(Strings.Game.Actions.BrowseFiles), vm, "BrowseFilesCommand", visiblePath: "IsInstalled"));
+        items.Add(Item(Localize(Strings.Game.Actions.ViewManual), vm, "OpenFirstManualCommand", visiblePath: "HasManuals"));
+        items.Add(Item(Localize(Strings.Game.Actions.Manage), vm, "ManageCommand", visiblePath: "CanManage"));
+        items.Add(Item(Localize(Strings.Game.Actions.DebugScripts), vm, "OpenScriptDebuggerCommand", visiblePath: "IsScriptDebuggingEnabled"));
+        items.Add(Item(Localize(Strings.Game.Actions.ReportIssue), vm, "ReportIssueCommand"));
         items.Add(Separator(vm, "IsInstalled"));
-        items.Add(Item("Verify Files", vm, "VerifyFilesCommand", visiblePath: "IsInstalled", enabledPath: "IsVerifyingFiles", enabledInvert: true));
-        items.Add(Item("Uninstall", vm, "UninstallCommand", visiblePath: "IsInstalled", enabledPath: "IsUninstalling", enabledInvert: true));
-        items.Add(Item("Add to Library", vm, "AddToLibraryCommand", visiblePath: "IsInLibrary", visibleInvert: true));
-        items.Add(Item("Remove from Library", vm, "RemoveFromLibraryCommand", enabledPath: "IsInLibrary"));
+        items.Add(Item(Localize(Strings.Game.Actions.VerifyFiles), vm, "VerifyFilesCommand", visiblePath: "IsInstalled", enabledPath: "IsVerifyingFiles", enabledInvert: true));
+        items.Add(Destructive(Item(Localize(Strings.Game.Actions.Uninstall), vm, "UninstallCommand", visiblePath: "IsInstalled", enabledPath: "IsUninstalling", enabledInvert: true)));
+        items.Add(Item(Localize(Strings.Game.Actions.AddToLibrary), vm, "AddToLibraryCommand", visiblePath: "IsInLibrary", visibleInvert: true));
+        items.Add(Destructive(Item(Localize(Strings.Game.Actions.RemoveFromLibrary), vm, "RemoveFromLibraryCommand", enabledPath: "IsInLibrary")));
 
         AppendOverlayToggle(items, vm.GameId);
         AppendPluginItems(items, vm.GameId);
@@ -327,6 +339,22 @@ public static class GameContextMenu
         return item;
     }
 
+    /// <summary>A label over a group of rows. Not a command, so it takes neither clicks nor focus.</summary>
+    private static MenuItem GroupHeading(string text) => new()
+    {
+        Header = text,
+        IsEnabled = false,
+        Focusable = false,
+        IsHitTestVisible = false,
+    };
+
+    /// <summary>Marks a row that removes something; the theme gives these the error colour.</summary>
+    private static MenuItem Destructive(MenuItem item)
+    {
+        item.Classes.Add("Destructive");
+        return item;
+    }
+
     private static Separator Separator(GameActionBarViewModel vm, string visiblePath)
     {
         var separator = new Separator();
@@ -350,12 +378,16 @@ public static class GameContextMenu
             _flyout = flyout;
             _vm = vm;
             _vm.SecondaryActions.CollectionChanged += OnChanged;
+            _vm.ConfigActions.CollectionChanged += OnChanged;
         }
 
         private void OnChanged(object? sender, NotifyCollectionChangedEventArgs e)
             => Dispatcher.UIThread.Post(() => Populate(_flyout, _vm));
 
         public void Detach()
-            => _vm.SecondaryActions.CollectionChanged -= OnChanged;
+        {
+            _vm.SecondaryActions.CollectionChanged -= OnChanged;
+            _vm.ConfigActions.CollectionChanged -= OnChanged;
+        }
     }
 }

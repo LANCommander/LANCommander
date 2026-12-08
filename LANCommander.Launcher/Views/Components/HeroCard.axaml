@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vmComponents="using:LANCommander.Launcher.ViewModels.Components"
              xmlns:controls="using:LANCommander.Launcher.Controls"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
              xmlns:local="using:LANCommander.Launcher.Views.Components"
              x:Class="LANCommander.Launcher.Views.Components.HeroCard"
              x:DataType="vmComponents:GameItemViewModel"
@@ -36,6 +37,11 @@
             Command="{Binding $parent[local:HeroCard].Command}"
             CommandParameter="{Binding $parent[local:HeroCard].CommandParameter}">
         <Panel>
+            <!-- Placeholder plate under all art: the same title-hashed tone covers use, so a game
+                 with no hero or cover (or whose art fails to load) isn't a black box -->
+            <Border CornerRadius="{DynamicResource RadiusMedium}"
+                    Background="{Binding Title, Converter={x:Static converters:TitleToFallbackBrushConverter.Instance}}" />
+
             <!-- Background: hero image -->
             <Image controls:AsyncImage.Source="{Binding HeroPath}"
                    controls:AsyncImage.DecodeWidth="480"
@@ -51,21 +57,23 @@
                        controls:AsyncImage.DecodeWidth="32"
                        RenderOptions.BitmapInterpolationMode="HighQuality"
                        Stretch="UniformToFill" />
-                <Border Background="#55000000" />
+                <Border Background="#55000000"
+                        IsVisible="{Binding CoverPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </Panel>
 
-            <!-- Bottom gradient -->
-            <Border VerticalAlignment="Bottom" Height="100" IsHitTestVisible="False">
+            <!-- Fade: clear through the upper art, into black behind the logo -->
+            <Border IsHitTestVisible="False">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                        <GradientStop Color="#00000000" Offset="0" />
-                        <GradientStop Color="#EE000000" Offset="1" />
+                        <GradientStop Color="#00000000" Offset="0.38" />
+                        <GradientStop Color="#C7000000" Offset="1" />
                     </LinearGradientBrush>
                 </Border.Background>
             </Border>
 
             <!-- Logo (bottom-left) -->
             <Image controls:AsyncImage.Source="{Binding LogoPath}"
+                   controls:AsyncImage.DecodeWidth="190"
                    HorizontalAlignment="Left" VerticalAlignment="Bottom"
                    MaxWidth="190" MaxHeight="72"
                    Margin="14,0,0,14"
@@ -76,17 +84,22 @@
             <TextBlock Text="{Binding Title}"
                        HorizontalAlignment="Left" VerticalAlignment="Bottom"
                        Margin="14,0,14,14"
-                       FontSize="15" FontWeight="Bold" Foreground="White"
+                       FontSize="{DynamicResource FontSizeSection}" FontWeight="Bold" Foreground="White"
                        TextTrimming="CharacterEllipsis"
                        IsVisible="{Binding LogoPath, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
 
             <!-- In-library badge -->
-            <Border Background="#CC000000" CornerRadius="4"
+            <Border Background="#C7000000" CornerRadius="{DynamicResource RadiusMedium}"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Height="16" Width="16"
-                    Margin="6" IsVisible="{Binding ShowInLibraryBadge}">
-                <Icon Type="Regular" Value="Check" Width="9" Height="9" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    Height="20" Width="20"
+                    Margin="8" IsVisible="{Binding ShowInLibraryBadge}">
+                <Icon Type="Regular" Value="Check" Width="11" Height="11" VerticalAlignment="Center" HorizontalAlignment="Center" />
             </Border>
+
+            <!-- Hairline ring and lit top edge, matching covers and genre tiles -->
+            <Border CornerRadius="{DynamicResource RadiusMedium}"
+                    BoxShadow="{DynamicResource HairlineShadow}"
+                    IsHitTestVisible="False" />
         </Panel>
     </Button>
 

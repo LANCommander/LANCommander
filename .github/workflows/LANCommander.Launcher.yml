@@ -36,6 +36,11 @@ on:
         required: false
         type: string
         default: 'Release'
+      retention_days:
+        description: 'Artifact retention. These are a hand-off between jobs; the release assets are the durable copy.'
+        required: false
+        type: number
+        default: 7
 
 permissions:
   contents: write
@@ -44,7 +49,65 @@ env:
   NUGET_PACKAGES: ${{ github.workspace }}/.nuget/package
 
 jobs:
+  # DLL injection only works between processes of the same bitness. The launcher is the packaging
+  # worker for its own architecture (it hosts LANCommander.Packaging.Worker.Core), so a separate
+  # worker ships only for each architecture it is not: x86 beside a win-x64 launcher, both beside
+  # win-arm64, which emulates x64 and x86 but can inject into neither itself.
+  #
+  # The workers are Native AOT, a single executable each, and Native AOT cannot cross-compile from
+  # Linux: it links with MSVC. So they get a Windows job of their own, and the launcher job below
+  # (which runs on Linux) drops them into Data/Libraries/Packaging/.
+  packaging-workers:
+    if: inputs.build_platform == 'Windows'
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ inputs.build_dotnet_version }}
+
+    - name: Publish packaging workers
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        RAW_VERSION="${{ inputs.version_tag }}"
+        SEMVER="${RAW_VERSION#v}"
+
+        case "${{ inputs.build_runtime }}" in
+          win-x64)   ARCHITECTURES="x86" ;;
+          win-x86)   ARCHITECTURES="x64" ;;
+          win-arm64) ARCHITECTURES="x64 x86" ;;
+          *) echo "No packaging workers are defined for ${{ inputs.build_runtime }}" >&2; exit 1 ;;
+        esac
+
+        for ARCH in $ARCHITECTURES; do
+          dotnet publish "./LANCommander.Packaging.Worker/LANCommander.Packaging.Worker.csproj" \
+            -c "${{ inputs.build_configuration }}" \
+            --runtime "win-$ARCH" \
+            -p:Version="$SEMVER" \
+            -p:DebugType=none \
+            -o "workers/$ARCH"
+
+          # Fail the build rather than shipping a launcher whose packaging feature silently does
+          # not work for this architecture.
+          test -f "workers/$ARCH/LANCommander.Packaging.Worker.exe"
+        done
+
+    - name: Upload packaging workers
+      uses: actions/upload-artifact@v4
+      with:
+        name: packaging-workers-${{ inputs.build_runtime }}
+        path: workers/
+        retention-days: 1
+
   build:
+    needs: packaging-workers
+    # Runs when the workers were built, or were not needed because this is not a Windows build.
+    if: ${{ !cancelled() && (needs.packaging-workers.result == 'success' || needs.packaging-workers.result == 'skipped') }}
     runs-on: ${{ inputs.build_platform == 'Linux' && inputs.build_arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
 
     env:
@@ -92,13 +155,71 @@ jobs:
           -p:EnableCompressionInSingleFile=true \
           -p:DebugType=embedded
 
+    # The workers from the packaging-workers job. They are loose files rather than launcher
+    # content: as content, IncludeAllContentForSelfExtract would bundle them into the single file
+    # and extract them to %TEMP%, which makes an executable that injects DLLs look like a dropper.
+    - name: Add packaging workers (Windows)
+      if: inputs.build_platform == 'Windows'
+      uses: actions/download-artifact@v4
+      with:
+        name: packaging-workers-${{ inputs.build_runtime }}
+        path: LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish/Data/Libraries/Packaging
+
+    # The Interposer's binaries arrive with the launcher publish itself: the package's build targets
+    # put them under Data/Libraries/Interposer/, as InterposerNativeOutputPath in the launcher's
+    # project asks. Fail rather than ship a launcher that cannot start games under the Interposer
+    # or capture installers.
+    - name: Verify Data/Libraries (Windows)
+      if: inputs.build_platform == 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        LIBRARIES="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish/Data/Libraries"
+
+        for ARCH in x64 x86; do
+          test -f "$LIBRARIES/Interposer/$ARCH/LANCommander.Interposer.dll"
+          test -f "$LIBRARIES/Interposer/$ARCH/LANCommander.Interposer.Injector.exe"
+        done
+
+        test -n "$(find "$LIBRARIES/Packaging" -name LANCommander.Packaging.Worker.exe)"
+
+        find "$LIBRARIES" -type f
+
     - name: Bundle libvlc (Linux)
       if: inputs.build_platform == 'Linux'
       shell: bash
       run: |
+        set -euo pipefail
+
         PUBLISH_DIR="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish"
         VLC_DIR="$PUBLISH_DIR/libvlc/${{ inputs.build_runtime }}"
         mkdir -p "$VLC_DIR"
+
+        retry_apt() {
+          local description="$1"
+          shift
+
+          local max_attempts=3
+          local delay_seconds=10
+
+          for attempt in $(seq 1 "$max_attempts"); do
+            echo "$description (attempt $attempt/$max_attempts)"
+
+            if "$@"; then
+              return 0
+            fi
+
+            if [ "$attempt" -eq "$max_attempts" ]; then
+              echo "::error::$description failed after $max_attempts attempts."
+              return 1
+            fi
+
+            echo "::warning::$description failed. Refreshing apt metadata before retrying in ${delay_seconds}s."
+            sleep "$delay_seconds"
+            sudo apt-get update -qq || echo "::warning::Apt metadata refresh failed; retrying anyway."
+          done
+        }
 
         if [ "${{ inputs.build_arch }}" = "arm64" ]; then
           # Enable arm64 multiarch and add Ubuntu Ports repository so apt can
@@ -109,9 +230,9 @@ jobs:
             | sudo tee /etc/apt/sources.list.d/ubuntu-ports-arm64.list > /dev/null
           echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports ${CODENAME}-updates main restricted universe" \
             | sudo tee -a /etc/apt/sources.list.d/ubuntu-ports-arm64.list > /dev/null
-          sudo apt-get update -qq
+          retry_apt "Update apt package metadata" sudo apt-get update -qq
 
-          sudo apt-get download libvlc5:arm64 libvlccore9:arm64 vlc-plugin-base:arm64
+          retry_apt "Download arm64 VLC runtime packages" sudo apt-get download libvlc5:arm64 libvlccore9:arm64 vlc-plugin-base:arm64
 
           mkdir -p vlc-extracted
           for deb in libvlc5_*arm64.deb libvlccore9_*arm64.deb vlc-plugin-base_*arm64.deb; do
@@ -121,7 +242,8 @@ jobs:
           LIB_DIR="vlc-extracted/usr/lib/aarch64-linux-gnu"
           PLUGINS_SRC="$LIB_DIR/vlc/plugins"
         else
-          sudo apt-get install -y --no-install-recommends libvlc5 libvlccore9 vlc-plugin-base
+          retry_apt "Update apt package metadata" sudo apt-get update -qq
+          retry_apt "Install x64 VLC runtime packages" sudo apt-get install -y --no-install-recommends libvlc5 libvlccore9 vlc-plugin-base
           LIB_DIR="/usr/lib/x86_64-linux-gnu"
           PLUGINS_SRC="$LIB_DIR/vlc/plugins"
         fi
@@ -211,6 +333,17 @@ jobs:
           <string>11.0</string>
           <key>NSHighResolutionCapable</key>
           <true/>
+          <key>CFBundleURLTypes</key>
+          <array>
+            <dict>
+              <key>CFBundleURLName</key>
+              <string>${BUNDLE_ID}</string>
+              <key>CFBundleURLSchemes</key>
+              <array>
+                <string>lancommander</string>
+              </array>
+            </dict>
+          </array>
         </dict>
         </plist>
         PLIST
@@ -261,10 +394,11 @@ jobs:
         Type=Application
         Name=LANCommander Launcher
         Comment=LANCommander Launcher
-        Exec=LANCommander.Launcher
+        Exec=LANCommander.Launcher %u
         Icon=lancommander
         Categories=Game;
         Terminal=false
+        MimeType=x-scheme-handler/lancommander;
         EOF
         cp "$APPDIR/usr/share/applications/lancommander.desktop" "$APPDIR/lancommander.desktop"
 
@@ -295,6 +429,7 @@ jobs:
       with:
         path: LANCommander.Launcher-Linux-${{ inputs.build_arch }}-v${{ inputs.version_tag }}.AppImage
         name: LANCommander.Launcher-Linux-${{ inputs.build_arch }}-v${{ inputs.version_tag }}.AppImage
+        retention-days: ${{ inputs.retention_days }}
 
     - name: Compress Build Output
       if: inputs.build_platform != 'macOS'
@@ -312,3 +447,4 @@ jobs:
       with:
         path: LANCommander.Launcher-${{ inputs.build_platform }}-${{ inputs.build_arch }}-v${{ inputs.version_tag }}.zip
         name: LANCommander.Launcher-${{ inputs.build_platform }}-${{ inputs.build_arch }}-v${{ inputs.version_tag }}.zip
+        retention-days: ${{ inputs.retention_days }}

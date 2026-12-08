@@ -1,0 +1,382 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             x:Class="LANCommander.Launcher.Views.Components.InterposerSettingsRows"
+             x:DataType="vm:InterposerSettingsViewModel">
+
+    <!-- The Interposer settings for every game, as the Settings page lays them out: one row per option,
+         its name and description beside the control. The Manage dialog edits a game's own in the narrower
+         InterposerSettingsEditor. Row styles (SettingRow, SettingLabel, …) come from the Settings page. -->
+
+    <UserControl.DataTemplates>
+
+        <!-- ══ Option rows ═══════════════════════════════════════════════════ -->
+
+        <!-- Switch or choice: Default first, naming what it comes to -->
+        <DataTemplate DataType="vm:InterposerChoiceRowViewModel">
+            <Border Classes="SettingRow">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="SettingLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SettingCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="SettingControl" Width="240" Spacing="4">
+                        <ComboBox ItemsSource="{Binding Items}"
+                                  SelectedItem="{Binding SelectedItem}"
+                                  Classes.Changed="{Binding IsChanged}"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:InterposerChoiceItem">
+                                    <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Classes="SettingStatus"
+                                   Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Text: empty is Default, shown as the placeholder -->
+        <DataTemplate DataType="vm:InterposerTextRowViewModel">
+            <Border Classes="SettingRow">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="SettingLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SettingCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="SettingControl" Width="240" Spacing="4">
+                        <TextBox Text="{Binding Text}" Watermark="{Binding Watermark}"
+                                 Classes.Changed="{Binding IsChanged}" />
+                        <TextBlock Classes="SettingStatus"
+                                   Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Number: cleared is Default, shown as the placeholder -->
+        <DataTemplate DataType="vm:InterposerNumberRowViewModel">
+            <Border Classes="SettingRow">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="SettingLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SettingCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="SettingControl" Width="240" Spacing="4">
+                        <NumericUpDown Value="{Binding Value}" Watermark="{Binding Watermark}"
+                                       Increment="1" FormatString="0"
+                                       Classes.Changed="{Binding IsChanged}" />
+                        <TextBlock Classes="SettingStatus"
+                                   Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- List: Default until the player sets it, then the list editor across the row beneath -->
+        <DataTemplate DataType="vm:InterposerListRowViewModel">
+            <Border Classes="SettingRow">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="SettingLabel" Text="{Binding DisplayName}" />
+                        <TextBlock Classes="SettingCaption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="SettingControl" Width="240" Spacing="4">
+                        <CheckBox IsChecked="{Binding IsSet}" Content="{Localize Interposer.Editor.SetOwnList}" />
+                        <TextBlock Classes="SettingStatus" Text="{Binding InheritedSummary}" IsVisible="{Binding !IsSet}" />
+                        <TextBlock Classes="SettingStatus"
+                                   Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+                    <ContentControl Grid.Row="1" Grid.ColumnSpan="2"
+                                    Content="{Binding List}"
+                                    IsVisible="{Binding IsSet}"
+                                    Margin="0,12,0,0" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- An Advanced group: its name over its rows -->
+        <DataTemplate DataType="vm:InterposerOptionGroupViewModel">
+            <StackPanel>
+                <Border Classes="SettingRow GroupHeading">
+                    <TextBlock Classes="Kicker" Text="{Binding DisplayName}" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Rows}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ══ Device filters: a row each, the devices to pick across the row beneath ══ -->
+
+        <DataTemplate DataType="vm:SelectableDeviceViewModel">
+            <CheckBox IsChecked="{Binding IsSelected}" Margin="0,0,0,2">
+                <StackPanel Spacing="0">
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Detail}"
+                               IsVisible="{Binding HasDetail}"
+                               Classes="Caption"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </CheckBox>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerNetworkAdapterFilterViewModel">
+            <Border Classes="SettingRow">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="SettingLabel" Text="{Binding Title}" />
+                        <TextBlock Classes="SettingCaption" Text="{Binding Description}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="SettingControl" Width="240" Spacing="4">
+                        <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}"
+                                  Classes.Changed="{Binding IsChanged}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:DeviceFilterModeItem">
+                                    <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Classes="SettingStatus"
+                                   Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="2" Margin="0,12,0,0"
+                                IsVisible="{Binding IsSelecting}">
+                        <TextBlock Text="{Localize Interposer.NetworkAdapters.Looking}"
+                                   IsVisible="{Binding IsLoading}" Classes="Caption" />
+                        <ItemsControl ItemsSource="{Binding Adapters}" />
+                        <StackPanel Spacing="2" Margin="0,4,0,0" IsVisible="{Binding HasOtherRules}">
+                            <TextBlock Text="{Localize Interposer.NetworkAdapters.OtherRules}" Classes="Caption" />
+                            <ItemsControl ItemsSource="{Binding OtherRules}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{Binding}" Classes="Mono Caption" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerControllerFilterViewModel">
+            <Border Classes="SettingRow">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="SettingLabel" Text="{Binding Title}" />
+                        <TextBlock Classes="SettingCaption" Text="{Binding Description}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="SettingControl" Width="240" Spacing="4">
+                        <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}"
+                                  Classes.Changed="{Binding IsChanged}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:DeviceFilterModeItem">
+                                    <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Classes="SettingStatus"
+                                   Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="4" Margin="0,12,0,0"
+                                IsVisible="{Binding IsSelecting}">
+                        <TextBlock Text="{Localize Interposer.Controllers.Kinds}" Classes="Caption" FontWeight="SemiBold" />
+                        <ItemsControl ItemsSource="{Binding Kinds}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <TextBlock Text="{Localize Interposer.Controllers.Label}" Margin="0,6,0,0"
+                                   Classes="Caption" FontWeight="SemiBold" />
+                        <TextBlock Text="{Localize Interposer.Controllers.Looking}"
+                                   IsVisible="{Binding IsLoading}" Classes="Caption" />
+                        <TextBlock Text="{Localize Interposer.Controllers.None}"
+                                   IsVisible="{Binding HasNoControllers}" Classes="Caption" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Controllers}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:AudioDirectionFilterViewModel">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,8">
+                <TextBlock Grid.Column="0" Text="{Binding Title}" Classes="Caption" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" Width="240"
+                          ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="vm:AudioDirectionModeItem">
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ItemsControl Grid.Row="1" Grid.ColumnSpan="2"
+                              ItemsSource="{Binding Devices}"
+                              IsVisible="{Binding IsSelecting}"
+                              Margin="0,6,0,0" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:InterposerAudioFilterViewModel">
+            <Border Classes="SettingRow">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Classes="SettingLabel" Text="{Binding Title}" />
+                        <TextBlock Classes="SettingCaption" Text="{Binding Description}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="SettingControl" Width="240" Spacing="4">
+                        <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}"
+                                  Classes.Changed="{Binding IsChanged}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:DeviceFilterModeItem">
+                                    <TextBlock Classes.Default="{Binding IsDefault}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Classes="SettingStatus"
+                                   Text="{Binding InheritedSourceText}" IsVisible="{Binding HasInheritedSource}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="4" Margin="0,12,0,0"
+                                IsVisible="{Binding IsSelecting}">
+                        <TextBlock Text="{Localize Interposer.AudioDevices.Looking}"
+                                   IsVisible="{Binding IsLoading}" Classes="Caption" />
+                        <ContentControl Content="{Binding Output}" />
+                        <ContentControl Content="{Binding Input}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- ══ The list editor and the fields its rows hold ═════════════════ -->
+
+        <DataTemplate DataType="vm:GameOptionListViewModel">
+            <StackPanel Spacing="4">
+                <ItemsControl ItemsSource="{Binding Rows}" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Classes="Secondary" Content="{Localize Interposer.Editor.AddItem}"
+                            IsEnabled="{Binding CanAdd}"
+                            Command="{Binding AddRowCommand}" />
+                    <TextBlock Text="{Binding BoundsHint}"
+                               IsVisible="{Binding HasBoundsHint}"
+                               Classes="Caption"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:GameOptionListRowViewModel">
+            <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource InputBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource RadiusMedium}"
+                    Padding="8" Margin="0,0,0,6">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Classes="Text"
+                            Padding="6,4"
+                            VerticalAlignment="Top"
+                            Margin="6,0,0,0"
+                            IsEnabled="{Binding CanRemove}"
+                            Command="{Binding RemoveCommand}">
+                        <Icon Type="Regular" Value="X" Width="12" Height="12" />
+                    </Button>
+                    <ItemsControl ItemsSource="{Binding Fields}" />
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:StringOptionViewModel">
+            <StackPanel Spacing="4" Margin="0,0,0,4">
+                <TextBlock Text="{Binding DisplayName}" IsVisible="{Binding HasLabel}" Classes="Caption" />
+                <TextBox Text="{Binding Value}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:IntOptionViewModel">
+            <StackPanel Spacing="4" Margin="0,0,0,4">
+                <TextBlock Text="{Binding DisplayName}" IsVisible="{Binding HasLabel}" Classes="Caption" />
+                <NumericUpDown Value="{Binding Value}" Increment="1" FormatString="0" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:BoolOptionViewModel">
+            <CheckBox IsChecked="{Binding Value}" Content="{Binding DisplayName}" Margin="0,0,0,4" />
+        </DataTemplate>
+
+    </UserControl.DataTemplates>
+
+    <StackPanel Spacing="16">
+
+        <Border Classes="Card" Padding="12,10" IsVisible="{Binding HasNotice}">
+            <DockPanel>
+                <Icon DockPanel.Dock="Left" Type="Regular" Value="Info" Width="16" Height="16"
+                      VerticalAlignment="Top" Margin="0,1,10,0" Opacity="0.7" />
+                <TextBlock Text="{Binding Notice}" Classes="Caption" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <!-- The options most players want -->
+        <Border Classes="Card">
+            <ItemsControl ItemsSource="{Binding Featured}" />
+        </Border>
+
+        <!-- Devices: which of this machine's devices a game can see -->
+        <Border Classes="Card">
+            <StackPanel>
+                <Border Classes="SettingRow">
+                    <StackPanel>
+                        <TextBlock Classes="Kicker" Text="{Localize Interposer.Devices.Kicker}" />
+                        <TextBlock Classes="SettingCaption" Text="{Localize Interposer.Devices.Description}" />
+                    </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Devices}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Identity, the relay, logging: a card each -->
+        <ItemsControl ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="16" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:InterposerOptionSectionViewModel">
+                    <Border Classes="Card">
+                        <StackPanel>
+                            <Border Classes="SettingRow">
+                                <StackPanel>
+                                    <TextBlock Classes="Kicker" Text="{Binding Title}" />
+                                    <TextBlock Classes="SettingCaption" Text="{Binding Description}" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Rows}" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Everything else, folded away until opened -->
+        <Border Classes="Card">
+            <StackPanel>
+                <ToggleButton Classes="SettingDisclosure" IsChecked="{Binding IsAdvancedExpanded}">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                   Text="{Localize Settings.Compatibility.Everything.Label}" />
+                        <TextBlock Grid.Column="1" Classes="Mono Caption" VerticalAlignment="Center" Margin="16,0,12,0"
+                                   Text="{Binding AdvancedOptionCountText}" />
+                        <Icon Grid.Column="2" Classes="Disclosure" Type="Regular" Value="CaretDown" Width="14" Height="14" />
+                    </Grid>
+                </ToggleButton>
+                <ItemsControl ItemsSource="{Binding Advanced}" IsVisible="{Binding IsAdvancedExpanded}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

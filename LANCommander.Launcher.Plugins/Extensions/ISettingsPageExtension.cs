@@ -4,11 +4,12 @@ namespace LANCommander.Launcher.Plugins.Extensions;
 
 /// <summary>
 /// Adds an additional section to the launcher's settings page. Implementations are resolved
-/// from DI and appended, ordered by <see cref="Order"/>, beneath the built-in settings sections.
+/// from DI and listed, ordered by <see cref="Order"/>, after the built-in sections in the settings rail.
+/// The content is built the first time its section is opened.
 /// </summary>
 public interface ISettingsPageExtension
 {
-    /// <summary>Heading shown for the section.</summary>
+    /// <summary>The section's name in the settings rail and its heading.</summary>
     string Title { get; }
 
     /// <summary>Relative position among extension sections; lower values appear first.</summary>

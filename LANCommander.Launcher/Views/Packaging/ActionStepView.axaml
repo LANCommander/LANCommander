@@ -1,0 +1,193 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels.Packaging"
+             x:Class="LANCommander.Launcher.Views.Packaging.ActionStepView"
+             x:DataType="vm:ActionStepViewModel">
+
+    <UserControl.Styles>
+        <!-- Avalonia has no SharedSizeGroup, so the header and the rows repeat the same column
+             widths. Change one and change the other. -->
+        <Style Selector="TextBlock.columnHeader">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeKicker}" />
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+
+        <Style Selector="Button.rowAction">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+            <TextBlock Text="{Localize Packaging.Actions.Heading}"
+                       FontSize="{DynamicResource FontSizeSection}"
+                       FontWeight="SemiBold" />
+
+            <TextBlock FontSize="{DynamicResource FontSizeCaption}"
+                       Opacity="0.7"
+                       TextWrapping="Wrap"
+                       Text="{Localize Packaging.Actions.Description}" />
+        </StackPanel>
+
+        <CheckBox Grid.Row="1"
+                  Margin="0,0,0,8"
+                  Content="{Localize Packaging.Actions.ShowAllExecutables.Label}"
+                  IsChecked="{Binding ShowAllExecutables}"
+                  ToolTip.Tip="{Localize Packaging.Actions.ShowAllExecutables.Tooltip}" />
+
+        <Border Grid.Row="2"
+                CornerRadius="4"
+                Padding="8"
+                Background="{DynamicResource SurfaceBrush}">
+            <!-- Vertical scrolling only: the row spans the step's full width, so the path — the
+                 longest thing in it — gets whatever the fixed columns leave over. -->
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <Grid RowDefinitions="Auto,*">
+
+                    <Grid Grid.Row="0"
+                          ColumnDefinitions="140,*,150,150,56,126"
+                          Margin="0,0,0,6">
+                        <TextBlock Grid.Column="0" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.Name}" />
+                        <TextBlock Grid.Column="1" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.Path}" />
+                        <TextBlock Grid.Column="2" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.Arguments}" />
+                        <TextBlock Grid.Column="3" Classes="columnHeader" Text="{Localize Packaging.Actions.Columns.WorkingDirectory}" />
+                        <TextBlock Grid.Column="4"
+                                   Classes="columnHeader"
+                                   Text="{Localize Packaging.Actions.Columns.Primary}"
+                                   Margin="0"
+                                   HorizontalAlignment="Center" />
+                    </Grid>
+
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Actions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ActionEntryViewModel">
+                                <Grid ColumnDefinitions="140,*,150,150,56,126"
+                                      Margin="0,0,0,6">
+
+                                    <TextBox Grid.Column="0"
+                                             Margin="0,0,8,0"
+                                             Text="{Binding Name}"
+                                             Watermark="{Localize Packaging.Actions.DefaultName}" />
+
+                                    <!-- Editable rather than a plain list: an action can point at
+                                         something the file step never offered, such as a shortcut
+                                         a script creates at install time. -->
+                                    <Grid Grid.Column="1" Margin="0,0,8,0" ColumnDefinitions="*,Auto,Auto">
+                                        <AutoCompleteBox Grid.Column="0"
+                                                         HorizontalAlignment="Stretch"
+                                                         ItemsSource="{Binding AvailablePaths}"
+                                                         Text="{Binding Path, Mode=TwoWay}"
+                                                         FilterMode="Contains"
+                                                         MinimumPrefixLength="0"
+                                                         GotFocus="OnExecutablePickerGotFocus"
+                                                         Watermark="{Localize Packaging.Actions.ExecutablePlaceholder}" />
+
+                                        <!-- Left to itself the picker only drops down on a
+                                             keystroke, so there is no way to simply browse what
+                                             the package contains. -->
+                                        <Button Grid.Column="1"
+                                                Classes="rowAction"
+                                                Click="OnBrowseExecutablesClick"
+                                                ToolTip.Tip="{Localize Packaging.Actions.ShowExecutablesTooltip}">
+                                            <Icon Type="Regular" Value="CaretDown" Width="10" Height="10" />
+                                        </Button>
+
+                                        <Icon Grid.Column="2"
+                                              Type="Regular"
+                                              Value="Warning"
+                                              Width="14"
+                                              Height="14"
+                                              Margin="4,0,0,0"
+                                              Foreground="{DynamicResource WarningTextBrush}"
+                                              IsVisible="{Binding IsPathMissing}"
+                                              ToolTip.Tip="{Localize Packaging.Actions.PathMissingTooltip}" />
+                                    </Grid>
+
+                                    <TextBox Grid.Column="2"
+                                             Margin="0,0,8,0"
+                                             Text="{Binding Arguments}"
+                                             Watermark="{Localize Packaging.Actions.Optional}" />
+
+                                    <TextBox Grid.Column="3"
+                                             Margin="0,0,8,0"
+                                             Text="{Binding WorkingDirectory}"
+                                             Watermark="{}{InstallDir}"
+                                             ToolTip.Tip="{Localize Packaging.Actions.WorkingDirectoryTooltip}" />
+
+                                    <CheckBox Grid.Column="4"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              MinWidth="0"
+                                              IsChecked="{Binding IsPrimary}"
+                                              ToolTip.Tip="{Localize Packaging.Actions.PrimaryTooltip}" />
+
+                                    <StackPanel Grid.Column="5"
+                                                Orientation="Horizontal"
+                                                Spacing="2"
+                                                HorizontalAlignment="Left">
+                                        <Button Classes="rowAction"
+                                                Command="{Binding TestCommand}"
+                                                ToolTip.Tip="{Localize Packaging.Actions.TestTooltip}">
+                                            <Icon Type="Fill" Value="Play" Width="12" Height="12" Foreground="{DynamicResource SuccessTextBrush}" />
+                                        </Button>
+
+                                        <Button Classes="rowAction"
+                                                Command="{Binding MoveUpCommand}"
+                                                ToolTip.Tip="{Localize Packaging.Actions.MoveUp}">
+                                            <Icon Type="Regular" Value="ArrowUp" Width="12" Height="12" />
+                                        </Button>
+
+                                        <Button Classes="rowAction"
+                                                Command="{Binding MoveDownCommand}"
+                                                ToolTip.Tip="{Localize Packaging.Actions.MoveDown}">
+                                            <Icon Type="Regular" Value="ArrowDown" Width="12" Height="12" />
+                                        </Button>
+
+                                        <Button Classes="rowAction"
+                                                Command="{Binding RemoveCommand}"
+                                                ToolTip.Tip="{Localize Packaging.Actions.Remove}">
+                                            <Icon Type="Regular" Value="Trash" Width="12" Height="12" Foreground="{DynamicResource ErrorTextBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+
+        <Button Grid.Row="3"
+                Margin="0,8,0,0"
+                HorizontalAlignment="Right"
+                Classes="Primary"
+                Command="{Binding AddActionCommand}"
+                Padding="14,6"
+                Content="{Localize Packaging.Actions.Add}" />
+
+        <TextBlock Grid.Row="4"
+                   Margin="0,8,0,0"
+                   Text="{Binding Summary}"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   Opacity="0.7"
+                   TextWrapping="Wrap" />
+
+        <TextBlock Grid.Row="5"
+                   Margin="0,4,0,0"
+                   Text="{Binding TestStatus}"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   Opacity="0.85"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding HasTestStatus}" />
+    </Grid>
+</UserControl>

@@ -200,6 +200,35 @@ This cmdlet can be useful if you have a game that might require a persistent ID 
 Get-UserCustomField -Name "SteamId"
 ```
 
+## `Get-LocalGame`
+Lists the games in the launcher's local library, including whether and where each one is installed.
+
+### Syntax
+```powershell
+Get-LocalGame
+    [-Id <Guid[]>]
+    [-Title <string>]
+    [-Installed]
+```
+
+### Description
+Each result has the game's `Id`, `Title`, `SortTitle`, `Type`, `BaseGameId`, `Installed`, `InstallDirectory`, `InstalledVersion`, `InstalledVersionId`, `InstalledOn` and `LatestVersion`. `-Title` supports wildcards and is case-insensitive, and `-Id` can be bound from the pipeline, so `$GameManifest | Get-LocalGame` returns the current game.
+
+The data comes from the client running the script, so this cmdlet only works in scripts run by the launcher. Run anywhere else, it writes an error and returns nothing.
+
+### Example
+```powershell
+# Find where another game is installed
+$quake = Get-LocalGame -Title "Quake III Arena" -Installed
+
+if ($quake) {
+    Copy-Item "$InstallDirectory\maps\*" "$($quake.InstallDirectory)\baseq3\" -Recurse
+}
+
+# List every installed game
+Get-LocalGame -Installed | Select-Object Title, InstallDirectory
+```
+
 ## `Get-RedistributableOptions`
 Retrieves the resolved options for a redistributable assigned to a game.
 
@@ -228,6 +257,74 @@ Write-Host $options.Proton.PROTONPATH  # "GE-Proton" or admin-configured value
 if ($options.Proton.PROTONPATH -eq "GE-Proton") {
     Write-Host "Using default Proton version"
 }
+```
+
+## `Get-GameOptions`
+Retrieves the resolved options for a game.
+
+### Syntax
+```powershell
+Get-GameOptions
+    -Path <string>
+    -Id <Guid>
+```
+
+### Description
+The `Get-GameOptions` cmdlet reads the game manifest and returns the game's resolved option values as a nested `PSObject`. Options are resolved in order: schema defaults, then the values the player chose in the launcher. Grouped options are represented as nested properties on the returned object. List options are returned as arrays: scalar lists as typed arrays, composite lists as arrays of `PSObject`s keyed by their fields.
+
+The launcher writes the player's values into the manifest right before the game starts, so this cmdlet is most useful in [Before Start](/Scripting/Script Types/Before Start) scripts.
+
+### Example
+```powershell
+$options = Get-GameOptions -Path $InstallDirectory -Id $GameManifest.Id
+
+Update-IniValue -Section "Video" -Key "Width" -Value $options.Video.Width -FilePath "$InstallDirectory\config.ini"
+Update-IniValue -Section "Video" -Key "Fullscreen" -Value ([int]$options.Fullscreen) -FilePath "$InstallDirectory\config.ini"
+```
+
+## `Update-GameOptions`
+Writes option values for a game back to the game manifest.
+
+### Syntax
+```powershell
+Update-GameOptions
+    -Path <string>
+    -Id <Guid>
+    -Name <string>
+    -Value <object>
+
+Update-GameOptions
+    -Path <string>
+    -Id <Guid>
+    -Options <object>
+```
+
+### Description
+The `Update-GameOptions` cmdlet is the counterpart of `Get-GameOptions`. It stores option values in the game manifest, and once the game exits the launcher copies any values a script changed into the player's options. Use it in an [After Stop](/Scripting/Script Types/After Stop) script to read settings the player changed inside the game, so the launcher shows them and the next launch doesn't overwrite them.
+
+Pass a single option with `-Name` (in dot notation for grouped options, e.g. `Video.Width`) and `-Value`, or several at once with `-Options`. `-Options` accepts a hashtable or the object returned by `Get-GameOptions`, either nested by group or keyed by dot-notation names. Values are converted to the option's type: bools are stored as `true`/`false` and ints as whole numbers. For list options, pass an array: scalars for a scalar list, or hashtables/objects keyed by field for a composite list. A `$null` value clears the stored value so the schema default applies.
+
+Names the game's option schema doesn't define, and values that can't be converted to the option's type, are reported as errors and skipped. A value outside a choice option's choices is stored with a warning.
+
+### Example
+```powershell
+# After Stop: carry in-game changes back to the launcher
+$config = Get-Content "$InstallDirectory\config.ini"
+
+$width = ($config | Select-String '^Width=(\d+)').Matches.Groups[1].Value
+$height = ($config | Select-String '^Height=(\d+)').Matches.Groups[1].Value
+
+Update-GameOptions -Path $InstallDirectory -Id $GameManifest.Id -Options @{
+    Video = @{ Width = $width; Height = $height }
+}
+
+# Or update a single value
+Update-GameOptions -Path $InstallDirectory -Id $GameManifest.Id -Name "Fullscreen" -Value $false
+
+# Or round-trip the object from Get-GameOptions
+$options = Get-GameOptions -Path $InstallDirectory -Id $GameManifest.Id
+$options.Video.Width = 1920
+Update-GameOptions -Path $InstallDirectory -Id $GameManifest.Id -Options $options
 ```
 
 ## `Update-UserCustomField`
@@ -456,272 +553,4 @@ The `Out-PlayerAvatar` cmdlet retrieves the current authenticated player's avata
 ```powershell
 $avatarPath = Out-PlayerAvatar
 Write-Host "Avatar saved to: $avatarPath"
-```
-
-# Steam-Related Cmdlets
-
-The following cmdlets provide functionality for interacting with SteamCMD and the Steam Store API. These cmdlets enable you to install Steam games, manage SteamCMD profiles, search for games, and retrieve Steam assets.
-
-# Connection Management
-
-## `Connect-SteamCmd`
-Connects to SteamCMD with the specified username and optional password.
-
-### Syntax
-```powershell
-Connect-SteamCmd
-    -Username <string>
-    -Password <SecureString> (optional)
-```
-
-### Description
-The `Connect-SteamCmd` cmdlet authenticates with SteamCMD using the provided username and optional password. This is required before installing Steam content that requires authentication. Returns a `SteamCmdStatus` object indicating the connection result.
-
-### Example
-```powershell
-$securePassword = ConvertTo-SecureString "mypassword" -AsPlainText -Force
-Connect-SteamCmd -Username "myusername" -Password $securePassword
-```
-
-## `Disconnect-SteamCmd`
-Disconnects from SteamCMD for the specified username.
-
-### Syntax
-```powershell
-Disconnect-SteamCmd
-    -Username <string>
-```
-
-### Description
-The `Disconnect-SteamCmd` cmdlet logs out the specified username from SteamCMD. Returns a `SteamCmdStatus` object indicating the logout result.
-
-### Example
-```powershell
-Disconnect-SteamCmd -Username "myusername"
-```
-
-## `Get-SteamCmdConnectionStatus`
-Gets the connection status for a SteamCMD username.
-
-### Syntax
-```powershell
-Get-SteamCmdConnectionStatus
-    -Username <string>
-```
-
-### Description
-The `Get-SteamCmdConnectionStatus` cmdlet retrieves the current connection status for the specified username. Returns a `SteamCmdConnectionStatus` object containing information about whether the user is connected and authenticated.
-
-### Example
-```powershell
-$status = Get-SteamCmdConnectionStatus -Username "myusername"
-Write-Host "Connected: $($status.IsConnected)"
-```
-
-# SteamCMD Configuration
-
-## `Get-SteamCmdPath`
-Gets the path to the SteamCMD executable.
-
-### Syntax
-```powershell
-Get-SteamCmdPath
-```
-
-### Description
-The `Get-SteamCmdPath` cmdlet attempts to auto-detect the SteamCMD executable path on the system. Returns the path as a string if found, or nothing if SteamCMD is not detected.
-
-### Example
-```powershell
-$steamCmdPath = Get-SteamCmdPath
-if ($steamCmdPath) {
-    Write-Host "SteamCMD found at: $steamCmdPath"
-}
-```
-
-## `Get-SteamCmdProfile`
-Gets a SteamCMD profile for the specified username.
-
-### Syntax
-```powershell
-Get-SteamCmdProfile
-    -Username <string>
-```
-
-### Description
-The `Get-SteamCmdProfile` cmdlet retrieves the SteamCMD profile configuration for the specified username. Returns a `SteamCmdProfile` object containing the username and install directory, or nothing if the profile doesn't exist.
-
-### Example
-```powershell
-$profile = Get-SteamCmdProfile -Username "myusername"
-if ($profile) {
-    Write-Host "Install Directory: $($profile.InstallDirectory)"
-}
-```
-
-## `Get-SteamCmdProfiles`
-Gets all SteamCMD profiles.
-
-### Syntax
-```powershell
-Get-SteamCmdProfiles
-```
-
-### Description
-The `Get-SteamCmdProfiles` cmdlet retrieves all configured SteamCMD profiles. Returns a collection of `SteamCmdProfile` objects.
-
-### Example
-```powershell
-$profiles = Get-SteamCmdProfiles
-foreach ($profile in $profiles) {
-    Write-Host "$($profile.Username): $($profile.InstallDirectory)"
-}
-```
-
-## `Set-SteamCmdProfile`
-Creates or updates a SteamCMD profile.
-
-### Syntax
-```powershell
-Set-SteamCmdProfile
-    -Username <string>
-    -InstallDirectory <string>
-```
-
-### Description
-The `Set-SteamCmdProfile` cmdlet creates or updates a SteamCMD profile with the specified username and install directory. This profile is used to store SteamCMD configuration settings.
-
-### Example
-```powershell
-Set-SteamCmdProfile -Username "myusername" -InstallDirectory "C:\Steam\Content"
-```
-
-## `Remove-SteamCmdProfile`
-Removes a SteamCMD profile.
-
-### Syntax
-```powershell
-Remove-SteamCmdProfile
-    -Username <string>
-```
-
-### Description
-The `Remove-SteamCmdProfile` cmdlet deletes the SteamCMD profile for the specified username.
-
-### Example
-```powershell
-Remove-SteamCmdProfile -Username "myusername"
-```
-
-# Steam Content Installation
-
-## `Install-SteamContent`
-Installs Steam content (game, DLC, etc.) using SteamCMD.
-
-### Syntax
-```powershell
-Install-SteamContent
-    -AppId <uint>
-    -InstallDirectory <string>
-    -Username <string> (optional)
-```
-
-### Description
-The `Install-SteamContent` cmdlet queues an installation job to download and install Steam content using SteamCMD. The `AppId` parameter specifies the Steam App ID to install, and `InstallDirectory` is where the content will be installed. If `Username` is provided, it will use that profile's authentication. Returns a `SteamCmdInstallJob` object that can be used to track the installation progress.
-
-### Example
-```powershell
-$job = Install-SteamContent -AppId 730 -InstallDirectory "C:\Games\Counter-Strike 2" -Username "myusername"
-Write-Host "Installation job started: $($job.Id)"
-```
-
-## `Remove-SteamContent`
-Removes Steam content from the specified install directory.
-
-### Syntax
-```powershell
-Remove-SteamContent
-    -InstallDirectory <string>
-```
-
-### Description
-The `Remove-SteamContent` cmdlet removes Steam content from the specified installation directory. Returns a `SteamCmdStatus` object indicating the result of the operation.
-
-### Example
-```powershell
-Remove-SteamContent -InstallDirectory "C:\Games\Counter-Strike 2"
-```
-
-# Steam Store
-
-## `Search-SteamGames`
-Searches for games on the Steam Store.
-
-### Syntax
-```powershell
-Search-SteamGames
-    -Keyword <string>
-```
-
-### Description
-The `Search-SteamGames` cmdlet searches the Steam Store for games matching the specified keyword. Returns a collection of `GameSearchResult` objects containing the game name and App ID.
-
-### Example
-```powershell
-$results = Search-SteamGames -Keyword "Counter-Strike"
-foreach ($result in $results) {
-    Write-Host "$($result.Name) - App ID: $($result.AppId)"
-}
-```
-
-## `Get-SteamWebAssetUri`
-Gets the URI for a Steam web asset (logo, header, etc.).
-
-### Syntax
-```powershell
-Get-SteamWebAssetUri
-    -AppId <int>
-    -WebAssetType <WebAssetType>
-```
-
-### Description
-The `Get-SteamWebAssetUri` cmdlet returns the URI for a specific web asset type for the given Steam App ID. The `WebAssetType` parameter accepts one of the following values:
-- `Capsule` - Small capsule image (231x87)
-- `CapsuleLarge` - Large capsule image (616x353)
-- `Header` - Header image
-- `HeroCapsule` - Hero capsule image
-- `LibraryCover` - Library cover image (600x900)
-- `LibraryHeader` - Library header image
-- `LibraryHero` - Library hero image
-- `Logo` - Game logo (PNG)
-
-Returns a `Uri` object.
-
-### Example
-```powershell
-$logoUri = Get-SteamWebAssetUri -AppId 730 -WebAssetType Logo
-Write-Host "Logo URL: $logoUri"
-```
-
-## `Get-SteamAppInfo`
-Gets app details from the Steam Store (no API key required) and the **changenumber** (build ID) and last updated time from Steam via SteamKit2 (PICS).
-
-### Syntax
-```powershell
-Get-SteamAppInfo
-    -AppId <uint>
-```
-
-### Description
-The `Get-SteamAppInfo` cmdlet returns a `SteamAppInfo` object with name, short description, release date, developers, publishers, and store URL from the public Steam Store `appdetails` endpoint. It also connects to Steam via SteamKit2 (PICS) to fill **LastChangenumber** and **LastUpdated** for the public branch—no Web API key required. If SteamKit2 cannot connect or the app cannot be queried, those two properties are null.
-
-### Example
-```powershell
-$info = Get-SteamAppInfo -AppId 413150
-if ($info) {
-    Write-Host "Name: $($info.Name)"
-    Write-Host "Description: $($info.Description)"
-    Write-Host "Release date: $($info.ReleaseDate)"
-    Write-Host "Developer: $($info.Developer)"
-}
 ```

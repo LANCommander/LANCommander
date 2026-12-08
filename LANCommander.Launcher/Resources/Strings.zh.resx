@@ -1,0 +1,3944 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common.Navigation.BackLink" xml:space="preserve">
+    <value>← 返回</value>
+  </data>
+  <data name="Common.Actions.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Common.Actions.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Common.Actions.Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="Browse.Any" xml:space="preserve">
+    <value>任意</value>
+  </data>
+  <data name="Authentication.Server.Address.Label" xml:space="preserve">
+    <value>服务器地址</value>
+  </data>
+  <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
+    <value>例如：192.168.1.100:1337 或 lancommander.local</value>
+  </data>
+  <data name="Common.Actions.Connect" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Authentication.Login.NoServerConfigured" xml:space="preserve">
+    <value>未配置服务器</value>
+  </data>
+  <data name="Authentication.Server.Address.Missing" xml:space="preserve">
+    <value>请输入服务器地址</value>
+  </data>
+  <data name="Authentication.Server.Connected" xml:space="preserve">
+    <value>已连接！</value>
+  </data>
+  <data name="Authentication.Login.SignIn" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Authentication.Login.ChangeServer" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="Authentication.Login.Username.Label" xml:space="preserve">
+    <value>用户名</value>
+  </data>
+  <data name="Authentication.Login.Username.Placeholder" xml:space="preserve">
+    <value>输入用户名</value>
+  </data>
+  <data name="Authentication.Login.Password.Label" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Authentication.Login.Password.Placeholder" xml:space="preserve">
+    <value>输入密码</value>
+  </data>
+  <data name="Authentication.Login.Succeeded" xml:space="preserve">
+    <value>登录成功！</value>
+  </data>
+  <data name="Authentication.Login.MissingCredentials" xml:space="preserve">
+    <value>请输入用户名和密码</value>
+  </data>
+  <data name="Authentication.Login.ServerOffline" xml:space="preserve">
+    <value>服务器离线。请稍后重试或更换服务器。</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Shell.Menu.SwitchToOfflineMode" xml:space="preserve">
+    <value>切换到离线模式</value>
+  </data>
+  <data name="Shell.Menu.GoOnline" xml:space="preserve">
+    <value>上线</value>
+  </data>
+  <data name="Shell.Menu.Logout" xml:space="preserve">
+    <value>注销</value>
+  </data>
+  <data name="Settings.Saved" xml:space="preserve">
+    <value>设置已保存！</value>
+  </data>
+  <data name="Common.Games" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Heading" xml:space="preserve">
+    <value>安装目录</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
+    <value>添加目录</value>
+  </data>
+  <data name="Common.Media" xml:space="preserve">
+    <value>媒体</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
+    <value>媒体存储</value>
+  </data>
+  <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
+    <value>启用脚本调试</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
+    <value>日志路径</value>
+  </data>
+  <data name="Settings.Debug.LogLevel" xml:space="preserve">
+    <value>日志级别</value>
+  </data>
+  <data name="Depot.Search.GamesPlaceholder" xml:space="preserve">
+    <value>搜索游戏…</value>
+  </data>
+  <data name="Browse.Sort" xml:space="preserve">
+    <value>排序</value>
+  </data>
+  <data name="Browse.GroupBy" xml:space="preserve">
+    <value>分组方式</value>
+  </data>
+  <data name="Common.Fields.Genre" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Common.Fields.Tag" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Common.Fields.Developer" xml:space="preserve">
+    <value>开发商</value>
+  </data>
+  <data name="Common.Fields.Publisher" xml:space="preserve">
+    <value>发行商</value>
+  </data>
+  <data name="Common.Fields.Multiplayer" xml:space="preserve">
+    <value>多人游戏</value>
+  </data>
+  <data name="Library.Filters.Ownership" xml:space="preserve">
+    <value>拥有情况</value>
+  </data>
+  <data name="Library.Filters.InLibraryOnly" xml:space="preserve">
+    <value>仅显示库中游戏</value>
+  </data>
+  <data name="Browse.Layout.Grid" xml:space="preserve">
+    <value>网格视图</value>
+  </data>
+  <data name="Browse.Layout.List" xml:space="preserve">
+    <value>列表视图</value>
+  </data>
+  <data name="Browse.Layout.Horizontal" xml:space="preserve">
+    <value>横向视图</value>
+  </data>
+  <data name="Library.Filters.AdvancedTooltip" xml:space="preserve">
+    <value>高级筛选</value>
+  </data>
+  <data name="Library.Collections.Uncategorized" xml:space="preserve">
+    <value>未分类</value>
+  </data>
+  <data name="Common.MultiplayerModes.Local" xml:space="preserve">
+    <value>本地</value>
+  </data>
+  <data name="Common.MultiplayerModes.Lan" xml:space="preserve">
+    <value>局域网</value>
+  </data>
+  <data name="Common.MultiplayerModes.Online" xml:space="preserve">
+    <value>在线</value>
+  </data>
+  <data name="Notifications.InstallComplete.Message" xml:space="preserve">
+    <value>{0} 已可以开始游戏！</value>
+  </data>
+  <data name="Notifications.InstallFailed.Message" xml:space="preserve">
+    <value>{0} 安装失败</value>
+  </data>
+  <data name="Authentication.Login.Failed" xml:space="preserve">
+    <value>登录失败：{0}</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>保存失败：{0}</value>
+  </data>
+  <data name="Authentication.Server.ConnectionFailed" xml:space="preserve">
+    <value>连接失败：{0}</value>
+  </data>
+  <data name="Notifications.InstallComplete.Title" xml:space="preserve">
+    <value>安装完成！</value>
+  </data>
+  <data name="Notifications.InstallFailed.Title" xml:space="preserve">
+    <value>安装失败！</value>
+  </data>
+  <data name="Notifications.ViewInLibrary" xml:space="preserve">
+    <value>在库中查看</value>
+  </data>
+  <data name="Notifications.OpenChat" xml:space="preserve">
+    <value>打开聊天</value>
+  </data>
+  <data name="Common.Actions.Play" xml:space="preserve">
+    <value>开始游戏</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Title" xml:space="preserve">
+    <value>需要管理员权限</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
+    <value>{0} 需要以管理员身份运行。请以提升的权限重新启动安装程序，以继续捕获更改。</value>
+  </data>
+  <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
+    <value>以管理员身份重新启动</value>
+  </data>
+  <data name="Downloads.Queued" xml:space="preserve">
+    <value>排队中</value>
+  </data>
+  <data name="Downloads.Complete" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeed" xml:space="preserve">
+    <value>传输速度 (MB/s)</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeedHistory" xml:space="preserve">
+    <value>传输速度历史 (MB/s)</value>
+  </data>
+  <data name="Downloads.TimeRemaining" xml:space="preserve">
+    <value>剩余 {0}</value>
+  </data>
+  <data name="Downloads.Status.Complete" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="Downloads.Status.Failed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="Downloads.Status.Queued" xml:space="preserve">
+    <value>排队中</value>
+  </data>
+  <data name="Game.Statistics.None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Minutes" xml:space="preserve">
+    <value>{0} 分钟</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Hours" xml:space="preserve">
+    <value>{0} 小时</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Never" xml:space="preserve">
+    <value>从未</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.JustNow" xml:space="preserve">
+    <value>刚刚</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.One" xml:space="preserve">
+    <value>{0} 分钟前</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.Other" xml:space="preserve">
+    <value>{0} 分钟前</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.One" xml:space="preserve">
+    <value>{0} 小时前</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.Other" xml:space="preserve">
+    <value>{0} 小时前</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.One" xml:space="preserve">
+    <value>{0} 天前</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.Other" xml:space="preserve">
+    <value>{0} 天前</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.One" xml:space="preserve">
+    <value>{0} 名玩家</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Other" xml:space="preserve">
+    <value>{0} 名玩家</value>
+  </data>
+  <data name="Common.MultiplayerModes.Singleplayer" xml:space="preserve">
+    <value>单人游戏</value>
+  </data>
+  <data name="Depot.Genres.Heading" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Game.Details.Platforms" xml:space="preserve">
+    <value>平台</value>
+  </data>
+  <data name="Packaging.Details.Description" xml:space="preserve">
+    <value>简介</value>
+  </data>
+  <data name="Game.State.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Game.State.NotInstalled" xml:space="preserve">
+    <value>未安装</value>
+  </data>
+  <data name="Game.State.Installing" xml:space="preserve">
+    <value>安装中</value>
+  </data>
+  <data name="Game.State.Uninstalling" xml:space="preserve">
+    <value>卸载中</value>
+  </data>
+  <data name="Game.State.Running" xml:space="preserve">
+    <value>运行中</value>
+  </data>
+  <data name="Game.State.UpToDate" xml:space="preserve">
+    <value>已是最新</value>
+  </data>
+  <data name="Game.State.UpdateAvailable" xml:space="preserve">
+    <value>有可用更新</value>
+  </data>
+  <data name="Game.State.InLibrary" xml:space="preserve">
+    <value>在您的库中</value>
+  </data>
+  <data name="Game.State.NotInLibrary" xml:space="preserve">
+    <value>不在您的库中</value>
+  </data>
+  <data name="InstallOptions.InstallLocation" xml:space="preserve">
+    <value>安装位置</value>
+  </data>
+  <data name="InstallOptions.OptionalAddons" xml:space="preserve">
+    <value>可选附加组件</value>
+  </data>
+  <data name="InstallOptions.SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="InstallOptions.SelectNone" xml:space="preserve">
+    <value>全不选</value>
+  </data>
+  <data name="Common.Actions.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="Debugger.Breakpoints.RemoveAll" xml:space="preserve">
+    <value>全部删除</value>
+  </data>
+  <data name="Debugger.Breakpoints.HitCount" xml:space="preserve">
+    <value>命中：{0}</value>
+  </data>
+  <data name="Debugger.Breakpoints.PendingTooltip" xml:space="preserve">
+    <value>将在脚本下次停止时应用</value>
+  </data>
+  <data name="Debugger.Breakpoints.Pending" xml:space="preserve">
+    <value>待应用</value>
+  </data>
+  <data name="Debugger.Breakpoints.Remove" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Debugger.Commands.Heading" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="Debugger.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Debugger.Commands.FilterPlaceholder" xml:space="preserve">
+    <value>按名称筛选，例如 item</value>
+  </data>
+  <data name="Debugger.Commands.SessionRefreshNotice" xml:space="preserve">
+    <value>已停止。刷新以包含脚本导入的模块。</value>
+  </data>
+  <data name="Debugger.Commands.SelectCommandHint" xml:space="preserve">
+    <value>选择一个命令以查看其语法。</value>
+  </data>
+  <data name="Debugger.Loading" xml:space="preserve">
+    <value>正在加载...</value>
+  </data>
+  <data name="Debugger.Commands.Insert" xml:space="preserve">
+    <value>插入</value>
+  </data>
+  <data name="Debugger.Commands.SyntaxHeading" xml:space="preserve">
+    <value>语法</value>
+  </data>
+  <data name="Debugger.Commands.ParametersHeading" xml:space="preserve">
+    <value>参数</value>
+  </data>
+  <data name="Debugger.Console.Heading" xml:space="preserve">
+    <value>控制台</value>
+  </data>
+  <data name="Debugger.Console.InputPlaceholder" xml:space="preserve">
+    <value>停止时求值，或回答 Read-Host</value>
+  </data>
+  <data name="Debugger.Watch.Placeholder" xml:space="preserve">
+    <value>添加表达式，例如 $total + 100</value>
+  </data>
+  <data name="Debugger.Watch.Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Debugger.Toolbar.Stop" xml:space="preserve">
+    <value>停止 (Shift+F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOver" xml:space="preserve">
+    <value>单步跳过 (F10)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepInto" xml:space="preserve">
+    <value>单步执行，或运行所选脚本并在其第一行中断 (F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOut" xml:space="preserve">
+    <value>单步跳出 (Shift+F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.Save" xml:space="preserve">
+    <value>保存 (Ctrl+S)</value>
+  </data>
+  <data name="Debugger.Toolbar.DiscardDraft" xml:space="preserve">
+    <value>放弃草稿</value>
+  </data>
+  <data name="Debugger.Toolbar.Upload" xml:space="preserve">
+    <value>上传到服务器：用编辑器中的文本替换服务器上的此脚本副本</value>
+  </data>
+  <data name="Debugger.Panels.Commands" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="Debugger.Attached.Tooltip" xml:space="preserve">
+    <value>此窗口打开期间，该游戏运行的任何脚本（安装、游戏、卸载、名称或密钥更改）都会在其断点处停止。</value>
+  </data>
+  <data name="Debugger.Attached.Label" xml:space="preserve">
+    <value>已附加</value>
+  </data>
+  <data name="Debugger.Editor.ParseErrors" xml:space="preserve">
+    <value>{0} 个解析错误</value>
+  </data>
+  <data name="Debugger.Drafts.Pending" xml:space="preserve">
+    <value>有 {0} 个草稿是在此游戏安装前保存的，尚未应用到其脚本。</value>
+  </data>
+  <data name="Debugger.Drafts.Apply" xml:space="preserve">
+    <value>应用草稿</value>
+  </data>
+  <data name="Debugger.Drafts.Discard" xml:space="preserve">
+    <value>放弃</value>
+  </data>
+  <data name="Debugger.Upload.Conflict" xml:space="preserve">
+    <value>此脚本在这里打开后，服务器上的副本已被更改。上传将覆盖这些更改。</value>
+  </data>
+  <data name="Debugger.Upload.OverwriteServerCopy" xml:space="preserve">
+    <value>覆盖服务器副本</value>
+  </data>
+  <data name="Debugger.Scripts.Heading" xml:space="preserve">
+    <value>脚本</value>
+  </data>
+  <data name="Debugger.Scripts.NotInstalledNotice" xml:space="preserve">
+    <value>未安装：显示的是服务器上的脚本。编辑内容将保存为草稿。</value>
+  </data>
+  <data name="Debugger.State.Running" xml:space="preserve">
+    <value>运行中</value>
+  </data>
+  <data name="Debugger.Editor.UnsavedChanges" xml:space="preserve">
+    <value>未保存的更改</value>
+  </data>
+  <data name="Debugger.Scripts.RunsElevatedTooltip" xml:space="preserve">
+    <value>以提升权限运行。通过管道在提升权限的进程中进行调试。</value>
+  </data>
+  <data name="Debugger.Scripts.Admin" xml:space="preserve">
+    <value>管理员</value>
+  </data>
+  <data name="Debugger.Scripts.OnServerTooltip" xml:space="preserve">
+    <value>位于服务器上。尚未安装；编辑内容将保存为草稿。</value>
+  </data>
+  <data name="Debugger.Panels.Variables" xml:space="preserve">
+    <value>变量</value>
+  </data>
+  <data name="Debugger.Panels.Watch" xml:space="preserve">
+    <value>监视</value>
+  </data>
+  <data name="Debugger.Panels.CallStack" xml:space="preserve">
+    <value>调用堆栈</value>
+  </data>
+  <data name="Debugger.Panels.Breakpoints" xml:space="preserve">
+    <value>断点</value>
+  </data>
+  <data name="Debugger.Toolbar.Continue" xml:space="preserve">
+    <value>继续 (F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.Run" xml:space="preserve">
+    <value>单独运行所选脚本 (F5)</value>
+  </data>
+  <data name="Debugger.Editor.CaretPosition" xml:space="preserve">
+    <value>行 {0}，列 {1}</value>
+  </data>
+  <data name="Debugger.Breakpoints.Line" xml:space="preserve">
+    <value>第 {0} 行</value>
+  </data>
+  <data name="Debugger.Commands.AllModules" xml:space="preserve">
+    <value>所有模块</value>
+  </data>
+  <data name="Debugger.Commands.AllTypes" xml:space="preserve">
+    <value>所有类型</value>
+  </data>
+  <data name="Debugger.Commands.Loading" xml:space="preserve">
+    <value>正在加载命令...</value>
+  </data>
+  <data name="Debugger.Commands.Source.Session" xml:space="preserve">
+    <value>会话</value>
+  </data>
+  <data name="Debugger.Commands.Source.Catalog" xml:space="preserve">
+    <value>目录</value>
+  </data>
+  <data name="Debugger.Commands.Count.All" xml:space="preserve">
+    <value>{0} 个命令（{1}）</value>
+  </data>
+  <data name="Debugger.Commands.Count.Filtered" xml:space="preserve">
+    <value>{0}/{1} 个命令（{2}）</value>
+  </data>
+  <data name="Debugger.NoScriptDebugged" xml:space="preserve">
+    <value>当前没有正在调试的脚本。</value>
+  </data>
+  <data name="Debugger.Title.Default" xml:space="preserve">
+    <value>脚本调试器</value>
+  </data>
+  <data name="Debugger.State.Idle" xml:space="preserve">
+    <value>空闲</value>
+  </data>
+  <data name="Debugger.State.Starting" xml:space="preserve">
+    <value>启动中</value>
+  </data>
+  <data name="Debugger.State.Stopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="Debugger.State.Evaluating" xml:space="preserve">
+    <value>求值中</value>
+  </data>
+  <data name="Debugger.State.Stopping" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Debugger.State.WaitingForScript" xml:space="preserve">
+    <value>正在等待脚本运行</value>
+  </data>
+  <data name="Debugger.Scripts.LoadFailed" xml:space="preserve">
+    <value>无法加载此游戏的脚本：{0}</value>
+  </data>
+  <data name="Debugger.Title.WithGame" xml:space="preserve">
+    <value>脚本调试器 - {0}</value>
+  </data>
+  <data name="Debugger.Scripts.None" xml:space="preserve">
+    <value>此游戏没有由启动器运行的脚本。</value>
+  </data>
+  <data name="Debugger.Drafts.SavedAsDraft" xml:space="preserve">
+    <value>已保存为草稿。该脚本首次运行时会将其写入游戏。</value>
+  </data>
+  <data name="Debugger.Editor.Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Debugger.Editor.SaveFailed" xml:space="preserve">
+    <value>无法保存：{0}</value>
+  </data>
+  <data name="Debugger.Drafts.Discarded" xml:space="preserve">
+    <value>草稿已放弃</value>
+  </data>
+  <data name="Debugger.Upload.Uploaded" xml:space="preserve">
+    <value>已将 {0} 上传到服务器</value>
+  </data>
+  <data name="Debugger.Upload.ServerCopyChanged" xml:space="preserve">
+    <value>此脚本打开后，服务器上的副本已被更改</value>
+  </data>
+  <data name="Debugger.Upload.Failed" xml:space="preserve">
+    <value>无法上传：{0}</value>
+  </data>
+  <data name="Debugger.Drafts.Applied" xml:space="preserve">
+    <value>草稿已应用到已安装的脚本</value>
+  </data>
+  <data name="Debugger.Run.RunWrapperNotDirect" xml:space="preserve">
+    <value>RunWrapper 脚本会在玩游戏时运行。</value>
+  </data>
+  <data name="Debugger.Run.InstallGameFirst" xml:space="preserve">
+    <value>安装游戏后才能运行其脚本。现在设置的断点将在安装期间命中。</value>
+  </data>
+  <data name="Debugger.Run.InstallOwnerFirst" xml:space="preserve">
+    <value>安装 {0} 后才能运行其脚本。现在设置的断点将在安装期间命中。</value>
+  </data>
+  <data name="Debugger.Run.Running" xml:space="preserve">
+    <value>正在运行 {0}...</value>
+  </data>
+  <data name="Debugger.Output.Returned" xml:space="preserve">
+    <value>[debugger] {0} 返回了 {1}</value>
+  </data>
+  <data name="Debugger.Output.ReturnedNothing" xml:space="preserve">
+    <value>空值</value>
+  </data>
+  <data name="Debugger.Output.CouldNotRun" xml:space="preserve">
+    <value>[debugger] 无法运行 {0}：{1}</value>
+  </data>
+  <data name="Debugger.Run.Failed" xml:space="preserve">
+    <value>运行失败</value>
+  </data>
+  <data name="Debugger.Output.WroteUnsavedEdits" xml:space="preserve">
+    <value>[debugger] 已将未保存的编辑写入 {0}</value>
+  </data>
+  <data name="Debugger.Output.WroteSavedDraft" xml:space="preserve">
+    <value>[debugger] 已将保存的草稿写入 {0}</value>
+  </data>
+  <data name="Debugger.Output.RanWithoutDebugger" xml:space="preserve">
+    <value>[debugger] 由于正在调试另一个脚本，一个 {0} 脚本在未附加调试器的情况下运行。</value>
+  </data>
+  <data name="Debugger.Run.ElevatedProcess" xml:space="preserve">
+    <value>已提升权限 (PID {0})</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrame" xml:space="preserve">
+    <value>此帧没有可用的源代码。</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrameShowingNearest" xml:space="preserve">
+    <value>此帧没有可用的源代码 - 显示此脚本中最近的帧。</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunction" xml:space="preserve">
+    <value>{0} 没有可用的源代码。</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunctionShowingNearest" xml:space="preserve">
+    <value>{0} 没有可用的源代码 - 显示此脚本中最近的帧。</value>
+  </data>
+  <data name="Debugger.Run.StoppedAtLine" xml:space="preserve">
+    <value>已在第 {0} 行停止</value>
+  </data>
+  <data name="Debugger.Run.Starting" xml:space="preserve">
+    <value>正在启动...</value>
+  </data>
+  <data name="Debugger.Run.Evaluating" xml:space="preserve">
+    <value>正在求值...</value>
+  </data>
+  <data name="Debugger.Run.Stopping" xml:space="preserve">
+    <value>正在停止...</value>
+  </data>
+  <data name="Debugger.Output.Finished.Plain" xml:space="preserve">
+    <value>&lt; 已完成，用时 {0} 秒</value>
+  </data>
+  <data name="Debugger.Output.Finished.WithExitCode" xml:space="preserve">
+    <value>&lt; 已完成，用时 {0} 秒（退出代码 {1}）</value>
+  </data>
+  <data name="Debugger.Output.Failed.Plain" xml:space="preserve">
+    <value>&lt; 失败，用时 {0} 秒</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCode" xml:space="preserve">
+    <value>&lt; 失败，用时 {0} 秒（退出代码 {1}）</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithError" xml:space="preserve">
+    <value>&lt; 失败，用时 {0} 秒：{1}</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCodeAndError" xml:space="preserve">
+    <value>&lt; 失败，用时 {0} 秒（退出代码 {1}）：{2}</value>
+  </data>
+  <data name="Debugger.Run.FinishedWithErrors" xml:space="preserve">
+    <value>已完成，但有错误</value>
+  </data>
+  <data name="Debugger.Document.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Debugger.Document.Draft" xml:space="preserve">
+    <value>草稿（尚未安装）；该脚本首次运行时会写入游戏</value>
+  </data>
+  <data name="Debugger.Document.ServerCopy" xml:space="preserve">
+    <value>服务器副本（未安装）</value>
+  </data>
+  <data name="Debugger.Owner.Redistributable" xml:space="preserve">
+    <value>可再发行组件</value>
+  </data>
+  <data name="Debugger.Owner.Tool" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="Debugger.Owner.Addon" xml:space="preserve">
+    <value>附加组件</value>
+  </data>
+  <data name="Debugger.Owner.Game" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="Debugger.ScriptType.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="Debugger.ScriptType.Uninstall" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Debugger.ScriptType.NameChange" xml:space="preserve">
+    <value>名称更改</value>
+  </data>
+  <data name="Debugger.ScriptType.KeyChange" xml:space="preserve">
+    <value>密钥更改</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveUpload" xml:space="preserve">
+    <value>存档上传</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveDownload" xml:space="preserve">
+    <value>存档下载</value>
+  </data>
+  <data name="Debugger.ScriptType.DetectInstall" xml:space="preserve">
+    <value>检测安装</value>
+  </data>
+  <data name="Debugger.ScriptType.BeforeStart" xml:space="preserve">
+    <value>启动前</value>
+  </data>
+  <data name="Debugger.ScriptType.AfterStop" xml:space="preserve">
+    <value>停止后</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStarted" xml:space="preserve">
+    <value>游戏已启动</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStopped" xml:space="preserve">
+    <value>游戏已停止</value>
+  </data>
+  <data name="Debugger.ScriptType.UserRegistration" xml:space="preserve">
+    <value>用户注册</value>
+  </data>
+  <data name="Debugger.ScriptType.UserLogin" xml:space="preserve">
+    <value>用户登录</value>
+  </data>
+  <data name="Debugger.ScriptType.ApplicationStart" xml:space="preserve">
+    <value>应用程序启动</value>
+  </data>
+  <data name="Debugger.ScriptType.Package" xml:space="preserve">
+    <value>打包</value>
+  </data>
+  <data name="Debugger.ScriptType.RunWrapper" xml:space="preserve">
+    <value>运行包装器</value>
+  </data>
+  <data name="Debugger.SourceTag.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Debugger.SourceTag.Draft" xml:space="preserve">
+    <value>草稿</value>
+  </data>
+  <data name="Debugger.SourceTag.Server" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="Debugger.Variables.NotStopped" xml:space="preserve">
+    <value>未停止。</value>
+  </data>
+  <data name="Debugger.Variables.None" xml:space="preserve">
+    <value>此作用域中没有变量。</value>
+  </data>
+  <data name="Debugger.Variables.Loading" xml:space="preserve">
+    <value>（加载中）</value>
+  </data>
+  <data name="Debugger.Variables.NoMembers" xml:space="preserve">
+    <value>（无成员）</value>
+  </data>
+  <data name="Debugger.Watch.NotStopped" xml:space="preserve">
+    <value>（未停止）</value>
+  </data>
+  <data name="Game.Tabs.Overview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Game.Tabs.Issues" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="Game.Tabs.Servers" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="Game.Tags.Heading" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Game.Overview.MediaHeading" xml:space="preserve">
+    <value>媒体</value>
+  </data>
+  <data name="Game.Overview.NotesHeading" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="Game.Issues.PinnedTooltip" xml:space="preserve">
+    <value>已由管理员置顶</value>
+  </data>
+  <data name="Game.Details.Heading" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="Game.Details.Released" xml:space="preserve">
+    <value>发布日期</value>
+  </data>
+  <data name="Game.Details.Players" xml:space="preserve">
+    <value>玩家数</value>
+  </data>
+  <data name="Game.Details.Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Game.Details.OnDisk" xml:space="preserve">
+    <value>占用空间</value>
+  </data>
+  <data name="Game.Details.Location" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="Game.Tools.Heading" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="Game.Tools.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Game.Actions.Installing" xml:space="preserve">
+    <value>正在安装...</value>
+  </data>
+  <data name="Game.Actions.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Game.Actions.Updating" xml:space="preserve">
+    <value>正在更新...</value>
+  </data>
+  <data name="Game.Actions.Starting" xml:space="preserve">
+    <value>启动中</value>
+  </data>
+  <data name="Game.Actions.Stopping" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Game.Actions.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Game.Actions.DebugScripts" xml:space="preserve">
+    <value>调试脚本</value>
+  </data>
+  <data name="Game.Actions.OpenScriptDebugger" xml:space="preserve">
+    <value>打开脚本调试器</value>
+  </data>
+  <data name="Game.Actions.OpenPowerShellConsole" xml:space="preserve">
+    <value>打开 PowerShell 控制台</value>
+  </data>
+  <data name="Game.Actions.AddToLibrary" xml:space="preserve">
+    <value>添加到库</value>
+  </data>
+  <data name="Game.Actions.BrowseFiles" xml:space="preserve">
+    <value>浏览文件</value>
+  </data>
+  <data name="Game.Actions.OpenManual" xml:space="preserve">
+    <value>打开手册</value>
+  </data>
+  <data name="Game.Statistics.DownloadSize.Heading" xml:space="preserve">
+    <value>下载大小</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Heading" xml:space="preserve">
+    <value>游戏时间</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Heading" xml:space="preserve">
+    <value>最后游玩</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Heading" xml:space="preserve">
+    <value>正在游玩</value>
+  </data>
+  <data name="Game.Relay.Label" xml:space="preserve">
+    <value>网络中继</value>
+  </data>
+  <data name="Game.Relay.Heading" xml:space="preserve">
+    <value>网络中继</value>
+  </data>
+  <data name="Game.Relay.PlayersHeading" xml:space="preserve">
+    <value>玩家</value>
+  </data>
+  <data name="Game.Relay.NoPlayers" xml:space="preserve">
+    <value>没有其他人连接。</value>
+  </data>
+  <data name="Game.Relay.Disconnect" xml:space="preserve">
+    <value>断开连接</value>
+  </data>
+  <data name="Game.Relay.Reconnect" xml:space="preserve">
+    <value>重新连接</value>
+  </data>
+  <data name="Game.Actions.Choose" xml:space="preserve">
+    <value>选择一个操作</value>
+  </data>
+  <data name="Presence.PlayingHeading" xml:space="preserve">
+    <value>正在玩</value>
+  </data>
+  <data name="Game.Options.AddItem" xml:space="preserve">
+    <value>添加项</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Label" xml:space="preserve">
+    <value>自动更新此游戏</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
+    <value>检测到新版本时自动为游戏应用更新。回滚到之前的版本将禁用自动更新。</value>
+  </data>
+  <data name="Game.Versions.NoneAvailable" xml:space="preserve">
+    <value>没有其他可安装的版本。</value>
+  </data>
+  <data name="Game.Saves.OnServerHeading" xml:space="preserve">
+    <value>服务器上</value>
+  </data>
+  <data name="Game.Saves.None" xml:space="preserve">
+    <value>此游戏未配置任何存档路径。</value>
+  </data>
+  <data name="Game.Saves.Latest" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Game.Saves.Download" xml:space="preserve">
+    <value>下载此存档</value>
+  </data>
+  <data name="Game.Saves.Delete" xml:space="preserve">
+    <value>删除此存档</value>
+  </data>
+  <data name="Game.Manage.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Game.Versions.Unversioned" xml:space="preserve">
+    <value>（无版本号）</value>
+  </data>
+  <data name="Game.Versions.DownloadSize" xml:space="preserve">
+    <value>下载：{0}</value>
+  </data>
+  <data name="Game.Versions.RollBack" xml:space="preserve">
+    <value>回滚</value>
+  </data>
+  <data name="Game.Saves.TotalSize" xml:space="preserve">
+    <value>共 {0}</value>
+  </data>
+  <data name="Game.Saves.Age.JustNow" xml:space="preserve">
+    <value>刚刚</value>
+  </data>
+  <data name="Game.Saves.Age.Yesterday" xml:space="preserve">
+    <value>昨天</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.One" xml:space="preserve">
+    <value>{0} 周前</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.Other" xml:space="preserve">
+    <value>{0} 周前</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.One" xml:space="preserve">
+    <value>{0} 个月前</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.Other" xml:space="preserve">
+    <value>{0} 个月前</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.One" xml:space="preserve">
+    <value>{0} 年前</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.Other" xml:space="preserve">
+    <value>{0} 年前</value>
+  </data>
+  <data name="Game.Options.Title" xml:space="preserve">
+    <value>{0} 选项</value>
+  </data>
+  <data name="Game.Options.Bounds.MinimumMaximum" xml:space="preserve">
+    <value>最少 {0}，最多 {1}</value>
+  </data>
+  <data name="Game.Options.Bounds.Minimum" xml:space="preserve">
+    <value>最少 {0}</value>
+  </data>
+  <data name="Game.Options.Bounds.Maximum" xml:space="preserve">
+    <value>最多 {0}</value>
+  </data>
+  <data name="Game.Tags.ShowLess" xml:space="preserve">
+    <value>收起</value>
+  </data>
+  <data name="Game.Tags.ShowMore" xml:space="preserve">
+    <value>+{0} 个</value>
+  </data>
+  <data name="Game.BackTo.Library" xml:space="preserve">
+    <value>库</value>
+  </data>
+  <data name="Game.BackTo.Depot" xml:space="preserve">
+    <value>仓库</value>
+  </data>
+  <data name="Game.Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Game.Players.SinglePlayer" xml:space="preserve">
+    <value>单人</value>
+  </data>
+  <data name="Game.Players.Range" xml:space="preserve">
+    <value>{0}-{1} {2}</value>
+  </data>
+  <data name="Game.Players.UpTo" xml:space="preserve">
+    <value>{1} 最多 {0} 人</value>
+  </data>
+  <data name="Game.Multiplayer.Local" xml:space="preserve">
+    <value>本地多人</value>
+  </data>
+  <data name="Game.Multiplayer.Lan" xml:space="preserve">
+    <value>局域网多人</value>
+  </data>
+  <data name="Game.Multiplayer.Online" xml:space="preserve">
+    <value>在线多人</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
+    <value>{0}-{1} 名玩家</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
+    <value>最多 {0} 名玩家</value>
+  </data>
+  <data name="Game.Issues.Attachment.OpenFailed" xml:space="preserve">
+    <value>无法打开附件</value>
+  </data>
+  <data name="Game.Issues.Attachment.TypeNotAllowed" xml:space="preserve">
+    <value>启动器不会打开 {0} 这类文件。</value>
+  </data>
+  <data name="Game.Tools.Unknown" xml:space="preserve">
+    <value>未知工具</value>
+  </data>
+  <data name="Game.Servers.Unnamed" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="Game.Servers.StartsOnPlayerActivity" xml:space="preserve">
+    <value>有人游玩时启动</value>
+  </data>
+  <data name="Game.Servers.Stopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="Game.Issues.Resolved" xml:space="preserve">
+    <value>已解决</value>
+  </data>
+  <data name="Game.Issues.Unresolved" xml:space="preserve">
+    <value>未解决</value>
+  </data>
+  <data name="Game.Issues.Untitled" xml:space="preserve">
+    <value>无标题问题</value>
+  </data>
+  <data name="Game.Issues.ReportedOn" xml:space="preserve">
+    <value>报告于 {0}</value>
+  </data>
+  <data name="Game.Issues.ReportedByOn" xml:space="preserve">
+    <value>由 {0} 报告于 {1}</value>
+  </data>
+  <data name="Game.Issues.ResolvedOn" xml:space="preserve">
+    <value>解决于 {0}</value>
+  </data>
+  <data name="Game.Launch.ViaRuntime" xml:space="preserve">
+    <value>{0}（通过 {1}）</value>
+  </data>
+  <data name="Game.Install.Complete" xml:space="preserve">
+    <value>安装完成！</value>
+  </data>
+  <data name="Game.Update.Preparing" xml:space="preserve">
+    <value>正在准备更新...</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabase" xml:space="preserve">
+    <value>在本地数据库中找不到游戏</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabaseAfterImport" xml:space="preserve">
+    <value>导入后在本地数据库中找不到游戏</value>
+  </data>
+  <data name="Game.Install.AddedToQueue" xml:space="preserve">
+    <value>已添加到下载队列</value>
+  </data>
+  <data name="Game.Update.Failed.Message" xml:space="preserve">
+    <value>更新失败：{0}</value>
+  </data>
+  <data name="Game.Update.Failed.Title" xml:space="preserve">
+    <value>更新失败</value>
+  </data>
+  <data name="Game.Launch.Starting" xml:space="preserve">
+    <value>正在启动...</value>
+  </data>
+  <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
+    <value>此游戏没有与 {0} 兼容的可用操作。</value>
+  </data>
+  <data name="Game.Launch.NoPlayAction" xml:space="preserve">
+    <value>此游戏未定义主操作。</value>
+  </data>
+  <data name="Game.Launch.Failed.Message" xml:space="preserve">
+    <value>启动失败：{0}</value>
+  </data>
+  <data name="Game.Launch.Failed.Title" xml:space="preserve">
+    <value>启动失败</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettingsLanMode" xml:space="preserve">
+    <value>您的启动器设置（适用于具有局域网模式的游戏）</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettings" xml:space="preserve">
+    <value>您的启动器设置</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.Server" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
+    <value>此游戏已通过 Interposer 标记了自己的兼容性设置。如有需要，可在此处覆盖这些设置。</value>
+  </data>
+  <data name="Game.Interposer.Notice.Added" xml:space="preserve">
+    <value>启动器将使用此处定义的覆盖设置，自动注入 Interposer 兼容层。</value>
+  </data>
+  <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
+    <value>已在设置中禁用 Interposer 兼容层的自动注入。此处的设置均不会生效。</value>
+  </data>
+  <data name="Game.Launch.StartingAction" xml:space="preserve">
+    <value>正在启动 {0}...</value>
+  </data>
+  <data name="Game.Stop.Stopping" xml:space="preserve">
+    <value>正在停止...</value>
+  </data>
+  <data name="Game.Stop.Failed" xml:space="preserve">
+    <value>停止失败：{0}</value>
+  </data>
+  <data name="Game.Install.Preparing" xml:space="preserve">
+    <value>正在准备安装...</value>
+  </data>
+  <data name="Game.Library.Adding" xml:space="preserve">
+    <value>正在添加到库...</value>
+  </data>
+  <data name="Game.Install.CheckingOptions" xml:space="preserve">
+    <value>正在检查可用选项...</value>
+  </data>
+  <data name="Game.FallbackTitle" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="Game.Install.Title" xml:space="preserve">
+    <value>安装 {0}</value>
+  </data>
+  <data name="Game.Install.Starting" xml:space="preserve">
+    <value>正在开始安装...</value>
+  </data>
+  <data name="Game.Install.Failed.Message" xml:space="preserve">
+    <value>安装失败：{0}</value>
+  </data>
+  <data name="Game.Install.Failed.Title" xml:space="preserve">
+    <value>安装失败</value>
+  </data>
+  <data name="Game.Manage.Title" xml:space="preserve">
+    <value>管理 {0}</value>
+  </data>
+  <data name="Game.Manage.Tabs.Options" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="Game.Manage.Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Game.Manage.Tabs.Compatibility" xml:space="preserve">
+    <value>兼容性</value>
+  </data>
+  <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
+    <value>已保存！更改将在下次启动游戏时生效。</value>
+  </data>
+  <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
+    <value>修改</value>
+  </data>
+  <data name="Game.Actions.Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Game.Manage.Tabs.Versions" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Game.Manage.SaveFailed" xml:space="preserve">
+    <value>无法保存：{0}</value>
+  </data>
+  <data name="Game.Versions.PreparingToSwitch" xml:space="preserve">
+    <value>正在准备切换到版本 {0}...</value>
+  </data>
+  <data name="Game.Manage.SwitchVersionFailed" xml:space="preserve">
+    <value>无法切换版本：{0}</value>
+  </data>
+  <data name="Game.Saves.DownloadFailed" xml:space="preserve">
+    <value>下载存档失败</value>
+  </data>
+  <data name="Game.Saves.DeleteFailed" xml:space="preserve">
+    <value>删除存档失败</value>
+  </data>
+  <data name="Game.Manage.Tabs.Saves" xml:space="preserve">
+    <value>存档</value>
+  </data>
+  <data name="Game.Saves.UploadCurrent" xml:space="preserve">
+    <value>上传当前存档</value>
+  </data>
+  <data name="Game.Saves.Uploaded" xml:space="preserve">
+    <value>已上传</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Status" xml:space="preserve">
+    <value>上传失败</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Title" xml:space="preserve">
+    <value>上传存档失败</value>
+  </data>
+  <data name="Game.Manage.OpenFailed" xml:space="preserve">
+    <value>无法打开管理对话框：{0}</value>
+  </data>
+  <data name="Game.Modify.Title" xml:space="preserve">
+    <value>修改 {0}</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalling" xml:space="preserve">
+    <value>正在卸载...</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalled" xml:space="preserve">
+    <value>已卸载</value>
+  </data>
+  <data name="Game.Uninstall.Failed" xml:space="preserve">
+    <value>卸载失败：{0}</value>
+  </data>
+  <data name="Game.Library.Added" xml:space="preserve">
+    <value>已添加到库</value>
+  </data>
+  <data name="Game.Library.AddFailed.Message" xml:space="preserve">
+    <value>添加失败：{0}</value>
+  </data>
+  <data name="Game.Library.AddFailed.Title" xml:space="preserve">
+    <value>添加到库失败</value>
+  </data>
+  <data name="Game.Library.Removing" xml:space="preserve">
+    <value>正在从库中删除...</value>
+  </data>
+  <data name="Game.Library.Removed" xml:space="preserve">
+    <value>已从库中删除</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Message" xml:space="preserve">
+    <value>删除失败：{0}</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Title" xml:space="preserve">
+    <value>从库中删除失败</value>
+  </data>
+  <data name="Game.Files.InstallDirectoryNotFound" xml:space="preserve">
+    <value>找不到安装目录</value>
+  </data>
+  <data name="Game.Files.OpenFolderFailed" xml:space="preserve">
+    <value>无法打开文件夹：{0}</value>
+  </data>
+  <data name="Game.Manuals.FallbackTitle" xml:space="preserve">
+    <value>手册</value>
+  </data>
+  <data name="Game.Manuals.OpenFailed" xml:space="preserve">
+    <value>无法打开手册：{0}</value>
+  </data>
+  <data name="Game.Errors.NotInstalled" xml:space="preserve">
+    <value>游戏未安装</value>
+  </data>
+  <data name="Game.Errors.OpenConsoleFailed" xml:space="preserve">
+    <value>无法打开控制台：{0}</value>
+  </data>
+  <data name="Game.Errors.OpenScriptDebuggerFailed" xml:space="preserve">
+    <value>无法打开脚本调试器：{0}</value>
+  </data>
+  <data name="Game.Issues.Report.SendFailed" xml:space="preserve">
+    <value>无法发送报告：{0}</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Title" xml:space="preserve">
+    <value>问题已报告</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Message" xml:space="preserve">
+    <value>谢谢。您的报告已发送，并会列在该游戏的“问题”选项卡中。</value>
+  </data>
+  <data name="Game.Actions.PlayWithoutUpdating" xml:space="preserve">
+    <value>不更新直接游玩</value>
+  </data>
+  <data name="Game.Actions.Configure" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="Game.Actions.ViewManual" xml:space="preserve">
+    <value>查看手册</value>
+  </data>
+  <data name="Game.Actions.Manage" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="Game.Actions.ReportIssue" xml:space="preserve">
+    <value>报告问题</value>
+  </data>
+  <data name="Game.Actions.VerifyFiles" xml:space="preserve">
+    <value>验证文件</value>
+  </data>
+  <data name="Game.Actions.Uninstall" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Game.Actions.RemoveFromLibrary" xml:space="preserve">
+    <value>从库中删除</value>
+  </data>
+  <data name="Browse.Collection" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="Library.Filters.MinimumPlayers" xml:space="preserve">
+    <value>最少玩家数</value>
+  </data>
+  <data name="Library.Filters.Status" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Library.Filters.InstalledOnly" xml:space="preserve">
+    <value>仅已安装</value>
+  </data>
+  <data name="Library.Search.Placeholder" xml:space="preserve">
+    <value>搜索游戏...</value>
+  </data>
+  <data name="Library.NoGamesFound.Title" xml:space="preserve">
+    <value>未找到游戏</value>
+  </data>
+  <data name="Library.NoGamesFound.Hint" xml:space="preserve">
+    <value>请尝试调整筛选条件或搜索词。</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>正在加载...</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Title" xml:space="preserve">
+    <value>最近游玩</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Kicker" xml:space="preserve">
+    <value>从上次离开的地方继续</value>
+  </data>
+  <data name="Library.Collections.Title" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="Library.AllGames" xml:space="preserve">
+    <value>所有游戏</value>
+  </data>
+  <data name="Depot.Empty.Title" xml:space="preserve">
+    <value>这里还什么都没有</value>
+  </data>
+  <data name="Depot.Empty.Hint" xml:space="preserve">
+    <value>服务器上有可用游戏后，它们会显示在这里。</value>
+  </data>
+  <data name="Depot.Popular.Title" xml:space="preserve">
+    <value>热门</value>
+  </data>
+  <data name="Depot.Popular.Kicker" xml:space="preserve">
+    <value>本服务器</value>
+  </data>
+  <data name="Depot.Search.Heading" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Depot.Shelves.NewReleases" xml:space="preserve">
+    <value>新发布</value>
+  </data>
+  <data name="Depot.Shelves.YourBacklog" xml:space="preserve">
+    <value>待玩清单</value>
+  </data>
+  <data name="Depot.Shelves.PlayTogether" xml:space="preserve">
+    <value>一起玩</value>
+  </data>
+  <data name="Depot.Rail.Filters" xml:space="preserve">
+    <value>筛选</value>
+  </data>
+  <data name="Depot.Rail.SearchTitles" xml:space="preserve">
+    <value>搜索游戏…</value>
+  </data>
+  <data name="Depot.Rail.View" xml:space="preserve">
+    <value>视图</value>
+  </data>
+  <data name="Depot.Rail.SortDirection" xml:space="preserve">
+    <value>排序方向</value>
+  </data>
+  <data name="Depot.Rail.GroupBy" xml:space="preserve">
+    <value>分组方式</value>
+  </data>
+  <data name="Depot.Rail.MinimumPlayers" xml:space="preserve">
+    <value>最少玩家数</value>
+  </data>
+  <data name="Depot.Rail.InMyLibraryOnly" xml:space="preserve">
+    <value>仅显示我的库中游戏</value>
+  </data>
+  <data name="Depot.Links.Heading" xml:space="preserve">
+    <value>浏览</value>
+  </data>
+  <data name="Depot.Links.AllTitles" xml:space="preserve">
+    <value>所有游戏</value>
+  </data>
+  <data name="Depot.Links.NewReleases" xml:space="preserve">
+    <value>新发布</value>
+  </data>
+  <data name="Depot.Links.PlayTogether" xml:space="preserve">
+    <value>一起玩</value>
+  </data>
+  <data name="Depot.Links.YourBacklog" xml:space="preserve">
+    <value>待玩清单</value>
+  </data>
+  <data name="Library.Rail.AllTitles" xml:space="preserve">
+    <value>所有游戏</value>
+  </data>
+  <data name="Library.Rail.UpdateAvailable" xml:space="preserve">
+    <value>有可用更新</value>
+  </data>
+  <data name="Shell.NavigationRail.Library" xml:space="preserve">
+    <value>库</value>
+  </data>
+  <data name="Shell.NavigationRail.Depot" xml:space="preserve">
+    <value>仓库</value>
+  </data>
+  <data name="Shell.NavigationRail.Downloads" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Depot.AllGamesTitle" xml:space="preserve">
+    <value>仓库 — 所有游戏</value>
+  </data>
+  <data name="Library.LoadingLocalLibrary" xml:space="preserve">
+    <value>正在加载本地库...</value>
+  </data>
+  <data name="Library.LoadingGames" xml:space="preserve">
+    <value>正在加载游戏...</value>
+  </data>
+  <data name="Library.LoadGamesFailed" xml:space="preserve">
+    <value>加载游戏失败：{0}</value>
+  </data>
+  <data name="Library.UnknownTitle" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Library.GamesCount.Online" xml:space="preserve">
+    <value>{0}/{1} 个游戏</value>
+  </data>
+  <data name="Library.GamesCount.Offline" xml:space="preserve">
+    <value>{0}/{1} 个游戏（离线）</value>
+  </data>
+  <data name="Library.Title" xml:space="preserve">
+    <value>我的库</value>
+  </data>
+  <data name="Library.LoadingLibrary" xml:space="preserve">
+    <value>正在加载库...</value>
+  </data>
+  <data name="Library.LoadLibraryFailed" xml:space="preserve">
+    <value>加载库失败：{0}</value>
+  </data>
+  <data name="Depot.Search.Placeholder" xml:space="preserve">
+    <value>搜索 {0:N0} 个游戏…</value>
+  </data>
+  <data name="Depot.Genres.ShowFewer" xml:space="preserve">
+    <value>收起</value>
+  </data>
+  <data name="Depot.Genres.SeeAll" xml:space="preserve">
+    <value>查看全部</value>
+  </data>
+  <data name="Depot.LoadFailed" xml:space="preserve">
+    <value>加载失败：{0}</value>
+  </data>
+  <data name="Depot.Search.Title" xml:space="preserve">
+    <value>搜索：{0}</value>
+  </data>
+  <data name="Packaging.Registry.DefaultValue" xml:space="preserve">
+    <value>(默认)</value>
+  </data>
+  <data name="Packaging.Registry.Value32Bit" xml:space="preserve">
+    <value>{0}  (32 位)</value>
+  </data>
+  <data name="Packaging.Wizard.Back" xml:space="preserve">
+    <value>上一步</value>
+  </data>
+  <data name="Packaging.Capture.RestartAsAdministrator" xml:space="preserve">
+    <value>以管理员身份重新启动</value>
+  </data>
+  <data name="Packaging.Capture.AdministratorRightsRequired" xml:space="preserve">
+    <value>需要管理员权限</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Files" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Registry" xml:space="preserve">
+    <value>注册表</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Processes" xml:space="preserve">
+    <value>进程</value>
+  </data>
+  <data name="Packaging.Capture.MonitoringIndicator" xml:space="preserve">
+    <value>监视中</value>
+  </data>
+  <data name="Packaging.Capture.StopMonitoring" xml:space="preserve">
+    <value>停止监视</value>
+  </data>
+  <data name="Packaging.Capture.UninstrumentedProcesses" xml:space="preserve">
+    <value>发现了 {0} 个进程，但无法监视它们。</value>
+  </data>
+  <data name="Packaging.Capture.DroppedEvents" xml:space="preserve">
+    <value>由于安装程序产生事件的速度超过了记录速度，已丢弃 {0} 个事件。</value>
+  </data>
+  <data name="Packaging.Capture.Log.Copy" xml:space="preserve">
+    <value>复制日志</value>
+  </data>
+  <data name="Packaging.Capture.Log.Save" xml:space="preserve">
+    <value>保存日志...</value>
+  </data>
+  <data name="Packaging.Capture.Log.Heading" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="Packaging.Capture.Log.SaveTitle" xml:space="preserve">
+    <value>保存捕获日志</value>
+  </data>
+  <data name="Packaging.Actions.Heading" xml:space="preserve">
+    <value>应如何启动游戏？</value>
+  </data>
+  <data name="Packaging.Actions.Description" xml:space="preserve">
+    <value>操作定义了游戏的启动方式。启动游戏需要一个主操作。可以定义其他操作，用于备用启动配置或配置工具。</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
+    <value>显示所有可执行文件</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Tooltip" xml:space="preserve">
+    <value>默认情况下，安装程序、卸载程序和可再发行组件不会显示在路径列表中</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Path" xml:space="preserve">
+    <value>路径</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Arguments" xml:space="preserve">
+    <value>参数</value>
+  </data>
+  <data name="Packaging.Actions.Columns.WorkingDirectory" xml:space="preserve">
+    <value>工作目录</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Primary" xml:space="preserve">
+    <value>主要</value>
+  </data>
+  <data name="Packaging.Actions.DefaultName" xml:space="preserve">
+    <value>开始游戏</value>
+  </data>
+  <data name="Packaging.Actions.ExecutablePlaceholder" xml:space="preserve">
+    <value>选择或输入可执行文件</value>
+  </data>
+  <data name="Packaging.Actions.ShowExecutablesTooltip" xml:space="preserve">
+    <value>显示此包中的可执行文件</value>
+  </data>
+  <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
+    <value>指定的路径不是已选择包含在此包中的文件。</value>
+  </data>
+  <data name="Packaging.Actions.Optional" xml:space="preserve">
+    <value>可选</value>
+  </data>
+  <data name="Packaging.Actions.WorkingDirectoryTooltip" xml:space="preserve">
+    <value>{InstallDir} 会展开为启动器安装游戏的位置。</value>
+  </data>
+  <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
+    <value>用于启动游戏的主启动配置。</value>
+  </data>
+  <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
+    <value>立即运行此操作，以检查路径和参数</value>
+  </data>
+  <data name="Packaging.Actions.MoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="Packaging.Actions.MoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="Packaging.Actions.Remove" xml:space="preserve">
+    <value>删除此操作</value>
+  </data>
+  <data name="Packaging.Actions.Add" xml:space="preserve">
+    <value>添加操作</value>
+  </data>
+  <data name="Packaging.Selection.SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Packaging.Selection.SelectNone" xml:space="preserve">
+    <value>全不选</value>
+  </data>
+  <data name="Packaging.Rescan" xml:space="preserve">
+    <value>重新扫描</value>
+  </data>
+  <data name="Packaging.Files.Heading" xml:space="preserve">
+    <value>选择要包含的文件</value>
+  </data>
+  <data name="Packaging.Files.Swept" xml:space="preserve">
+    <value>在安装文件夹中发现了 {0} 个监视期间未捕获的其他文件。默认会包含它们。</value>
+  </data>
+  <data name="Packaging.Files.PostInstall" xml:space="preserve">
+    <value>有 {0} 个文件在安装完成后被添加或更改；它们已在下方的树中标记。</value>
+  </data>
+  <data name="Packaging.InstallFolder.Heading" xml:space="preserve">
+    <value>游戏安装在哪里？</value>
+  </data>
+  <data name="Packaging.InstallFolder.Description" xml:space="preserve">
+    <value>包中的文件以相对于此文件夹的路径存储。</value>
+  </data>
+  <data name="Packaging.Browse" xml:space="preserve">
+    <value>浏览...</value>
+  </data>
+  <data name="Packaging.InstallFolder.Placeholder" xml:space="preserve">
+    <value>安装文件夹</value>
+  </data>
+  <data name="Packaging.InstallFolder.ChooseTitle" xml:space="preserve">
+    <value>选择安装文件夹</value>
+  </data>
+  <data name="Packaging.Details.LookUp" xml:space="preserve">
+    <value>查找...</value>
+  </data>
+  <data name="Packaging.Details.Heading" xml:space="preserve">
+    <value>描述游戏</value>
+  </data>
+  <data name="Packaging.Details.Title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Label" xml:space="preserve">
+    <value>排序标题</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Placeholder" xml:space="preserve">
+    <value>默认为标题</value>
+  </data>
+  <data name="Packaging.Details.Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Packaging.Details.ReleasedOn" xml:space="preserve">
+    <value>发布日期</value>
+  </data>
+  <data name="Packaging.Details.Notes" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Heading" xml:space="preserve">
+    <value>查找元数据</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Provider" xml:space="preserve">
+    <value>提供程序</value>
+  </data>
+  <data name="Packaging.Details.Metadata.AllSubProviders" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Packaging.Details.Metadata.TitlePlaceholder" xml:space="preserve">
+    <value>游戏标题</value>
+  </data>
+  <data name="Packaging.Details.Metadata.UseSelected" xml:space="preserve">
+    <value>使用所选项</value>
+  </data>
+  <data name="Packaging.Monitor.InstallerPlaceholder" xml:space="preserve">
+    <value>选择要监视的安装程序</value>
+  </data>
+  <data name="Packaging.Monitor.ChooseInstallerTitle" xml:space="preserve">
+    <value>选择要监视的安装程序</value>
+  </data>
+  <data name="Packaging.Monitor.InstallersFileType" xml:space="preserve">
+    <value>安装程序</value>
+  </data>
+  <data name="Packaging.Output.Heading" xml:space="preserve">
+    <value>生成包</value>
+  </data>
+  <data name="Packaging.Output.SaveToDisk" xml:space="preserve">
+    <value>保存 .lcx 文件</value>
+  </data>
+  <data name="Packaging.Output.FilePlaceholder" xml:space="preserve">
+    <value>输出文件</value>
+  </data>
+  <data name="Packaging.Output.PublishToServer" xml:space="preserve">
+    <value>发布到已连接的服务器</value>
+  </data>
+  <data name="Packaging.Output.PublishPermissionRequired" xml:space="preserve">
+    <value>发布需要一个在服务器上有创建游戏权限的帐户。</value>
+  </data>
+  <data name="Packaging.Output.Options" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="Packaging.Output.PatchGameSpy" xml:space="preserve">
+    <value>为 OpenSpy 修补 GameSpy 引用</value>
+  </data>
+  <data name="Packaging.Output.Compression.Label" xml:space="preserve">
+    <value>压缩</value>
+  </data>
+  <data name="Packaging.Output.Build" xml:space="preserve">
+    <value>生成包</value>
+  </data>
+  <data name="Packaging.Output.Done" xml:space="preserve">
+    <value>完成。</value>
+  </data>
+  <data name="Packaging.Output.SaveTitle" xml:space="preserve">
+    <value>包另存为</value>
+  </data>
+  <data name="Packaging.Output.PackageFileType" xml:space="preserve">
+    <value>LANCommander 包</value>
+  </data>
+  <data name="Packaging.Customize.Heading" xml:space="preserve">
+    <value>其他更改</value>
+  </data>
+  <data name="Packaging.Customize.Description" xml:space="preserve">
+    <value>现在对游戏文件进行任何其他更改，例如模组、配置更改、捆绑的模板配置文件等。准备好继续打包时，请点击“重新扫描”按钮。</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
+    <value>运行并监视</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Tooltip" xml:space="preserve">
+    <value>选择另一个可执行文件来运行，并监视其他文件和注册表更改</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Label" xml:space="preserve">
+    <value>浏览</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Tooltip" xml:space="preserve">
+    <value>打开安装文件夹</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Label" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Tooltip" xml:space="preserve">
+    <value>将文件夹的当前状态作为起点，并忽略下方列出的更改。</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Baseline" xml:space="preserve">
+    <value>基线</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Added" xml:space="preserve">
+    <value>已添加</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Changed" xml:space="preserve">
+    <value>已更改</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Removed" xml:space="preserve">
+    <value>已删除</value>
+  </data>
+  <data name="Packaging.Tags.Added" xml:space="preserve">
+    <value>已添加</value>
+  </data>
+  <data name="Packaging.Tags.Changed" xml:space="preserve">
+    <value>已更改</value>
+  </data>
+  <data name="Packaging.Tags.Removed" xml:space="preserve">
+    <value>已删除</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Truncated" xml:space="preserve">
+    <value>仅列出前 2,000 项更改。上方的计数是完整的，所有更改的文件仍会包含在包中。</value>
+  </data>
+  <data name="Packaging.Customize.ChoosePatchInstallerTitle" xml:space="preserve">
+    <value>选择要运行的补丁或模组安装程序</value>
+  </data>
+  <data name="Packaging.Registry.Heading" xml:space="preserve">
+    <value>选择要重建的注册表更改</value>
+  </data>
+  <data name="Packaging.Registry.KeyCreated" xml:space="preserve">
+    <value>已创建项</value>
+  </data>
+  <data name="Packaging.Tags.Created" xml:space="preserve">
+    <value>已创建</value>
+  </data>
+  <data name="Packaging.Registry.ValueWritten" xml:space="preserve">
+    <value>已写入值</value>
+  </data>
+  <data name="Packaging.Tags.Written" xml:space="preserve">
+    <value>已写入</value>
+  </data>
+  <data name="Packaging.Actions.StepTitle" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Packaging.Actions.NewName" xml:space="preserve">
+    <value>操作 {0}</value>
+  </data>
+  <data name="Packaging.Actions.Test.NotFound" xml:space="preserve">
+    <value>找不到 {0}。</value>
+  </data>
+  <data name="Packaging.Actions.Test.StartFailed" xml:space="preserve">
+    <value>无法启动 {0}：{1}</value>
+  </data>
+  <data name="Packaging.Actions.Summary.None" xml:space="preserve">
+    <value>请至少添加一个操作，以便启动器知道如何启动游戏。</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Incomplete" xml:space="preserve">
+    <value>还有 {0} 个操作需要名称和路径。</value>
+  </data>
+  <data name="Packaging.Actions.Summary.PathsMissing" xml:space="preserve">
+    <value>{0} 个操作。其中 {1} 个指向不在包中的文件。</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Ready" xml:space="preserve">
+    <value>{0} 个操作，在所选文件中找到 {1} 个可执行文件。</value>
+  </data>
+  <data name="Packaging.Capture.InstallerNotFound" xml:space="preserve">
+    <value>找不到该安装程序。</value>
+  </data>
+  <data name="Packaging.Capture.Log.Starting" xml:space="preserve">
+    <value>正在开始捕获 {0}...</value>
+  </data>
+  <data name="Packaging.Capture.StartFailed" xml:space="preserve">
+    <value>无法开始监视：{0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.RestartingElevated" xml:space="preserve">
+    <value>正在以管理员权限重新启动捕获...</value>
+  </data>
+  <data name="Packaging.Capture.Log.ElevationFailed" xml:space="preserve">
+    <value>无法以提升的权限重新启动：{0}</value>
+  </data>
+  <data name="Packaging.Capture.Stopping" xml:space="preserve">
+    <value>正在停止...</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopTimedOut" xml:space="preserve">
+    <value>打包工作进程未能及时关闭；仍将继续。</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopError" xml:space="preserve">
+    <value>停止时出错：{0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.Captured" xml:space="preserve">
+    <value>已捕获 {0} 个文件和 {1} 项注册表更改。</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessesSeen" xml:space="preserve">
+    <value>发现的进程：</value>
+  </data>
+  <data name="Packaging.Capture.Log.UnknownProcess" xml:space="preserve">
+    <value>（未知）</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessMonitored" xml:space="preserve">
+    <value>已监视</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessNotMonitored" xml:space="preserve">
+    <value>未监视：{0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.TopDirectories" xml:space="preserve">
+    <value>按捕获文件数排列的主要目录：</value>
+  </data>
+  <data name="Packaging.Capture.Log.FilesReportedAs" xml:space="preserve">
+    <value>个文件报告为 {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.InstallerExited" xml:space="preserve">
+    <value>安装程序已退出。</value>
+  </data>
+  <data name="Packaging.Capture.Log.StillRunning" xml:space="preserve">
+    <value>仍有 {0} 个相关进程在运行；继续监视。</value>
+  </data>
+  <data name="Packaging.Capture.TheInstaller" xml:space="preserve">
+    <value>安装程序</value>
+  </data>
+  <data name="Packaging.Files.StepTitle" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Packaging.Files.Selected" xml:space="preserve">
+    <value>已选择 {0}/{1} 个文件 · {2}</value>
+  </data>
+  <data name="Packaging.InstallFolder.StepTitle" xml:space="preserve">
+    <value>安装文件夹</value>
+  </data>
+  <data name="Packaging.InstallFolder.NotDetected" xml:space="preserve">
+    <value>未能检测到安装文件夹。请选择一个以继续。</value>
+  </data>
+  <data name="Packaging.InstallFolder.Detected" xml:space="preserve">
+    <value>根据 {0} 个已捕获的文件检测得出。</value>
+  </data>
+  <data name="Packaging.Details.StepTitle" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="Packaging.Details.Metadata.ProvidersLoadFailed" xml:space="preserve">
+    <value>无法加载元数据提供程序：{0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.NoMatches" xml:space="preserve">
+    <value>未找到匹配项。</value>
+  </data>
+  <data name="Packaging.Details.Metadata.SearchFailed" xml:space="preserve">
+    <value>搜索失败：{0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.EntryLoadFailed" xml:space="preserve">
+    <value>无法加载该条目：{0}</value>
+  </data>
+  <data name="Packaging.Monitor.StepTitle" xml:space="preserve">
+    <value>监视</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Monitoring" xml:space="preserve">
+    <value>完成安装后，停止监视。</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Finished" xml:space="preserve">
+    <value>捕获已完成。继续选择要放入包中的内容。</value>
+  </data>
+  <data name="Packaging.Wizard.Finish" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Packaging.Output.Failed" xml:space="preserve">
+    <value>打包失败。</value>
+  </data>
+  <data name="Packaging.Output.PublishedAndSaved" xml:space="preserve">
+    <value>已发布到服务器并保存到 {0}。</value>
+  </data>
+  <data name="Packaging.Output.Published" xml:space="preserve">
+    <value>已发布到服务器。</value>
+  </data>
+  <data name="Packaging.Output.Saved" xml:space="preserve">
+    <value>已保存到 {0}。</value>
+  </data>
+  <data name="Packaging.Output.Uploading" xml:space="preserve">
+    <value>正在上传...</value>
+  </data>
+  <data name="Packaging.Output.UploadingProgress" xml:space="preserve">
+    <value>正在上传... {0:0}%</value>
+  </data>
+  <data name="Packaging.Output.Importing" xml:space="preserve">
+    <value>正在服务器上导入...</value>
+  </data>
+  <data name="Packaging.Output.Compression.NoCompression" xml:space="preserve">
+    <value>不压缩</value>
+  </data>
+  <data name="Packaging.Output.Compression.Fastest" xml:space="preserve">
+    <value>最快</value>
+  </data>
+  <data name="Packaging.Output.Compression.Optimal" xml:space="preserve">
+    <value>最佳</value>
+  </data>
+  <data name="Packaging.Output.Compression.SmallestSize" xml:space="preserve">
+    <value>最小体积</value>
+  </data>
+  <data name="Packaging.Wizard.Next" xml:space="preserve">
+    <value>下一步</value>
+  </data>
+  <data name="Packaging.Wizard.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Packaging.Customize.StepTitle" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Packaging.Customize.Status.Monitoring" xml:space="preserve">
+    <value>完成补丁或模组安装后，停止监视。</value>
+  </data>
+  <data name="Packaging.Customize.Status.Finished" xml:space="preserve">
+    <value>补丁捕获已完成。可以再运行一个、手动进行更多更改，或继续。</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taking" xml:space="preserve">
+    <value>正在为安装文件夹创建快照...</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taken" xml:space="preserve">
+    <value>已创建基线：{1} 中有 {0:N0} 个文件。</value>
+  </data>
+  <data name="Packaging.Customize.FolderMissing" xml:space="preserve">
+    <value>{0} 尚不存在。</value>
+  </data>
+  <data name="Packaging.Customize.ReadFolderFailed" xml:space="preserve">
+    <value>无法读取安装文件夹：{0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Scanning" xml:space="preserve">
+    <value>正在扫描更改...</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Failed" xml:space="preserve">
+    <value>无法扫描安装文件夹：{0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.NoChanges" xml:space="preserve">
+    <value>安装完成后没有任何更改。（文件夹中有 {0:N0} 个文件。）</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Summary" xml:space="preserve">
+    <value>已添加 {0:N0} 个，已更改 {1:N0} 个，已删除 {2:N0} 个。</value>
+  </data>
+  <data name="Packaging.Customize.InstallFolderNotFound" xml:space="preserve">
+    <value>找不到安装文件夹。</value>
+  </data>
+  <data name="Packaging.Customize.OpenFolderFailed" xml:space="preserve">
+    <value>无法打开安装文件夹：{0}</value>
+  </data>
+  <data name="Packaging.Registry.StepTitle" xml:space="preserve">
+    <value>注册表</value>
+  </data>
+  <data name="Packaging.Registry.Selected" xml:space="preserve">
+    <value>已选择 {0}/{1} 个注册表值。重建的值为空 — 发布前请填写重要的值。</value>
+  </data>
+  <data name="Settings.Saving" xml:space="preserve">
+    <value>正在保存...</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.ChooseTitle" xml:space="preserve">
+    <value>选择安装目录</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Placeholder" xml:space="preserve">
+    <value>输入安装目录路径...</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Label" xml:space="preserve">
+    <value>下载重试次数</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
+    <value>在判定安装失败前，重试下载和解压游戏的次数。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>从其他启动器下载</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>在服务器允许时，除了服务器之外，还从网络中的其他启动器获取游戏。它们无法发送的内容由服务器提供。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>共享已安装的游戏</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>允许其他启动器从这台电脑获取你已安装的游戏。你修改过的文件永远不会被共享。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>点对点端口</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>其他启动器连接的 TCP 端口。0 表示选择一个空闲端口。更改会在没有下载进行时生效。</value>
+  </data>
+  <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
+    <value>选择媒体的存储位置</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Placeholder" xml:space="preserve">
+    <value>媒体文件的存储路径...</value>
+  </data>
+  <data name="Settings.Notifications.Heading" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Settings.Notifications.GameInstalled" xml:space="preserve">
+    <value>游戏已安装</value>
+  </data>
+  <data name="Settings.Notifications.GameInstallFailed" xml:space="preserve">
+    <value>游戏安装失败</value>
+  </data>
+  <data name="Settings.Notifications.ChatMessageReceived" xml:space="preserve">
+    <value>收到聊天消息</value>
+  </data>
+  <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>打包管理员权限请求</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
+    <value>声音主题</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.SystemDefault" xml:space="preserve">
+    <value>系统默认</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Silent" xml:space="preserve">
+    <value>静音</value>
+  </data>
+  <data name="Settings.Compatibility.Heading" xml:space="preserve">
+    <value>兼容性</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Label" xml:space="preserve">
+    <value>将局域网游戏加入服务器的网络中继</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
+    <value>启用后将使用服务器的网络中继（如可用）。游戏流量将通过服务器转发，使玩家如同处于同一网络中。</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
+    <value>自动注入 Interposer</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
+    <value>启用后，启动器将自动注入 Interposer 兼容层。使用网络中继时必须启用此项。</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
+    <value>INTERPOSER</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
+    <value>设置启动器的默认值。可针对每个游戏单独覆盖。</value>
+  </data>
+  <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
+    <value>在游戏上方显示启动器，并截取屏幕截图和录制视频。</value>
+  </data>
+  <data name="Settings.Overlay.Heading" xml:space="preserve">
+    <value>叠加层</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Label" xml:space="preserve">
+    <value>启用游戏内叠加层</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
+    <value>向启动的游戏注入叠加层，用于通知、截图和录制。注入可能被反作弊系统检测到，并导致在线游戏中被封禁。启用风险自负。</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
+    <value>切换快捷键</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
+    <value>打开和关闭叠加层。修饰键用逗号分隔（例如 &quot;Shift, Control&quot;）。</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
+    <value>修饰键（例如 Shift）</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
+    <value>按键（例如 F1）</value>
+  </data>
+  <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
+    <value>打开叠加层时显示游戏徽标</value>
+  </data>
+  <data name="Settings.Overlay.ShowNotifications" xml:space="preserve">
+    <value>在叠加层中显示通知</value>
+  </data>
+  <data name="Settings.Overlay.MirrorOsNotifications" xml:space="preserve">
+    <value>将桌面通知同步显示到叠加层</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Label" xml:space="preserve">
+    <value>为 32 位游戏启用叠加层（实验性）</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
+    <value>32 位游戏通常是较老的作品，常通过 dgVoodoo 等转换层运行，叠加层可能导致游戏卡死或崩溃。</value>
+  </data>
+  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
+    <value>捕获</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
+    <value>截图文件夹</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Placeholder" xml:space="preserve">
+    <value>系统“图片”文件夹</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Label" xml:space="preserve">
+    <value>录制文件夹</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Placeholder" xml:space="preserve">
+    <value>系统“视频”文件夹</value>
+  </data>
+  <data name="Settings.Overlay.Codec" xml:space="preserve">
+    <value>视频编解码器</value>
+  </data>
+  <data name="Settings.Overlay.Quality" xml:space="preserve">
+    <value>画质</value>
+  </data>
+  <data name="Settings.Overlay.CaptureFps" xml:space="preserve">
+    <value>录制帧率</value>
+  </data>
+  <data name="Settings.Overlay.UseHardwareEncoder" xml:space="preserve">
+    <value>可用时使用硬件编码器</value>
+  </data>
+  <data name="Settings.Overlay.CaptureSystemAudio" xml:space="preserve">
+    <value>捕获系统音频</value>
+  </data>
+  <data name="Settings.Overlay.CaptureMicrophone" xml:space="preserve">
+    <value>捕获麦克风</value>
+  </data>
+  <data name="Plugins.Title" xml:space="preserve">
+    <value>插件</value>
+  </data>
+  <data name="Settings.Plugins.Description" xml:space="preserve">
+    <value>浏览和安装插件，管理插件源。</value>
+  </data>
+  <data name="Settings.Plugins.Manage" xml:space="preserve">
+    <value>管理插件</value>
+  </data>
+  <data name="Settings.Updates.Heading" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="Settings.Updates.UpdateNow" xml:space="preserve">
+    <value>立即更新</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.ChooseTitle" xml:space="preserve">
+    <value>选择日志文件的写入位置</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Placeholder" xml:space="preserve">
+    <value>日志文件路径...</value>
+  </data>
+  <data name="Settings.Updates.Checking" xml:space="preserve">
+    <value>正在检查更新...</value>
+  </data>
+  <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
+    <value>更改界面语言需要重新启动启动器。</value>
+  </data>
+  <data name="Common.PathPicker.Browse" xml:space="preserve">
+    <value>浏览...</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFile" xml:space="preserve">
+    <value>选择文件</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFolder" xml:space="preserve">
+    <value>选择文件夹</value>
+  </data>
+  <data name="Plugins.Installed.InstallFromFile" xml:space="preserve">
+    <value>从文件安装</value>
+  </data>
+  <data name="Plugins.RestartNotice" xml:space="preserve">
+    <value>插件将在启动器重新启动时安装、更新和删除。</value>
+  </data>
+  <data name="Plugins.Installed.Heading" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Plugins.Installed.None" xml:space="preserve">
+    <value>未安装任何插件。</value>
+  </data>
+  <data name="Plugins.Tags.Official.Tooltip" xml:space="preserve">
+    <value>由 LANCommander 组织在 nuget.org 上发布</value>
+  </data>
+  <data name="Plugins.Tags.Official.Label" xml:space="preserve">
+    <value>官方</value>
+  </data>
+  <data name="Plugins.Tags.Required.Tooltip" xml:space="preserve">
+    <value>服务器需要此插件，因此无法卸载</value>
+  </data>
+  <data name="Plugins.Tags.Required.Label" xml:space="preserve">
+    <value>必需</value>
+  </data>
+  <data name="Plugins.FaultedTooltip" xml:space="preserve">
+    <value>启动器日志中有原因说明</value>
+  </data>
+  <data name="Plugins.ReleaseNotes" xml:space="preserve">
+    <value>发行说明</value>
+  </data>
+  <data name="Plugins.UpdateTo" xml:space="preserve">
+    <value>更新到 {0}</value>
+  </data>
+  <data name="Plugins.UndoTooltip" xml:space="preserve">
+    <value>撤销等待重新启动的更改</value>
+  </data>
+  <data name="Plugins.Uninstall" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Plugins.Browse.Heading" xml:space="preserve">
+    <value>浏览</value>
+  </data>
+  <data name="Plugins.Browse.SearchPlaceholder" xml:space="preserve">
+    <value>搜索插件，或输入包 ID</value>
+  </data>
+  <data name="Plugins.Browse.Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Plugins.Browse.Searching" xml:space="preserve">
+    <value>正在搜索...</value>
+  </data>
+  <data name="Plugins.Browse.SearchError" xml:space="preserve">
+    <value>无法搜索某个源：{0}</value>
+  </data>
+  <data name="Plugins.Browse.NoResults" xml:space="preserve">
+    <value>未找到插件。在下方启用更多源以查找其他插件。</value>
+  </data>
+  <data name="Plugins.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Plugins.Tags.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Plugins.Registries.Heading" xml:space="preserve">
+    <value>源</value>
+  </data>
+  <data name="Plugins.Registries.Description" xml:space="preserve">
+    <value>为插件建立索引的 NuGet 源。</value>
+  </data>
+  <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
+    <value>使用此源</value>
+  </data>
+  <data name="Plugins.Registries.NamePlaceholder" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Plugins.Registries.Test" xml:space="preserve">
+    <value>测试</value>
+  </data>
+  <data name="Plugins.Registries.Remove" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Plugins.Registries.UsernamePlaceholder" xml:space="preserve">
+    <value>用户名（可选）</value>
+  </data>
+  <data name="Plugins.Registries.PasswordPlaceholder" xml:space="preserve">
+    <value>密码或访问令牌（可选）</value>
+  </data>
+  <data name="Plugins.Registries.Add" xml:space="preserve">
+    <value>+ 添加源</value>
+  </data>
+  <data name="Plugins.Registries.IncludePrerelease" xml:space="preserve">
+    <value>提供插件的预发布版本</value>
+  </data>
+  <data name="Plugins.InstallDialog.Title" xml:space="preserve">
+    <value>安装插件</value>
+  </data>
+  <data name="Plugins.InstallDialog.FileType" xml:space="preserve">
+    <value>插件包</value>
+  </data>
+  <data name="Plugins.Pending.Installs" xml:space="preserve">
+    <value>{0} {1} 将在启动器重新启动时安装</value>
+  </data>
+  <data name="Plugins.Pending.Removed" xml:space="preserve">
+    <value>{0} 将在启动器重新启动时删除</value>
+  </data>
+  <data name="Plugins.Registries.DefaultName" xml:space="preserve">
+    <value>源 {0}</value>
+  </data>
+  <data name="Plugins.Registries.TestConnecting" xml:space="preserve">
+    <value>正在连接...</value>
+  </data>
+  <data name="Plugins.Registries.TestConnected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="Plugins.Registries.MissingUrl" xml:space="preserve">
+    <value>每个源都需要一个 URL 或文件夹。</value>
+  </data>
+  <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
+    <value>已定义的源必须唯一。</value>
+  </data>
+  <data name="Plugins.Registries.Saved" xml:space="preserve">
+    <value>源已保存</value>
+  </data>
+  <data name="Plugins.Registries.SaveFailed" xml:space="preserve">
+    <value>无法保存源：{0}</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Title" xml:space="preserve">
+    <value>插件更改失败</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Message" xml:space="preserve">
+    <value>无法进行更改：{0}</value>
+  </data>
+  <data name="Plugins.Source.Manual" xml:space="preserve">
+    <value>手动</value>
+  </data>
+  <data name="Plugins.Source.File" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Plugins.Status.Running" xml:space="preserve">
+    <value>运行中</value>
+  </data>
+  <data name="Plugins.Status.NotLoaded" xml:space="preserve">
+    <value>未加载</value>
+  </data>
+  <data name="Plugins.Status.TurnedOff" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="Plugins.Status.InstallPending" xml:space="preserve">
+    <value>重新启动时安装</value>
+  </data>
+  <data name="Plugins.Status.UpdatePending" xml:space="preserve">
+    <value>重新启动时更新</value>
+  </data>
+  <data name="Plugins.Status.RemovalPending" xml:space="preserve">
+    <value>重新启动时删除</value>
+  </data>
+  <data name="Plugins.Byline" xml:space="preserve">
+    <value>{0} · 作者：{1} · {2}</value>
+  </data>
+  <data name="Interposer.Editor.SetOwnList" xml:space="preserve">
+    <value>设置我自己的列表</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Looking" xml:space="preserve">
+    <value>正在查找网络适配器...</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.OtherRules" xml:space="preserve">
+    <value>同样保留但不匹配此处任何适配器的规则：</value>
+  </data>
+  <data name="Interposer.Controllers.Kinds" xml:space="preserve">
+    <value>控制器类型</value>
+  </data>
+  <data name="Interposer.Controllers.Label" xml:space="preserve">
+    <value>控制器</value>
+  </data>
+  <data name="Interposer.Controllers.Looking" xml:space="preserve">
+    <value>正在查找控制器...</value>
+  </data>
+  <data name="Interposer.Controllers.None" xml:space="preserve">
+    <value>未检测到控制器。</value>
+  </data>
+  <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
+    <value>正在查找音频设备...</value>
+  </data>
+  <data name="Interposer.Editor.AddItem" xml:space="preserve">
+    <value>添加项</value>
+  </data>
+  <data name="Interposer.Devices.Kicker" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="Interposer.Devices.Description" xml:space="preserve">
+    <value>配置通过启动器启动游戏时向游戏报告哪些设备。</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
+    <value>身份信息</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Description" xml:space="preserve">
+    <value>拦截向游戏报告的 Windows 版本。</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Kicker" xml:space="preserve">
+    <value>网络中继</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Description" xml:space="preserve">
+    <value>通过服务器的网络中继转发游戏网络流量，实现跨网络的局域网发现。</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Kicker" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Description" xml:space="preserve">
+    <value>控制 Interposer 写入会话日志时记录的内容。</value>
+  </data>
+  <data name="Interposer.Advanced.Kicker" xml:space="preserve">
+    <value>高级</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Label" xml:space="preserve">
+    <value>网络中继</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
+    <value>允许此游戏通过服务器的网络中继转发其流量。</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
+    <value>Discord 丰富状态</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
+    <value>将游戏的丰富状态报告给 Discord</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
+    <value>报告的 Windows 版本</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Description" xml:space="preserve">
+    <value>适用于会检查 Windows 版本、并在遇到比其已知版本更新的系统时出错的老游戏。作用类似兼容模式，但无需以提升的权限运行游戏。</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
+    <value>修复旧版 DirectInput 启动卡死</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
+    <value>适用于在启动时查找控制器过程中卡死或崩溃的 DirectInput 3 和 7 游戏。</value>
+  </data>
+  <data name="Interposer.Defaults.SetBy" xml:space="preserve">
+    <value>默认值由{0}设置</value>
+  </data>
+  <data name="Interposer.Values.On" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="Interposer.Values.Off" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="Interposer.Values.None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="Interposer.Defaults.WithValue" xml:space="preserve">
+    <value>默认（{0}）</value>
+  </data>
+  <data name="Interposer.Defaults.Default" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="Interposer.Defaults.Value" xml:space="preserve">
+    <value>默认：{0}</value>
+  </data>
+  <data name="Interposer.Defaults.NotSet" xml:space="preserve">
+    <value>默认：未设置</value>
+  </data>
+  <data name="Interposer.Defaults.Items.One" xml:space="preserve">
+    <value>默认：{0} 项</value>
+  </data>
+  <data name="Interposer.Defaults.Items.Other" xml:space="preserve">
+    <value>默认：{0} 项</value>
+  </data>
+  <data name="Interposer.Filter.DefaultSomeShown" xml:space="preserve">
+    <value>默认（仅显示部分）</value>
+  </data>
+  <data name="Interposer.Filter.DefaultAllShown" xml:space="preserve">
+    <value>默认（全部显示）</value>
+  </data>
+  <data name="Interposer.Filter.ShowAll" xml:space="preserve">
+    <value>全部显示</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Label" xml:space="preserve">
+    <value>网络适配器</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
+    <value>筛选向游戏报告的网络适配器。适用于只会绑定到默认网络适配器的游戏。</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
+    <value>选择网络适配器</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
+    <value>已断开连接</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.Subnet" xml:space="preserve">
+    <value>子网 {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.AdapterAddress" xml:space="preserve">
+    <value>适配器地址 {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.NameMatching" xml:space="preserve">
+    <value>名称匹配 {0}</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Mice" xml:space="preserve">
+    <value>鼠标</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Keyboards" xml:space="preserve">
+    <value>键盘</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Gamepads" xml:space="preserve">
+    <value>游戏手柄</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Joysticks" xml:space="preserve">
+    <value>操纵杆</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Driving" xml:space="preserve">
+    <value>方向盘和踏板</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Flight" xml:space="preserve">
+    <value>飞行摇杆</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.FirstPerson" xml:space="preserve">
+    <value>第一人称控制器</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.ScreenPointer" xml:space="preserve">
+    <value>光枪和触摸屏</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Remote" xml:space="preserve">
+    <value>遥控器</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.DeviceControl" xml:space="preserve">
+    <value>控制面板</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Supplemental" xml:space="preserve">
+    <value>附加设备，例如方向舵踏板</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="Interposer.Controllers.Description" xml:space="preserve">
+    <value>筛选游戏可以检测到的控制器。</value>
+  </data>
+  <data name="Interposer.Controllers.Selected" xml:space="preserve">
+    <value>选择控制器或控制器类型</value>
+  </data>
+  <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Interposer.Filter.NamePattern" xml:space="preserve">
+    <value>名称模式</value>
+  </data>
+  <data name="Interposer.AudioDevices.Label" xml:space="preserve">
+    <value>音频设备</value>
+  </data>
+  <data name="Interposer.AudioDevices.Description" xml:space="preserve">
+    <value>筛选向游戏报告的音频设备。适用于强制使用特定的输入或输出设备。</value>
+  </data>
+  <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
+    <value>已选设备</value>
+  </data>
+  <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
+    <value>播放设备</value>
+  </data>
+  <data name="Interposer.AudioDevices.Recording" xml:space="preserve">
+    <value>录制设备</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
+    <value>选择音频设备</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
+    <value>全部不显示</value>
+  </data>
+  <data name="Interposer.AudioDevices.WindowsDefault" xml:space="preserve">
+    <value>Windows 默认</value>
+  </data>
+  <data name="Relay.Status.Connecting" xml:space="preserve">
+    <value>正在连接</value>
+  </data>
+  <data name="Relay.Status.Connected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.One" xml:space="preserve">
+    <value>已连接 · 其他 {0} 名玩家</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.Other" xml:space="preserve">
+    <value>已连接 · 其他 {0} 名玩家</value>
+  </data>
+  <data name="Relay.Status.Reconnecting" xml:space="preserve">
+    <value>正在重新连接</value>
+  </data>
+  <data name="Relay.Status.Failed" xml:space="preserve">
+    <value>无法加入</value>
+  </data>
+  <data name="Relay.Status.Off" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="Relay.Explanation.Connecting" xml:space="preserve">
+    <value>正在加入服务器的网络中继...</value>
+  </data>
+  <data name="Relay.Explanation.Connected" xml:space="preserve">
+    <value>已连接到中继。</value>
+  </data>
+  <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
+    <value>已连接到中继。您的地址：{0}</value>
+  </data>
+  <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
+    <value>连接已断开，正在重试...</value>
+  </data>
+  <data name="Relay.Explanation.Failed" xml:space="preserve">
+    <value>中继服务器拒绝了连接。请尝试重新连接。</value>
+  </data>
+  <data name="Relay.Explanation.Off" xml:space="preserve">
+    <value>未连接到中继服务器。</value>
+  </data>
+  <data name="Relay.GameNotResponding" xml:space="preserve">
+    <value>游戏没有响应。它可能已经关闭。</value>
+  </data>
+  <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
+    <value>离线模式 - 点击重新连接</value>
+  </data>
+  <data name="Shell.OfflineMode.Label" xml:space="preserve">
+    <value>离线模式</value>
+  </data>
+  <data name="Shell.Menu.EditProfile" xml:space="preserve">
+    <value>编辑个人资料</value>
+  </data>
+  <data name="Shell.Menu.PackageGame" xml:space="preserve">
+    <value>打包游戏</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
+    <value>活动状态</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareEverything" xml:space="preserve">
+    <value>分享我正在玩的内容</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
+    <value>仅分享游戏名称</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
+    <value>不分享我正在玩的内容</value>
+  </data>
+  <data name="Shell.Menu.NetworkRelay" xml:space="preserve">
+    <value>网络中继</value>
+  </data>
+  <data name="Shell.Menu.BigScreenMode" xml:space="preserve">
+    <value>大屏幕模式</value>
+  </data>
+  <data name="Shell.Menu.ExitBigScreenMode" xml:space="preserve">
+    <value>退出大屏幕模式</value>
+  </data>
+  <data name="Shell.Menu.Exit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Shell.Menu.Volume" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="Shell.Connection.ConnectedTooltip" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
+    <value>离线 - 点击重新连接</value>
+  </data>
+  <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
+    <value>正在同步库</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Label" xml:space="preserve">
+    <value>确认密码</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Placeholder" xml:space="preserve">
+    <value>再次输入密码</value>
+  </data>
+  <data name="Authentication.Register.Submit" xml:space="preserve">
+    <value>注册</value>
+  </data>
+  <data name="Authentication.Login.RegisterInstead" xml:space="preserve">
+    <value>还没有帐户？注册</value>
+  </data>
+  <data name="Authentication.Register.SignInInstead" xml:space="preserve">
+    <value>已有帐户？登录</value>
+  </data>
+  <data name="Authentication.Login.Or" xml:space="preserve">
+    <value>或</value>
+  </data>
+  <data name="Authentication.Login.SignInWithProvider" xml:space="preserve">
+    <value>使用 {0} 登录</value>
+  </data>
+  <data name="Chat.Title" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="Authentication.Server.Connecting" xml:space="preserve">
+    <value>正在连接...</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Heading" xml:space="preserve">
+    <value>发现的服务器</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Rescan" xml:space="preserve">
+    <value>重新扫描</value>
+  </data>
+  <data name="Chat.Conversations.Heading" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="Chat.Conversations.New" xml:space="preserve">
+    <value>新建聊天</value>
+  </data>
+  <data name="Chat.Conversations.Delete" xml:space="preserve">
+    <value>删除会话</value>
+  </data>
+  <data name="Chat.Conversations.None.Title" xml:space="preserve">
+    <value>还没有会话</value>
+  </data>
+  <data name="Chat.Conversations.None.Hint" xml:space="preserve">
+    <value>使用上方的按钮开始新的聊天</value>
+  </data>
+  <data name="Chat.NewChat.SearchUsersPlaceholder" xml:space="preserve">
+    <value>搜索用户…</value>
+  </data>
+  <data name="Chat.NewChat.Start" xml:space="preserve">
+    <value>开始聊天</value>
+  </data>
+  <data name="Chat.SelectConversation" xml:space="preserve">
+    <value>选择一个会话</value>
+  </data>
+  <data name="Chat.MessagePlaceholder" xml:space="preserve">
+    <value>输入消息…</value>
+  </data>
+  <data name="Downloads.Title" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Common.Navigation.Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Downloads.Page.Throughput" xml:space="preserve">
+    <value>吞吐量</value>
+  </data>
+  <data name="Downloads.Page.Remaining" xml:space="preserve">
+    <value>剩余时间</value>
+  </data>
+  <data name="Downloads.Page.ClearCompleted" xml:space="preserve">
+    <value>清除已完成</value>
+  </data>
+  <data name="Downloads.Page.TransferQueue" xml:space="preserve">
+    <value>传输队列</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Title" xml:space="preserve">
+    <value>队列为空</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
+    <value>尚未有游戏加入队列。</value>
+  </data>
+  <data name="Downloads.Page.UpNext" xml:space="preserve">
+    <value>下一个</value>
+  </data>
+  <data name="Downloads.Page.RemoveFromQueue" xml:space="preserve">
+    <value>从队列中删除</value>
+  </data>
+  <data name="Downloads.Page.UpdateTag" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Downloads.Page.Finished" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="Downloads.Page.ViewInLibrary" xml:space="preserve">
+    <value>在库中查看</value>
+  </data>
+  <data name="Downloads.Page.InstallFailedSuffix" xml:space="preserve">
+    <value> — 安装失败</value>
+  </data>
+  <data name="Verify.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Verify.Title" xml:space="preserve">
+    <value>验证文件</value>
+  </data>
+  <data name="Verify.ProblemsFound" xml:space="preserve">
+    <value>发现问题</value>
+  </data>
+  <data name="Verify.Tags.Missing" xml:space="preserve">
+    <value>缺失</value>
+  </data>
+  <data name="Verify.Tags.Mismatch" xml:space="preserve">
+    <value>不匹配</value>
+  </data>
+  <data name="Verify.Tags.Repaired" xml:space="preserve">
+    <value>已修复</value>
+  </data>
+  <data name="Verify.AllFilesMatch" xml:space="preserve">
+    <value>已根据服务器验证 {0:N0} 个文件。无需修复。</value>
+  </data>
+  <data name="Verify.Counters.FilesChecked" xml:space="preserve">
+    <value>已检查文件</value>
+  </data>
+  <data name="Verify.Counters.Matched" xml:space="preserve">
+    <value>匹配</value>
+  </data>
+  <data name="Verify.Counters.Mismatched" xml:space="preserve">
+    <value>不匹配</value>
+  </data>
+  <data name="Verify.Counters.Missing" xml:space="preserve">
+    <value>缺失</value>
+  </data>
+  <data name="Verify.Counters.ToRedownload" xml:space="preserve">
+    <value>需重新下载</value>
+  </data>
+  <data name="Verify.CheckAgain" xml:space="preserve">
+    <value>重新扫描</value>
+  </data>
+  <data name="InstallOptions.InstallTo" xml:space="preserve">
+    <value>安装到</value>
+  </data>
+  <data name="InstallOptions.WhatToInstall" xml:space="preserve">
+    <value>安装内容</value>
+  </data>
+  <data name="InstallOptions.BaseGame" xml:space="preserve">
+    <value>基础游戏</value>
+  </data>
+  <data name="InstallOptions.Required" xml:space="preserve">
+    <value>必需</value>
+  </data>
+  <data name="InstallOptions.Tools" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="InstallOptions.TotalDownload" xml:space="preserve">
+    <value>总下载量</value>
+  </data>
+  <data name="InstallOptions.OnDiskOnceInstalled" xml:space="preserve">
+    <value>安装后占用 {0}</value>
+  </data>
+  <data name="InstallOptions.Title" xml:space="preserve">
+    <value>安装选项</value>
+  </data>
+  <data name="InstallOptions.InstallGame" xml:space="preserve">
+    <value>安装 {0}</value>
+  </data>
+  <data name="InstallOptions.DownloadSize" xml:space="preserve">
+    <value>下载大小</value>
+  </data>
+  <data name="InstallOptions.SpaceRequired" xml:space="preserve">
+    <value>所需空间</value>
+  </data>
+  <data name="Common.Actions.Remove" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Profile.Edit.Title" xml:space="preserve">
+    <value>编辑个人资料</value>
+  </data>
+  <data name="Common.Actions.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Profile.Edit.Saving" xml:space="preserve">
+    <value>正在保存...</value>
+  </data>
+  <data name="Profile.Edit.ChangesNotAllowed" xml:space="preserve">
+    <value>此服务器不允许更改您的别名或头像。</value>
+  </data>
+  <data name="Profile.Avatar.Label" xml:space="preserve">
+    <value>头像</value>
+  </data>
+  <data name="Profile.Avatar.Change" xml:space="preserve">
+    <value>更改...</value>
+  </data>
+  <data name="Profile.Avatar.Formats" xml:space="preserve">
+    <value>PNG、JPEG 或 WebP。</value>
+  </data>
+  <data name="Profile.Alias.Label" xml:space="preserve">
+    <value>别名</value>
+  </data>
+  <data name="Profile.Alias.Hint" xml:space="preserve">
+    <value>向其他玩家显示的名称。将覆盖您的用户名。</value>
+  </data>
+  <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
+    <value>选择头像</value>
+  </data>
+  <data name="Profile.Avatar.FileType" xml:space="preserve">
+    <value>图像</value>
+  </data>
+  <data name="Game.Issues.Report.Title" xml:space="preserve">
+    <value>报告问题</value>
+  </data>
+  <data name="Game.Issues.Report.TitleWithGame" xml:space="preserve">
+    <value>报告问题：{0}</value>
+  </data>
+  <data name="Game.Issues.Report.Submit" xml:space="preserve">
+    <value>提交</value>
+  </data>
+  <data name="Game.Issues.Report.Uploading" xml:space="preserve">
+    <value>正在上传...</value>
+  </data>
+  <data name="Game.Issues.Report.Submitting" xml:space="preserve">
+    <value>正在提交...</value>
+  </data>
+  <data name="Game.Issues.Report.Intro" xml:space="preserve">
+    <value>请描述问题。所有能看到此游戏的人都会在其“问题”选项卡中看到您的报告。</value>
+  </data>
+  <data name="Game.Issues.Report.TitlePlaceholder" xml:space="preserve">
+    <value>标题，例如：加载存档时崩溃</value>
+  </data>
+  <data name="Game.Issues.Report.DetailsPlaceholder" xml:space="preserve">
+    <value>详细信息（可选）：发生了什么，以及您当时在做什么</value>
+  </data>
+  <data name="Game.Issues.Report.AttachFiles" xml:space="preserve">
+    <value>附加文件</value>
+  </data>
+  <data name="Game.Issues.Report.AttachmentsFileType" xml:space="preserve">
+    <value>截图、日志和崩溃转储</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.One" xml:space="preserve">
+    <value>截图、日志或崩溃转储：1 个文件，每个不超过 {0}。</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.Other" xml:space="preserve">
+    <value>截图、日志或崩溃转储：最多 {0} 个文件，每个不超过 {1}。</value>
+  </data>
+  <data name="Common.Dialogs.Error" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="Common.Dialogs.Ok" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Updates.Notice.WhatsNew" xml:space="preserve">
+    <value>新功能</value>
+  </data>
+  <data name="Updates.Notice.WhatsNewVersion" xml:space="preserve">
+    <value>LANCommander {0} 的新功能</value>
+  </data>
+  <data name="Updates.Notice.UpdatedTo" xml:space="preserve">
+    <value>启动器已更新到版本 {0}。</value>
+  </data>
+  <data name="Updates.Notice.UpdatedFromTo" xml:space="preserve">
+    <value>启动器已从版本 {0} 更新到 {1}。</value>
+  </data>
+  <data name="Updates.Failed" xml:space="preserve">
+    <value>更新失败</value>
+  </data>
+  <data name="Updates.Notice.Undone" xml:space="preserve">
+    <value>到版本 {0} 的更新已撤销。</value>
+  </data>
+  <data name="Updates.Notice.UndoneStillInstalled" xml:space="preserve">
+    <value>到版本 {0} 的更新已撤销，当前仍安装着版本 {1}。</value>
+  </data>
+  <data name="Updates.Window.Title" xml:space="preserve">
+    <value>正在更新 LANCommander</value>
+  </data>
+  <data name="Updates.Window.UpdatingToVersion" xml:space="preserve">
+    <value>正在更新到版本 {0}</value>
+  </data>
+  <data name="Common.Navigation.Previous" xml:space="preserve">
+    <value>上一个</value>
+  </data>
+  <data name="Common.Navigation.Next" xml:space="preserve">
+    <value>下一个</value>
+  </data>
+  <data name="Manuals.Heading.One" xml:space="preserve">
+    <value>手册</value>
+  </data>
+  <data name="Manuals.Heading.Other" xml:space="preserve">
+    <value>手册</value>
+  </data>
+  <data name="Manuals.Viewer.PreviousPage" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="Manuals.Viewer.NextPage" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomOut" xml:space="preserve">
+    <value>缩小</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomIn" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="Manuals.Viewer.PageOf" xml:space="preserve">
+    <value>第 {0} 页，共 {1} 页</value>
+  </data>
+  <data name="Manuals.Viewer.NoPages" xml:space="preserve">
+    <value>没有页面</value>
+  </data>
+  <data name="Manuals.Viewer.Dpi" xml:space="preserve">
+    <value>{0} DPI</value>
+  </data>
+  <data name="Profile.DefaultName" xml:space="preserve">
+    <value>玩家</value>
+  </data>
+  <data name="Profile.Alias.Saved" xml:space="preserve">
+    <value>别名已保存</value>
+  </data>
+  <data name="Profile.Avatar.Updated" xml:space="preserve">
+    <value>头像已更新</value>
+  </data>
+  <data name="Profile.Avatar.Removed" xml:space="preserve">
+    <value>头像已删除</value>
+  </data>
+  <data name="Profile.Edit.ChangeFailed" xml:space="preserve">
+    <value>无法更改您的个人资料。请查看启动器日志了解详细信息。</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Label" xml:space="preserve">
+    <value>{1} 上可用 {0}</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Enough" xml:space="preserve">
+    <value>空间充足</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.NotEnough" xml:space="preserve">
+    <value>空间不足</value>
+  </data>
+  <data name="InstallOptions.Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Expansion" xml:space="preserve">
+    <value>资料片</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Mod" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="Authentication.Login.NotConnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Authentication.Login.PasswordDisabled" xml:space="preserve">
+    <value>密码验证已禁用。请使用外部提供程序登录。</value>
+  </data>
+  <data name="Authentication.Login.LoggingIn" xml:space="preserve">
+    <value>正在登录...</value>
+  </data>
+  <data name="Authentication.Register.PasswordsDoNotMatch" xml:space="preserve">
+    <value>两次输入的密码不一致</value>
+  </data>
+  <data name="Authentication.Register.Registering" xml:space="preserve">
+    <value>正在注册...</value>
+  </data>
+  <data name="Authentication.Register.Succeeded" xml:space="preserve">
+    <value>注册成功！</value>
+  </data>
+  <data name="Authentication.Register.Failed" xml:space="preserve">
+    <value>注册失败：{0}</value>
+  </data>
+  <data name="Authentication.Login.SigningInWithProvider" xml:space="preserve">
+    <value>正在使用 {0} 登录...</value>
+  </data>
+  <data name="Authentication.Login.TimedOut" xml:space="preserve">
+    <value>登录超时或已取消。</value>
+  </data>
+  <data name="Updates.AvailableTooltip" xml:space="preserve">
+    <value>LANCommander {0} 可用。点击以更新。</value>
+  </data>
+  <data name="Shell.Startup.CheckingConnection" xml:space="preserve">
+    <value>正在检查连接...</value>
+  </data>
+  <data name="Shell.Startup.ConnectingToServer" xml:space="preserve">
+    <value>正在连接到服务器...</value>
+  </data>
+  <data name="Shell.Startup.Authenticating" xml:space="preserve">
+    <value>正在验证身份...</value>
+  </data>
+  <data name="Shell.Startup.LoadingLibrary" xml:space="preserve">
+    <value>正在加载库...</value>
+  </data>
+  <data name="Shell.Startup.StartingOffline" xml:space="preserve">
+    <value>服务器离线，正在以离线模式启动...</value>
+  </data>
+  <data name="Shell.Startup.SessionExpired" xml:space="preserve">
+    <value>您的会话已过期。请重新登录。</value>
+  </data>
+  <data name="Shell.Startup.Starting" xml:space="preserve">
+    <value>正在启动...</value>
+  </data>
+  <data name="Updates.Window.Preparing" xml:space="preserve">
+    <value>正在准备更新...</value>
+  </data>
+  <data name="Authentication.Server.TestingConnection" xml:space="preserve">
+    <value>正在测试连接...</value>
+  </data>
+  <data name="Shell.Navigation.Depot" xml:space="preserve">
+    <value>仓库</value>
+  </data>
+  <data name="Shell.Navigation.MyLibrary" xml:space="preserve">
+    <value>我的库</value>
+  </data>
+  <data name="Shell.Navigation.Plugins" xml:space="preserve">
+    <value>插件</value>
+  </data>
+  <data name="Shell.Navigation.VerifyFiles" xml:space="preserve">
+    <value>验证文件</value>
+  </data>
+  <data name="Shell.Navigation.PackageGame" xml:space="preserve">
+    <value>打包游戏</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Title" xml:space="preserve">
+    <value>插件已安装</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.One" xml:space="preserve">
+    <value>服务器需要 {0}。请重新启动启动器以开始使用它。</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.Other" xml:space="preserve">
+    <value>服务器需要 {0}。请重新启动启动器以开始使用它们。</value>
+  </data>
+  <data name="Verify.Status.Preparing" xml:space="preserve">
+    <value>正在准备…</value>
+  </data>
+  <data name="Verify.Repair.Button.One" xml:space="preserve">
+    <value>修复 1 个文件</value>
+  </data>
+  <data name="Verify.Repair.Button.Other" xml:space="preserve">
+    <value>修复 {0:N0} 个文件</value>
+  </data>
+  <data name="Verify.Status.StillChecking" xml:space="preserve">
+    <value>仍在检查 — 可能还会出现更多</value>
+  </data>
+  <data name="Verify.Status.CheckIncomplete" xml:space="preserve">
+    <value>检查未完成 — 列表可能不完整</value>
+  </data>
+  <data name="Verify.Notes.Repaired" xml:space="preserve">
+    <value>缺失或不匹配的文件已修复。</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
+    <value>验证未完成。仅可修复 1 个文件。</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
+    <value>验证未完成。仅可修复 {0:N0} 个文件。</value>
+  </data>
+  <data name="Verify.Notes.Repair" xml:space="preserve">
+    <value>只会从服务器重新下载缺失或不匹配的文件。</value>
+  </data>
+  <data name="Verify.Status.Checking" xml:space="preserve">
+    <value>正在根据已安装的归档检查文件</value>
+  </data>
+  <data name="Verify.Status.AllMatch" xml:space="preserve">
+    <value>所有文件均与归档一致</value>
+  </data>
+  <data name="Verify.Status.CheckComplete" xml:space="preserve">
+    <value>检查完成</value>
+  </data>
+  <data name="Verify.Status.CheckStopped" xml:space="preserve">
+    <value>检查已停止</value>
+  </data>
+  <data name="Verify.Status.Failed" xml:space="preserve">
+    <value>验证失败</value>
+  </data>
+  <data name="Verify.Repair.Repairing.One" xml:space="preserve">
+    <value>正在修复 1 个文件</value>
+  </data>
+  <data name="Verify.Repair.Repairing.Other" xml:space="preserve">
+    <value>正在修复 {0:N0} 个文件</value>
+  </data>
+  <data name="Verify.Repair.Repaired.One" xml:space="preserve">
+    <value>已修复 1 个文件</value>
+  </data>
+  <data name="Verify.Repair.Repaired.Other" xml:space="preserve">
+    <value>已修复 {0:N0} 个文件</value>
+  </data>
+  <data name="Verify.Repair.Failed" xml:space="preserve">
+    <value>修复失败</value>
+  </data>
+  <data name="Verify.FileStatus.DownloadedAgain" xml:space="preserve">
+    <value>已重新下载</value>
+  </data>
+  <data name="Verify.FileStatus.NotOnDisk" xml:space="preserve">
+    <value>磁盘上不存在</value>
+  </data>
+  <data name="Verify.FileStatus.CrcDetail" xml:space="preserve">
+    <value>crc {0:x8} → {1:x8}</value>
+  </data>
+  <data name="Downloads.Status.Starting" xml:space="preserve">
+    <value>启动中</value>
+  </data>
+  <data name="Downloads.Status.EnumeratingFiles" xml:space="preserve">
+    <value>正在枚举文件</value>
+  </data>
+  <data name="Downloads.Status.Moving" xml:space="preserve">
+    <value>正在移动</value>
+  </data>
+  <data name="Downloads.Status.Downloading" xml:space="preserve">
+    <value>正在下载</value>
+  </data>
+  <data name="Downloads.Status.InstallingRedistributables" xml:space="preserve">
+    <value>正在安装可再发行组件</value>
+  </data>
+  <data name="Downloads.Status.InstallingMods" xml:space="preserve">
+    <value>正在安装模组</value>
+  </data>
+  <data name="Downloads.Status.InstallingExpansions" xml:space="preserve">
+    <value>正在安装资料片</value>
+  </data>
+  <data name="Downloads.Status.InstallingAddons" xml:space="preserve">
+    <value>正在安装附加组件</value>
+  </data>
+  <data name="Downloads.Status.VerifyingFiles" xml:space="preserve">
+    <value>正在验证文件</value>
+  </data>
+  <data name="Downloads.Status.RunningScripts" xml:space="preserve">
+    <value>正在运行脚本</value>
+  </data>
+  <data name="Downloads.Status.DownloadingSaves" xml:space="preserve">
+    <value>正在下载存档</value>
+  </data>
+  <data name="Downloads.Status.Canceled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="Downloads.Duration.HoursMinutes" xml:space="preserve">
+    <value>{0} 小时 {1:00} 分</value>
+  </data>
+  <data name="Downloads.Duration.MinutesSeconds" xml:space="preserve">
+    <value>{0} 分 {1:00} 秒</value>
+  </data>
+  <data name="Downloads.Duration.Seconds" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="Downloads.GameFallback" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="Notifications.MessageInThread" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="Updates.Download.Downloading" xml:space="preserve">
+    <value>正在下载更新...</value>
+  </data>
+  <data name="Updates.Download.Progress" xml:space="preserve">
+    <value>正在下载更新（{0:0.0}/{1:0.0} MB）...</value>
+  </data>
+  <data name="Updates.Download.Failed" xml:space="preserve">
+    <value>无法下载更新：{0}</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Title" xml:space="preserve">
+    <value>安装正在进行</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
+    <value>{0} 仍在安装或等待安装。更新将取消队列中的所有安装。</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
+    <value>{0} 个游戏仍在安装或等待安装。更新将取消队列中的所有安装。</value>
+  </data>
+  <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
+    <value>仍然更新</value>
+  </data>
+  <data name="Protocol.CouldNotOpenLink" xml:space="preserve">
+    <value>无法打开链接</value>
+  </data>
+  <data name="Protocol.FailedToLaunch" xml:space="preserve">
+    <value>启动失败</value>
+  </data>
+  <data name="Protocol.NotInstalled.Title" xml:space="preserve">
+    <value>未安装</value>
+  </data>
+  <data name="Protocol.NotInstalled.Game" xml:space="preserve">
+    <value>{0} 未安装。请先安装，然后再次打开链接。</value>
+  </data>
+  <data name="Protocol.NotInstalled.ThisGame" xml:space="preserve">
+    <value>此游戏未安装。请先安装，然后再次打开链接。</value>
+  </data>
+  <data name="Protocol.CouldNotJoinGame" xml:space="preserve">
+    <value>无法加入游戏</value>
+  </data>
+  <data name="Protocol.CouldNotStartGame" xml:space="preserve">
+    <value>无法启动游戏</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Join" xml:space="preserve">
+    <value>该链接请求的“加入”操作在 {0} 中不存在。它可能是为该游戏的其他版本创建的。</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Play" xml:space="preserve">
+    <value>该链接请求的操作在 {0} 中不存在。它可能是为该游戏的其他版本创建的。</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Join" xml:space="preserve">
+    <value>{0} 没有可在此电脑上运行的“加入”操作。</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Play" xml:space="preserve">
+    <value>{0} 没有可在此电脑上运行的操作。</value>
+  </data>
+  <data name="Shell.Navigation.Library" xml:space="preserve">
+    <value>库</value>
+  </data>
+  <data name="Presence.PartySize" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="Presence.TimeLeft" xml:space="preserve">
+    <value>剩余 {0}</value>
+  </data>
+  <data name="Presence.TimeElapsed" xml:space="preserve">
+    <value>已进行 {0}</value>
+  </data>
+  <data name="Settings.Sections.Games.Description" xml:space="preserve">
+    <value>游戏的常规设置。</value>
+  </data>
+  <data name="Settings.Sections.Interface.Title" xml:space="preserve">
+    <value>界面</value>
+  </data>
+  <data name="Settings.Sections.Interface.Description" xml:space="preserve">
+    <value>更改启动器的外观。</value>
+  </data>
+  <data name="Settings.Sections.Notifications.Description" xml:space="preserve">
+    <value>配置通知的显示方式和时机。</value>
+  </data>
+  <data name="Settings.Sections.Compatibility.Description" xml:space="preserve">
+    <value>通过 Interposer 为从启动器启动的游戏配置兼容性选项。</value>
+  </data>
+  <data name="Settings.Sections.Plugins.Description" xml:space="preserve">
+    <value>管理插件的安装和配置。</value>
+  </data>
+  <data name="Settings.Sections.Updates.Description" xml:space="preserve">
+    <value>检查并应用更新。</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Title" xml:space="preserve">
+    <value>高级</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Description" xml:space="preserve">
+    <value>脚本调试和日志，用于诊断问题。</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Description" xml:space="preserve">
+    <value>定义了多个安装目录时，安装对话框会提示选择游戏要安装到哪个目录。列表中的第一个目录将作为默认选项。</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Description" xml:space="preserve">
+    <value>同步的封面、背景、截图及其他游戏媒体的存储位置。</value>
+  </data>
+  <data name="Settings.Compatibility.WindowsOnly" xml:space="preserve">
+    <value>仅限 WINDOWS</value>
+  </data>
+  <data name="Settings.Plugins.Manager.Label" xml:space="preserve">
+    <value>插件和源</value>
+  </data>
+  <data name="Settings.Footer" xml:space="preserve">
+    <value />
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Title" xml:space="preserve">
+    <value>已是最新版本</value>
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Description" xml:space="preserve">
+    <value>这是服务器上提供的最新启动器。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Title" xml:space="preserve">
+    <value>版本 {0} 可用</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Description" xml:space="preserve">
+    <value>更新将下载新版本、关闭启动器并启动新版本。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Title" xml:space="preserve">
+    <value>版本 {0} 已准备好安装</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Description" xml:space="preserve">
+    <value>更新已下载并准备好安装。请重新启动启动器以继续。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Title" xml:space="preserve">
+    <value>无法自动更新</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Description" xml:space="preserve">
+    <value>请手动下载最新版本以更新启动器。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Title" xml:space="preserve">
+    <value>无法检查更新</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Description" xml:space="preserve">
+    <value>服务器没有响应。请检查连接后重试。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Checking.Description" xml:space="preserve">
+    <value>正在从服务器检查更新</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Label" xml:space="preserve">
+    <value>启动器版本</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Description" xml:space="preserve">
+    <value>启动器的当前版本。</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Label" xml:space="preserve">
+    <value>服务器版本</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Description" xml:space="preserve">
+    <value>已连接服务器的当前版本。</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Unknown" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Label" xml:space="preserve">
+    <value>其他所有选项</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.One" xml:space="preserve">
+    <value>{0} 个选项</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
+    <value>{0} 个选项</value>
+  </data>
+  <data name="BigScreen.Actions.AddToLibrary" xml:space="preserve">
+    <value>添加到库</value>
+  </data>
+  <data name="BigScreen.Actions.Details" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="BigScreen.Actions.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="BigScreen.Actions.Manage" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="BigScreen.Actions.Play" xml:space="preserve">
+    <value>开始游戏</value>
+  </data>
+  <data name="BigScreen.Actions.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="BigScreen.Actions.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="BigScreen.Audio.NoOutput" xml:space="preserve">
+    <value>未找到输出设备</value>
+  </data>
+  <data name="BigScreen.Audio.SoundTheme.None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="BigScreen.Battery.Charging" xml:space="preserve">
+    <value>{0}% · 正在充电</value>
+  </data>
+  <data name="BigScreen.Battery.Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="BigScreen.Battery.Remaining" xml:space="preserve">
+    <value>{0}% · 约剩 {1} 小时 {2} 分钟</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Connect" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.One" xml:space="preserve">
+    <value>已连接 {0} 个设备</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.Other" xml:space="preserve">
+    <value>已连接 {0} 个设备</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Disconnect" xml:space="preserve">
+    <value>断开连接</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Computer" xml:space="preserve">
+    <value>电脑</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Gamepad" xml:space="preserve">
+    <value>手柄</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Headset" xml:space="preserve">
+    <value>耳机</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Keyboard" xml:space="preserve">
+    <value>键盘</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Mouse" xml:space="preserve">
+    <value>鼠标</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Other" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Phone" xml:space="preserve">
+    <value>手机</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Speaker" xml:space="preserve">
+    <value>扬声器</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Off" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Pair" xml:space="preserve">
+    <value>配对</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Searching" xml:space="preserve">
+    <value>正在搜索… 已找到 {0} 个</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.Connected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.NotPaired" xml:space="preserve">
+    <value>未配对</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.PairedNotConnected" xml:space="preserve">
+    <value>已配对，未连接</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Unavailable" xml:space="preserve">
+    <value>此设备上不可用</value>
+  </data>
+  <data name="BigScreen.Controllers.Gamepad" xml:space="preserve">
+    <value>手柄</value>
+  </data>
+  <data name="BigScreen.Controllers.None" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="BigScreen.Controllers.Prompts.Automatic" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="BigScreen.Controllers.Wired" xml:space="preserve">
+    <value>USB · 手柄</value>
+  </data>
+  <data name="BigScreen.Controllers.Wireless" xml:space="preserve">
+    <value>无线 · 手柄</value>
+  </data>
+  <data name="BigScreen.Depot.AllTitles" xml:space="preserve">
+    <value>所有游戏</value>
+  </data>
+  <data name="BigScreen.Depot.Backlog" xml:space="preserve">
+    <value>待玩清单</value>
+  </data>
+  <data name="BigScreen.Depot.Empty" xml:space="preserve">
+    <value>暂无内容</value>
+  </data>
+  <data name="BigScreen.Depot.InLibrary" xml:space="preserve">
+    <value>已在库中</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleases" xml:space="preserve">
+    <value>新发布</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleasesKicker" xml:space="preserve">
+    <value>新发布</value>
+  </data>
+  <data name="BigScreen.Depot.OnThisServer" xml:space="preserve">
+    <value>此服务器上</value>
+  </data>
+  <data name="BigScreen.Depot.PlayTogether" xml:space="preserve">
+    <value>一起玩</value>
+  </data>
+  <data name="BigScreen.Depot.Popular" xml:space="preserve">
+    <value>热门</value>
+  </data>
+  <data name="BigScreen.Depot.PopularOnThisServer" xml:space="preserve">
+    <value>此服务器热门</value>
+  </data>
+  <data name="BigScreen.Downloads.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="BigScreen.Downloads.ClearFinished" xml:space="preserve">
+    <value>清除已完成</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Description" xml:space="preserve">
+    <value>排队中的安装和更新将显示在这里。</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Title" xml:space="preserve">
+    <value>没有正在进行的下载</value>
+  </data>
+  <data name="BigScreen.Downloads.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="BigScreen.Game.MediaSummary" xml:space="preserve">
+    <value>· {0} 张截图，{1} 个视频</value>
+  </data>
+  <data name="BigScreen.Game.PlayWithoutServer" xml:space="preserve">
+    <value>不加入服务器直接游玩</value>
+  </data>
+  <data name="BigScreen.Game.Players" xml:space="preserve">
+    <value>最多 {0} 名玩家</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.One" xml:space="preserve">
+    <value>当前有 {0} 名玩家在玩此游戏</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.Other" xml:space="preserve">
+    <value>当前有 {0} 名玩家在玩此游戏</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Location" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="BigScreen.Game.Rail.OnDisk" xml:space="preserve">
+    <value>磁盘占用</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Players" xml:space="preserve">
+    <value>玩家</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Tools" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Explanation" xml:space="preserve">
+    <value>启动游戏并直接连接到服务器。</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Kicker" xml:space="preserve">
+    <value>正在运行</value>
+  </data>
+  <data name="BigScreen.Game.SinglePlayer" xml:space="preserve">
+    <value>单人</value>
+  </data>
+  <data name="BigScreen.Game.Stats.LastPlayed" xml:space="preserve">
+    <value>最后游玩</value>
+  </data>
+  <data name="BigScreen.Game.Stats.NetworkRelay" xml:space="preserve">
+    <value>网络中继</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayTime" xml:space="preserve">
+    <value>游戏时间</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayingNow" xml:space="preserve">
+    <value>正在游玩</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Issues" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Media" xml:space="preserve">
+    <value>媒体</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.MediaKicker" xml:space="preserve">
+    <value>媒体</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Overview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Servers" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="BigScreen.Hints.Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="BigScreen.Hints.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="BigScreen.Hints.Change" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="BigScreen.Hints.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="BigScreen.Hints.Connect" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="BigScreen.Hints.Details" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="BigScreen.Hints.OpenMedia" xml:space="preserve">
+    <value>打开媒体</value>
+  </data>
+  <data name="BigScreen.Hints.QuickSettings" xml:space="preserve">
+    <value>快捷设置</value>
+  </data>
+  <data name="BigScreen.Hints.Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="BigScreen.Hints.Select" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchSection" xml:space="preserve">
+    <value>切换分区</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchTab" xml:space="preserve">
+    <value>切换标签</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Handheld" xml:space="preserve">
+    <value>掌机</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Television" xml:space="preserve">
+    <value>电视</value>
+  </data>
+  <data name="BigScreen.Keyboard.Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="BigScreen.Keyboard.Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="BigScreen.Keyboard.Done" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="BigScreen.Keyboard.Space" xml:space="preserve">
+    <value>空格</value>
+  </data>
+  <data name="BigScreen.Keyboard.Type" xml:space="preserve">
+    <value>输入</value>
+  </data>
+  <data name="BigScreen.Library.AllGames" xml:space="preserve">
+    <value>所有游戏</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Description" xml:space="preserve">
+    <value>游戏必须通过仓库添加到您的游戏库。</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Title" xml:space="preserve">
+    <value>库中还没有游戏</value>
+  </data>
+  <data name="BigScreen.Library.RecentlyPlayed" xml:space="preserve">
+    <value>最近玩过</value>
+  </data>
+  <data name="BigScreen.Library.TitleCount" xml:space="preserve">
+    <value>· 库中有 {0} 款游戏</value>
+  </data>
+  <data name="BigScreen.Navigation.Depot" xml:space="preserve">
+    <value>仓库</value>
+  </data>
+  <data name="BigScreen.Navigation.Downloads" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="BigScreen.Navigation.Library" xml:space="preserve">
+    <value>库</value>
+  </data>
+  <data name="BigScreen.Navigation.Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="BigScreen.Network.Connected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="BigScreen.Network.Disconnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="BigScreen.Network.Ethernet" xml:space="preserve">
+    <value>以太网</value>
+  </data>
+  <data name="BigScreen.Network.Open" xml:space="preserve">
+    <value>开放</value>
+  </data>
+  <data name="BigScreen.Network.PassphrasePrompt" xml:space="preserve">
+    <value>{0} 的密码</value>
+  </data>
+  <data name="BigScreen.Network.Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="BigScreen.Network.Secured" xml:space="preserve">
+    <value>安全</value>
+  </data>
+  <data name="BigScreen.Network.Title" xml:space="preserve">
+    <value>网络</value>
+  </data>
+  <data name="BigScreen.Network.WiFi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="BigScreen.Power.LeaveBigScreen" xml:space="preserve">
+    <value>退出大屏幕</value>
+  </data>
+  <data name="BigScreen.Power.QuitToDesktop" xml:space="preserve">
+    <value>退出到桌面</value>
+  </data>
+  <data name="BigScreen.Power.Restart" xml:space="preserve">
+    <value>重新启动</value>
+  </data>
+  <data name="BigScreen.Power.ShutDown" xml:space="preserve">
+    <value>关机</value>
+  </data>
+  <data name="BigScreen.Power.Sleep" xml:space="preserve">
+    <value>睡眠</value>
+  </data>
+  <data name="BigScreen.QuickSettings.AllSettings" xml:space="preserve">
+    <value>所有设置</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Battery" xml:space="preserve">
+    <value>电池</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Brightness" xml:space="preserve">
+    <value>亮度</value>
+  </data>
+  <data name="BigScreen.QuickSettings.BrightnessUnavailable" xml:space="preserve">
+    <value>此平台不支持调节亮度。</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Output" xml:space="preserve">
+    <value>输出</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Power" xml:space="preserve">
+    <value>电源</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Title" xml:space="preserve">
+    <value>快捷设置</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Volume" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="BigScreen.QuickSettings.VolumeCaption" xml:space="preserve">
+    <value>控制此系统的主输出音量。</value>
+  </data>
+  <data name="BigScreen.Search.DepotPlaceholder" xml:space="preserve">
+    <value>搜索此服务器上的所有内容</value>
+  </data>
+  <data name="BigScreen.Search.LibraryPlaceholder" xml:space="preserve">
+    <value>搜索您的库</value>
+  </data>
+  <data name="BigScreen.Search.NoResults" xml:space="preserve">
+    <value>没有匹配的游戏</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Description" xml:space="preserve">
+    <value>管理主要音频设备及其音量。</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.InUse" xml:space="preserve">
+    <value>使用中</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Note" xml:space="preserve">
+    <value>此系统的默认音频输出设备。</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.OutputKicker" xml:space="preserve">
+    <value>输出</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundTheme" xml:space="preserve">
+    <value>声音主题</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundThemeDescription" xml:space="preserve">
+    <value>启动器自身发出的声音。</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundVolume" xml:space="preserve">
+    <value>声音主题音量</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.TestSound" xml:space="preserve">
+    <value>测试声音</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Title" xml:space="preserve">
+    <value>音频</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.UseOutput" xml:space="preserve">
+    <value>使用此输出</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Description" xml:space="preserve">
+    <value>与这台机器配对的耳机、扬声器和控制器。</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Handoff" xml:space="preserve">
+    <value>无法通过启动器添加此设备。请使用系统设置。</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Kicker" xml:space="preserve">
+    <value>BLUETOOTH</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Search" xml:space="preserve">
+    <value>搜索设备</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Title" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="BigScreen.Settings.Caption" xml:space="preserve">
+    <value />
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Description" xml:space="preserve">
+    <value>配置 Interposer 的默认设置</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Interposer" xml:space="preserve">
+    <value>为游戏添加 Interposer</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.InterposerDescription" xml:space="preserve">
+    <value>中继、状态显示和每个游戏的设备过滤器都需要它。</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Note" xml:space="preserve">
+    <value>按设备的选项位于桌面版启动器的“设置”中的“兼容性”下。</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Relay" xml:space="preserve">
+    <value>加入网络中继</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.RelayDescription" xml:space="preserve">
+    <value>让局域网游戏通过服务器与其他网络中的玩家联机。</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Title" xml:space="preserve">
+    <value>兼容性</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPrompts" xml:space="preserve">
+    <value>按钮提示</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPromptsDescription" xml:space="preserve">
+    <value>提示栏显示哪种按钮图标。“自动”会跟随最后使用的控制器。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Caption" xml:space="preserve">
+    <value>手柄断开连接后仍保留所分配的玩家编号。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Connected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Description" xml:space="preserve">
+    <value>配置连接到此系统的手柄。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Identify" xml:space="preserve">
+    <value>识别</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.NoneConnected" xml:space="preserve">
+    <value>未连接控制器。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.PairingNote" xml:space="preserve">
+    <value>将手柄置于配对模式。如果无法配对该设备，请尝试使用系统的蓝牙设置。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.SwapPlayerOrder" xml:space="preserve">
+    <value>交换玩家顺序</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Title" xml:space="preserve">
+    <value>控制器</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Vibration" xml:space="preserve">
+    <value>启用振动</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.VibrationDescription" xml:space="preserve">
+    <value>安装完成时短暂振动。</value>
+  </data>
+  <data name="BigScreen.Settings.Display.BrightnessUnavailable" xml:space="preserve">
+    <value>此系统不支持亮度调节。请使用系统设置。</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Description" xml:space="preserve">
+    <value>配置此系统的显示设置。</value>
+  </data>
+  <data name="BigScreen.Settings.Display.PowerKicker" xml:space="preserve">
+    <value>电源</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Title" xml:space="preserve">
+    <value>显示与电源</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AddDirectory" xml:space="preserve">
+    <value>添加目录</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Attempts" xml:space="preserve">
+    <value>安装尝试次数</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AttemptsDescription" xml:space="preserve">
+    <value>安装在标记为失败之前的重试次数。</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Description" xml:space="preserve">
+    <value>配置游戏设置。</value>
+  </data>
+  <data name="BigScreen.Settings.Games.InstallDirectories" xml:space="preserve">
+    <value>安装目录</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Title" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Description" xml:space="preserve">
+    <value>启动器的语言和布局。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LanguageDescription" xml:space="preserve">
+    <value>下次启动启动器时生效。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Layout" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LayoutDescription" xml:space="preserve">
+    <value>针对电视或掌机优化启动器。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LeaveDescription" xml:space="preserve">
+    <value>退出大屏幕模式。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Title" xml:space="preserve">
+    <value>界面</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Description" xml:space="preserve">
+    <value>这台机器的连接方式，以及范围内的 Wi-Fi 网络。</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Handoff" xml:space="preserve">
+    <value>对于需要密码以外信息的网络（例如强制门户或工作登录），请使用系统自己的设置。</value>
+  </data>
+  <data name="BigScreen.Settings.Network.InRange" xml:space="preserve">
+    <value>范围内</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Join" xml:space="preserve">
+    <value>加入</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scan" xml:space="preserve">
+    <value>扫描</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scanning" xml:space="preserve">
+    <value>正在扫描…</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Title" xml:space="preserve">
+    <value>网络</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ChatMessage" xml:space="preserve">
+    <value>收到聊天消息时</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Description" xml:space="preserve">
+    <value>启动器会通知您哪些事，以及提示音。</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>安装需要管理员权限时</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallComplete" xml:space="preserve">
+    <value>安装完成时</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallFailed" xml:space="preserve">
+    <value>安装失败时</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Sound" xml:space="preserve">
+    <value>通知声音</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Title" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="BigScreen.Settings.OpenSystemSettings" xml:space="preserve">
+    <value>打开系统设置</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Check" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Description" xml:space="preserve">
+    <value>启动器的版本，以及服务器提供的版本。</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Launcher" xml:space="preserve">
+    <value>此启动器</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Server" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Title" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="BigScreen.Library.SeeAll" xml:space="preserve">
+    <value>所有游戏</value>
+  </data>
+  <data name="BigScreen.Library.BrowseTitle" xml:space="preserve">
+    <value>您的游戏库</value>
+  </data>
+  <data name="BigScreen.Depot.SeeAll" xml:space="preserve">
+    <value>所有作品</value>
+  </data>
+  <data name="BigScreen.Depot.BrowseTitle" xml:space="preserve">
+    <value>此服务器上的全部内容</value>
+  </data>
+  <data name="BigScreen.Manage.Working" xml:space="preserve">
+    <value>正在处理…</value>
+  </data>
+  <data name="BigScreen.Manage.Devices" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="BigScreen.Manage.AllOptions" xml:space="preserve">
+    <value>所有选项</value>
+  </data>
+  <data name="BigScreen.Manage.InstallDirectory" xml:space="preserve">
+    <value>安装位置</value>
+  </data>
+  <data name="BigScreen.Manage.Addons" xml:space="preserve">
+    <value>附加内容</value>
+  </data>
+  <data name="BigScreen.Manage.Tools" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="BigScreen.Keyboard.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="BigScreen.Keyboard.TwoSticks" xml:space="preserve">
+    <value>双摇杆</value>
+  </data>
+  <data name="BigScreen.Keyboard.OneCursor" xml:space="preserve">
+    <value>单光标</value>
+  </data>
+  <data name="BigScreen.Keyboard.MoveCaret" xml:space="preserve">
+    <value>移动光标</value>
+  </data>
+  <data name="BigScreen.Keyboard.Enter" xml:space="preserve">
+    <value>回车</value>
+  </data>
+  <data name="BigScreen.Keyboard.CannotType" xml:space="preserve">
+    <value>此系统不支持向其他窗口输入。在 Linux 上，请安装 xdotool（X11），或 wtype、ydotool（Wayland）。</value>
+  </data>
+  <data name="BigScreen.Search.ToResults" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotion" xml:space="preserve">
+    <value>陀螺仪支持</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
+    <value>在兼容手柄上启用陀螺仪输入。</value>
+  </data>
+</root>

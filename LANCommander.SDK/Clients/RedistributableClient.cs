@@ -28,11 +28,28 @@ namespace LANCommander.SDK.Services
 
         public delegate void OnArchiveExtractionProgressHandler(long position, long length);
         public event OnArchiveExtractionProgressHandler OnArchiveExtractionProgress;
+
+        // The download stream is non-seekable, so SharpCompress uses a ring buffer to rewind while
+        // scanning entry headers. Archives with many small entries can require rewinding further than
+        // the library's default (160KB) buffer, throwing an ArchiveOperationException
+        // ("Ring buffer underflow"). Use a larger buffer to accommodate these cases.
+        private const int ArchiveRewindableBufferSize = 4 * 1024 * 1024;
         
         public delegate void OnInstallProgressUpdateHandler(InstallProgress e);
         public event OnInstallProgressUpdateHandler OnInstallProgressUpdate;
         
         private InstallProgress _installProgress;
+
+        /// <summary>A redistributable with its archives and scripts, as needed to install it.</summary>
+        public async Task<Redistributable> GetAsync(Guid id)
+        {
+            return await apiRequestFactory
+                .Create()
+                .UseAuthenticationToken()
+                .UseVersioning()
+                .UseRoute($"/api/Redistributables/{id}")
+                .GetAsync<Redistributable>();
+        }
 
         public async Task<SDK.Models.Manifest.Redistributable> GetManifestAsync(Guid id)
         {
@@ -118,7 +135,8 @@ namespace LANCommander.SDK.Services
         public async Task InstallAsync(Redistributable redistributable, Game game, int maxAttempts = 10)
         {
             _installProgress = new InstallProgress();
-            
+
+            _installProgress.Redistributable = redistributable;
             _installProgress.Status = InstallStatus.Downloading;
             _installProgress.Title = redistributable.Name;
             _installProgress.Progress = 0;
@@ -187,6 +205,8 @@ namespace LANCommander.SDK.Services
 
                         SaveTrackedFiles(game.InstallDirectory, redistributable.Id, fileTracker);
                     }
+
+                    await LauncherEventHelper.ReportAsync(apiRequestFactory, logger, LauncherEventType.RedistributableInstalled, redistributable.Id);
                 }
             }
             catch (Exception ex)
@@ -198,6 +218,7 @@ namespace LANCommander.SDK.Services
         public async Task<bool> ApplyUpdateArchiveAsync(Guid archiveId, Guid redistributableId, Game game, CancellationToken cancellationToken = default)
         {
             _installProgress = new InstallProgress();
+            _installProgress.Redistributable = new Redistributable { Id = redistributableId };
             _installProgress.Status = InstallStatus.Downloading;
             _installProgress.Title = game.Title;
             _installProgress.Progress = 0;
@@ -238,7 +259,7 @@ namespace LANCommander.SDK.Services
                         });
                     });
 
-                    await using var reader = await ReaderFactory.OpenAsyncReader(stream, new ReaderOptions { Progress = progress }, cancellationToken);
+                    await using var reader = await ReaderFactory.OpenAsyncReader(stream, new ReaderOptions { ArchiveEncoding = LANCommander.SDK.Utilities.ZipEntryNameEncoding.CreateArchiveEncoding(), Progress = progress, RewindableBufferSize = ArchiveRewindableBufferSize }, cancellationToken);
                     await reader.WriteAllToDirectoryAsync(destination, new ExtractionOptions()
                     {
                         ExtractFullPath = true,
@@ -351,7 +372,7 @@ namespace LANCommander.SDK.Services
                         });
                     });
 
-                    await using var reader = await ReaderFactory.OpenAsyncReader(redistributableStream, new ReaderOptions { Progress = progress }, cancellationToken);
+                    await using var reader = await ReaderFactory.OpenAsyncReader(redistributableStream, new ReaderOptions { ArchiveEncoding = LANCommander.SDK.Utilities.ZipEntryNameEncoding.CreateArchiveEncoding(), Progress = progress, RewindableBufferSize = ArchiveRewindableBufferSize }, cancellationToken);
                     await reader.WriteAllToDirectoryAsync(destination, new ExtractionOptions()
                     {
                         ExtractFullPath = true,
@@ -389,7 +410,18 @@ namespace LANCommander.SDK.Services
             return extractionResult;
         }
 
-        public async Task ImportAsync(string archivePath)
+        /// <summary>
+        /// Uploads an .lcx package and imports it as a redistributable.
+        /// </summary>
+        /// <param name="archivePath">Path to the .lcx file.</param>
+        /// <param name="storageLocationId">
+        /// Archive storage location to import into. Falls back to the server's default.
+        /// </param>
+        /// <param name="uploadProgress">Receives the number of bytes uploaded so far.</param>
+        public async Task<ImportResponse> ImportAsync(
+            string archivePath,
+            Guid? storageLocationId = null,
+            IProgress<long> uploadProgress = null)
         {
             using (var fs = new FileStream(archivePath, FileMode.Open, FileAccess.Read))
             {
@@ -397,15 +429,19 @@ namespace LANCommander.SDK.Services
                     .Create()
                     .UseAuthenticationToken()
                     .UseVersioning()
-                    .UploadInChunksAsync(settingsProvider.CurrentValue.Archives.UploadChunkSize, fs);
+                    .UploadInChunksAsync(
+                        settingsProvider.CurrentValue.Archives.UploadChunkSize, fs, uploadProgress);
 
-                if (objectKey != Guid.Empty)
-                    await apiRequestFactory
-                        .Create()
-                        .UseAuthenticationToken()
-                        .UseVersioning()
-                        .UseRoute($"/api/Redistributables/Import/{objectKey}")
-                        .PostAsync();
+                if (objectKey == Guid.Empty)
+                    throw new Exception("Failed to upload package: the server did not return an object key.");
+
+                return await apiRequestFactory
+                    .Create()
+                    .UseAuthenticationToken()
+                    .UseVersioning()
+                    .UseRoute($"/api/Redistributables/Import/{objectKey}")
+                    .AddBody(new ImportRequest { StorageLocationId = storageLocationId })
+                    .PostAsync<ImportResponse>();
             }
         }
 

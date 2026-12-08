@@ -115,12 +115,12 @@ namespace LANCommander.Launcher.Models
             if (SelectedOptions.Installed)
                 items = items.Where(i => (i.DataItem as Game).Installed);
 
-            items = items.Where(i => (i.DataItem as Game).Type.ValueIsIn(GameType.MainGame, GameType.StandaloneExpansion, GameType.StandaloneMod));
+            items = items.Where(i => (i.DataItem as Game).ShowInLibrary);
 
             switch (SelectedOptions.SortBy)
             {
                 case SortBy.Title:
-                    items = items.OrderByTitle(i => i.Name ?? i.SortName, SelectedOptions.SortDirection);
+                    items = items.OrderByTitle(i => string.IsNullOrWhiteSpace(i.SortName) ? i.Name : i.SortName,SelectedOptions.SortDirection);
                     break;
 
                 case SortBy.DateAdded:

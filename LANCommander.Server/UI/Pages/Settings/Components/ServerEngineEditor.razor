@@ -1,73 +1,47 @@
 @using LANCommander.Server.Services.ServerEngines
 @using LANCommander.Server.Settings.Enums
 @using LANCommander.Server.Settings.Models
+@using LANCommander.Server.Plugins
+@using Microsoft.Extensions.Logging
 @inject RemoteServerEngine RemoteServerEngine
+@inject ILogger<ServerEngineEditor> Logger
+@inject PluginServerEngines PluginEngines
 
-<Flex Direction="FlexDirection.Vertical" Gap="FlexGap.Large">
-    @if (!ServerEngines.Any())
+<Flex Vertical Gap="Gap.Large">
+    @if (!Shown.Any() && !PluginSettings.Any())
     {
-        <Empty Description="@("No engines have been configured")" />
+        <Empty Description="No engines have been configured" />
     }
 
     <Collapse>
-        @foreach (var serverEngine in ServerEngines)
+        @foreach (var serverEngine in Shown)
         {
-            @if (serverEngine.Type == ServerEngine.Local)
-            {
-                <Panel Header="@serverEngine.Name">
-                    <ExtraTemplate>
-                        <Button Type="ButtonType.Text" Icon="@IconType.Outline.Close" Size="ButtonSize.Small" Danger OnClick="() => Remove(serverEngine)"/>
-                    </ExtraTemplate>
-                    <ChildContent>
-                        <Form Model="serverEngine" Layout="FormLayout.Vertical">
-                            <FormItem Label="Name">
-                                <Input @bind-Value="context.Name" BindOnInput />
-                            </FormItem>
-                        </Form>
-                    </ChildContent>
-                </Panel>
-            }
+            <Panel @key="serverEngine.Id" Header="@serverEngine.Name" Open="IsOpen(serverEngine.Id.ToString())" OpenChanged="open => SetOpen(serverEngine.Id.ToString(), open)">
+                <Extra>
+                    <Button Text Small Danger Icon="IconType.X" title="Remove" OnClick="() => RemoveAsync(serverEngine)" />
+                </Extra>
+                <ChildContent>
+                    <Form Model="serverEngine">
+                        <FormItem Label="Name">
+                            <TextInput @bind-Value="serverEngine.Name" Immediate />
+                        </FormItem>
 
-            @if (serverEngine.Type == ServerEngine.Docker)
-            {
-                <Panel Header="@serverEngine.Name">
-                    <ExtraTemplate>
-                        <Button Type="ButtonType.Text" Icon="@IconType.Outline.Close" Size="ButtonSize.Small" Danger OnClick="() => Remove(serverEngine)"/>
-                    </ExtraTemplate>
-                    <ChildContent>
-                        <Form Model="serverEngine" Layout="FormLayout.Vertical">
-                            <FormItem Label="Name">
-                                <Input @bind-Value="context.Name" BindOnInput />
-                            </FormItem>
+                        @if (serverEngine.Type == ServerEngine.Remote)
+                        {
+                            var state = _remoteStates[serverEngine.Id];
 
                             <FormItem Label="Address">
-                                <Input @bind-Value="context.Address" />
-                            </FormItem>
-                        </Form>
-                    </ChildContent>
-                </Panel>
-            }
-
-            @if (serverEngine.Type == ServerEngine.Remote)
-            {
-                <Panel Header="@serverEngine.Name">
-                    <ExtraTemplate>
-                        <Button Type="ButtonType.Text" Icon="@IconType.Outline.Close" Size="ButtonSize.Small" Danger OnClick="() => Remove(serverEngine)"/>
-                    </ExtraTemplate>
-                    <ChildContent>
-                        <Form Model="serverEngine" Layout="FormLayout.Vertical">
-                            <FormItem Label="Name">
-                                <Input @bind-Value="context.Name" BindOnInput />
+                                <TextInput @bind-Value="serverEngine.Address" Placeholder="http://other-server:1337" />
                             </FormItem>
 
-                            <FormItem Label="Address">
-                                <Input @bind-Value="context.Address" Placeholder="http://other-server:1337" />
+                            <FormItem Label="Add Servers" Help="Adds this host's servers here as they appear on it, named and linked to their game as the host has them, so they can be started with player activity, given actions and monitored here. A server you delete here isn't added again.">
+                                <Switch @bind-Value="serverEngine.AddServers" />
                             </FormItem>
 
                             <FormItem Label="Status">
-                                @if (!string.IsNullOrWhiteSpace(context.AccessToken) && context.TokenExpiration > DateTime.UtcNow)
+                                @if (!string.IsNullOrWhiteSpace(serverEngine.AccessToken) && serverEngine.TokenExpiration > DateTime.UtcNow)
                                 {
-                                    <Tag Color="TagColor.Success">Connected</Tag>
+                                    <Tag Success>Connected</Tag>
                                 }
                                 else
                                 {
@@ -75,45 +49,69 @@
                                 }
                             </FormItem>
 
-                            @{
-                                var state = _remoteStates[serverEngine.Id];
-                            }
-
-                            @if (string.IsNullOrWhiteSpace(context.AccessToken) || context.TokenExpiration > DateTime.UtcNow)
+                            @if (string.IsNullOrWhiteSpace(serverEngine.AccessToken) || serverEngine.TokenExpiration > DateTime.UtcNow)
                             {
-                                <FormItem Label="Username">
-                                    <Input @bind-Value="state.Username" />
+                                <FormItem Label="Username" Help="An administrator account on that server: managing its servers is for administrators only.">
+                                    <TextInput @bind-Value="state.Username" />
                                 </FormItem>
 
                                 <FormItem Label="Password">
-                                    <InputPassword @bind-Value="state.Password" />
+                                    <PasswordInput @bind-Value="state.Password" />
                                 </FormItem>
                             }
 
                             @if (!string.IsNullOrWhiteSpace(state.Error))
                             {
-                                <Alert Type="@AlertType.Error" Message="@state.Error" ShowIcon="true" />
+                                <Alert Danger>@state.Error</Alert>
                             }
 
                             <FormItem>
-                                <Button Type="ButtonType.Primary" Loading="state.Connecting" OnClick="() => Connect(serverEngine)">Connect</Button>
+                                <Button Primary Loading="state.Connecting" OnClick="() => ConnectAsync(serverEngine)">Connect</Button>
                             </FormItem>
-                        </Form>
-                    </ChildContent>
-                </Panel>
-            }
+                        }
+                    </Form>
+                </ChildContent>
+            </Panel>
+        }
+
+        @* Plugins' engines configure themselves, and are saved with the page through their context *@
+        @foreach (var extension in PluginSettings)
+        {
+            <Panel @key="ExtensionKey(extension)" Header="@extension.Name" Class="server-engine-extension" data-engine="@extension.Id" Open="IsOpen(ExtensionKey(extension))" OpenChanged="open => SetOpen(ExtensionKey(extension), open)">
+                <Extra>
+                    <Tag>Plugin</Tag>
+                </Extra>
+                <ChildContent>
+                    <ErrorHandler Inline Title="@($"The {extension.Name} engine's settings could not be displayed")">
+                        <DynamicComponent @key="extension.Id" Type="extension.SettingsComponent" Parameters="SettingsParameters(extension)" />
+                    </ErrorHandler>
+                </ChildContent>
+            </Panel>
         }
     </Collapse>
 
-    <Flex Justify="FlexJustify.Center" Gap="FlexGap.Small">
-        <Button OnClick="() => Add(ServerEngine.Local)" Type="ButtonType.Default">Add Local</Button>
-        <Button OnClick="() => Add(ServerEngine.Docker)" Type="ButtonType.Default">Add Docker</Button>
-        <Button OnClick="() => Add(ServerEngine.Remote)" Type="ButtonType.Primary">Add Remote</Button>
+    @* Every kind of engine that can be added, the built-in ones first, then the plugins' *@
+    <Flex Justify="Justify.Center">
+        <Dropdown Class="server-engine-add">
+            <Overlay>
+                <Menu>
+                    <MenuItem Icon="IconType.Desktop" OnClick="() => AddAsync(ServerEngine.Local)">Local</MenuItem>
+                    <MenuItem Icon="IconType.GlobeSimple" OnClick="() => AddAsync(ServerEngine.Remote)">Remote</MenuItem>
+                    @foreach (var extension in PluginSettings)
+                    {
+                        <MenuItem Icon="IconType.PuzzlePiece" data-engine="@extension.Id" OnClick="() => AddExtension(extension)">@extension.Name</MenuItem>
+                    }
+                </Menu>
+            </Overlay>
+            <ChildContent>
+                <Button Primary Icon="IconType.Plus">Add Engine <Icon Type="IconType.CaretDown" /></Button>
+            </ChildContent>
+        </Dropdown>
     </Flex>
 </Flex>
 
 @code {
-    [Parameter] public IEnumerable<ServerEngineConfiguration> Values { get; set; }
+    [Parameter] public IEnumerable<ServerEngineConfiguration> Values { get; set; } = [];
     [Parameter] public EventCallback<IEnumerable<ServerEngineConfiguration>> ValuesChanged { get; set; }
     [Parameter] public EventCallback Save { get; set; }
 
@@ -122,22 +120,164 @@
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
-        public bool Connecting { get; set; } = false;
+        public bool Connecting { get; set; }
     }
 
     List<ServerEngineConfiguration> ServerEngines = new();
 
+    // Docker hosts are kept until the Docker plugin takes them over, but are its to manage now
+    IEnumerable<ServerEngineConfiguration> Shown => ServerEngines.Where(e => e.Type != ServerEngine.Docker);
+
     Dictionary<Guid, RemoteEngineState> _remoteStates = new();
+
+    // Plugins' engines that have something to configure, after the built-in ones
+    IEnumerable<IServerEngineExtension> PluginSettings => PluginEngines.Extensions
+        .Where(e => e.SettingsComponent != null)
+        .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase);
+
+    // What each plugin engine's settings component has asked to run when the page is saved, by engine id
+    readonly Dictionary<string, List<Func<CancellationToken, Task>>> _saveHandlers = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, Dictionary<string, object?>> _settingsParameters = new(StringComparer.OrdinalIgnoreCase);
+
+    // Kept per engine so the component isn't handed a new context, and re-rendered, on every render
+    Dictionary<string, object?> SettingsParameters(IServerEngineExtension extension)
+    {
+        if (!_settingsParameters.TryGetValue(extension.Id, out var parameters))
+        {
+            parameters = new()
+            {
+                ["Context"] = new ServerEngineSettingsContext(save => Register(extension.Id, save), add => RegisterAdd(extension.Id, add)),
+            };
+
+            _settingsParameters[extension.Id] = parameters;
+        }
+
+        return parameters;
+    }
+
+    // What each plugin engine's settings component runs when it's chosen from the Add menu, by engine id
+    readonly Dictionary<string, Func<Task>> _addHandlers = new(StringComparer.OrdinalIgnoreCase);
+
+    // Engines chosen from the Add menu before their settings component registered for it
+    readonly HashSet<string> _pendingAdds = new(StringComparer.OrdinalIgnoreCase);
+
+    IDisposable RegisterAdd(string engineId, Func<Task> add)
+    {
+        _addHandlers[engineId] = add;
+
+        // Chosen while its panel was closed: the component has only just been created to handle it
+        if (_pendingAdds.Remove(engineId))
+            _ = InvokeAsync(() => RunAddAsync(engineId, add));
+
+        return new Registration(() =>
+        {
+            if (_addHandlers.TryGetValue(engineId, out var current) && current == add)
+                _addHandlers.Remove(engineId);
+        });
+    }
+
+    async Task RunAddAsync(string engineId, Func<Task> add)
+    {
+        try
+        {
+            await add();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "The {Engine} server engine could not start adding", engineId);
+        }
+
+        StateHasChanged();
+    }
+
+    async Task AddExtension(IServerEngineExtension extension)
+    {
+        SetOpen(ExtensionKey(extension), true);
+
+        if (_addHandlers.TryGetValue(extension.Id, out var add))
+            await RunAddAsync(extension.Id, add);
+        else
+            _pendingAdds.Add(extension.Id);
+    }
+
+    // Which panels are open, by engine id
+    readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
+
+    static string ExtensionKey(IServerEngineExtension extension) => $"extension:{extension.Id}";
+
+    bool IsOpen(string key) => _open.Contains(key);
+
+    void SetOpen(string key, bool open)
+    {
+        if (open)
+        {
+            _open.Add(key);
+        }
+        else
+        {
+            _open.Remove(key);
+
+            // Closed before its component took up the add
+            _pendingAdds.RemoveWhere(id => key == $"extension:{id}");
+        }
+    }
+
+    IDisposable Register(string engineId, Func<CancellationToken, Task> save)
+    {
+        if (!_saveHandlers.TryGetValue(engineId, out var handlers))
+            _saveHandlers[engineId] = handlers = new();
+
+        handlers.Add(save);
+
+        return new Registration(() => handlers.Remove(save));
+    }
+
+    sealed class Registration(System.Action remove) : IDisposable
+    {
+        System.Action? _remove = remove;
+
+        public void Dispose() => Interlocked.Exchange(ref _remove, null)?.Invoke();
+    }
+
+    /// <summary>
+    /// Saves the plugin engines' settings, each regardless of whether the others could be. Returns
+    /// those that couldn't be, by engine name.
+    /// </summary>
+    public async Task<IReadOnlyList<(string Engine, Exception Error)>> SaveExtensionsAsync(CancellationToken cancellationToken = default)
+    {
+        var failures = new List<(string, Exception)>();
+
+        foreach (var extension in PluginSettings)
+        {
+            if (!_saveHandlers.TryGetValue(extension.Id, out var handlers))
+                continue;
+
+            // A handler may unregister itself while saving
+            foreach (var save in handlers.ToList())
+            {
+                try
+                {
+                    await save(cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    failures.Add((extension.Name, ex));
+                }
+            }
+        }
+
+        return failures;
+    }
 
     protected override void OnParametersSet()
     {
-        ServerEngines = Values.OrderBy(e => e.Type).ThenBy(e => e.Name).ToList();
+        ServerEngines = (Values ?? []).OrderBy(e => e.Type).ThenBy(e => e.Name).ToList();
 
         foreach (var engine in ServerEngines.Where(e => e.Type == ServerEngine.Remote))
             _remoteStates.TryAdd(engine.Id, new RemoteEngineState());
     }
 
-    async Task Add(ServerEngine type)
+    async Task AddAsync(ServerEngine type)
     {
         var newEngine = new ServerEngineConfiguration
         {
@@ -147,45 +287,48 @@
 
         ServerEngines.Add(newEngine);
 
+        SetOpen(newEngine.Id.ToString(), true);
+
         if (type == ServerEngine.Remote)
             _remoteStates[newEngine.Id] = new RemoteEngineState();
 
-        if (ValuesChanged.HasDelegate)
-            await ValuesChanged.InvokeAsync(ServerEngines);
+        await ValuesChanged.InvokeAsync(ServerEngines);
     }
 
-    async Task Remove(ServerEngineConfiguration serverEngine)
+    async Task RemoveAsync(ServerEngineConfiguration serverEngine)
     {
         ServerEngines.Remove(serverEngine);
 
         _remoteStates.Remove(serverEngine.Id);
 
-        if (ValuesChanged.HasDelegate)
-            await ValuesChanged.InvokeAsync(ServerEngines);
-        
-        if (Save.HasDelegate)
-            await Save.InvokeAsync();
+        await ValuesChanged.InvokeAsync(ServerEngines);
+
+        await Save.InvokeAsync();
     }
 
-    async Task Connect(ServerEngineConfiguration serverEngine)
+    async Task ConnectAsync(ServerEngineConfiguration serverEngine)
     {
         var state = _remoteStates[serverEngine.Id];
 
         state.Connecting = true;
         state.Error = string.Empty;
 
-        await InvokeAsync(StateHasChanged);
-
-        if (Save.HasDelegate)
+        try
+        {
             await Save.InvokeAsync();
 
-        var error = await RemoteServerEngine.AuthenticateAsync(serverEngine.Id, state.Username, state.Password);
+            var error = await RemoteServerEngine.AuthenticateAsync(serverEngine.Id, state.Username, state.Password);
 
-        if (!string.IsNullOrWhiteSpace(error))
-            state.Error = error;
-
-        state.Connecting = false;
-
-        await InvokeAsync(StateHasChanged);
+            if (!string.IsNullOrWhiteSpace(error))
+                state.Error = error;
+        }
+        catch (Exception ex)
+        {
+            state.Error = ex.Message;
+        }
+        finally
+        {
+            state.Connecting = false;
+        }
     }
 }

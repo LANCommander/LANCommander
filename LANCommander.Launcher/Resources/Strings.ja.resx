@@ -1,0 +1,3944 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common.Navigation.BackLink" xml:space="preserve">
+    <value>← 戻る</value>
+  </data>
+  <data name="Common.Actions.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Common.Actions.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Common.Actions.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="Browse.Any" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Authentication.Server.Address.Label" xml:space="preserve">
+    <value>サーバーアドレス</value>
+  </data>
+  <data name="Authentication.Server.Address.Placeholder" xml:space="preserve">
+    <value>例: 192.168.1.100:1337 または lancommander.local</value>
+  </data>
+  <data name="Common.Actions.Connect" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="Authentication.Login.NoServerConfigured" xml:space="preserve">
+    <value>サーバーが設定されていません</value>
+  </data>
+  <data name="Authentication.Server.Address.Missing" xml:space="preserve">
+    <value>サーバーアドレスを入力してください</value>
+  </data>
+  <data name="Authentication.Server.Connected" xml:space="preserve">
+    <value>接続しました！</value>
+  </data>
+  <data name="Authentication.Login.SignIn" xml:space="preserve">
+    <value>サインイン</value>
+  </data>
+  <data name="Authentication.Login.ChangeServer" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="Authentication.Login.Username.Label" xml:space="preserve">
+    <value>ユーザー名</value>
+  </data>
+  <data name="Authentication.Login.Username.Placeholder" xml:space="preserve">
+    <value>ユーザー名を入力</value>
+  </data>
+  <data name="Authentication.Login.Password.Label" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="Authentication.Login.Password.Placeholder" xml:space="preserve">
+    <value>パスワードを入力</value>
+  </data>
+  <data name="Authentication.Login.Succeeded" xml:space="preserve">
+    <value>ログインしました！</value>
+  </data>
+  <data name="Authentication.Login.MissingCredentials" xml:space="preserve">
+    <value>ユーザー名とパスワードを入力してください</value>
+  </data>
+  <data name="Authentication.Login.ServerOffline" xml:space="preserve">
+    <value>サーバーがオフラインです。しばらくしてからもう一度お試しいただくか、サーバーを変更してください。</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Shell.Menu.SwitchToOfflineMode" xml:space="preserve">
+    <value>オフラインモードに切り替え</value>
+  </data>
+  <data name="Shell.Menu.GoOnline" xml:space="preserve">
+    <value>オンラインにする</value>
+  </data>
+  <data name="Shell.Menu.Logout" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+  <data name="Settings.Saved" xml:space="preserve">
+    <value>設定が保存されました！</value>
+  </data>
+  <data name="Common.Games" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Heading" xml:space="preserve">
+    <value>インストール先ディレクトリ</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Add" xml:space="preserve">
+    <value>ディレクトリを追加</value>
+  </data>
+  <data name="Common.Media" xml:space="preserve">
+    <value>メディア</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Label" xml:space="preserve">
+    <value>メディアの保存先</value>
+  </data>
+  <data name="Settings.UserInterface.Language.Label" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Settings.Debug.EnableScriptDebugging" xml:space="preserve">
+    <value>スクリプトデバッグを有効化</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Label" xml:space="preserve">
+    <value>ログパス</value>
+  </data>
+  <data name="Settings.Debug.LogLevel" xml:space="preserve">
+    <value>ログレベル</value>
+  </data>
+  <data name="Depot.Search.GamesPlaceholder" xml:space="preserve">
+    <value>ゲームを検索…</value>
+  </data>
+  <data name="Browse.Sort" xml:space="preserve">
+    <value>並び替え</value>
+  </data>
+  <data name="Browse.GroupBy" xml:space="preserve">
+    <value>グループ化</value>
+  </data>
+  <data name="Common.Fields.Genre" xml:space="preserve">
+    <value>ジャンル</value>
+  </data>
+  <data name="Common.Fields.Tag" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="Common.Fields.Developer" xml:space="preserve">
+    <value>開発者</value>
+  </data>
+  <data name="Common.Fields.Publisher" xml:space="preserve">
+    <value>パブリッシャー</value>
+  </data>
+  <data name="Common.Fields.Multiplayer" xml:space="preserve">
+    <value>マルチプレイヤー</value>
+  </data>
+  <data name="Library.Filters.Ownership" xml:space="preserve">
+    <value>所有状況</value>
+  </data>
+  <data name="Library.Filters.InLibraryOnly" xml:space="preserve">
+    <value>ライブラリ内のみ</value>
+  </data>
+  <data name="Browse.Layout.Grid" xml:space="preserve">
+    <value>グリッド表示</value>
+  </data>
+  <data name="Browse.Layout.List" xml:space="preserve">
+    <value>リスト表示</value>
+  </data>
+  <data name="Browse.Layout.Horizontal" xml:space="preserve">
+    <value>横並び表示</value>
+  </data>
+  <data name="Library.Filters.AdvancedTooltip" xml:space="preserve">
+    <value>詳細フィルター</value>
+  </data>
+  <data name="Library.Collections.Uncategorized" xml:space="preserve">
+    <value>未分類</value>
+  </data>
+  <data name="Common.MultiplayerModes.Local" xml:space="preserve">
+    <value>ローカル</value>
+  </data>
+  <data name="Common.MultiplayerModes.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="Common.MultiplayerModes.Online" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="Notifications.InstallComplete.Message" xml:space="preserve">
+    <value>{0}をプレイする準備ができました！</value>
+  </data>
+  <data name="Notifications.InstallFailed.Message" xml:space="preserve">
+    <value>{0}のインストールに失敗しました</value>
+  </data>
+  <data name="Authentication.Login.Failed" xml:space="preserve">
+    <value>ログインに失敗しました: {0}</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>保存に失敗しました: {0}</value>
+  </data>
+  <data name="Authentication.Server.ConnectionFailed" xml:space="preserve">
+    <value>接続に失敗しました: {0}</value>
+  </data>
+  <data name="Notifications.InstallComplete.Title" xml:space="preserve">
+    <value>インストールが完了しました！</value>
+  </data>
+  <data name="Notifications.InstallFailed.Title" xml:space="preserve">
+    <value>インストールに失敗しました！</value>
+  </data>
+  <data name="Notifications.ViewInLibrary" xml:space="preserve">
+    <value>ライブラリで表示</value>
+  </data>
+  <data name="Notifications.OpenChat" xml:space="preserve">
+    <value>チャットを開く</value>
+  </data>
+  <data name="Common.Actions.Play" xml:space="preserve">
+    <value>プレイ</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Title" xml:space="preserve">
+    <value>管理者権限が必要です</value>
+  </data>
+  <data name="Notifications.ElevationRequired.Message" xml:space="preserve">
+    <value>{0}は管理者として実行する必要があります。変更のキャプチャを続けるには、インストーラーを管理者権限で再起動してください。</value>
+  </data>
+  <data name="Notifications.ElevationRequired.RestartAsAdministrator" xml:space="preserve">
+    <value>管理者として再起動</value>
+  </data>
+  <data name="Downloads.Queued" xml:space="preserve">
+    <value>キュー中</value>
+  </data>
+  <data name="Downloads.Complete" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeed" xml:space="preserve">
+    <value>転送速度 (MB/s)</value>
+  </data>
+  <data name="Downloads.Chart.TransferSpeedHistory" xml:space="preserve">
+    <value>転送速度の履歴 (MB/s)</value>
+  </data>
+  <data name="Downloads.TimeRemaining" xml:space="preserve">
+    <value>残り {0}</value>
+  </data>
+  <data name="Downloads.Status.Complete" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Downloads.Status.Failed" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="Downloads.Status.Queued" xml:space="preserve">
+    <value>キュー中</value>
+  </data>
+  <data name="Game.Statistics.None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Minutes" xml:space="preserve">
+    <value>{0}分</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Hours" xml:space="preserve">
+    <value>{0}時間</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Never" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.JustNow" xml:space="preserve">
+    <value>たった今</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.One" xml:space="preserve">
+    <value>{0}分前</value>
+  </data>
+  <data name="Common.RelativeTime.MinutesAgo.Other" xml:space="preserve">
+    <value>{0}分前</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.One" xml:space="preserve">
+    <value>{0}時間前</value>
+  </data>
+  <data name="Common.RelativeTime.HoursAgo.Other" xml:space="preserve">
+    <value>{0}時間前</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.One" xml:space="preserve">
+    <value>{0}日前</value>
+  </data>
+  <data name="Common.RelativeTime.DaysAgo.Other" xml:space="preserve">
+    <value>{0}日前</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.One" xml:space="preserve">
+    <value>{0}人のプレイヤー</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Other" xml:space="preserve">
+    <value>{0}人のプレイヤー</value>
+  </data>
+  <data name="Common.MultiplayerModes.Singleplayer" xml:space="preserve">
+    <value>シングルプレイヤー</value>
+  </data>
+  <data name="Depot.Genres.Heading" xml:space="preserve">
+    <value>ジャンル</value>
+  </data>
+  <data name="Game.Details.Platforms" xml:space="preserve">
+    <value>プラットフォーム</value>
+  </data>
+  <data name="Packaging.Details.Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="Game.State.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Game.State.NotInstalled" xml:space="preserve">
+    <value>未インストール</value>
+  </data>
+  <data name="Game.State.Installing" xml:space="preserve">
+    <value>インストール中</value>
+  </data>
+  <data name="Game.State.Uninstalling" xml:space="preserve">
+    <value>アンインストール中</value>
+  </data>
+  <data name="Game.State.Running" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="Game.State.UpToDate" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Game.State.UpdateAvailable" xml:space="preserve">
+    <value>アップデートあり</value>
+  </data>
+  <data name="Game.State.InLibrary" xml:space="preserve">
+    <value>ライブラリにあります</value>
+  </data>
+  <data name="Game.State.NotInLibrary" xml:space="preserve">
+    <value>ライブラリにありません</value>
+  </data>
+  <data name="InstallOptions.InstallLocation" xml:space="preserve">
+    <value>インストール場所</value>
+  </data>
+  <data name="InstallOptions.OptionalAddons" xml:space="preserve">
+    <value>オプションのアドオン</value>
+  </data>
+  <data name="InstallOptions.SelectAll" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="InstallOptions.SelectNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Common.Actions.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="Debugger.Breakpoints.RemoveAll" xml:space="preserve">
+    <value>すべて削除</value>
+  </data>
+  <data name="Debugger.Breakpoints.HitCount" xml:space="preserve">
+    <value>ヒット数: {0}</value>
+  </data>
+  <data name="Debugger.Breakpoints.PendingTooltip" xml:space="preserve">
+    <value>スクリプトが次に停止したときに適用されます</value>
+  </data>
+  <data name="Debugger.Breakpoints.Pending" xml:space="preserve">
+    <value>保留中</value>
+  </data>
+  <data name="Debugger.Breakpoints.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Debugger.Commands.Heading" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="Debugger.Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Debugger.Commands.FilterPlaceholder" xml:space="preserve">
+    <value>名前でフィルター (例: item)</value>
+  </data>
+  <data name="Debugger.Commands.SessionRefreshNotice" xml:space="preserve">
+    <value>停止しました。スクリプトがインポートしたモジュールを含めるには更新してください。</value>
+  </data>
+  <data name="Debugger.Commands.SelectCommandHint" xml:space="preserve">
+    <value>コマンドを選択すると構文が表示されます。</value>
+  </data>
+  <data name="Debugger.Loading" xml:space="preserve">
+    <value>読み込み中...</value>
+  </data>
+  <data name="Debugger.Commands.Insert" xml:space="preserve">
+    <value>挿入</value>
+  </data>
+  <data name="Debugger.Commands.SyntaxHeading" xml:space="preserve">
+    <value>構文</value>
+  </data>
+  <data name="Debugger.Commands.ParametersHeading" xml:space="preserve">
+    <value>パラメーター</value>
+  </data>
+  <data name="Debugger.Console.Heading" xml:space="preserve">
+    <value>コンソール</value>
+  </data>
+  <data name="Debugger.Console.InputPlaceholder" xml:space="preserve">
+    <value>停止中に評価、または Read-Host に応答</value>
+  </data>
+  <data name="Debugger.Watch.Placeholder" xml:space="preserve">
+    <value>式を追加 (例: $total + 100)</value>
+  </data>
+  <data name="Debugger.Watch.Add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Debugger.Toolbar.Stop" xml:space="preserve">
+    <value>停止 (Shift+F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOver" xml:space="preserve">
+    <value>ステップ オーバー (F10)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepInto" xml:space="preserve">
+    <value>ステップ イン、または選択したスクリプトを実行して最初の行で中断 (F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.StepOut" xml:space="preserve">
+    <value>ステップ アウト (Shift+F11)</value>
+  </data>
+  <data name="Debugger.Toolbar.Save" xml:space="preserve">
+    <value>保存 (Ctrl+S)</value>
+  </data>
+  <data name="Debugger.Toolbar.DiscardDraft" xml:space="preserve">
+    <value>下書きを破棄</value>
+  </data>
+  <data name="Debugger.Toolbar.Upload" xml:space="preserve">
+    <value>サーバーにアップロード: サーバー上のこのスクリプトをエディターの内容で置き換えます</value>
+  </data>
+  <data name="Debugger.Panels.Commands" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="Debugger.Attached.Tooltip" xml:space="preserve">
+    <value>このウィンドウが開いている間に実行されるこのゲームのスクリプト (インストール、プレイ、アンインストール、名前変更、キー変更) は、ブレークポイントで停止します。</value>
+  </data>
+  <data name="Debugger.Attached.Label" xml:space="preserve">
+    <value>アタッチ済み</value>
+  </data>
+  <data name="Debugger.Editor.ParseErrors" xml:space="preserve">
+    <value>解析エラー {0} 件</value>
+  </data>
+  <data name="Debugger.Drafts.Pending" xml:space="preserve">
+    <value>このゲームのインストール前に保存された下書きが {0} 件あり、まだスクリプトに適用されていません。</value>
+  </data>
+  <data name="Debugger.Drafts.Apply" xml:space="preserve">
+    <value>下書きを適用</value>
+  </data>
+  <data name="Debugger.Drafts.Discard" xml:space="preserve">
+    <value>破棄</value>
+  </data>
+  <data name="Debugger.Upload.Conflict" xml:space="preserve">
+    <value>このスクリプトを開いた後に、サーバー上のコピーが変更されました。アップロードするとその変更は置き換えられます。</value>
+  </data>
+  <data name="Debugger.Upload.OverwriteServerCopy" xml:space="preserve">
+    <value>サーバーのコピーを上書き</value>
+  </data>
+  <data name="Debugger.Scripts.Heading" xml:space="preserve">
+    <value>スクリプト</value>
+  </data>
+  <data name="Debugger.Scripts.NotInstalledNotice" xml:space="preserve">
+    <value>未インストール: サーバーのスクリプトを表示しています。編集内容は下書きとして保存されます。</value>
+  </data>
+  <data name="Debugger.State.Running" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="Debugger.Editor.UnsavedChanges" xml:space="preserve">
+    <value>未保存の変更</value>
+  </data>
+  <data name="Debugger.Scripts.RunsElevatedTooltip" xml:space="preserve">
+    <value>昇格して実行されます。昇格したプロセス内でパイプ経由でデバッグされます。</value>
+  </data>
+  <data name="Debugger.Scripts.Admin" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="Debugger.Scripts.OnServerTooltip" xml:space="preserve">
+    <value>サーバー上にあります。まだインストールされていないため、編集内容は下書きとして保存されます。</value>
+  </data>
+  <data name="Debugger.Panels.Variables" xml:space="preserve">
+    <value>変数</value>
+  </data>
+  <data name="Debugger.Panels.Watch" xml:space="preserve">
+    <value>ウォッチ</value>
+  </data>
+  <data name="Debugger.Panels.CallStack" xml:space="preserve">
+    <value>コール スタック</value>
+  </data>
+  <data name="Debugger.Panels.Breakpoints" xml:space="preserve">
+    <value>ブレークポイント</value>
+  </data>
+  <data name="Debugger.Toolbar.Continue" xml:space="preserve">
+    <value>続行 (F5)</value>
+  </data>
+  <data name="Debugger.Toolbar.Run" xml:space="preserve">
+    <value>選択したスクリプトを単独で実行 (F5)</value>
+  </data>
+  <data name="Debugger.Editor.CaretPosition" xml:space="preserve">
+    <value>行 {0}、列 {1}</value>
+  </data>
+  <data name="Debugger.Breakpoints.Line" xml:space="preserve">
+    <value>{0} 行目</value>
+  </data>
+  <data name="Debugger.Commands.AllModules" xml:space="preserve">
+    <value>すべてのモジュール</value>
+  </data>
+  <data name="Debugger.Commands.AllTypes" xml:space="preserve">
+    <value>すべての種類</value>
+  </data>
+  <data name="Debugger.Commands.Loading" xml:space="preserve">
+    <value>コマンドを読み込み中...</value>
+  </data>
+  <data name="Debugger.Commands.Source.Session" xml:space="preserve">
+    <value>セッション</value>
+  </data>
+  <data name="Debugger.Commands.Source.Catalog" xml:space="preserve">
+    <value>カタログ</value>
+  </data>
+  <data name="Debugger.Commands.Count.All" xml:space="preserve">
+    <value>{0} 個のコマンド ({1})</value>
+  </data>
+  <data name="Debugger.Commands.Count.Filtered" xml:space="preserve">
+    <value>{0} / {1} 個のコマンド ({2})</value>
+  </data>
+  <data name="Debugger.NoScriptDebugged" xml:space="preserve">
+    <value>デバッグ中のスクリプトはありません。</value>
+  </data>
+  <data name="Debugger.Title.Default" xml:space="preserve">
+    <value>スクリプト デバッガー</value>
+  </data>
+  <data name="Debugger.State.Idle" xml:space="preserve">
+    <value>アイドル</value>
+  </data>
+  <data name="Debugger.State.Starting" xml:space="preserve">
+    <value>開始中</value>
+  </data>
+  <data name="Debugger.State.Stopped" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Debugger.State.Evaluating" xml:space="preserve">
+    <value>評価中</value>
+  </data>
+  <data name="Debugger.State.Stopping" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Debugger.State.WaitingForScript" xml:space="preserve">
+    <value>スクリプトの実行を待機中</value>
+  </data>
+  <data name="Debugger.Scripts.LoadFailed" xml:space="preserve">
+    <value>このゲームのスクリプトを読み込めませんでした: {0}</value>
+  </data>
+  <data name="Debugger.Title.WithGame" xml:space="preserve">
+    <value>スクリプト デバッガー - {0}</value>
+  </data>
+  <data name="Debugger.Scripts.None" xml:space="preserve">
+    <value>このゲームにはランチャーが実行するスクリプトがありません。</value>
+  </data>
+  <data name="Debugger.Drafts.SavedAsDraft" xml:space="preserve">
+    <value>下書きとして保存しました。このスクリプトの初回実行時にゲームに書き込まれます。</value>
+  </data>
+  <data name="Debugger.Editor.Saved" xml:space="preserve">
+    <value>保存しました</value>
+  </data>
+  <data name="Debugger.Editor.SaveFailed" xml:space="preserve">
+    <value>保存できませんでした: {0}</value>
+  </data>
+  <data name="Debugger.Drafts.Discarded" xml:space="preserve">
+    <value>下書きを破棄しました</value>
+  </data>
+  <data name="Debugger.Upload.Uploaded" xml:space="preserve">
+    <value>{0}をサーバーにアップロードしました</value>
+  </data>
+  <data name="Debugger.Upload.ServerCopyChanged" xml:space="preserve">
+    <value>このスクリプトを開いた後に、サーバー上のコピーが変更されました</value>
+  </data>
+  <data name="Debugger.Upload.Failed" xml:space="preserve">
+    <value>アップロードできませんでした: {0}</value>
+  </data>
+  <data name="Debugger.Drafts.Applied" xml:space="preserve">
+    <value>下書きをインストール済みのスクリプトに適用しました</value>
+  </data>
+  <data name="Debugger.Run.RunWrapperNotDirect" xml:space="preserve">
+    <value>RunWrapper スクリプトはゲームのプレイ時に実行されます。</value>
+  </data>
+  <data name="Debugger.Run.InstallGameFirst" xml:space="preserve">
+    <value>スクリプトを実行するにはゲームをインストールしてください。今設定したブレークポイントはインストール中にヒットします。</value>
+  </data>
+  <data name="Debugger.Run.InstallOwnerFirst" xml:space="preserve">
+    <value>スクリプトを実行するには{0}をインストールしてください。今設定したブレークポイントはインストール中にヒットします。</value>
+  </data>
+  <data name="Debugger.Run.Running" xml:space="preserve">
+    <value>{0}を実行中...</value>
+  </data>
+  <data name="Debugger.Output.Returned" xml:space="preserve">
+    <value>[debugger] {0} の戻り値: {1}</value>
+  </data>
+  <data name="Debugger.Output.ReturnedNothing" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Debugger.Output.CouldNotRun" xml:space="preserve">
+    <value>[debugger] {0} を実行できませんでした: {1}</value>
+  </data>
+  <data name="Debugger.Run.Failed" xml:space="preserve">
+    <value>実行に失敗しました</value>
+  </data>
+  <data name="Debugger.Output.WroteUnsavedEdits" xml:space="preserve">
+    <value>[debugger] 未保存の編集内容を {0} に書き込みました</value>
+  </data>
+  <data name="Debugger.Output.WroteSavedDraft" xml:space="preserve">
+    <value>[debugger] 保存済みの下書きを {0} に書き込みました</value>
+  </data>
+  <data name="Debugger.Output.RanWithoutDebugger" xml:space="preserve">
+    <value>[debugger] 別のスクリプトをデバッグ中のため、{0} スクリプトはデバッガーなしで実行されました。</value>
+  </data>
+  <data name="Debugger.Run.ElevatedProcess" xml:space="preserve">
+    <value>昇格済み (PID {0})</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrame" xml:space="preserve">
+    <value>このフレームのソースはありません。</value>
+  </data>
+  <data name="Debugger.Source.NoneForFrameShowingNearest" xml:space="preserve">
+    <value>このフレームのソースはありません - このスクリプト内で最も近いフレームを表示しています。</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunction" xml:space="preserve">
+    <value>{0} のソースはありません。</value>
+  </data>
+  <data name="Debugger.Source.NoneForFunctionShowingNearest" xml:space="preserve">
+    <value>{0} のソースはありません - このスクリプト内で最も近いフレームを表示しています。</value>
+  </data>
+  <data name="Debugger.Run.StoppedAtLine" xml:space="preserve">
+    <value>{0} 行目で停止しました</value>
+  </data>
+  <data name="Debugger.Run.Starting" xml:space="preserve">
+    <value>開始中...</value>
+  </data>
+  <data name="Debugger.Run.Evaluating" xml:space="preserve">
+    <value>評価中...</value>
+  </data>
+  <data name="Debugger.Run.Stopping" xml:space="preserve">
+    <value>停止中...</value>
+  </data>
+  <data name="Debugger.Output.Finished.Plain" xml:space="preserve">
+    <value>&lt; {0} 秒で完了</value>
+  </data>
+  <data name="Debugger.Output.Finished.WithExitCode" xml:space="preserve">
+    <value>&lt; {0} 秒で完了 (終了コード {1})</value>
+  </data>
+  <data name="Debugger.Output.Failed.Plain" xml:space="preserve">
+    <value>&lt; {0} 秒後に失敗</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCode" xml:space="preserve">
+    <value>&lt; {0} 秒後に失敗 (終了コード {1})</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithError" xml:space="preserve">
+    <value>&lt; {0} 秒後に失敗: {1}</value>
+  </data>
+  <data name="Debugger.Output.Failed.WithExitCodeAndError" xml:space="preserve">
+    <value>&lt; {0} 秒後に失敗 (終了コード {1}): {2}</value>
+  </data>
+  <data name="Debugger.Run.FinishedWithErrors" xml:space="preserve">
+    <value>エラーありで完了</value>
+  </data>
+  <data name="Debugger.Document.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Debugger.Document.Draft" xml:space="preserve">
+    <value>下書き (未インストール)。このスクリプトの初回実行時にゲームに書き込まれます</value>
+  </data>
+  <data name="Debugger.Document.ServerCopy" xml:space="preserve">
+    <value>サーバーのコピー (未インストール)</value>
+  </data>
+  <data name="Debugger.Owner.Redistributable" xml:space="preserve">
+    <value>再頒布可能パッケージ</value>
+  </data>
+  <data name="Debugger.Owner.Tool" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="Debugger.Owner.Addon" xml:space="preserve">
+    <value>アドオン</value>
+  </data>
+  <data name="Debugger.Owner.Game" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="Debugger.ScriptType.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="Debugger.ScriptType.Uninstall" xml:space="preserve">
+    <value>アンインストール</value>
+  </data>
+  <data name="Debugger.ScriptType.NameChange" xml:space="preserve">
+    <value>名前変更</value>
+  </data>
+  <data name="Debugger.ScriptType.KeyChange" xml:space="preserve">
+    <value>キー変更</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveUpload" xml:space="preserve">
+    <value>セーブのアップロード</value>
+  </data>
+  <data name="Debugger.ScriptType.SaveDownload" xml:space="preserve">
+    <value>セーブのダウンロード</value>
+  </data>
+  <data name="Debugger.ScriptType.DetectInstall" xml:space="preserve">
+    <value>インストール検出</value>
+  </data>
+  <data name="Debugger.ScriptType.BeforeStart" xml:space="preserve">
+    <value>開始前</value>
+  </data>
+  <data name="Debugger.ScriptType.AfterStop" xml:space="preserve">
+    <value>停止後</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStarted" xml:space="preserve">
+    <value>ゲーム開始時</value>
+  </data>
+  <data name="Debugger.ScriptType.GameStopped" xml:space="preserve">
+    <value>ゲーム停止時</value>
+  </data>
+  <data name="Debugger.ScriptType.UserRegistration" xml:space="preserve">
+    <value>ユーザー登録</value>
+  </data>
+  <data name="Debugger.ScriptType.UserLogin" xml:space="preserve">
+    <value>ユーザーログイン</value>
+  </data>
+  <data name="Debugger.ScriptType.ApplicationStart" xml:space="preserve">
+    <value>アプリケーション起動</value>
+  </data>
+  <data name="Debugger.ScriptType.Package" xml:space="preserve">
+    <value>パッケージ</value>
+  </data>
+  <data name="Debugger.ScriptType.RunWrapper" xml:space="preserve">
+    <value>実行ラッパー</value>
+  </data>
+  <data name="Debugger.SourceTag.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Debugger.SourceTag.Draft" xml:space="preserve">
+    <value>下書き</value>
+  </data>
+  <data name="Debugger.SourceTag.Server" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="Debugger.Variables.NotStopped" xml:space="preserve">
+    <value>停止していません。</value>
+  </data>
+  <data name="Debugger.Variables.None" xml:space="preserve">
+    <value>このスコープに変数はありません。</value>
+  </data>
+  <data name="Debugger.Variables.Loading" xml:space="preserve">
+    <value>(読み込み中)</value>
+  </data>
+  <data name="Debugger.Variables.NoMembers" xml:space="preserve">
+    <value>(メンバーなし)</value>
+  </data>
+  <data name="Debugger.Watch.NotStopped" xml:space="preserve">
+    <value>(停止していません)</value>
+  </data>
+  <data name="Game.Tabs.Overview" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="Game.Tabs.Issues" xml:space="preserve">
+    <value>問題</value>
+  </data>
+  <data name="Game.Tabs.Servers" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="Game.Tags.Heading" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="Game.Overview.MediaHeading" xml:space="preserve">
+    <value>メディア</value>
+  </data>
+  <data name="Game.Overview.NotesHeading" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="Game.Issues.PinnedTooltip" xml:space="preserve">
+    <value>管理者によってピン留めされています</value>
+  </data>
+  <data name="Game.Details.Heading" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="Game.Details.Released" xml:space="preserve">
+    <value>リリース日</value>
+  </data>
+  <data name="Game.Details.Players" xml:space="preserve">
+    <value>プレイヤー数</value>
+  </data>
+  <data name="Game.Details.Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="Game.Details.OnDisk" xml:space="preserve">
+    <value>ディスク使用量</value>
+  </data>
+  <data name="Game.Details.Location" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="Game.Tools.Heading" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="Game.Tools.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Game.Actions.Installing" xml:space="preserve">
+    <value>インストール中...</value>
+  </data>
+  <data name="Game.Actions.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Game.Actions.Updating" xml:space="preserve">
+    <value>更新中...</value>
+  </data>
+  <data name="Game.Actions.Starting" xml:space="preserve">
+    <value>開始中</value>
+  </data>
+  <data name="Game.Actions.Stopping" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Game.Actions.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Game.Actions.DebugScripts" xml:space="preserve">
+    <value>スクリプトをデバッグ</value>
+  </data>
+  <data name="Game.Actions.OpenScriptDebugger" xml:space="preserve">
+    <value>スクリプト デバッガーを開く</value>
+  </data>
+  <data name="Game.Actions.OpenPowerShellConsole" xml:space="preserve">
+    <value>PowerShell コンソールを開く</value>
+  </data>
+  <data name="Game.Actions.AddToLibrary" xml:space="preserve">
+    <value>ライブラリに追加</value>
+  </data>
+  <data name="Game.Actions.BrowseFiles" xml:space="preserve">
+    <value>ファイルを閲覧</value>
+  </data>
+  <data name="Game.Actions.OpenManual" xml:space="preserve">
+    <value>マニュアルを開く</value>
+  </data>
+  <data name="Game.Statistics.DownloadSize.Heading" xml:space="preserve">
+    <value>ダウンロードサイズ</value>
+  </data>
+  <data name="Game.Statistics.PlayTime.Heading" xml:space="preserve">
+    <value>プレイ時間</value>
+  </data>
+  <data name="Game.Statistics.LastPlayed.Heading" xml:space="preserve">
+    <value>最後にプレイ</value>
+  </data>
+  <data name="Game.Statistics.PlayingNow.Heading" xml:space="preserve">
+    <value>プレイ中</value>
+  </data>
+  <data name="Game.Relay.Label" xml:space="preserve">
+    <value>ネットワークリレー</value>
+  </data>
+  <data name="Game.Relay.Heading" xml:space="preserve">
+    <value>ネットワークリレー</value>
+  </data>
+  <data name="Game.Relay.PlayersHeading" xml:space="preserve">
+    <value>プレイヤー</value>
+  </data>
+  <data name="Game.Relay.NoPlayers" xml:space="preserve">
+    <value>他に接続しているプレイヤーはいません。</value>
+  </data>
+  <data name="Game.Relay.Disconnect" xml:space="preserve">
+    <value>切断</value>
+  </data>
+  <data name="Game.Relay.Reconnect" xml:space="preserve">
+    <value>再接続</value>
+  </data>
+  <data name="Game.Actions.Choose" xml:space="preserve">
+    <value>アクションを選択</value>
+  </data>
+  <data name="Presence.PlayingHeading" xml:space="preserve">
+    <value>プレイ中</value>
+  </data>
+  <data name="Game.Options.AddItem" xml:space="preserve">
+    <value>項目を追加</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Label" xml:space="preserve">
+    <value>このゲームを自動的に更新する</value>
+  </data>
+  <data name="Game.Versions.AutomaticallyUpdate.Description" xml:space="preserve">
+    <value>新しいバージョンが検出されるたびに、ゲームのアップデートを適用します。以前のバージョンにロールバックすると、自動更新は無効になります。</value>
+  </data>
+  <data name="Game.Versions.NoneAvailable" xml:space="preserve">
+    <value>インストールできる他のバージョンはありません。</value>
+  </data>
+  <data name="Game.Saves.OnServerHeading" xml:space="preserve">
+    <value>サーバー上</value>
+  </data>
+  <data name="Game.Saves.None" xml:space="preserve">
+    <value>このゲームにはセーブデータのパスが設定されていません。</value>
+  </data>
+  <data name="Game.Saves.Latest" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Game.Saves.Download" xml:space="preserve">
+    <value>このセーブデータをダウンロード</value>
+  </data>
+  <data name="Game.Saves.Delete" xml:space="preserve">
+    <value>このセーブデータを削除</value>
+  </data>
+  <data name="Game.Manage.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Game.Versions.Unversioned" xml:space="preserve">
+    <value>(バージョンなし)</value>
+  </data>
+  <data name="Game.Versions.DownloadSize" xml:space="preserve">
+    <value>ダウンロード: {0}</value>
+  </data>
+  <data name="Game.Versions.RollBack" xml:space="preserve">
+    <value>ロールバック</value>
+  </data>
+  <data name="Game.Saves.TotalSize" xml:space="preserve">
+    <value>合計 {0}</value>
+  </data>
+  <data name="Game.Saves.Age.JustNow" xml:space="preserve">
+    <value>たった今</value>
+  </data>
+  <data name="Game.Saves.Age.Yesterday" xml:space="preserve">
+    <value>昨日</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.One" xml:space="preserve">
+    <value>{0}週間前</value>
+  </data>
+  <data name="Game.Saves.Age.WeeksAgo.Other" xml:space="preserve">
+    <value>{0}週間前</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.One" xml:space="preserve">
+    <value>{0}か月前</value>
+  </data>
+  <data name="Game.Saves.Age.MonthsAgo.Other" xml:space="preserve">
+    <value>{0}か月前</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.One" xml:space="preserve">
+    <value>{0}年前</value>
+  </data>
+  <data name="Game.Saves.Age.YearsAgo.Other" xml:space="preserve">
+    <value>{0}年前</value>
+  </data>
+  <data name="Game.Options.Title" xml:space="preserve">
+    <value>{0}のオプション</value>
+  </data>
+  <data name="Game.Options.Bounds.MinimumMaximum" xml:space="preserve">
+    <value>最小 {0}、最大 {1}</value>
+  </data>
+  <data name="Game.Options.Bounds.Minimum" xml:space="preserve">
+    <value>最小 {0}</value>
+  </data>
+  <data name="Game.Options.Bounds.Maximum" xml:space="preserve">
+    <value>最大 {0}</value>
+  </data>
+  <data name="Game.Tags.ShowLess" xml:space="preserve">
+    <value>表示を減らす</value>
+  </data>
+  <data name="Game.Tags.ShowMore" xml:space="preserve">
+    <value>+{0} 件</value>
+  </data>
+  <data name="Game.BackTo.Library" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="Game.BackTo.Depot" xml:space="preserve">
+    <value>デポ</value>
+  </data>
+  <data name="Game.Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Game.Players.SinglePlayer" xml:space="preserve">
+    <value>シングルプレイヤー</value>
+  </data>
+  <data name="Game.Players.Range" xml:space="preserve">
+    <value>{0}-{1}人 ({2})</value>
+  </data>
+  <data name="Game.Players.UpTo" xml:space="preserve">
+    <value>最大{0}人 ({1})</value>
+  </data>
+  <data name="Game.Multiplayer.Local" xml:space="preserve">
+    <value>ローカルマルチプレイヤー</value>
+  </data>
+  <data name="Game.Multiplayer.Lan" xml:space="preserve">
+    <value>LAN マルチプレイヤー</value>
+  </data>
+  <data name="Game.Multiplayer.Online" xml:space="preserve">
+    <value>オンラインマルチプレイヤー</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersRange" xml:space="preserve">
+    <value>{0}-{1}人</value>
+  </data>
+  <data name="Game.Multiplayer.PlayersUpTo" xml:space="preserve">
+    <value>最大{0}人</value>
+  </data>
+  <data name="Game.Issues.Attachment.OpenFailed" xml:space="preserve">
+    <value>添付ファイルを開けません</value>
+  </data>
+  <data name="Game.Issues.Attachment.TypeNotAllowed" xml:space="preserve">
+    <value>{0} はランチャーで開けない種類のファイルです。</value>
+  </data>
+  <data name="Game.Tools.Unknown" xml:space="preserve">
+    <value>不明なツール</value>
+  </data>
+  <data name="Game.Servers.Unnamed" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="Game.Servers.StartsOnPlayerActivity" xml:space="preserve">
+    <value>誰かがプレイすると開始</value>
+  </data>
+  <data name="Game.Servers.Stopped" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Game.Issues.Resolved" xml:space="preserve">
+    <value>解決済み</value>
+  </data>
+  <data name="Game.Issues.Unresolved" xml:space="preserve">
+    <value>未解決</value>
+  </data>
+  <data name="Game.Issues.Untitled" xml:space="preserve">
+    <value>無題の問題</value>
+  </data>
+  <data name="Game.Issues.ReportedOn" xml:space="preserve">
+    <value>{0}に報告</value>
+  </data>
+  <data name="Game.Issues.ReportedByOn" xml:space="preserve">
+    <value>{1}に{0}が報告</value>
+  </data>
+  <data name="Game.Issues.ResolvedOn" xml:space="preserve">
+    <value>{0}に解決</value>
+  </data>
+  <data name="Game.Launch.ViaRuntime" xml:space="preserve">
+    <value>{0} ({1} 経由)</value>
+  </data>
+  <data name="Game.Install.Complete" xml:space="preserve">
+    <value>インストールが完了しました！</value>
+  </data>
+  <data name="Game.Update.Preparing" xml:space="preserve">
+    <value>更新の準備中...</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabase" xml:space="preserve">
+    <value>ローカルデータベースにゲームが見つかりません</value>
+  </data>
+  <data name="Game.Errors.NotFoundInLocalDatabaseAfterImport" xml:space="preserve">
+    <value>インポート後、ローカルデータベースにゲームが見つかりません</value>
+  </data>
+  <data name="Game.Install.AddedToQueue" xml:space="preserve">
+    <value>ダウンロードキューに追加しました</value>
+  </data>
+  <data name="Game.Update.Failed.Message" xml:space="preserve">
+    <value>更新に失敗しました: {0}</value>
+  </data>
+  <data name="Game.Update.Failed.Title" xml:space="preserve">
+    <value>更新に失敗しました</value>
+  </data>
+  <data name="Game.Launch.Starting" xml:space="preserve">
+    <value>起動中...</value>
+  </data>
+  <data name="Game.Launch.NoCompatibleActions" xml:space="preserve">
+    <value>このゲームには {0} と互換性のあるアクションがありません。</value>
+  </data>
+  <data name="Game.Launch.NoPlayAction" xml:space="preserve">
+    <value>このゲームにはプライマリアクションが定義されていません。</value>
+  </data>
+  <data name="Game.Launch.Failed.Message" xml:space="preserve">
+    <value>起動に失敗しました: {0}</value>
+  </data>
+  <data name="Game.Launch.Failed.Title" xml:space="preserve">
+    <value>起動に失敗しました</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettingsLanMode" xml:space="preserve">
+    <value>ランチャー設定 (LAN モードのあるゲーム向け)</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.LauncherSettings" xml:space="preserve">
+    <value>ランチャー設定</value>
+  </data>
+  <data name="Game.Interposer.InheritedFrom.Server" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="Game.Interposer.Notice.Redistributable" xml:space="preserve">
+    <value>このゲームには、Interposer による独自の互換性設定が指定されています。必要に応じて、ここでその設定を上書きできます。</value>
+  </data>
+  <data name="Game.Interposer.Notice.Added" xml:space="preserve">
+    <value>ランチャーは、ここで定義した上書き設定を使用して、Interposer 互換性レイヤーを自動的に注入します。</value>
+  </data>
+  <data name="Game.Interposer.Notice.Disabled" xml:space="preserve">
+    <value>Interposer 互換性レイヤーの自動注入は設定で無効になっています。ここでの設定はいずれも適用されません。</value>
+  </data>
+  <data name="Game.Launch.StartingAction" xml:space="preserve">
+    <value>{0}を起動中...</value>
+  </data>
+  <data name="Game.Stop.Stopping" xml:space="preserve">
+    <value>停止中...</value>
+  </data>
+  <data name="Game.Stop.Failed" xml:space="preserve">
+    <value>停止に失敗しました: {0}</value>
+  </data>
+  <data name="Game.Install.Preparing" xml:space="preserve">
+    <value>インストールの準備中...</value>
+  </data>
+  <data name="Game.Library.Adding" xml:space="preserve">
+    <value>ライブラリに追加中...</value>
+  </data>
+  <data name="Game.Install.CheckingOptions" xml:space="preserve">
+    <value>利用可能なオプションを確認中...</value>
+  </data>
+  <data name="Game.FallbackTitle" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="Game.Install.Title" xml:space="preserve">
+    <value>{0}をインストール</value>
+  </data>
+  <data name="Game.Install.Starting" xml:space="preserve">
+    <value>インストールを開始中...</value>
+  </data>
+  <data name="Game.Install.Failed.Message" xml:space="preserve">
+    <value>インストールに失敗しました: {0}</value>
+  </data>
+  <data name="Game.Install.Failed.Title" xml:space="preserve">
+    <value>インストールに失敗しました</value>
+  </data>
+  <data name="Game.Manage.Title" xml:space="preserve">
+    <value>{0}の管理</value>
+  </data>
+  <data name="Game.Manage.Tabs.Options" xml:space="preserve">
+    <value>オプション</value>
+  </data>
+  <data name="Game.Manage.Saved" xml:space="preserve">
+    <value>保存しました</value>
+  </data>
+  <data name="Game.Manage.Tabs.Compatibility" xml:space="preserve">
+    <value>互換性</value>
+  </data>
+  <data name="Game.Manage.CompatibilitySaved" xml:space="preserve">
+    <value>保存しました。変更は次回ゲームを起動したときに適用されます。</value>
+  </data>
+  <data name="Game.Manage.Tabs.Modify" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="Game.Actions.Apply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Game.Manage.Tabs.Versions" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="Game.Manage.SaveFailed" xml:space="preserve">
+    <value>保存できませんでした: {0}</value>
+  </data>
+  <data name="Game.Versions.PreparingToSwitch" xml:space="preserve">
+    <value>バージョン {0} への切り替えを準備中...</value>
+  </data>
+  <data name="Game.Manage.SwitchVersionFailed" xml:space="preserve">
+    <value>バージョンを切り替えられませんでした: {0}</value>
+  </data>
+  <data name="Game.Saves.DownloadFailed" xml:space="preserve">
+    <value>セーブデータのダウンロードに失敗しました</value>
+  </data>
+  <data name="Game.Saves.DeleteFailed" xml:space="preserve">
+    <value>セーブデータの削除に失敗しました</value>
+  </data>
+  <data name="Game.Manage.Tabs.Saves" xml:space="preserve">
+    <value>セーブデータ</value>
+  </data>
+  <data name="Game.Saves.UploadCurrent" xml:space="preserve">
+    <value>現在のセーブデータをアップロード</value>
+  </data>
+  <data name="Game.Saves.Uploaded" xml:space="preserve">
+    <value>アップロードしました</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Status" xml:space="preserve">
+    <value>アップロードに失敗しました</value>
+  </data>
+  <data name="Game.Saves.UploadFailed.Title" xml:space="preserve">
+    <value>セーブデータのアップロードに失敗しました</value>
+  </data>
+  <data name="Game.Manage.OpenFailed" xml:space="preserve">
+    <value>管理ダイアログを開けませんでした: {0}</value>
+  </data>
+  <data name="Game.Modify.Title" xml:space="preserve">
+    <value>{0}を変更</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalling" xml:space="preserve">
+    <value>アンインストール中...</value>
+  </data>
+  <data name="Game.Uninstall.Uninstalled" xml:space="preserve">
+    <value>アンインストールしました</value>
+  </data>
+  <data name="Game.Uninstall.Failed" xml:space="preserve">
+    <value>アンインストールに失敗しました: {0}</value>
+  </data>
+  <data name="Game.Library.Added" xml:space="preserve">
+    <value>ライブラリに追加しました</value>
+  </data>
+  <data name="Game.Library.AddFailed.Message" xml:space="preserve">
+    <value>追加に失敗しました: {0}</value>
+  </data>
+  <data name="Game.Library.AddFailed.Title" xml:space="preserve">
+    <value>ライブラリへの追加に失敗しました</value>
+  </data>
+  <data name="Game.Library.Removing" xml:space="preserve">
+    <value>ライブラリから削除中...</value>
+  </data>
+  <data name="Game.Library.Removed" xml:space="preserve">
+    <value>ライブラリから削除しました</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Message" xml:space="preserve">
+    <value>削除に失敗しました: {0}</value>
+  </data>
+  <data name="Game.Library.RemoveFailed.Title" xml:space="preserve">
+    <value>ライブラリからの削除に失敗しました</value>
+  </data>
+  <data name="Game.Files.InstallDirectoryNotFound" xml:space="preserve">
+    <value>インストール先ディレクトリが見つかりません</value>
+  </data>
+  <data name="Game.Files.OpenFolderFailed" xml:space="preserve">
+    <value>フォルダーを開けませんでした: {0}</value>
+  </data>
+  <data name="Game.Manuals.FallbackTitle" xml:space="preserve">
+    <value>マニュアル</value>
+  </data>
+  <data name="Game.Manuals.OpenFailed" xml:space="preserve">
+    <value>マニュアルを開けませんでした: {0}</value>
+  </data>
+  <data name="Game.Errors.NotInstalled" xml:space="preserve">
+    <value>ゲームがインストールされていません</value>
+  </data>
+  <data name="Game.Errors.OpenConsoleFailed" xml:space="preserve">
+    <value>コンソールを開けませんでした: {0}</value>
+  </data>
+  <data name="Game.Errors.OpenScriptDebuggerFailed" xml:space="preserve">
+    <value>スクリプト デバッガーを開けませんでした: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.SendFailed" xml:space="preserve">
+    <value>レポートを送信できませんでした: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Title" xml:space="preserve">
+    <value>問題を報告しました</value>
+  </data>
+  <data name="Game.Issues.Report.Sent.Message" xml:space="preserve">
+    <value>ありがとうございます。レポートは送信され、ゲームの「問題」タブに表示されています。</value>
+  </data>
+  <data name="Game.Actions.PlayWithoutUpdating" xml:space="preserve">
+    <value>更新せずにプレイ</value>
+  </data>
+  <data name="Game.Actions.Configure" xml:space="preserve">
+    <value>構成</value>
+  </data>
+  <data name="Game.Actions.ViewManual" xml:space="preserve">
+    <value>マニュアルを表示</value>
+  </data>
+  <data name="Game.Actions.Manage" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="Game.Actions.ReportIssue" xml:space="preserve">
+    <value>問題を報告</value>
+  </data>
+  <data name="Game.Actions.VerifyFiles" xml:space="preserve">
+    <value>ファイルを検証</value>
+  </data>
+  <data name="Game.Actions.Uninstall" xml:space="preserve">
+    <value>アンインストール</value>
+  </data>
+  <data name="Game.Actions.RemoveFromLibrary" xml:space="preserve">
+    <value>ライブラリから削除</value>
+  </data>
+  <data name="Browse.Collection" xml:space="preserve">
+    <value>コレクション</value>
+  </data>
+  <data name="Library.Filters.MinimumPlayers" xml:space="preserve">
+    <value>最小プレイヤー数</value>
+  </data>
+  <data name="Library.Filters.Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Library.Filters.InstalledOnly" xml:space="preserve">
+    <value>インストール済みのみ</value>
+  </data>
+  <data name="Library.Search.Placeholder" xml:space="preserve">
+    <value>ゲームを検索...</value>
+  </data>
+  <data name="Library.NoGamesFound.Title" xml:space="preserve">
+    <value>ゲームが見つかりません</value>
+  </data>
+  <data name="Library.NoGamesFound.Hint" xml:space="preserve">
+    <value>フィルターまたは検索語句を変更してみてください。</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>読み込み中...</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Title" xml:space="preserve">
+    <value>最近プレイしたゲーム</value>
+  </data>
+  <data name="Library.RecentlyPlayed.Kicker" xml:space="preserve">
+    <value>前回の続きから</value>
+  </data>
+  <data name="Library.Collections.Title" xml:space="preserve">
+    <value>コレクション</value>
+  </data>
+  <data name="Library.AllGames" xml:space="preserve">
+    <value>すべてのゲーム</value>
+  </data>
+  <data name="Depot.Empty.Title" xml:space="preserve">
+    <value>まだ何もありません</value>
+  </data>
+  <data name="Depot.Empty.Hint" xml:space="preserve">
+    <value>サーバーでゲームが利用可能になると、ここに表示されます。</value>
+  </data>
+  <data name="Depot.Popular.Title" xml:space="preserve">
+    <value>人気</value>
+  </data>
+  <data name="Depot.Popular.Kicker" xml:space="preserve">
+    <value>このサーバーで</value>
+  </data>
+  <data name="Depot.Search.Heading" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Depot.Shelves.NewReleases" xml:space="preserve">
+    <value>新着</value>
+  </data>
+  <data name="Depot.Shelves.YourBacklog" xml:space="preserve">
+    <value>積みゲー</value>
+  </data>
+  <data name="Depot.Shelves.PlayTogether" xml:space="preserve">
+    <value>みんなで遊ぶ</value>
+  </data>
+  <data name="Depot.Rail.Filters" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="Depot.Rail.SearchTitles" xml:space="preserve">
+    <value>タイトルを検索…</value>
+  </data>
+  <data name="Depot.Rail.View" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Depot.Rail.SortDirection" xml:space="preserve">
+    <value>並び順</value>
+  </data>
+  <data name="Depot.Rail.GroupBy" xml:space="preserve">
+    <value>グループ化</value>
+  </data>
+  <data name="Depot.Rail.MinimumPlayers" xml:space="preserve">
+    <value>最小プレイヤー数</value>
+  </data>
+  <data name="Depot.Rail.InMyLibraryOnly" xml:space="preserve">
+    <value>ライブラリ内のみ</value>
+  </data>
+  <data name="Depot.Links.Heading" xml:space="preserve">
+    <value>閲覧</value>
+  </data>
+  <data name="Depot.Links.AllTitles" xml:space="preserve">
+    <value>すべてのタイトル</value>
+  </data>
+  <data name="Depot.Links.NewReleases" xml:space="preserve">
+    <value>新着</value>
+  </data>
+  <data name="Depot.Links.PlayTogether" xml:space="preserve">
+    <value>みんなで遊ぶ</value>
+  </data>
+  <data name="Depot.Links.YourBacklog" xml:space="preserve">
+    <value>積みゲー</value>
+  </data>
+  <data name="Library.Rail.AllTitles" xml:space="preserve">
+    <value>すべてのタイトル</value>
+  </data>
+  <data name="Library.Rail.UpdateAvailable" xml:space="preserve">
+    <value>アップデートあり</value>
+  </data>
+  <data name="Shell.NavigationRail.Library" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="Shell.NavigationRail.Depot" xml:space="preserve">
+    <value>デポ</value>
+  </data>
+  <data name="Shell.NavigationRail.Downloads" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Depot.AllGamesTitle" xml:space="preserve">
+    <value>デポ — すべてのゲーム</value>
+  </data>
+  <data name="Library.LoadingLocalLibrary" xml:space="preserve">
+    <value>ローカルライブラリを読み込み中...</value>
+  </data>
+  <data name="Library.LoadingGames" xml:space="preserve">
+    <value>ゲームを読み込み中...</value>
+  </data>
+  <data name="Library.LoadGamesFailed" xml:space="preserve">
+    <value>ゲームの読み込みに失敗しました: {0}</value>
+  </data>
+  <data name="Library.UnknownTitle" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Library.GamesCount.Online" xml:space="preserve">
+    <value>{0} / {1} 件のゲーム</value>
+  </data>
+  <data name="Library.GamesCount.Offline" xml:space="preserve">
+    <value>{0} / {1} 件のゲーム (オフライン)</value>
+  </data>
+  <data name="Library.Title" xml:space="preserve">
+    <value>マイライブラリ</value>
+  </data>
+  <data name="Library.LoadingLibrary" xml:space="preserve">
+    <value>ライブラリを読み込み中...</value>
+  </data>
+  <data name="Library.LoadLibraryFailed" xml:space="preserve">
+    <value>ライブラリの読み込みに失敗しました: {0}</value>
+  </data>
+  <data name="Depot.Search.Placeholder" xml:space="preserve">
+    <value>{0:N0} 件のタイトルを検索…</value>
+  </data>
+  <data name="Depot.Genres.ShowFewer" xml:space="preserve">
+    <value>表示を減らす</value>
+  </data>
+  <data name="Depot.Genres.SeeAll" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="Depot.LoadFailed" xml:space="preserve">
+    <value>読み込みに失敗しました: {0}</value>
+  </data>
+  <data name="Depot.Search.Title" xml:space="preserve">
+    <value>検索: {0}</value>
+  </data>
+  <data name="Packaging.Registry.DefaultValue" xml:space="preserve">
+    <value>(既定)</value>
+  </data>
+  <data name="Packaging.Registry.Value32Bit" xml:space="preserve">
+    <value>{0}  (32 ビット)</value>
+  </data>
+  <data name="Packaging.Wizard.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Packaging.Capture.RestartAsAdministrator" xml:space="preserve">
+    <value>管理者として再起動</value>
+  </data>
+  <data name="Packaging.Capture.AdministratorRightsRequired" xml:space="preserve">
+    <value>管理者権限が必要です</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Files" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Registry" xml:space="preserve">
+    <value>レジストリ</value>
+  </data>
+  <data name="Packaging.Capture.Counters.Processes" xml:space="preserve">
+    <value>プロセス</value>
+  </data>
+  <data name="Packaging.Capture.MonitoringIndicator" xml:space="preserve">
+    <value>監視中</value>
+  </data>
+  <data name="Packaging.Capture.StopMonitoring" xml:space="preserve">
+    <value>監視を停止</value>
+  </data>
+  <data name="Packaging.Capture.UninstrumentedProcesses" xml:space="preserve">
+    <value>{0} 個のプロセスが検出されましたが、監視できませんでした。</value>
+  </data>
+  <data name="Packaging.Capture.DroppedEvents" xml:space="preserve">
+    <value>インストーラーの生成速度が記録速度を上回ったため、{0} 件のイベントが破棄されました。</value>
+  </data>
+  <data name="Packaging.Capture.Log.Copy" xml:space="preserve">
+    <value>ログをコピー</value>
+  </data>
+  <data name="Packaging.Capture.Log.Save" xml:space="preserve">
+    <value>ログを保存...</value>
+  </data>
+  <data name="Packaging.Capture.Log.Heading" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="Packaging.Capture.Log.SaveTitle" xml:space="preserve">
+    <value>キャプチャログを保存</value>
+  </data>
+  <data name="Packaging.Actions.Heading" xml:space="preserve">
+    <value>ゲームをどのように起動しますか？</value>
+  </data>
+  <data name="Packaging.Actions.Description" xml:space="preserve">
+    <value>アクションは、ゲームの起動方法を定義します。ゲームを開始するにはプライマリアクションが必要です。別の起動プロファイルや設定ツール用に、追加のアクションを定義することもできます。</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Label" xml:space="preserve">
+    <value>すべての実行ファイルを表示</value>
+  </data>
+  <data name="Packaging.Actions.ShowAllExecutables.Tooltip" xml:space="preserve">
+    <value>インストーラー、アンインストーラー、再頒布可能パッケージは、既定でパスの一覧に表示されません</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Path" xml:space="preserve">
+    <value>パス</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Arguments" xml:space="preserve">
+    <value>引数</value>
+  </data>
+  <data name="Packaging.Actions.Columns.WorkingDirectory" xml:space="preserve">
+    <value>作業ディレクトリ</value>
+  </data>
+  <data name="Packaging.Actions.Columns.Primary" xml:space="preserve">
+    <value>プライマリ</value>
+  </data>
+  <data name="Packaging.Actions.DefaultName" xml:space="preserve">
+    <value>プレイ</value>
+  </data>
+  <data name="Packaging.Actions.ExecutablePlaceholder" xml:space="preserve">
+    <value>実行ファイルを選択または入力</value>
+  </data>
+  <data name="Packaging.Actions.ShowExecutablesTooltip" xml:space="preserve">
+    <value>このパッケージ内の実行ファイルを表示</value>
+  </data>
+  <data name="Packaging.Actions.PathMissingTooltip" xml:space="preserve">
+    <value>指定されたパスは、このパッケージに含めるよう選択されたファイルではありません。</value>
+  </data>
+  <data name="Packaging.Actions.Optional" xml:space="preserve">
+    <value>任意</value>
+  </data>
+  <data name="Packaging.Actions.WorkingDirectoryTooltip" xml:space="preserve">
+    <value>{InstallDir} は、ランチャーがゲームをインストールした場所に展開されます。</value>
+  </data>
+  <data name="Packaging.Actions.PrimaryTooltip" xml:space="preserve">
+    <value>ゲームの開始に使用されるプライマリ起動プロファイル。</value>
+  </data>
+  <data name="Packaging.Actions.TestTooltip" xml:space="preserve">
+    <value>このアクションを今すぐ実行して、パスと引数を確認します</value>
+  </data>
+  <data name="Packaging.Actions.MoveUp" xml:space="preserve">
+    <value>上へ移動</value>
+  </data>
+  <data name="Packaging.Actions.MoveDown" xml:space="preserve">
+    <value>下へ移動</value>
+  </data>
+  <data name="Packaging.Actions.Remove" xml:space="preserve">
+    <value>このアクションを削除</value>
+  </data>
+  <data name="Packaging.Actions.Add" xml:space="preserve">
+    <value>アクションを追加</value>
+  </data>
+  <data name="Packaging.Selection.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="Packaging.Selection.SelectNone" xml:space="preserve">
+    <value>選択を解除</value>
+  </data>
+  <data name="Packaging.Rescan" xml:space="preserve">
+    <value>再スキャン</value>
+  </data>
+  <data name="Packaging.Files.Heading" xml:space="preserve">
+    <value>含めるファイルを選択</value>
+  </data>
+  <data name="Packaging.Files.Swept" xml:space="preserve">
+    <value>監視中にキャプチャされなかった追加ファイルが、インストールフォルダーに {0} 個見つかりました。これらは既定で含まれます。</value>
+  </data>
+  <data name="Packaging.Files.PostInstall" xml:space="preserve">
+    <value>インストール完了後に {0} 個のファイルが追加または変更されました。下のツリーでマークされています。</value>
+  </data>
+  <data name="Packaging.InstallFolder.Heading" xml:space="preserve">
+    <value>ゲームはどこにインストールされましたか？</value>
+  </data>
+  <data name="Packaging.InstallFolder.Description" xml:space="preserve">
+    <value>パッケージ内のファイルは、このフォルダーからの相対パスで格納されます。</value>
+  </data>
+  <data name="Packaging.Browse" xml:space="preserve">
+    <value>参照...</value>
+  </data>
+  <data name="Packaging.InstallFolder.Placeholder" xml:space="preserve">
+    <value>インストールフォルダー</value>
+  </data>
+  <data name="Packaging.InstallFolder.ChooseTitle" xml:space="preserve">
+    <value>インストールフォルダーを選択</value>
+  </data>
+  <data name="Packaging.Details.LookUp" xml:space="preserve">
+    <value>検索...</value>
+  </data>
+  <data name="Packaging.Details.Heading" xml:space="preserve">
+    <value>ゲームの説明</value>
+  </data>
+  <data name="Packaging.Details.Title" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Label" xml:space="preserve">
+    <value>並べ替え用タイトル</value>
+  </data>
+  <data name="Packaging.Details.SortTitle.Placeholder" xml:space="preserve">
+    <value>既定ではタイトル</value>
+  </data>
+  <data name="Packaging.Details.Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="Packaging.Details.ReleasedOn" xml:space="preserve">
+    <value>リリース日</value>
+  </data>
+  <data name="Packaging.Details.Notes" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Heading" xml:space="preserve">
+    <value>メタデータを検索</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Provider" xml:space="preserve">
+    <value>プロバイダー</value>
+  </data>
+  <data name="Packaging.Details.Metadata.AllSubProviders" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Packaging.Details.Metadata.Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Packaging.Details.Metadata.TitlePlaceholder" xml:space="preserve">
+    <value>ゲームタイトル</value>
+  </data>
+  <data name="Packaging.Details.Metadata.UseSelected" xml:space="preserve">
+    <value>選択項目を使用</value>
+  </data>
+  <data name="Packaging.Monitor.InstallerPlaceholder" xml:space="preserve">
+    <value>監視するインストーラーを選択</value>
+  </data>
+  <data name="Packaging.Monitor.ChooseInstallerTitle" xml:space="preserve">
+    <value>監視するインストーラーを選択</value>
+  </data>
+  <data name="Packaging.Monitor.InstallersFileType" xml:space="preserve">
+    <value>インストーラー</value>
+  </data>
+  <data name="Packaging.Output.Heading" xml:space="preserve">
+    <value>パッケージをビルド</value>
+  </data>
+  <data name="Packaging.Output.SaveToDisk" xml:space="preserve">
+    <value>.lcx ファイルを保存</value>
+  </data>
+  <data name="Packaging.Output.FilePlaceholder" xml:space="preserve">
+    <value>出力ファイル</value>
+  </data>
+  <data name="Packaging.Output.PublishToServer" xml:space="preserve">
+    <value>接続中のサーバーに公開</value>
+  </data>
+  <data name="Packaging.Output.PublishPermissionRequired" xml:space="preserve">
+    <value>公開するには、サーバーでゲームを作成する権限を持つアカウントが必要です。</value>
+  </data>
+  <data name="Packaging.Output.Options" xml:space="preserve">
+    <value>オプション</value>
+  </data>
+  <data name="Packaging.Output.PatchGameSpy" xml:space="preserve">
+    <value>GameSpy への参照を OpenSpy 用にパッチ</value>
+  </data>
+  <data name="Packaging.Output.Compression.Label" xml:space="preserve">
+    <value>圧縮</value>
+  </data>
+  <data name="Packaging.Output.Build" xml:space="preserve">
+    <value>パッケージをビルド</value>
+  </data>
+  <data name="Packaging.Output.Done" xml:space="preserve">
+    <value>完了しました。</value>
+  </data>
+  <data name="Packaging.Output.SaveTitle" xml:space="preserve">
+    <value>パッケージに名前を付けて保存</value>
+  </data>
+  <data name="Packaging.Output.PackageFileType" xml:space="preserve">
+    <value>LANCommander パッケージ</value>
+  </data>
+  <data name="Packaging.Customize.Heading" xml:space="preserve">
+    <value>追加の変更</value>
+  </data>
+  <data name="Packaging.Customize.Description" xml:space="preserve">
+    <value>MOD、設定の変更、同梱するテンプレートプロファイルなど、ゲームファイルへの追加の変更があれば今すぐ適用してください。パッケージングを続行する準備ができたら、再スキャンボタンをクリックします。</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Label" xml:space="preserve">
+    <value>実行して監視</value>
+  </data>
+  <data name="Packaging.Customize.RunAndMonitor.Tooltip" xml:space="preserve">
+    <value>別の実行ファイルを選択して実行し、追加のファイルやレジストリの変更を監視します</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Label" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="Packaging.Customize.BrowseInstallFolder.Tooltip" xml:space="preserve">
+    <value>インストールフォルダーを開く</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Label" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="Packaging.Customize.Reset.Tooltip" xml:space="preserve">
+    <value>フォルダーの現在の状態を開始点とし、下に表示されている変更を破棄します。</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Baseline" xml:space="preserve">
+    <value>ベースライン</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Added" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Changed" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Removed" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Packaging.Tags.Added" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Packaging.Tags.Changed" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="Packaging.Tags.Removed" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Packaging.Customize.Changes.Truncated" xml:space="preserve">
+    <value>最初の 2,000 件の変更のみ表示しています。上の件数はすべてを反映しており、変更されたファイルはすべてパッケージに含まれます。</value>
+  </data>
+  <data name="Packaging.Customize.ChoosePatchInstallerTitle" xml:space="preserve">
+    <value>実行するパッチまたは MOD のインストーラーを選択</value>
+  </data>
+  <data name="Packaging.Registry.Heading" xml:space="preserve">
+    <value>再作成するレジストリの変更を選択</value>
+  </data>
+  <data name="Packaging.Registry.KeyCreated" xml:space="preserve">
+    <value>キーが作成されました</value>
+  </data>
+  <data name="Packaging.Tags.Created" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="Packaging.Registry.ValueWritten" xml:space="preserve">
+    <value>値が書き込まれました</value>
+  </data>
+  <data name="Packaging.Tags.Written" xml:space="preserve">
+    <value>書き込み</value>
+  </data>
+  <data name="Packaging.Actions.StepTitle" xml:space="preserve">
+    <value>アクション</value>
+  </data>
+  <data name="Packaging.Actions.NewName" xml:space="preserve">
+    <value>アクション {0}</value>
+  </data>
+  <data name="Packaging.Actions.Test.NotFound" xml:space="preserve">
+    <value>{0} が見つかりませんでした。</value>
+  </data>
+  <data name="Packaging.Actions.Test.StartFailed" xml:space="preserve">
+    <value>{0} を起動できませんでした: {1}</value>
+  </data>
+  <data name="Packaging.Actions.Summary.None" xml:space="preserve">
+    <value>ランチャーがゲームの起動方法を認識できるよう、アクションを 1 つ以上追加してください。</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Incomplete" xml:space="preserve">
+    <value>{0} 個のアクションに名前とパスが必要です。</value>
+  </data>
+  <data name="Packaging.Actions.Summary.PathsMissing" xml:space="preserve">
+    <value>{0} 個のアクションのうち、{1} 個がパッケージに含まれないファイルを指しています。</value>
+  </data>
+  <data name="Packaging.Actions.Summary.Ready" xml:space="preserve">
+    <value>{0} 個のアクション、選択したファイル内に {1} 個の実行ファイルが見つかりました。</value>
+  </data>
+  <data name="Packaging.Capture.InstallerNotFound" xml:space="preserve">
+    <value>そのインストーラーが見つかりませんでした。</value>
+  </data>
+  <data name="Packaging.Capture.Log.Starting" xml:space="preserve">
+    <value>{0} のキャプチャを開始しています...</value>
+  </data>
+  <data name="Packaging.Capture.StartFailed" xml:space="preserve">
+    <value>監視を開始できませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.RestartingElevated" xml:space="preserve">
+    <value>管理者権限でキャプチャを再起動しています...</value>
+  </data>
+  <data name="Packaging.Capture.Log.ElevationFailed" xml:space="preserve">
+    <value>昇格して再起動できませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Stopping" xml:space="preserve">
+    <value>停止中...</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopTimedOut" xml:space="preserve">
+    <value>パッケージングのワーカーが時間内に終了しませんでした。このまま続行します。</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopError" xml:space="preserve">
+    <value>停止中にエラーが発生しました: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.Captured" xml:space="preserve">
+    <value>{0} 個のファイルと {1} 件のレジストリの変更をキャプチャしました。</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessesSeen" xml:space="preserve">
+    <value>検出されたプロセス:</value>
+  </data>
+  <data name="Packaging.Capture.Log.UnknownProcess" xml:space="preserve">
+    <value>(不明)</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessMonitored" xml:space="preserve">
+    <value>監視済み</value>
+  </data>
+  <data name="Packaging.Capture.Log.ProcessNotMonitored" xml:space="preserve">
+    <value>監視されていません: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.TopDirectories" xml:space="preserve">
+    <value>キャプチャされたファイル数の多いディレクトリ:</value>
+  </data>
+  <data name="Packaging.Capture.Log.FilesReportedAs" xml:space="preserve">
+    <value>個のファイルが {0} として報告</value>
+  </data>
+  <data name="Packaging.Capture.Log.InstallerExited" xml:space="preserve">
+    <value>インストーラーが終了しました。</value>
+  </data>
+  <data name="Packaging.Capture.Log.StillRunning" xml:space="preserve">
+    <value>関連プロセスが {0} 個実行中のため、監視を続行します。</value>
+  </data>
+  <data name="Packaging.Capture.TheInstaller" xml:space="preserve">
+    <value>インストーラー</value>
+  </data>
+  <data name="Packaging.Files.StepTitle" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Packaging.Files.Selected" xml:space="preserve">
+    <value>{1} 個中 {0} 個のファイルを選択 · {2}</value>
+  </data>
+  <data name="Packaging.InstallFolder.StepTitle" xml:space="preserve">
+    <value>インストールフォルダー</value>
+  </data>
+  <data name="Packaging.InstallFolder.NotDetected" xml:space="preserve">
+    <value>インストールフォルダーを検出できませんでした。続行するにはフォルダーを選択してください。</value>
+  </data>
+  <data name="Packaging.InstallFolder.Detected" xml:space="preserve">
+    <value>キャプチャされた {0} 個のファイルから検出しました。</value>
+  </data>
+  <data name="Packaging.Details.StepTitle" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="Packaging.Details.Metadata.ProvidersLoadFailed" xml:space="preserve">
+    <value>メタデータプロバイダーを読み込めませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.NoMatches" xml:space="preserve">
+    <value>一致する結果が見つかりませんでした。</value>
+  </data>
+  <data name="Packaging.Details.Metadata.SearchFailed" xml:space="preserve">
+    <value>検索に失敗しました: {0}</value>
+  </data>
+  <data name="Packaging.Details.Metadata.EntryLoadFailed" xml:space="preserve">
+    <value>その項目を読み込めませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Monitor.StepTitle" xml:space="preserve">
+    <value>監視</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Monitoring" xml:space="preserve">
+    <value>インストールを完了してから、監視を停止してください。</value>
+  </data>
+  <data name="Packaging.Monitor.Status.Finished" xml:space="preserve">
+    <value>キャプチャが完了しました。続行して、パッケージに含めるものを選択してください。</value>
+  </data>
+  <data name="Packaging.Wizard.Finish" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Packaging.Output.Failed" xml:space="preserve">
+    <value>パッケージングに失敗しました。</value>
+  </data>
+  <data name="Packaging.Output.PublishedAndSaved" xml:space="preserve">
+    <value>サーバーに公開し、{0} に保存しました。</value>
+  </data>
+  <data name="Packaging.Output.Published" xml:space="preserve">
+    <value>サーバーに公開しました。</value>
+  </data>
+  <data name="Packaging.Output.Saved" xml:space="preserve">
+    <value>{0} に保存しました。</value>
+  </data>
+  <data name="Packaging.Output.Uploading" xml:space="preserve">
+    <value>アップロード中...</value>
+  </data>
+  <data name="Packaging.Output.UploadingProgress" xml:space="preserve">
+    <value>アップロード中... {0:0}%</value>
+  </data>
+  <data name="Packaging.Output.Importing" xml:space="preserve">
+    <value>サーバーでインポート中...</value>
+  </data>
+  <data name="Packaging.Output.Compression.NoCompression" xml:space="preserve">
+    <value>圧縮なし</value>
+  </data>
+  <data name="Packaging.Output.Compression.Fastest" xml:space="preserve">
+    <value>最速</value>
+  </data>
+  <data name="Packaging.Output.Compression.Optimal" xml:space="preserve">
+    <value>最適</value>
+  </data>
+  <data name="Packaging.Output.Compression.SmallestSize" xml:space="preserve">
+    <value>最小サイズ</value>
+  </data>
+  <data name="Packaging.Wizard.Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="Packaging.Wizard.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Packaging.Customize.StepTitle" xml:space="preserve">
+    <value>カスタマイズ</value>
+  </data>
+  <data name="Packaging.Customize.Status.Monitoring" xml:space="preserve">
+    <value>パッチまたは MOD のインストールを完了してから、監視を停止してください。</value>
+  </data>
+  <data name="Packaging.Customize.Status.Finished" xml:space="preserve">
+    <value>パッチのキャプチャが完了しました。別のものを実行するか、手動で変更を加えるか、続行してください。</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taking" xml:space="preserve">
+    <value>インストールフォルダーのスナップショットを作成中...</value>
+  </data>
+  <data name="Packaging.Customize.Baseline.Taken" xml:space="preserve">
+    <value>ベースラインを作成しました: {1} 内の {0:N0} 個のファイル。</value>
+  </data>
+  <data name="Packaging.Customize.FolderMissing" xml:space="preserve">
+    <value>{0} はまだ存在しません。</value>
+  </data>
+  <data name="Packaging.Customize.ReadFolderFailed" xml:space="preserve">
+    <value>インストールフォルダーを読み取れませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Scanning" xml:space="preserve">
+    <value>変更をスキャン中...</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Failed" xml:space="preserve">
+    <value>インストールフォルダーをスキャンできませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Customize.Scan.NoChanges" xml:space="preserve">
+    <value>インストール完了後の変更はありません。(フォルダー内のファイル: {0:N0} 個)</value>
+  </data>
+  <data name="Packaging.Customize.Scan.Summary" xml:space="preserve">
+    <value>追加 {0:N0}、変更 {1:N0}、削除 {2:N0}。</value>
+  </data>
+  <data name="Packaging.Customize.InstallFolderNotFound" xml:space="preserve">
+    <value>インストールフォルダーが見つかりませんでした。</value>
+  </data>
+  <data name="Packaging.Customize.OpenFolderFailed" xml:space="preserve">
+    <value>インストールフォルダーを開けませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Registry.StepTitle" xml:space="preserve">
+    <value>レジストリ</value>
+  </data>
+  <data name="Packaging.Registry.Selected" xml:space="preserve">
+    <value>{1} 個中 {0} 個のレジストリ値を選択しました。値は空の状態で再作成されます — 公開する前に必要な値を入力してください。</value>
+  </data>
+  <data name="Settings.Saving" xml:space="preserve">
+    <value>保存中...</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.ChooseTitle" xml:space="preserve">
+    <value>インストール先ディレクトリを選択</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Placeholder" xml:space="preserve">
+    <value>インストール先ディレクトリのパスを入力...</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Label" xml:space="preserve">
+    <value>ダウンロードの再試行回数</value>
+  </data>
+  <data name="Settings.Games.DownloadRetryAttempts.Description" xml:space="preserve">
+    <value>インストールを失敗とする前に、ゲームのダウンロードと展開を再試行する回数です。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Label" xml:space="preserve">
+    <value>他のランチャーからダウンロード</value>
+  </data>
+  <data name="Settings.Games.PeerToPeer.Description" xml:space="preserve">
+    <value>サーバーが許可している場合、サーバーに加えてネットワーク上の他のランチャーからもゲームを取得します。送れないものはサーバーから届きます。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Label" xml:space="preserve">
+    <value>インストール済みのゲームを共有</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerSeed.Description" xml:space="preserve">
+    <value>他のランチャーがこのコンピューターからインストール済みのゲームを取得できるようにします。変更したファイルは共有されません。</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Label" xml:space="preserve">
+    <value>ピアツーピアのポート</value>
+  </data>
+  <data name="Settings.Games.PeerToPeerPort.Description" xml:space="preserve">
+    <value>他のランチャーが接続する TCP ポート。0 で空いているポートを選びます。変更はダウンロード中のものがなくなってから反映されます。</value>
+  </data>
+  <data name="Settings.Media.StoragePath.ChooseTitle" xml:space="preserve">
+    <value>メディアの保存先を選択</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Placeholder" xml:space="preserve">
+    <value>メディアファイルの保存先パス...</value>
+  </data>
+  <data name="Settings.Notifications.Heading" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Settings.Notifications.GameInstalled" xml:space="preserve">
+    <value>ゲームのインストール完了</value>
+  </data>
+  <data name="Settings.Notifications.GameInstallFailed" xml:space="preserve">
+    <value>ゲームのインストール失敗</value>
+  </data>
+  <data name="Settings.Notifications.ChatMessageReceived" xml:space="preserve">
+    <value>チャットメッセージの受信</value>
+  </data>
+  <data name="Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>パッケージングの管理者権限の要求</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Label" xml:space="preserve">
+    <value>サウンドテーマ</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.SystemDefault" xml:space="preserve">
+    <value>システムの既定</value>
+  </data>
+  <data name="Settings.Notifications.SoundTheme.Silent" xml:space="preserve">
+    <value>サイレント</value>
+  </data>
+  <data name="Settings.Compatibility.Heading" xml:space="preserve">
+    <value>互換性</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Label" xml:space="preserve">
+    <value>LAN ゲームをサーバーのネットワークリレーに参加させる</value>
+  </data>
+  <data name="Settings.Compatibility.JoinNetworkRelay.Description" xml:space="preserve">
+    <value>有効にすると、サーバーのネットワークリレーを使用します (利用可能な場合)。ゲームの通信がサーバー経由で中継され、プレイヤー同士が同じネットワーク上にいるかのように見えるようになります。</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Label" xml:space="preserve">
+    <value>Interposer を自動的に注入する</value>
+  </data>
+  <data name="Settings.Compatibility.AddInterposer.Description" xml:space="preserve">
+    <value>有効にすると、ランチャーは Interposer 互換性レイヤーを自動的に注入します。ネットワークリレーを使用するにはこの設定が必要です。</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Label" xml:space="preserve">
+    <value>INTERPOSER</value>
+  </data>
+  <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
+    <value>ランチャーの既定値を設定します。ゲームごとに上書きできます。</value>
+  </data>
+  <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
+    <value>ゲームの上にランチャーを表示し、スクリーンショットや録画を行います。</value>
+  </data>
+  <data name="Settings.Overlay.Heading" xml:space="preserve">
+    <value>オーバーレイ</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Label" xml:space="preserve">
+    <value>ゲーム内オーバーレイを有効にする</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
+    <value>起動したゲームに通知、スクリーンショット、録画用のオーバーレイを注入します。注入はアンチチートシステムに検出され、オンラインゲームでBANの原因となる場合があります。自己責任で有効にしてください。</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
+    <value>切り替えホットキー</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
+    <value>オーバーレイを開閉します。修飾キーはカンマで区切ります（例: &quot;Shift, Control&quot;）。</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
+    <value>修飾キー（例: Shift）</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
+    <value>キー（例: F1）</value>
+  </data>
+  <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
+    <value>オーバーレイを開いているときにゲームのロゴを表示する</value>
+  </data>
+  <data name="Settings.Overlay.ShowNotifications" xml:space="preserve">
+    <value>オーバーレイに通知を表示する</value>
+  </data>
+  <data name="Settings.Overlay.MirrorOsNotifications" xml:space="preserve">
+    <value>デスクトップ通知をオーバーレイにも表示する</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Label" xml:space="preserve">
+    <value>32ビットゲームでオーバーレイを有効にする（試験的）</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
+    <value>32ビットゲームの多くは古いタイトルで、dgVoodooなどの変換レイヤーを介して動作することが多く、オーバーレイによってゲームがフリーズまたはクラッシュする場合があります。</value>
+  </data>
+  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
+    <value>キャプチャ</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
+    <value>スクリーンショットの保存先</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Placeholder" xml:space="preserve">
+    <value>システムのピクチャフォルダー</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Label" xml:space="preserve">
+    <value>録画の保存先</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Placeholder" xml:space="preserve">
+    <value>システムのビデオフォルダー</value>
+  </data>
+  <data name="Settings.Overlay.Codec" xml:space="preserve">
+    <value>ビデオコーデック</value>
+  </data>
+  <data name="Settings.Overlay.Quality" xml:space="preserve">
+    <value>画質</value>
+  </data>
+  <data name="Settings.Overlay.CaptureFps" xml:space="preserve">
+    <value>録画フレームレート</value>
+  </data>
+  <data name="Settings.Overlay.UseHardwareEncoder" xml:space="preserve">
+    <value>利用可能な場合はハードウェアエンコーダーを使用する</value>
+  </data>
+  <data name="Settings.Overlay.CaptureSystemAudio" xml:space="preserve">
+    <value>システム音声を録音する</value>
+  </data>
+  <data name="Settings.Overlay.CaptureMicrophone" xml:space="preserve">
+    <value>マイクを録音する</value>
+  </data>
+  <data name="Plugins.Title" xml:space="preserve">
+    <value>プラグイン</value>
+  </data>
+  <data name="Settings.Plugins.Description" xml:space="preserve">
+    <value>プラグインを参照してインストールし、プラグインの取得元を管理します。</value>
+  </data>
+  <data name="Settings.Plugins.Manage" xml:space="preserve">
+    <value>プラグインを管理</value>
+  </data>
+  <data name="Settings.Updates.Heading" xml:space="preserve">
+    <value>アップデート</value>
+  </data>
+  <data name="Settings.Updates.CheckForUpdates" xml:space="preserve">
+    <value>アップデートを確認</value>
+  </data>
+  <data name="Settings.Updates.UpdateNow" xml:space="preserve">
+    <value>今すぐアップデート</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.ChooseTitle" xml:space="preserve">
+    <value>ログファイルの書き込み先を選択</value>
+  </data>
+  <data name="Settings.Debug.LoggingPath.Placeholder" xml:space="preserve">
+    <value>ログファイルの保存先パス...</value>
+  </data>
+  <data name="Settings.Updates.Checking" xml:space="preserve">
+    <value>アップデートを確認中...</value>
+  </data>
+  <data name="Settings.UserInterface.Language.RestartRequired" xml:space="preserve">
+    <value>インターフェースの言語を変更するには、ランチャーの再起動が必要です。</value>
+  </data>
+  <data name="Common.PathPicker.Browse" xml:space="preserve">
+    <value>参照...</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFile" xml:space="preserve">
+    <value>ファイルを選択</value>
+  </data>
+  <data name="Common.PathPicker.ChooseFolder" xml:space="preserve">
+    <value>フォルダーを選択</value>
+  </data>
+  <data name="Plugins.Installed.InstallFromFile" xml:space="preserve">
+    <value>ファイルからインストール</value>
+  </data>
+  <data name="Plugins.RestartNotice" xml:space="preserve">
+    <value>プラグインのインストール、更新、削除はランチャーの再起動時に行われます。</value>
+  </data>
+  <data name="Plugins.Installed.Heading" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Plugins.Installed.None" xml:space="preserve">
+    <value>インストールされているプラグインはありません。</value>
+  </data>
+  <data name="Plugins.Tags.Official.Tooltip" xml:space="preserve">
+    <value>LANCommander 組織が nuget.org で公開</value>
+  </data>
+  <data name="Plugins.Tags.Official.Label" xml:space="preserve">
+    <value>公式</value>
+  </data>
+  <data name="Plugins.Tags.Required.Tooltip" xml:space="preserve">
+    <value>サーバーがこのプラグインを必要としているため、アンインストールできません</value>
+  </data>
+  <data name="Plugins.Tags.Required.Label" xml:space="preserve">
+    <value>必須</value>
+  </data>
+  <data name="Plugins.FaultedTooltip" xml:space="preserve">
+    <value>理由はランチャーのログを確認してください</value>
+  </data>
+  <data name="Plugins.ReleaseNotes" xml:space="preserve">
+    <value>リリースノート</value>
+  </data>
+  <data name="Plugins.UpdateTo" xml:space="preserve">
+    <value>{0} に更新</value>
+  </data>
+  <data name="Plugins.UndoTooltip" xml:space="preserve">
+    <value>再起動待ちの変更を元に戻す</value>
+  </data>
+  <data name="Plugins.Uninstall" xml:space="preserve">
+    <value>アンインストール</value>
+  </data>
+  <data name="Plugins.Browse.Heading" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="Plugins.Browse.SearchPlaceholder" xml:space="preserve">
+    <value>プラグインを検索、またはパッケージ ID を入力</value>
+  </data>
+  <data name="Plugins.Browse.Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Plugins.Browse.Searching" xml:space="preserve">
+    <value>検索中...</value>
+  </data>
+  <data name="Plugins.Browse.SearchError" xml:space="preserve">
+    <value>レジストリを検索できませんでした: {0}</value>
+  </data>
+  <data name="Plugins.Browse.NoResults" xml:space="preserve">
+    <value>プラグインが見つかりません。他のプラグインを探すには、下でレジストリを追加で有効にしてください。</value>
+  </data>
+  <data name="Plugins.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Plugins.Tags.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Plugins.Registries.Heading" xml:space="preserve">
+    <value>レジストリ</value>
+  </data>
+  <data name="Plugins.Registries.Description" xml:space="preserve">
+    <value>プラグインが登録されている NuGet レジストリです。</value>
+  </data>
+  <data name="Plugins.Registries.UseTooltip" xml:space="preserve">
+    <value>このレジストリを使用</value>
+  </data>
+  <data name="Plugins.Registries.NamePlaceholder" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Plugins.Registries.Test" xml:space="preserve">
+    <value>テスト</value>
+  </data>
+  <data name="Plugins.Registries.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Plugins.Registries.UsernamePlaceholder" xml:space="preserve">
+    <value>ユーザー名 (任意)</value>
+  </data>
+  <data name="Plugins.Registries.PasswordPlaceholder" xml:space="preserve">
+    <value>パスワードまたはアクセストークン (任意)</value>
+  </data>
+  <data name="Plugins.Registries.Add" xml:space="preserve">
+    <value>+ レジストリを追加</value>
+  </data>
+  <data name="Plugins.Registries.IncludePrerelease" xml:space="preserve">
+    <value>プラグインのプレリリース版を表示する</value>
+  </data>
+  <data name="Plugins.InstallDialog.Title" xml:space="preserve">
+    <value>プラグインをインストール</value>
+  </data>
+  <data name="Plugins.InstallDialog.FileType" xml:space="preserve">
+    <value>プラグインパッケージ</value>
+  </data>
+  <data name="Plugins.Pending.Installs" xml:space="preserve">
+    <value>{0} {1} はランチャーの再起動時にインストールされます</value>
+  </data>
+  <data name="Plugins.Pending.Removed" xml:space="preserve">
+    <value>{0} はランチャーの再起動時に削除されます</value>
+  </data>
+  <data name="Plugins.Registries.DefaultName" xml:space="preserve">
+    <value>レジストリ {0}</value>
+  </data>
+  <data name="Plugins.Registries.TestConnecting" xml:space="preserve">
+    <value>接続中...</value>
+  </data>
+  <data name="Plugins.Registries.TestConnected" xml:space="preserve">
+    <value>接続しました</value>
+  </data>
+  <data name="Plugins.Registries.MissingUrl" xml:space="preserve">
+    <value>各レジストリには URL またはフォルダーが必要です。</value>
+  </data>
+  <data name="Plugins.Registries.DuplicateName" xml:space="preserve">
+    <value>レジストリはそれぞれ固有である必要があります。</value>
+  </data>
+  <data name="Plugins.Registries.Saved" xml:space="preserve">
+    <value>レジストリを保存しました</value>
+  </data>
+  <data name="Plugins.Registries.SaveFailed" xml:space="preserve">
+    <value>レジストリを保存できませんでした: {0}</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Title" xml:space="preserve">
+    <value>プラグインの変更に失敗しました</value>
+  </data>
+  <data name="Plugins.ChangeFailed.Message" xml:space="preserve">
+    <value>変更を適用できませんでした: {0}</value>
+  </data>
+  <data name="Plugins.Source.Manual" xml:space="preserve">
+    <value>マニュアル</value>
+  </data>
+  <data name="Plugins.Source.File" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Plugins.Status.Running" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="Plugins.Status.NotLoaded" xml:space="preserve">
+    <value>未読み込み</value>
+  </data>
+  <data name="Plugins.Status.TurnedOff" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Plugins.Status.InstallPending" xml:space="preserve">
+    <value>再起動時にインストール</value>
+  </data>
+  <data name="Plugins.Status.UpdatePending" xml:space="preserve">
+    <value>再起動時に更新</value>
+  </data>
+  <data name="Plugins.Status.RemovalPending" xml:space="preserve">
+    <value>再起動時に削除</value>
+  </data>
+  <data name="Plugins.Byline" xml:space="preserve">
+    <value>{0} · 作成者: {1} · {2}</value>
+  </data>
+  <data name="Interposer.Editor.SetOwnList" xml:space="preserve">
+    <value>独自のリストを設定</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Looking" xml:space="preserve">
+    <value>ネットワークアダプターを検索中...</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.OtherRules" xml:space="preserve">
+    <value>このコンピューターのどのアダプターにも一致しないが保持されるもの:</value>
+  </data>
+  <data name="Interposer.Controllers.Kinds" xml:space="preserve">
+    <value>コントローラーの種類</value>
+  </data>
+  <data name="Interposer.Controllers.Label" xml:space="preserve">
+    <value>コントローラー</value>
+  </data>
+  <data name="Interposer.Controllers.Looking" xml:space="preserve">
+    <value>コントローラーを検索中...</value>
+  </data>
+  <data name="Interposer.Controllers.None" xml:space="preserve">
+    <value>コントローラーが検出されませんでした。</value>
+  </data>
+  <data name="Interposer.AudioDevices.Looking" xml:space="preserve">
+    <value>オーディオデバイスを検索中...</value>
+  </data>
+  <data name="Interposer.Editor.AddItem" xml:space="preserve">
+    <value>項目を追加</value>
+  </data>
+  <data name="Interposer.Devices.Kicker" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="Interposer.Devices.Description" xml:space="preserve">
+    <value>ランチャーから起動したときに、ゲームに報告するデバイスを設定します。</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Kicker" xml:space="preserve">
+    <value>識別情報</value>
+  </data>
+  <data name="Interposer.Sections.Identity.Description" xml:space="preserve">
+    <value>ゲームに報告される Windows のバージョンを置き換えます。</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Kicker" xml:space="preserve">
+    <value>ネットワークリレー</value>
+  </data>
+  <data name="Interposer.Sections.NetworkRelay.Description" xml:space="preserve">
+    <value>ゲームのネットワーク通信をサーバーのネットワークリレー経由で中継し、異なるネットワーク間での LAN 検出を可能にします。</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Kicker" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="Interposer.Sections.Logging.Description" xml:space="preserve">
+    <value>Interposer がセッションログに書き込む内容を設定します。</value>
+  </data>
+  <data name="Interposer.Advanced.Kicker" xml:space="preserve">
+    <value>詳細設定</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Label" xml:space="preserve">
+    <value>ネットワークリレー</value>
+  </data>
+  <data name="Interposer.Options.NetworkRelay.Description" xml:space="preserve">
+    <value>このゲームの通信をサーバーのネットワークリレー経由で中継することを許可します。</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Label" xml:space="preserve">
+    <value>Discord リッチプレゼンス</value>
+  </data>
+  <data name="Interposer.Options.DiscordPresence.Description" xml:space="preserve">
+    <value>ゲームのリッチプレゼンスを Discord に報告します</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Label" xml:space="preserve">
+    <value>報告する Windows バージョン</value>
+  </data>
+  <data name="Interposer.Options.ReportedWindowsVersion.Description" xml:space="preserve">
+    <value>Windows のバージョンを確認し、想定より新しいバージョンでは失敗する古いゲーム向けです。ゲームを昇格して実行することなく、互換モードのように動作します。</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Label" xml:space="preserve">
+    <value>旧式の DirectInput の起動時フリーズを修正</value>
+  </data>
+  <data name="Interposer.Options.FixDirectInputHangs.Description" xml:space="preserve">
+    <value>起動時にコントローラーを探す際にフリーズまたはクラッシュする DirectInput 3 および 7 のゲーム向けです。</value>
+  </data>
+  <data name="Interposer.Defaults.SetBy" xml:space="preserve">
+    <value>既定値の設定元: {0}</value>
+  </data>
+  <data name="Interposer.Values.On" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="Interposer.Values.Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="Interposer.Values.None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Interposer.Defaults.WithValue" xml:space="preserve">
+    <value>既定 ({0})</value>
+  </data>
+  <data name="Interposer.Defaults.Default" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="Interposer.Defaults.Value" xml:space="preserve">
+    <value>既定: {0}</value>
+  </data>
+  <data name="Interposer.Defaults.NotSet" xml:space="preserve">
+    <value>既定: 未設定</value>
+  </data>
+  <data name="Interposer.Defaults.Items.One" xml:space="preserve">
+    <value>既定: {0} 項目</value>
+  </data>
+  <data name="Interposer.Defaults.Items.Other" xml:space="preserve">
+    <value>既定: {0} 項目</value>
+  </data>
+  <data name="Interposer.Filter.DefaultSomeShown" xml:space="preserve">
+    <value>既定 (一部のみ表示)</value>
+  </data>
+  <data name="Interposer.Filter.DefaultAllShown" xml:space="preserve">
+    <value>既定 (すべて表示)</value>
+  </data>
+  <data name="Interposer.Filter.ShowAll" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Label" xml:space="preserve">
+    <value>ネットワークアダプター</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Description" xml:space="preserve">
+    <value>ゲームに報告するネットワークアダプターを絞り込みます。既定のネットワークアダプターにしかバインドしないゲームに便利です。</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Selected" xml:space="preserve">
+    <value>ネットワークアダプターを選択</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Disconnected" xml:space="preserve">
+    <value>未接続</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.Subnet" xml:space="preserve">
+    <value>サブネット {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.AdapterAddress" xml:space="preserve">
+    <value>アダプターアドレス {0}</value>
+  </data>
+  <data name="Interposer.NetworkAdapters.Rules.NameMatching" xml:space="preserve">
+    <value>名前が {0} に一致</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Mice" xml:space="preserve">
+    <value>マウス</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Keyboards" xml:space="preserve">
+    <value>キーボード</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Gamepads" xml:space="preserve">
+    <value>ゲームパッド</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Joysticks" xml:space="preserve">
+    <value>ジョイスティック</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Driving" xml:space="preserve">
+    <value>ハンドルとペダル</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Flight" xml:space="preserve">
+    <value>フライトスティック</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.FirstPerson" xml:space="preserve">
+    <value>一人称視点コントローラー</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.ScreenPointer" xml:space="preserve">
+    <value>ガンコントローラーとタッチスクリーン</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Remote" xml:space="preserve">
+    <value>リモコン</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.DeviceControl" xml:space="preserve">
+    <value>コントロールパネル</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Supplemental" xml:space="preserve">
+    <value>ラダーペダルなどの追加デバイス</value>
+  </data>
+  <data name="Interposer.Controllers.Classes.Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Interposer.Controllers.Description" xml:space="preserve">
+    <value>ゲームが検出できるコントローラーを絞り込みます。</value>
+  </data>
+  <data name="Interposer.Controllers.Selected" xml:space="preserve">
+    <value>コントローラーまたはコントローラーの種類を選択</value>
+  </data>
+  <data name="Interposer.Controllers.NotConnected" xml:space="preserve">
+    <value>未接続</value>
+  </data>
+  <data name="Interposer.Filter.NamePattern" xml:space="preserve">
+    <value>名前パターン</value>
+  </data>
+  <data name="Interposer.AudioDevices.Label" xml:space="preserve">
+    <value>オーディオデバイス</value>
+  </data>
+  <data name="Interposer.AudioDevices.Description" xml:space="preserve">
+    <value>ゲームに報告するオーディオデバイスを絞り込みます。特定の入力デバイスや出力デバイスを強制的に使用させたい場合に便利です。</value>
+  </data>
+  <data name="Interposer.AudioDevices.Selected" xml:space="preserve">
+    <value>選択したデバイス</value>
+  </data>
+  <data name="Interposer.AudioDevices.Playback" xml:space="preserve">
+    <value>再生デバイス</value>
+  </data>
+  <data name="Interposer.AudioDevices.Recording" xml:space="preserve">
+    <value>録音デバイス</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.Selected" xml:space="preserve">
+    <value>オーディオデバイスを選択</value>
+  </data>
+  <data name="Interposer.AudioDevices.Choice.None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Interposer.AudioDevices.WindowsDefault" xml:space="preserve">
+    <value>Windows の既定</value>
+  </data>
+  <data name="Relay.Status.Connecting" xml:space="preserve">
+    <value>接続中</value>
+  </data>
+  <data name="Relay.Status.Connected" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.One" xml:space="preserve">
+    <value>接続済み · 他のプレイヤー {0} 人</value>
+  </data>
+  <data name="Relay.Status.ConnectedWithPlayers.Other" xml:space="preserve">
+    <value>接続済み · 他のプレイヤー {0} 人</value>
+  </data>
+  <data name="Relay.Status.Reconnecting" xml:space="preserve">
+    <value>再接続中</value>
+  </data>
+  <data name="Relay.Status.Failed" xml:space="preserve">
+    <value>参加できませんでした</value>
+  </data>
+  <data name="Relay.Status.Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="Relay.Explanation.Connecting" xml:space="preserve">
+    <value>サーバーのネットワークリレーに参加中...</value>
+  </data>
+  <data name="Relay.Explanation.Connected" xml:space="preserve">
+    <value>リレーに接続しました。</value>
+  </data>
+  <data name="Relay.Explanation.ConnectedAddress" xml:space="preserve">
+    <value>リレーに接続しました。あなたのアドレス: {0}</value>
+  </data>
+  <data name="Relay.Explanation.Reconnecting" xml:space="preserve">
+    <value>接続が切れました。再試行しています...</value>
+  </data>
+  <data name="Relay.Explanation.Failed" xml:space="preserve">
+    <value>リレーサーバーが接続を拒否しました。再接続してみてください。</value>
+  </data>
+  <data name="Relay.Explanation.Off" xml:space="preserve">
+    <value>リレーサーバーに接続していません。</value>
+  </data>
+  <data name="Relay.GameNotResponding" xml:space="preserve">
+    <value>ゲームが応答しませんでした。終了した可能性があります。</value>
+  </data>
+  <data name="Shell.OfflineMode.Tooltip" xml:space="preserve">
+    <value>オフラインモード - クリックして再接続</value>
+  </data>
+  <data name="Shell.OfflineMode.Label" xml:space="preserve">
+    <value>オフラインモード</value>
+  </data>
+  <data name="Shell.Menu.EditProfile" xml:space="preserve">
+    <value>プロフィールを編集</value>
+  </data>
+  <data name="Shell.Menu.PackageGame" xml:space="preserve">
+    <value>ゲームをパッケージ化</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Heading" xml:space="preserve">
+    <value>アクティビティステータス</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareEverything" xml:space="preserve">
+    <value>プレイ中の内容を共有</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareGameOnly" xml:space="preserve">
+    <value>ゲームタイトルのみ共有</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.ShareNothing" xml:space="preserve">
+    <value>プレイ中の内容を共有しない</value>
+  </data>
+  <data name="Shell.Menu.NetworkRelay" xml:space="preserve">
+    <value>ネットワークリレー</value>
+  </data>
+  <data name="Shell.Menu.BigScreenMode" xml:space="preserve">
+    <value>Big Screen モード</value>
+  </data>
+  <data name="Shell.Menu.ExitBigScreenMode" xml:space="preserve">
+    <value>Big Screen モードを終了</value>
+  </data>
+  <data name="Shell.Menu.Exit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Shell.Menu.Volume" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="Shell.Connection.ConnectedTooltip" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="Shell.Connection.OfflineTooltip" xml:space="preserve">
+    <value>オフライン - クリックして再接続</value>
+  </data>
+  <data name="Shell.Connection.SyncingLibrary" xml:space="preserve">
+    <value>ライブラリを同期中</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Label" xml:space="preserve">
+    <value>パスワードを確認</value>
+  </data>
+  <data name="Authentication.Register.ConfirmPassword.Placeholder" xml:space="preserve">
+    <value>パスワードを再入力</value>
+  </data>
+  <data name="Authentication.Register.Submit" xml:space="preserve">
+    <value>登録</value>
+  </data>
+  <data name="Authentication.Login.RegisterInstead" xml:space="preserve">
+    <value>アカウントをお持ちでない場合は登録</value>
+  </data>
+  <data name="Authentication.Register.SignInInstead" xml:space="preserve">
+    <value>アカウントをお持ちの場合はサインイン</value>
+  </data>
+  <data name="Authentication.Login.Or" xml:space="preserve">
+    <value>または</value>
+  </data>
+  <data name="Authentication.Login.SignInWithProvider" xml:space="preserve">
+    <value>{0}でサインイン</value>
+  </data>
+  <data name="Chat.Title" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="Authentication.Server.Connecting" xml:space="preserve">
+    <value>接続中...</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Heading" xml:space="preserve">
+    <value>検出されたサーバー</value>
+  </data>
+  <data name="Authentication.Server.Discovered.Rescan" xml:space="preserve">
+    <value>再スキャン</value>
+  </data>
+  <data name="Chat.Conversations.Heading" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="Chat.Conversations.New" xml:space="preserve">
+    <value>新しいチャット</value>
+  </data>
+  <data name="Chat.Conversations.Delete" xml:space="preserve">
+    <value>会話を削除</value>
+  </data>
+  <data name="Chat.Conversations.None.Title" xml:space="preserve">
+    <value>まだ会話はありません</value>
+  </data>
+  <data name="Chat.Conversations.None.Hint" xml:space="preserve">
+    <value>上のボタンから新しいチャットを開始できます</value>
+  </data>
+  <data name="Chat.NewChat.SearchUsersPlaceholder" xml:space="preserve">
+    <value>ユーザーを検索…</value>
+  </data>
+  <data name="Chat.NewChat.Start" xml:space="preserve">
+    <value>チャットを開始</value>
+  </data>
+  <data name="Chat.SelectConversation" xml:space="preserve">
+    <value>会話を選択してください</value>
+  </data>
+  <data name="Chat.MessagePlaceholder" xml:space="preserve">
+    <value>メッセージを入力…</value>
+  </data>
+  <data name="Downloads.Title" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Common.Navigation.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Downloads.Page.Throughput" xml:space="preserve">
+    <value>スループット</value>
+  </data>
+  <data name="Downloads.Page.Remaining" xml:space="preserve">
+    <value>残り時間</value>
+  </data>
+  <data name="Downloads.Page.ClearCompleted" xml:space="preserve">
+    <value>完了した項目をクリア</value>
+  </data>
+  <data name="Downloads.Page.TransferQueue" xml:space="preserve">
+    <value>転送キュー</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Title" xml:space="preserve">
+    <value>キューは空です</value>
+  </data>
+  <data name="Downloads.Page.NothingQueued.Hint" xml:space="preserve">
+    <value>キューに追加されたゲームはまだありません。</value>
+  </data>
+  <data name="Downloads.Page.UpNext" xml:space="preserve">
+    <value>次に処理</value>
+  </data>
+  <data name="Downloads.Page.RemoveFromQueue" xml:space="preserve">
+    <value>キューから削除</value>
+  </data>
+  <data name="Downloads.Page.UpdateTag" xml:space="preserve">
+    <value>アップデート</value>
+  </data>
+  <data name="Downloads.Page.Finished" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Downloads.Page.ViewInLibrary" xml:space="preserve">
+    <value>ライブラリで表示</value>
+  </data>
+  <data name="Downloads.Page.InstallFailedSuffix" xml:space="preserve">
+    <value> — インストールに失敗しました</value>
+  </data>
+  <data name="Verify.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Verify.Title" xml:space="preserve">
+    <value>ファイルを検証</value>
+  </data>
+  <data name="Verify.ProblemsFound" xml:space="preserve">
+    <value>問題が見つかりました</value>
+  </data>
+  <data name="Verify.Tags.Missing" xml:space="preserve">
+    <value>欠落</value>
+  </data>
+  <data name="Verify.Tags.Mismatch" xml:space="preserve">
+    <value>不一致</value>
+  </data>
+  <data name="Verify.Tags.Repaired" xml:space="preserve">
+    <value>修復済み</value>
+  </data>
+  <data name="Verify.AllFilesMatch" xml:space="preserve">
+    <value>{0:N0} 個のファイルをサーバーと照合して検証しました。修復は不要です。</value>
+  </data>
+  <data name="Verify.Counters.FilesChecked" xml:space="preserve">
+    <value>確認したファイル</value>
+  </data>
+  <data name="Verify.Counters.Matched" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="Verify.Counters.Mismatched" xml:space="preserve">
+    <value>不一致</value>
+  </data>
+  <data name="Verify.Counters.Missing" xml:space="preserve">
+    <value>欠落</value>
+  </data>
+  <data name="Verify.Counters.ToRedownload" xml:space="preserve">
+    <value>再ダウンロード対象</value>
+  </data>
+  <data name="Verify.CheckAgain" xml:space="preserve">
+    <value>再スキャン</value>
+  </data>
+  <data name="InstallOptions.InstallTo" xml:space="preserve">
+    <value>インストール先</value>
+  </data>
+  <data name="InstallOptions.WhatToInstall" xml:space="preserve">
+    <value>インストールする内容</value>
+  </data>
+  <data name="InstallOptions.BaseGame" xml:space="preserve">
+    <value>ベースゲーム</value>
+  </data>
+  <data name="InstallOptions.Required" xml:space="preserve">
+    <value>必須</value>
+  </data>
+  <data name="InstallOptions.Tools" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="InstallOptions.TotalDownload" xml:space="preserve">
+    <value>合計ダウンロード</value>
+  </data>
+  <data name="InstallOptions.OnDiskOnceInstalled" xml:space="preserve">
+    <value>インストール後のディスク使用量: {0}</value>
+  </data>
+  <data name="InstallOptions.Title" xml:space="preserve">
+    <value>インストールオプション</value>
+  </data>
+  <data name="InstallOptions.InstallGame" xml:space="preserve">
+    <value>{0}をインストール</value>
+  </data>
+  <data name="InstallOptions.DownloadSize" xml:space="preserve">
+    <value>ダウンロードサイズ</value>
+  </data>
+  <data name="InstallOptions.SpaceRequired" xml:space="preserve">
+    <value>必要な容量</value>
+  </data>
+  <data name="Common.Actions.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Profile.Edit.Title" xml:space="preserve">
+    <value>プロフィールを編集</value>
+  </data>
+  <data name="Common.Actions.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Profile.Edit.Saving" xml:space="preserve">
+    <value>保存中...</value>
+  </data>
+  <data name="Profile.Edit.ChangesNotAllowed" xml:space="preserve">
+    <value>このサーバーでは、エイリアスやアバターを変更できません。</value>
+  </data>
+  <data name="Profile.Avatar.Label" xml:space="preserve">
+    <value>アバター</value>
+  </data>
+  <data name="Profile.Avatar.Change" xml:space="preserve">
+    <value>変更...</value>
+  </data>
+  <data name="Profile.Avatar.Formats" xml:space="preserve">
+    <value>PNG、JPEG、または WebP。</value>
+  </data>
+  <data name="Profile.Alias.Label" xml:space="preserve">
+    <value>エイリアス</value>
+  </data>
+  <data name="Profile.Alias.Hint" xml:space="preserve">
+    <value>他のプレイヤーに表示される名前です。ユーザー名の代わりに使用されます。</value>
+  </data>
+  <data name="Profile.Avatar.ChooseTitle" xml:space="preserve">
+    <value>アバターを選択</value>
+  </data>
+  <data name="Profile.Avatar.FileType" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="Game.Issues.Report.Title" xml:space="preserve">
+    <value>問題を報告</value>
+  </data>
+  <data name="Game.Issues.Report.TitleWithGame" xml:space="preserve">
+    <value>問題を報告: {0}</value>
+  </data>
+  <data name="Game.Issues.Report.Submit" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="Game.Issues.Report.Uploading" xml:space="preserve">
+    <value>アップロード中...</value>
+  </data>
+  <data name="Game.Issues.Report.Submitting" xml:space="preserve">
+    <value>送信中...</value>
+  </data>
+  <data name="Game.Issues.Report.Intro" xml:space="preserve">
+    <value>問題の内容を記述してください。このゲームを閲覧できるすべてのユーザーが、「問題」タブでこのレポートを見ることができます。</value>
+  </data>
+  <data name="Game.Issues.Report.TitlePlaceholder" xml:space="preserve">
+    <value>タイトル (例: セーブデータの読み込み時にクラッシュする)</value>
+  </data>
+  <data name="Game.Issues.Report.DetailsPlaceholder" xml:space="preserve">
+    <value>詳細 (任意): 何が起きたか、何をしていたか</value>
+  </data>
+  <data name="Game.Issues.Report.AttachFiles" xml:space="preserve">
+    <value>ファイルを添付</value>
+  </data>
+  <data name="Game.Issues.Report.AttachmentsFileType" xml:space="preserve">
+    <value>スクリーンショット、ログ、クラッシュダンプ</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.One" xml:space="preserve">
+    <value>スクリーンショット、ログ、クラッシュダンプ: 1 ファイル、各 {0} まで。</value>
+  </data>
+  <data name="Game.Issues.Report.AttachHint.Other" xml:space="preserve">
+    <value>スクリーンショット、ログ、クラッシュダンプ: 最大 {0} ファイル、各 {1} まで。</value>
+  </data>
+  <data name="Common.Dialogs.Error" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Common.Dialogs.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Updates.Notice.WhatsNew" xml:space="preserve">
+    <value>新機能</value>
+  </data>
+  <data name="Updates.Notice.WhatsNewVersion" xml:space="preserve">
+    <value>LANCommander {0} の新機能</value>
+  </data>
+  <data name="Updates.Notice.UpdatedTo" xml:space="preserve">
+    <value>ランチャーはバージョン {0} に更新されました。</value>
+  </data>
+  <data name="Updates.Notice.UpdatedFromTo" xml:space="preserve">
+    <value>ランチャーはバージョン {0} から {1} に更新されました。</value>
+  </data>
+  <data name="Updates.Failed" xml:space="preserve">
+    <value>アップデートに失敗しました</value>
+  </data>
+  <data name="Updates.Notice.Undone" xml:space="preserve">
+    <value>バージョン {0} へのアップデートは取り消されました。</value>
+  </data>
+  <data name="Updates.Notice.UndoneStillInstalled" xml:space="preserve">
+    <value>バージョン {0} へのアップデートは取り消され、バージョン {1} が引き続きインストールされています。</value>
+  </data>
+  <data name="Updates.Window.Title" xml:space="preserve">
+    <value>LANCommander を更新中</value>
+  </data>
+  <data name="Updates.Window.UpdatingToVersion" xml:space="preserve">
+    <value>バージョン {0} に更新中</value>
+  </data>
+  <data name="Common.Navigation.Previous" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="Common.Navigation.Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="Manuals.Heading.One" xml:space="preserve">
+    <value>マニュアル</value>
+  </data>
+  <data name="Manuals.Heading.Other" xml:space="preserve">
+    <value>マニュアル</value>
+  </data>
+  <data name="Manuals.Viewer.PreviousPage" xml:space="preserve">
+    <value>前のページ</value>
+  </data>
+  <data name="Manuals.Viewer.NextPage" xml:space="preserve">
+    <value>次のページ</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomOut" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="Manuals.Viewer.ZoomIn" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="Manuals.Viewer.PageOf" xml:space="preserve">
+    <value>{0} / {1} ページ</value>
+  </data>
+  <data name="Manuals.Viewer.NoPages" xml:space="preserve">
+    <value>ページがありません</value>
+  </data>
+  <data name="Manuals.Viewer.Dpi" xml:space="preserve">
+    <value>{0} DPI</value>
+  </data>
+  <data name="Profile.DefaultName" xml:space="preserve">
+    <value>プレイヤー</value>
+  </data>
+  <data name="Profile.Alias.Saved" xml:space="preserve">
+    <value>エイリアスを保存しました</value>
+  </data>
+  <data name="Profile.Avatar.Updated" xml:space="preserve">
+    <value>アバターを更新しました</value>
+  </data>
+  <data name="Profile.Avatar.Removed" xml:space="preserve">
+    <value>アバターを削除しました</value>
+  </data>
+  <data name="Profile.Edit.ChangeFailed" xml:space="preserve">
+    <value>プロフィールを変更できませんでした。詳細はランチャーのログを確認してください。</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Label" xml:space="preserve">
+    <value>{1} の空き容量 {0}</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.Enough" xml:space="preserve">
+    <value>十分な空き容量</value>
+  </data>
+  <data name="InstallOptions.FreeSpace.NotEnough" xml:space="preserve">
+    <value>空き容量不足</value>
+  </data>
+  <data name="InstallOptions.Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Expansion" xml:space="preserve">
+    <value>拡張パック</value>
+  </data>
+  <data name="InstallOptions.AddonTypes.Mod" xml:space="preserve">
+    <value>MOD</value>
+  </data>
+  <data name="Authentication.Login.NotConnected" xml:space="preserve">
+    <value>未接続</value>
+  </data>
+  <data name="Authentication.Login.PasswordDisabled" xml:space="preserve">
+    <value>パスワード認証は無効です。外部プロバイダーでサインインしてください。</value>
+  </data>
+  <data name="Authentication.Login.LoggingIn" xml:space="preserve">
+    <value>ログイン中...</value>
+  </data>
+  <data name="Authentication.Register.PasswordsDoNotMatch" xml:space="preserve">
+    <value>パスワードが一致しません</value>
+  </data>
+  <data name="Authentication.Register.Registering" xml:space="preserve">
+    <value>登録中...</value>
+  </data>
+  <data name="Authentication.Register.Succeeded" xml:space="preserve">
+    <value>登録が完了しました！</value>
+  </data>
+  <data name="Authentication.Register.Failed" xml:space="preserve">
+    <value>登録に失敗しました: {0}</value>
+  </data>
+  <data name="Authentication.Login.SigningInWithProvider" xml:space="preserve">
+    <value>{0}でサインイン中...</value>
+  </data>
+  <data name="Authentication.Login.TimedOut" xml:space="preserve">
+    <value>ログインがタイムアウトしたか、キャンセルされました。</value>
+  </data>
+  <data name="Updates.AvailableTooltip" xml:space="preserve">
+    <value>LANCommander {0} が利用可能です。クリックして更新します。</value>
+  </data>
+  <data name="Shell.Startup.CheckingConnection" xml:space="preserve">
+    <value>接続を確認中...</value>
+  </data>
+  <data name="Shell.Startup.ConnectingToServer" xml:space="preserve">
+    <value>サーバーに接続中...</value>
+  </data>
+  <data name="Shell.Startup.Authenticating" xml:space="preserve">
+    <value>認証中...</value>
+  </data>
+  <data name="Shell.Startup.LoadingLibrary" xml:space="preserve">
+    <value>ライブラリを読み込み中...</value>
+  </data>
+  <data name="Shell.Startup.StartingOffline" xml:space="preserve">
+    <value>サーバーがオフラインのため、オフラインモードで起動中...</value>
+  </data>
+  <data name="Shell.Startup.SessionExpired" xml:space="preserve">
+    <value>セッションの有効期限が切れました。もう一度サインインしてください。</value>
+  </data>
+  <data name="Shell.Startup.Starting" xml:space="preserve">
+    <value>起動中...</value>
+  </data>
+  <data name="Updates.Window.Preparing" xml:space="preserve">
+    <value>アップデートを準備中...</value>
+  </data>
+  <data name="Authentication.Server.TestingConnection" xml:space="preserve">
+    <value>接続をテスト中...</value>
+  </data>
+  <data name="Shell.Navigation.Depot" xml:space="preserve">
+    <value>デポ</value>
+  </data>
+  <data name="Shell.Navigation.MyLibrary" xml:space="preserve">
+    <value>マイライブラリ</value>
+  </data>
+  <data name="Shell.Navigation.Plugins" xml:space="preserve">
+    <value>プラグイン</value>
+  </data>
+  <data name="Shell.Navigation.VerifyFiles" xml:space="preserve">
+    <value>ファイルを検証</value>
+  </data>
+  <data name="Shell.Navigation.PackageGame" xml:space="preserve">
+    <value>ゲームをパッケージ化</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Title" xml:space="preserve">
+    <value>プラグインをインストールしました</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.One" xml:space="preserve">
+    <value>サーバーは {0} を必要としています。使用を開始するにはランチャーを再起動してください。</value>
+  </data>
+  <data name="Shell.RequiredPlugins.Message.Other" xml:space="preserve">
+    <value>サーバーは {0} を必要としています。使用を開始するにはランチャーを再起動してください。</value>
+  </data>
+  <data name="Verify.Status.Preparing" xml:space="preserve">
+    <value>準備中…</value>
+  </data>
+  <data name="Verify.Repair.Button.One" xml:space="preserve">
+    <value>1 個のファイルを修復</value>
+  </data>
+  <data name="Verify.Repair.Button.Other" xml:space="preserve">
+    <value>{0:N0} 個のファイルを修復</value>
+  </data>
+  <data name="Verify.Status.StillChecking" xml:space="preserve">
+    <value>確認中 — さらに表示される可能性があります</value>
+  </data>
+  <data name="Verify.Status.CheckIncomplete" xml:space="preserve">
+    <value>確認が完了しませんでした — 一覧が不完全な可能性があります</value>
+  </data>
+  <data name="Verify.Notes.Repaired" xml:space="preserve">
+    <value>欠落または不一致のファイルを修復しました。</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.One" xml:space="preserve">
+    <value>検証が完了しませんでした。修復できるのは 1 個のファイルのみです。</value>
+  </data>
+  <data name="Verify.Notes.PartialRepair.Other" xml:space="preserve">
+    <value>検証が完了しませんでした。修復できるのは {0:N0} 個のファイルのみです。</value>
+  </data>
+  <data name="Verify.Notes.Repair" xml:space="preserve">
+    <value>欠落または不一致が見つかったファイルのみ、サーバーから再ダウンロードされます。</value>
+  </data>
+  <data name="Verify.Status.Checking" xml:space="preserve">
+    <value>インストール済みのアーカイブとファイルを照合中</value>
+  </data>
+  <data name="Verify.Status.AllMatch" xml:space="preserve">
+    <value>すべてのファイルがアーカイブと一致しています</value>
+  </data>
+  <data name="Verify.Status.CheckComplete" xml:space="preserve">
+    <value>確認が完了しました</value>
+  </data>
+  <data name="Verify.Status.CheckStopped" xml:space="preserve">
+    <value>確認を停止しました</value>
+  </data>
+  <data name="Verify.Status.Failed" xml:space="preserve">
+    <value>検証に失敗しました</value>
+  </data>
+  <data name="Verify.Repair.Repairing.One" xml:space="preserve">
+    <value>1 個のファイルを修復中</value>
+  </data>
+  <data name="Verify.Repair.Repairing.Other" xml:space="preserve">
+    <value>{0:N0} 個のファイルを修復中</value>
+  </data>
+  <data name="Verify.Repair.Repaired.One" xml:space="preserve">
+    <value>1 個のファイルを修復しました</value>
+  </data>
+  <data name="Verify.Repair.Repaired.Other" xml:space="preserve">
+    <value>{0:N0} 個のファイルを修復しました</value>
+  </data>
+  <data name="Verify.Repair.Failed" xml:space="preserve">
+    <value>修復に失敗しました</value>
+  </data>
+  <data name="Verify.FileStatus.DownloadedAgain" xml:space="preserve">
+    <value>再ダウンロード済み</value>
+  </data>
+  <data name="Verify.FileStatus.NotOnDisk" xml:space="preserve">
+    <value>ディスク上にありません</value>
+  </data>
+  <data name="Verify.FileStatus.CrcDetail" xml:space="preserve">
+    <value>crc {0:x8} → {1:x8}</value>
+  </data>
+  <data name="Downloads.Status.Starting" xml:space="preserve">
+    <value>開始中</value>
+  </data>
+  <data name="Downloads.Status.EnumeratingFiles" xml:space="preserve">
+    <value>ファイルを列挙中</value>
+  </data>
+  <data name="Downloads.Status.Moving" xml:space="preserve">
+    <value>移動中</value>
+  </data>
+  <data name="Downloads.Status.Downloading" xml:space="preserve">
+    <value>ダウンロード中</value>
+  </data>
+  <data name="Downloads.Status.InstallingRedistributables" xml:space="preserve">
+    <value>再頒布可能パッケージをインストール中</value>
+  </data>
+  <data name="Downloads.Status.InstallingMods" xml:space="preserve">
+    <value>MOD をインストール中</value>
+  </data>
+  <data name="Downloads.Status.InstallingExpansions" xml:space="preserve">
+    <value>拡張パックをインストール中</value>
+  </data>
+  <data name="Downloads.Status.InstallingAddons" xml:space="preserve">
+    <value>アドオンをインストール中</value>
+  </data>
+  <data name="Downloads.Status.VerifyingFiles" xml:space="preserve">
+    <value>ファイルを検証中</value>
+  </data>
+  <data name="Downloads.Status.RunningScripts" xml:space="preserve">
+    <value>スクリプトを実行中</value>
+  </data>
+  <data name="Downloads.Status.DownloadingSaves" xml:space="preserve">
+    <value>セーブデータをダウンロード中</value>
+  </data>
+  <data name="Downloads.Status.Canceled" xml:space="preserve">
+    <value>キャンセル済み</value>
+  </data>
+  <data name="Downloads.Duration.HoursMinutes" xml:space="preserve">
+    <value>{0}時間{1:00}分</value>
+  </data>
+  <data name="Downloads.Duration.MinutesSeconds" xml:space="preserve">
+    <value>{0}分{1:00}秒</value>
+  </data>
+  <data name="Downloads.Duration.Seconds" xml:space="preserve">
+    <value>{0}秒</value>
+  </data>
+  <data name="Downloads.GameFallback" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="Notifications.MessageInThread" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Updates.Download.Downloading" xml:space="preserve">
+    <value>アップデートをダウンロード中...</value>
+  </data>
+  <data name="Updates.Download.Progress" xml:space="preserve">
+    <value>アップデートをダウンロード中 ({0:0.0} / {1:0.0} MB)...</value>
+  </data>
+  <data name="Updates.Download.Failed" xml:space="preserve">
+    <value>アップデートをダウンロードできませんでした: {0}</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Title" xml:space="preserve">
+    <value>インストールが進行中です</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.One" xml:space="preserve">
+    <value>{0}はまだインストール中、またはインストール待ちです。アップデートすると、キュー内のインストールはすべてキャンセルされます。</value>
+  </data>
+  <data name="Updates.InstallsInProgress.Message.Other" xml:space="preserve">
+    <value>{0} 個のゲームがまだインストール中、またはインストール待ちです。アップデートすると、キュー内のインストールはすべてキャンセルされます。</value>
+  </data>
+  <data name="Updates.InstallsInProgress.UpdateAnyway" xml:space="preserve">
+    <value>このまま更新</value>
+  </data>
+  <data name="Protocol.CouldNotOpenLink" xml:space="preserve">
+    <value>リンクを開けませんでした</value>
+  </data>
+  <data name="Protocol.FailedToLaunch" xml:space="preserve">
+    <value>起動に失敗しました</value>
+  </data>
+  <data name="Protocol.NotInstalled.Title" xml:space="preserve">
+    <value>インストールされていません</value>
+  </data>
+  <data name="Protocol.NotInstalled.Game" xml:space="preserve">
+    <value>{0} はインストールされていません。インストールしてから、もう一度リンクを開いてください。</value>
+  </data>
+  <data name="Protocol.NotInstalled.ThisGame" xml:space="preserve">
+    <value>このゲームはインストールされていません。インストールしてから、もう一度リンクを開いてください。</value>
+  </data>
+  <data name="Protocol.CouldNotJoinGame" xml:space="preserve">
+    <value>ゲームに参加できませんでした</value>
+  </data>
+  <data name="Protocol.CouldNotStartGame" xml:space="preserve">
+    <value>ゲームを起動できませんでした</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Join" xml:space="preserve">
+    <value>このリンクは {0} にない「参加」アクションを要求しています。別のバージョンのゲーム用に作成された可能性があります。</value>
+  </data>
+  <data name="Protocol.LinkedActionMissing.Play" xml:space="preserve">
+    <value>このリンクは {0} にないアクションを要求しています。別のバージョンのゲーム用に作成された可能性があります。</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Join" xml:space="preserve">
+    <value>{0} には、このコンピューターで実行できる「参加」アクションがありません。</value>
+  </data>
+  <data name="Protocol.NoRunnableAction.Play" xml:space="preserve">
+    <value>{0} には、このコンピューターで実行できるアクションがありません。</value>
+  </data>
+  <data name="Shell.Navigation.Library" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="Presence.PartySize" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Presence.TimeLeft" xml:space="preserve">
+    <value>残り {0}</value>
+  </data>
+  <data name="Presence.TimeElapsed" xml:space="preserve">
+    <value>{0} 経過</value>
+  </data>
+  <data name="Settings.Sections.Games.Description" xml:space="preserve">
+    <value>ゲームの全般的な設定です。</value>
+  </data>
+  <data name="Settings.Sections.Interface.Title" xml:space="preserve">
+    <value>インターフェース</value>
+  </data>
+  <data name="Settings.Sections.Interface.Description" xml:space="preserve">
+    <value>ランチャーの外観を変更します。</value>
+  </data>
+  <data name="Settings.Sections.Notifications.Description" xml:space="preserve">
+    <value>通知を表示する方法とタイミングを設定します。</value>
+  </data>
+  <data name="Settings.Sections.Compatibility.Description" xml:space="preserve">
+    <value>ランチャーから起動するゲームの互換性オプションを Interposer で設定します。</value>
+  </data>
+  <data name="Settings.Sections.Plugins.Description" xml:space="preserve">
+    <value>プラグインのインストールと設定を管理します。</value>
+  </data>
+  <data name="Settings.Sections.Updates.Description" xml:space="preserve">
+    <value>アップデートを確認して適用します。</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Title" xml:space="preserve">
+    <value>詳細設定</value>
+  </data>
+  <data name="Settings.Sections.Advanced.Description" xml:space="preserve">
+    <value>問題の診断に使用する、スクリプトのデバッグとログの設定です。</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.Description" xml:space="preserve">
+    <value>インストール先ディレクトリが複数定義されている場合、インストールダイアログでゲームのインストール先を選択するよう求められます。一覧の最初のディレクトリが既定で選択されます。</value>
+  </data>
+  <data name="Settings.Media.StoragePath.Description" xml:space="preserve">
+    <value>同期したカバー、背景、スクリーンショット、その他のゲームメディアの保存先です。</value>
+  </data>
+  <data name="Settings.Compatibility.WindowsOnly" xml:space="preserve">
+    <value>Windows のみ</value>
+  </data>
+  <data name="Settings.Plugins.Manager.Label" xml:space="preserve">
+    <value>プラグインとレジストリ</value>
+  </data>
+  <data name="Settings.Footer" xml:space="preserve">
+    <value />
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Title" xml:space="preserve">
+    <value>最新の状態です</value>
+  </data>
+  <data name="Settings.Updates.Notice.UpToDate.Description" xml:space="preserve">
+    <value>これはサーバーにある最新のランチャーです。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Title" xml:space="preserve">
+    <value>バージョン {0} が利用可能です</value>
+  </data>
+  <data name="Settings.Updates.Notice.Available.Description" xml:space="preserve">
+    <value>アップデートすると、新しいバージョンをダウンロードし、ランチャーを終了して新しいバージョンを起動します。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Title" xml:space="preserve">
+    <value>バージョン {0} をインストールする準備ができました</value>
+  </data>
+  <data name="Settings.Updates.Notice.Staged.Description" xml:space="preserve">
+    <value>アップデートはダウンロード済みで、インストールの準備ができています。続行するにはランチャーを再起動してください。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Title" xml:space="preserve">
+    <value>自動更新できません</value>
+  </data>
+  <data name="Settings.Updates.Notice.Unsupported.Description" xml:space="preserve">
+    <value>ランチャーを更新するには、最新バージョンを手動でダウンロードしてください。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Title" xml:space="preserve">
+    <value>アップデートを確認できませんでした</value>
+  </data>
+  <data name="Settings.Updates.Notice.Failed.Description" xml:space="preserve">
+    <value>サーバーが応答しませんでした。接続を確認して、もう一度お試しください。</value>
+  </data>
+  <data name="Settings.Updates.Notice.Checking.Description" xml:space="preserve">
+    <value>サーバーのアップデートを確認しています</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Label" xml:space="preserve">
+    <value>ランチャーのバージョン</value>
+  </data>
+  <data name="Settings.Updates.LauncherVersion.Description" xml:space="preserve">
+    <value>ランチャーの現在のビルドです。</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Label" xml:space="preserve">
+    <value>サーバーのバージョン</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Description" xml:space="preserve">
+    <value>接続中のサーバーの現在のビルドです。</value>
+  </data>
+  <data name="Settings.Updates.ServerVersion.Unknown" xml:space="preserve">
+    <value>未接続</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveUp" xml:space="preserve">
+    <value>上へ移動</value>
+  </data>
+  <data name="Settings.Games.InstallDirectories.MoveDown" xml:space="preserve">
+    <value>下へ移動</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Label" xml:space="preserve">
+    <value>その他すべて</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.One" xml:space="preserve">
+    <value>{0} 個のオプション</value>
+  </data>
+  <data name="Settings.Compatibility.Everything.Count.Other" xml:space="preserve">
+    <value>{0} 個のオプション</value>
+  </data>
+  <data name="BigScreen.Actions.AddToLibrary" xml:space="preserve">
+    <value>ライブラリに追加</value>
+  </data>
+  <data name="BigScreen.Actions.Details" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="BigScreen.Actions.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="BigScreen.Actions.Manage" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="BigScreen.Actions.Play" xml:space="preserve">
+    <value>プレイ</value>
+  </data>
+  <data name="BigScreen.Actions.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="BigScreen.Actions.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="BigScreen.Audio.NoOutput" xml:space="preserve">
+    <value>出力が見つかりません</value>
+  </data>
+  <data name="BigScreen.Audio.SoundTheme.None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="BigScreen.Battery.Charging" xml:space="preserve">
+    <value>{0}% · 充電中</value>
+  </data>
+  <data name="BigScreen.Battery.Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="BigScreen.Battery.Remaining" xml:space="preserve">
+    <value>{0}% · 残り約 {1} 時間 {2} 分</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Connect" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.One" xml:space="preserve">
+    <value>{0} 台のデバイスが接続済み</value>
+  </data>
+  <data name="BigScreen.Bluetooth.ConnectedCount.Other" xml:space="preserve">
+    <value>{0} 台のデバイスが接続済み</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Disconnect" xml:space="preserve">
+    <value>切断</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Computer" xml:space="preserve">
+    <value>コンピューター</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Gamepad" xml:space="preserve">
+    <value>ゲームパッド</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Headset" xml:space="preserve">
+    <value>ヘッドセット</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Keyboard" xml:space="preserve">
+    <value>キーボード</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Mouse" xml:space="preserve">
+    <value>マウス</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Other" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Phone" xml:space="preserve">
+    <value>スマートフォン</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Kind.Speaker" xml:space="preserve">
+    <value>スピーカー</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Pair" xml:space="preserve">
+    <value>ペアリング</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Searching" xml:space="preserve">
+    <value>検索中… {0} 台見つかりました</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.Connected" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.NotPaired" xml:space="preserve">
+    <value>未ペアリング</value>
+  </data>
+  <data name="BigScreen.Bluetooth.State.PairedNotConnected" xml:space="preserve">
+    <value>ペアリング済み、未接続</value>
+  </data>
+  <data name="BigScreen.Bluetooth.Unavailable" xml:space="preserve">
+    <value>このデバイスでは利用できません</value>
+  </data>
+  <data name="BigScreen.Controllers.Gamepad" xml:space="preserve">
+    <value>ゲームパッド</value>
+  </data>
+  <data name="BigScreen.Controllers.None" xml:space="preserve">
+    <value>接続なし</value>
+  </data>
+  <data name="BigScreen.Controllers.Prompts.Automatic" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="BigScreen.Controllers.Wired" xml:space="preserve">
+    <value>USB · ゲームパッド</value>
+  </data>
+  <data name="BigScreen.Controllers.Wireless" xml:space="preserve">
+    <value>ワイヤレス · ゲームパッド</value>
+  </data>
+  <data name="BigScreen.Depot.AllTitles" xml:space="preserve">
+    <value>すべてのタイトル</value>
+  </data>
+  <data name="BigScreen.Depot.Backlog" xml:space="preserve">
+    <value>積みゲー</value>
+  </data>
+  <data name="BigScreen.Depot.Empty" xml:space="preserve">
+    <value>まだ表示するものがありません</value>
+  </data>
+  <data name="BigScreen.Depot.InLibrary" xml:space="preserve">
+    <value>ライブラリ内</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleases" xml:space="preserve">
+    <value>新着</value>
+  </data>
+  <data name="BigScreen.Depot.NewReleasesKicker" xml:space="preserve">
+    <value>新着</value>
+  </data>
+  <data name="BigScreen.Depot.OnThisServer" xml:space="preserve">
+    <value>このサーバー</value>
+  </data>
+  <data name="BigScreen.Depot.PlayTogether" xml:space="preserve">
+    <value>一緒にプレイ</value>
+  </data>
+  <data name="BigScreen.Depot.Popular" xml:space="preserve">
+    <value>人気</value>
+  </data>
+  <data name="BigScreen.Depot.PopularOnThisServer" xml:space="preserve">
+    <value>このサーバーで人気</value>
+  </data>
+  <data name="BigScreen.Downloads.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="BigScreen.Downloads.ClearFinished" xml:space="preserve">
+    <value>完了分を消去</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Description" xml:space="preserve">
+    <value>待機中のインストールとアップデートがここに表示されます。</value>
+  </data>
+  <data name="BigScreen.Downloads.Empty.Title" xml:space="preserve">
+    <value>ダウンロード中のものはありません</value>
+  </data>
+  <data name="BigScreen.Downloads.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="BigScreen.Game.MediaSummary" xml:space="preserve">
+    <value>· スクリーンショット {0} 枚、動画 {1} 本</value>
+  </data>
+  <data name="BigScreen.Game.PlayWithoutServer" xml:space="preserve">
+    <value>サーバーに参加せずにプレイ</value>
+  </data>
+  <data name="BigScreen.Game.Players" xml:space="preserve">
+    <value>最大 {0} 人</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.One" xml:space="preserve">
+    <value>現在 {0} 人がこのゲームをプレイ中</value>
+  </data>
+  <data name="BigScreen.Game.PlayingNowCaption.Other" xml:space="preserve">
+    <value>現在 {0} 人がこのゲームをプレイ中</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Location" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="BigScreen.Game.Rail.OnDisk" xml:space="preserve">
+    <value>ディスク使用量</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Players" xml:space="preserve">
+    <value>プレイヤー</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Tools" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="BigScreen.Game.Rail.Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Explanation" xml:space="preserve">
+    <value>ゲームを起動してサーバーに直接接続します。</value>
+  </data>
+  <data name="BigScreen.Game.Servers.Kicker" xml:space="preserve">
+    <value>稼働中</value>
+  </data>
+  <data name="BigScreen.Game.SinglePlayer" xml:space="preserve">
+    <value>シングルプレイヤー</value>
+  </data>
+  <data name="BigScreen.Game.Stats.LastPlayed" xml:space="preserve">
+    <value>最後にプレイ</value>
+  </data>
+  <data name="BigScreen.Game.Stats.NetworkRelay" xml:space="preserve">
+    <value>ネットワークリレー</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayTime" xml:space="preserve">
+    <value>プレイ時間</value>
+  </data>
+  <data name="BigScreen.Game.Stats.PlayingNow" xml:space="preserve">
+    <value>プレイ中</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Issues" xml:space="preserve">
+    <value>問題</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Media" xml:space="preserve">
+    <value>メディア</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.MediaKicker" xml:space="preserve">
+    <value>メディア</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Overview" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="BigScreen.Game.Tabs.Servers" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="BigScreen.Hints.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="BigScreen.Hints.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="BigScreen.Hints.Change" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="BigScreen.Hints.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="BigScreen.Hints.Connect" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="BigScreen.Hints.Details" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="BigScreen.Hints.OpenMedia" xml:space="preserve">
+    <value>メディアを開く</value>
+  </data>
+  <data name="BigScreen.Hints.QuickSettings" xml:space="preserve">
+    <value>クイック設定</value>
+  </data>
+  <data name="BigScreen.Hints.Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="BigScreen.Hints.Select" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchSection" xml:space="preserve">
+    <value>セクション切替</value>
+  </data>
+  <data name="BigScreen.Hints.SwitchTab" xml:space="preserve">
+    <value>タブ切替</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Handheld" xml:space="preserve">
+    <value>携帯機</value>
+  </data>
+  <data name="BigScreen.Interface.Layout.Television" xml:space="preserve">
+    <value>テレビ</value>
+  </data>
+  <data name="BigScreen.Keyboard.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="BigScreen.Keyboard.Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="BigScreen.Keyboard.Done" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="BigScreen.Keyboard.Space" xml:space="preserve">
+    <value>スペース</value>
+  </data>
+  <data name="BigScreen.Keyboard.Type" xml:space="preserve">
+    <value>入力</value>
+  </data>
+  <data name="BigScreen.Library.AllGames" xml:space="preserve">
+    <value>すべてのゲーム</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Description" xml:space="preserve">
+    <value>ゲームはデポからライブラリに追加する必要があります。</value>
+  </data>
+  <data name="BigScreen.Library.Empty.Title" xml:space="preserve">
+    <value>ライブラリはまだ空です</value>
+  </data>
+  <data name="BigScreen.Library.RecentlyPlayed" xml:space="preserve">
+    <value>最近プレイしたゲーム</value>
+  </data>
+  <data name="BigScreen.Library.TitleCount" xml:space="preserve">
+    <value>· ライブラリに {0} タイトル</value>
+  </data>
+  <data name="BigScreen.Navigation.Depot" xml:space="preserve">
+    <value>デポ</value>
+  </data>
+  <data name="BigScreen.Navigation.Downloads" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="BigScreen.Navigation.Library" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="BigScreen.Navigation.Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="BigScreen.Network.Connected" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="BigScreen.Network.Disconnected" xml:space="preserve">
+    <value>未接続</value>
+  </data>
+  <data name="BigScreen.Network.Ethernet" xml:space="preserve">
+    <value>イーサネット</value>
+  </data>
+  <data name="BigScreen.Network.Open" xml:space="preserve">
+    <value>オープン</value>
+  </data>
+  <data name="BigScreen.Network.PassphrasePrompt" xml:space="preserve">
+    <value>{0} のパスフレーズ</value>
+  </data>
+  <data name="BigScreen.Network.Saved" xml:space="preserve">
+    <value>保存済み</value>
+  </data>
+  <data name="BigScreen.Network.Secured" xml:space="preserve">
+    <value>セキュリティ保護</value>
+  </data>
+  <data name="BigScreen.Network.Title" xml:space="preserve">
+    <value>ネットワーク</value>
+  </data>
+  <data name="BigScreen.Network.WiFi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="BigScreen.Power.LeaveBigScreen" xml:space="preserve">
+    <value>Big Screen を終了</value>
+  </data>
+  <data name="BigScreen.Power.QuitToDesktop" xml:space="preserve">
+    <value>デスクトップに戻る</value>
+  </data>
+  <data name="BigScreen.Power.Restart" xml:space="preserve">
+    <value>再起動</value>
+  </data>
+  <data name="BigScreen.Power.ShutDown" xml:space="preserve">
+    <value>シャットダウン</value>
+  </data>
+  <data name="BigScreen.Power.Sleep" xml:space="preserve">
+    <value>スリープ</value>
+  </data>
+  <data name="BigScreen.QuickSettings.AllSettings" xml:space="preserve">
+    <value>すべての設定</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Battery" xml:space="preserve">
+    <value>バッテリー</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Brightness" xml:space="preserve">
+    <value>明るさ</value>
+  </data>
+  <data name="BigScreen.QuickSettings.BrightnessUnavailable" xml:space="preserve">
+    <value>このプラットフォームでは明るさを調整できません。</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Output" xml:space="preserve">
+    <value>出力</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Power" xml:space="preserve">
+    <value>電源</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Title" xml:space="preserve">
+    <value>クイック設定</value>
+  </data>
+  <data name="BigScreen.QuickSettings.Volume" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="BigScreen.QuickSettings.VolumeCaption" xml:space="preserve">
+    <value>このシステムのマスター音量を調整します。</value>
+  </data>
+  <data name="BigScreen.Search.DepotPlaceholder" xml:space="preserve">
+    <value>このサーバー全体を検索</value>
+  </data>
+  <data name="BigScreen.Search.LibraryPlaceholder" xml:space="preserve">
+    <value>ライブラリを検索</value>
+  </data>
+  <data name="BigScreen.Search.NoResults" xml:space="preserve">
+    <value>一致するタイトルはありません</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Description" xml:space="preserve">
+    <value>メインのオーディオデバイスと音量を管理します。</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.InUse" xml:space="preserve">
+    <value>使用中</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Note" xml:space="preserve">
+    <value>このシステムの既定の音声出力デバイスです。</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.OutputKicker" xml:space="preserve">
+    <value>出力</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundTheme" xml:space="preserve">
+    <value>サウンドテーマ</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundThemeDescription" xml:space="preserve">
+    <value>ランチャー自体が鳴らすサウンド。</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.SoundVolume" xml:space="preserve">
+    <value>サウンドテーマの音量</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.TestSound" xml:space="preserve">
+    <value>テストサウンド</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.Title" xml:space="preserve">
+    <value>オーディオ</value>
+  </data>
+  <data name="BigScreen.Settings.Audio.UseOutput" xml:space="preserve">
+    <value>この出力を使用</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Description" xml:space="preserve">
+    <value>このマシンとペアリングされたヘッドセット、スピーカー、コントローラー。</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Handoff" xml:space="preserve">
+    <value>このデバイスはランチャーから追加できません。システムの設定を使用してください。</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Kicker" xml:space="preserve">
+    <value>BLUETOOTH</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Search" xml:space="preserve">
+    <value>デバイスを検索</value>
+  </data>
+  <data name="BigScreen.Settings.Bluetooth.Title" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="BigScreen.Settings.Caption" xml:space="preserve">
+    <value />
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Description" xml:space="preserve">
+    <value>Interposer の既定の設定を構成します</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Interposer" xml:space="preserve">
+    <value>ゲームに Interposer を追加</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.InterposerDescription" xml:space="preserve">
+    <value>リレー、プレゼンス、ゲームごとのデバイスフィルターに必要です。</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Note" xml:space="preserve">
+    <value>デバイスごとのオプションは、デスクトップ版ランチャーの設定の「互換性」にあります。</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Relay" xml:space="preserve">
+    <value>ネットワークリレーに参加</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.RelayDescription" xml:space="preserve">
+    <value>サーバーを経由して、LAN ゲームが他のネットワークのプレイヤーに届くようにします。</value>
+  </data>
+  <data name="BigScreen.Settings.Compatibility.Title" xml:space="preserve">
+    <value>互換性</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPrompts" xml:space="preserve">
+    <value>ボタン表示</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.ButtonPromptsDescription" xml:space="preserve">
+    <value>ヒントバーに表示するボタンアイコン。自動では最後に使用したコントローラーに合わせます。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Caption" xml:space="preserve">
+    <value>コントローラーは接続が切れても割り当てられたプレイヤー番号を保持します。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Connected" xml:space="preserve">
+    <value>接続中</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Description" xml:space="preserve">
+    <value>このシステムに接続されたコントローラーを設定します。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Identify" xml:space="preserve">
+    <value>識別</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.NoneConnected" xml:space="preserve">
+    <value>コントローラーが接続されていません。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.PairingNote" xml:space="preserve">
+    <value>コントローラーをペアリングモードにしてください。ペアリングできない場合は、システムの Bluetooth 設定をお試しください。</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.SwapPlayerOrder" xml:space="preserve">
+    <value>プレイヤー順を入れ替え</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Title" xml:space="preserve">
+    <value>コントローラー</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.Vibration" xml:space="preserve">
+    <value>振動を有効にする</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.VibrationDescription" xml:space="preserve">
+    <value>インストールが完了したときに短く振動します。</value>
+  </data>
+  <data name="BigScreen.Settings.Display.BrightnessUnavailable" xml:space="preserve">
+    <value>このシステムでは明るさの調整に対応していません。システムの設定を使用してください。</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Description" xml:space="preserve">
+    <value>このシステムのディスプレイ設定を構成します。</value>
+  </data>
+  <data name="BigScreen.Settings.Display.PowerKicker" xml:space="preserve">
+    <value>電源</value>
+  </data>
+  <data name="BigScreen.Settings.Display.Title" xml:space="preserve">
+    <value>ディスプレイと電源</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AddDirectory" xml:space="preserve">
+    <value>ディレクトリを追加</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Attempts" xml:space="preserve">
+    <value>インストールの試行回数</value>
+  </data>
+  <data name="BigScreen.Settings.Games.AttemptsDescription" xml:space="preserve">
+    <value>インストールを失敗とするまでに再試行する回数です。</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Description" xml:space="preserve">
+    <value>ゲームの設定を構成します。</value>
+  </data>
+  <data name="BigScreen.Settings.Games.InstallDirectories" xml:space="preserve">
+    <value>インストール先ディレクトリ</value>
+  </data>
+  <data name="BigScreen.Settings.Games.Title" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Description" xml:space="preserve">
+    <value>ランチャーの言語とレイアウト。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LanguageDescription" xml:space="preserve">
+    <value>次回ランチャーを起動したときに反映されます。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Layout" xml:space="preserve">
+    <value>レイアウト</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LayoutDescription" xml:space="preserve">
+    <value>ランチャーをテレビまたは携帯機向けに最適化します。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.LeaveDescription" xml:space="preserve">
+    <value>Big Screen モードを終了します。</value>
+  </data>
+  <data name="BigScreen.Settings.Interface.Title" xml:space="preserve">
+    <value>インターフェース</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Description" xml:space="preserve">
+    <value>このマシンの接続方法と、範囲内の Wi-Fi ネットワーク。</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Handoff" xml:space="preserve">
+    <value>キャプティブポータルや職場のログインなど、パスフレーズ以外が必要なネットワークには、システムの設定を使用してください。</value>
+  </data>
+  <data name="BigScreen.Settings.Network.InRange" xml:space="preserve">
+    <value>範囲内</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Join" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scan" xml:space="preserve">
+    <value>スキャン</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Scanning" xml:space="preserve">
+    <value>スキャン中…</value>
+  </data>
+  <data name="BigScreen.Settings.Network.Title" xml:space="preserve">
+    <value>ネットワーク</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ChatMessage" xml:space="preserve">
+    <value>チャットメッセージを受信したとき</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Description" xml:space="preserve">
+    <value>ランチャーが通知する内容と、そのサウンド。</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.ElevationRequired" xml:space="preserve">
+    <value>インストールに管理者権限が必要なとき</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallComplete" xml:space="preserve">
+    <value>インストールが完了したとき</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.InstallFailed" xml:space="preserve">
+    <value>インストールが失敗したとき</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Sound" xml:space="preserve">
+    <value>通知音</value>
+  </data>
+  <data name="BigScreen.Settings.Notifications.Title" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="BigScreen.Settings.OpenSystemSettings" xml:space="preserve">
+    <value>システム設定を開く</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Check" xml:space="preserve">
+    <value>アップデートを確認</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Description" xml:space="preserve">
+    <value>ランチャーのバージョンと、サーバーが提供するバージョン。</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Launcher" xml:space="preserve">
+    <value>このランチャー</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Server" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="BigScreen.Settings.Updates.Title" xml:space="preserve">
+    <value>アップデート</value>
+  </data>
+  <data name="BigScreen.Library.SeeAll" xml:space="preserve">
+    <value>すべてのゲーム</value>
+  </data>
+  <data name="BigScreen.Library.BrowseTitle" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="BigScreen.Depot.SeeAll" xml:space="preserve">
+    <value>すべてのタイトル</value>
+  </data>
+  <data name="BigScreen.Depot.BrowseTitle" xml:space="preserve">
+    <value>このサーバーのすべて</value>
+  </data>
+  <data name="BigScreen.Manage.Working" xml:space="preserve">
+    <value>処理中…</value>
+  </data>
+  <data name="BigScreen.Manage.Devices" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="BigScreen.Manage.AllOptions" xml:space="preserve">
+    <value>すべてのオプション</value>
+  </data>
+  <data name="BigScreen.Manage.InstallDirectory" xml:space="preserve">
+    <value>インストール先</value>
+  </data>
+  <data name="BigScreen.Manage.Addons" xml:space="preserve">
+    <value>アドオン</value>
+  </data>
+  <data name="BigScreen.Manage.Tools" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="BigScreen.Keyboard.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="BigScreen.Keyboard.TwoSticks" xml:space="preserve">
+    <value>2スティック</value>
+  </data>
+  <data name="BigScreen.Keyboard.OneCursor" xml:space="preserve">
+    <value>1カーソル</value>
+  </data>
+  <data name="BigScreen.Keyboard.MoveCaret" xml:space="preserve">
+    <value>カーソル移動</value>
+  </data>
+  <data name="BigScreen.Keyboard.Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="BigScreen.Keyboard.CannotType" xml:space="preserve">
+    <value>このシステムでは他のウィンドウへの入力を利用できません。Linux では xdotool（X11）、または wtype か ydotool（Wayland）をインストールしてください。</value>
+  </data>
+  <data name="BigScreen.Search.ToResults" xml:space="preserve">
+    <value>検索結果</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotion" xml:space="preserve">
+    <value>ジャイロ対応</value>
+  </data>
+  <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
+    <value>対応コントローラーのジャイロによる入力を有効にします。</value>
+  </data>
+</root>

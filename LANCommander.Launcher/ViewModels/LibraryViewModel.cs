@@ -21,7 +21,7 @@ public partial class LibraryViewModel : GamesCollectionViewModel
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<LibraryViewModel> _logger;
 
-    public override string ViewTitle => "My Library";
+    public override string ViewTitle => Localize(Strings.Library.Title);
     public override bool ShowInLibraryFilter => false;
     public override bool ShowInstalledFilter => true;
     public override bool IsLibraryContext => true;
@@ -52,7 +52,7 @@ public partial class LibraryViewModel : GamesCollectionViewModel
     {
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Loading library...";
+        StatusMessage = Localize(Strings.Library.LoadingLibrary);
 
         _logger.LogInformation("Loading library (offline: {IsOffline})...", IsOfflineMode);
 
@@ -71,6 +71,9 @@ public partial class LibraryViewModel : GamesCollectionViewModel
                 {
                     var moduleClient = scope.ServiceProvider.GetRequiredService<ModuleClient>();
                     await moduleClient.SyncAsync();
+
+                    var scriptClient = scope.ServiceProvider.GetRequiredService<ScriptClient>();
+                    await scriptClient.SyncGlobalVariablesAsync();
                 }
 
                 var items = await libraryService.GetItemsAsync();
@@ -189,7 +192,7 @@ public partial class LibraryViewModel : GamesCollectionViewModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load library");
-            StatusMessage = $"Failed to load library: {ex.Message}";
+            StatusMessage = Localize(Strings.Library.LoadLibraryFailed, ex.Message);
             HasError = true;
         }
         finally
@@ -246,6 +249,12 @@ public partial class LibraryViewModel : GamesCollectionViewModel
                 return results;
             });
 
+            // A local-DB reload (e.g. import completing) may have landed while the server call was
+            // in flight, so re-check against the current list rather than the pre-await snapshot
+            var currentIds = _allGames.Select(g => g.Id).ToHashSet();
+
+            newItems = newItems.Where(vm => currentIds.Add(vm.Id)).ToList();
+
             if (newItems.Count == 0)
                 return;
 
@@ -291,33 +300,13 @@ public partial class LibraryViewModel : GamesCollectionViewModel
         {
             using var scope = _serviceProvider.CreateScope();
 
-            if (IsOfflineMode)
-            {
-                var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
-                var localGame   = await gameService.GetAsync(gameItem.Id);
+            var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
+            var game = await gameService.GetDetailsAsync(gameItem.Id, IsOfflineMode);
 
-                if (localGame != null)
-                {
-                    var sdkGame = new SDK.Models.Game
-                    {
-                        Id          = localGame.Id,
-                        Title       = localGame.Title ?? "Unknown",
-                        SortTitle   = localGame.SortTitle,
-                        Description = localGame.Description,
-                        ReleasedOn  = localGame.ReleasedOn ?? DateTime.MinValue
-                    };
-                    
-                    RaiseGameSelected(sdkGame);
-                }
-            }
+            if (game != null)
+                RaiseGameSelected(game);
             else
-            {
-                var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
-                var game = await gameClient.GetAsync(gameItem.Id);
-
-                if (game != null)
-                    RaiseGameSelected(game);
-            }
+                _logger.LogWarning("No details available for game {GameId}", gameItem.Id);
         }
         catch (Exception ex)
         {

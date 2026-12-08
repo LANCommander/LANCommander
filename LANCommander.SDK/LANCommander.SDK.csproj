@@ -2,17 +2,11 @@
 
     <PropertyGroup>
         <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
-        <Version>1.1.0</Version>
-        <Authors>pathartl</Authors>
-        <Company>LANCommander</Company>
         <Description>A .NET library for interacting with a LANCommander server</Description>
-        <PackageProjectUrl>https://github.com/LANCommander/LANCommander</PackageProjectUrl>
         <PackageIcon>package-icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <RepositoryUrl>https://github.com/LANCommander/LANCommander</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
-        <PackageTags>lancommander</PackageTags>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <!-- Opt out of the repo-wide Nullable=enable; Mapperly projections over the manifest models rely on oblivious collections. -->
+        <Nullable>disable</Nullable>
         <!-- Emit XML docs so the plugin API reference can be generated from source comments. -->
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <!-- Don't fail/spam the build for members without XML comments. -->
@@ -23,17 +17,18 @@
         <PackageReference Include="CommandLineParser" />
         <PackageReference Include="Crc32.NET" />
         <PackageReference Include="DiscordRichPresence" />
-        <PackageReference Include="Facepunch.Steamworks" />
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Client.SourceGenerator" />
         <PackageReference Include="Microsoft.Extensions.Configuration" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Localization" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <PackageReference Include="Microsoft.Extensions.Logging.Configuration" />
         <PackageReference Include="Microsoft.Extensions.Logging.Console" />
         <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
         <PackageReference Include="Microsoft.PowerShell.Commands.Diagnostics" />
+        <PackageReference Include="MonoTorrent" />
         <PackageReference Include="Microsoft.PowerShell.SDK" />
         <PackageReference Include="NetEscapades.Configuration.Yaml" />
         <PackageReference Include="PeanutButter.INI" />
@@ -47,6 +42,7 @@
     <ItemGroup>
         <InternalsVisibleTo Include="LANCommander.Server.Tests" />
         <InternalsVisibleTo Include="LANCommander.SDK.Tests" />
+        <InternalsVisibleTo Include="LANCommander.Launcher.Services.Tests" />
     </ItemGroup>
 
     <ItemGroup>
@@ -55,10 +51,27 @@
     </ItemGroup>
     
     <ItemGroup>
-      <ProjectReference Include="..\LANCommander.Steam\LANCommander.Steam.csproj" />
       <ProjectReference Include="..\LANCommander.SDK.SourceGenerators\LANCommander.SDK.SourceGenerators.csproj"
                         OutputItemType="Analyzer"
                         ReferenceOutputAssembly="false" />
+
+      <!-- Not run on the SDK itself: shipped in its package for plugins, which use it to generate
+           constants for the keys in their Resources/Strings.resx -->
+      <ProjectReference Include="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
+                        ReferenceOutputAssembly="false"
+                        PrivateAssets="all" />
     </ItemGroup>
+
+    <!-- In the outer build, so the package gets the analyzer once rather than once per target framework -->
+    <Target Name="PackLocalizationSourceGenerators" BeforeTargets="_GetPackageFiles">
+        <MSBuild Projects="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"
+                 Targets="GetTargetPath">
+            <Output TaskParameter="TargetOutputs" ItemName="LocalizationSourceGeneratorsAssembly" />
+        </MSBuild>
+
+        <ItemGroup>
+            <None Include="@(LocalizationSourceGeneratorsAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+        </ItemGroup>
+    </Target>
 
 </Project>

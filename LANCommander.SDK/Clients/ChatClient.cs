@@ -119,9 +119,36 @@ public class ChatClient : IChatClient, HubChatClient, IDisposable
         return threadId;
     }
 
+    public async Task HideThreadAsync(Guid threadId)
+    {
+        await EnsureConnectedAsync();
+
+        if (_hub == null)
+            throw new InvalidOperationException("Chat hub is not connected");
+
+        await _hub.HideThreadAsync(threadId);
+
+        // Should a message bring it back, the server announces it again as an added thread
+        _threads.Remove(threadId);
+    }
+
+    public event Action<ChatThread>? ThreadAdded;
+
     public async Task AddedToThreadAsync(ChatThread thread)
     {
+        // A thread already known (reopened from elsewhere, say) keeps its instance: that's the one
+        // the UI hooked its message and typing handlers to, and a replacement would have none
+        if (_threads.TryGetValue(thread.Id, out var existing))
+        {
+            existing.Participants.Clear();
+            existing.Participants.AddRange(thread.Participants);
+
+            return;
+        }
+
         _threads[thread.Id] = thread;
+
+        ThreadAdded?.Invoke(thread);
     }
     
     public async Task<IEnumerable<ChatThread>> GetThreadsAsync()
@@ -192,6 +219,18 @@ public class ChatClient : IChatClient, HubChatClient, IDisposable
 
         if (_threads.TryGetValue(threadId, out var thread))
             await _hub.SendMessageAsync(thread.Id, message);
+    }
+
+    public async Task SendTypingAsync(Guid threadId, bool isTyping)
+    {
+        // Only worth saying over a live connection: a typing hint that arrives late is wrong
+        if (_hub == null || _connection?.State != HubConnectionState.Connected)
+            return;
+
+        if (isTyping)
+            await _hub.StartTypingAsync(threadId);
+        else
+            await _hub.StopTypingAsync(threadId);
     }
 
     public async Task UpdatedReadStatus(Guid threadId)

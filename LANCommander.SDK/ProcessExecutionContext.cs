@@ -5,12 +5,14 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 using System.Threading;
 using System.Threading.Tasks;
+using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Plugins;
 using LANCommander.SDK.Plugins.Events;
@@ -19,16 +21,73 @@ using LANCommander.SDK.Services;
 namespace LANCommander.SDK
 {
     public class ProcessExecutionContext(
-        ILogger<ProcessExecutionContext> logger,
-        LobbyClient lobbyClient,
-        IPluginEventBus pluginEventBus = null) : IDisposable
+        ILogger<ProcessExecutionContext> logger) : IDisposable
     {
         private Process Process;
 
         private Dictionary<string, string> Variables { get; set; } = new Dictionary<string, string>();
 
+        /// <summary>
+        /// Starts game actions in place of <see cref="System.Diagnostics.Process.Start()"/> when it
+        /// accepts; see <see cref="IGameProcessStarter"/>. Null starts every game directly.
+        /// </summary>
+        public IGameProcessStarter GameProcessStarter { get; init; }
+
+        /// <summary>
+        /// Carries <see cref="GameLaunchInjectingEvent"/> and <see cref="GameLaunchedEvent"/> to listeners
+        /// such as the launcher's game overlay. Null disables the suspended-injection launch path.
+        /// </summary>
+        public IPluginEventBus PluginEventBus { get; init; }
+
         public event DataReceivedEventHandler? OutputDataReceived;
         public event DataReceivedEventHandler? ErrorDataReceived;
+
+        /// <summary>Raised by <see cref="ExecuteServerAsync"/> right after the server process has started.</summary>
+        public event EventHandler<Process>? ProcessStarted;
+
+        /// <summary>
+        /// Whether <see cref="WriteInputLineAsync"/> can currently deliver input: the process is
+        /// running and was started with redirected standard input (i.e. not via shell execute).
+        /// </summary>
+        public bool CanWriteInput
+        {
+            get
+            {
+                try
+                {
+                    return Process != null
+                        && Process.StartInfo.RedirectStandardInput
+                        && !Process.HasExited;
+                }
+                catch (InvalidOperationException)
+                {
+                    // Process was never started or has been disposed
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>Writes a line to the running process's standard input.</summary>
+        /// <returns>False when the process has no redirected standard input or is no longer running.</returns>
+        public async Task<bool> WriteInputLineAsync(string line)
+        {
+            if (!CanWriteInput)
+                return false;
+
+            try
+            {
+                await Process.StandardInput.WriteLineAsync(line);
+                await Process.StandardInput.FlushAsync();
+
+                return true;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or IOException or ObjectDisposedException)
+            {
+                logger?.LogWarning(ex, "Could not write to the server process's standard input");
+
+                return false;
+            }
+        }
 
         public void AddVariable(string key, string value)
         {
@@ -85,6 +144,7 @@ namespace LANCommander.SDK
             {
                 processStartInfo.RedirectStandardError = true;
                 processStartInfo.RedirectStandardOutput = true;
+                processStartInfo.RedirectStandardInput = true;
             }
             
             Process.StartInfo = processStartInfo;
@@ -92,7 +152,7 @@ namespace LANCommander.SDK
             if (OutputDataReceived != null && !processStartInfo.UseShellExecute)
                 Process.OutputDataReceived += OutputDataReceived;
             
-            if (OutputDataReceived != null && !processStartInfo.UseShellExecute)
+            if (ErrorDataReceived != null && !processStartInfo.UseShellExecute)
                 Process.ErrorDataReceived += ErrorDataReceived;
             
             logger?.LogTrace("Running server executable");
@@ -103,6 +163,8 @@ namespace LANCommander.SDK
             bool exited = false;
 
             Process.Start();
+
+            ProcessStarted?.Invoke(this, Process);
 
             Process.Exited += (sender, args) =>
             {
@@ -128,7 +190,19 @@ namespace LANCommander.SDK
             var manifest = await ManifestHelper.ReadAsync<Models.Manifest.Game>(installDirectory, gameId);
 
             if (action == null)
-                action = manifest.Actions.FirstOrDefault(a => a.IsPrimaryAction);
+            {
+                var shims = CompatibilityResolver.GetShims(manifest);
+
+                // Prefer a natively runnable primary, then any play action that can run on this runtime
+                // (native or bridged). Config and Join actions don't play the game as it is.
+                action = manifest.Actions?
+                    .Where(a => a.Type is ActionType.Primary or ActionType.Secondary)
+                    .Where(a => CompatibilityResolver.CanRunOnCurrentRuntime(a.Platforms, shims))
+                    .OrderByDescending(a => CompatibilityResolver.GetBridge(a.Platforms, shims) == null)
+                    .ThenBy(a => ActionTypes.Rank(a.Type))
+                    .ThenBy(a => a.SortOrder)
+                    .FirstOrDefault();
+            }
             
             if (manifest.CustomFields != null && manifest.CustomFields.Any())
             {
@@ -165,50 +239,76 @@ namespace LANCommander.SDK
             logger?.LogTrace("Working Directory: {WorkingDirectory}", Process.StartInfo.WorkingDirectory);
             logger?.LogTrace("Manifest Path: {ManifestPath}", ManifestHelper.GetPath(installDirectory, gameId));
 
-            // Overlay-capable, plain, non-elevated executables take the suspended path: the process
-            // is created suspended, the overlay injects and arms its D3D8/D3D9 CreateDevice hook before
-            // the game runs a single instruction, and only then is the game resumed. This is the only
-            // way to overlay a D3D8/D3D9 exclusive-fullscreen title, whose device is created during
-            // startup — too early for a late attach to intercept. Everything else (elevated, shell,
-            // command-template, or env-var launches) falls through to the normal Process.Start path.
-            bool launchedSuspended = false;
+            var launchedAt = DateTime.UtcNow;
+            var started = await StartWithStarterAsync(installDirectory, gameId, manifest, action, cancellationToken);
 
-            if (OperatingSystem.IsWindows() && IsEligibleForSuspendedInjection())
+            try
             {
-                try
-                {
-                    launchedSuspended = await StartSuspendedWithInjectionAsync(gameId, installDirectory, cancellationToken);
-                }
-                catch (Exception ex)
-                {
-                    logger?.LogWarning(ex, "Suspended-launch injection path failed; falling back to a normal launch");
-                    launchedSuspended = false;
-                }
+                if (started != null)
+                    Process = started.Process;
+                else if (!await TryStartSuspendedWithInjectionAsync(gameId, installDirectory, cancellationToken))
+                    Process.Start();
+
+                // Notify listeners (e.g. the launcher's game overlay) that the process is live, carrying its
+                // pid. Fires for every path: on the suspended path the overlay is already injected via
+                // GameLaunchInjectingEvent, so a listener's re-attach is a no-op, but this still drives its
+                // child-process watch and logo resolution. A game started by GameProcessStarter (e.g. under
+                // the Interposer) only gets this late attach. Fire-and-forget and isolated: a bus failure
+                // must never break the launch.
+                PublishLaunched(gameId, installDirectory, cancellationToken);
+
+                // Null only when a suspended game exited between resume and adoption
+                if (Process == null)
+                    return;
+
+                // The game runs until its last process exits: launchers such as Goldberg's ColdClientLoader
+                // start the real game as a child, and stopping it has to stop that child too
+                using var tree = new ProcessTree(Process, launchedAt, logger);
+
+                await tree.WaitForExitAsync(cancellationToken);
             }
-
-            if (!launchedSuspended)
-                Process.Start();
-
-            // Notify listeners (e.g. the launcher's game overlay) that the process is live, carrying its
-            // pid. Fires for both paths: on the suspended path the overlay is already injected via
-            // GameLaunchInjectingEvent, so a listener's re-attach is a no-op, but this still drives its
-            // child-process watch and logo resolution. Fire-and-forget and isolated: a bus failure must
-            // never break the launch, and we must fall through to WaitForAllExitAsync below.
-            if (pluginEventBus != null && Process != null)
+            finally
             {
-                try
-                {
-                    var processId = Process.Id;
-                    _ = pluginEventBus.PublishAsync(new GameLaunchedEvent(gameId, processId, installDirectory), cancellationToken);
-                }
-                catch (Exception ex)
-                {
-                    logger?.LogWarning(ex, "Failed to publish GameLaunchedEvent");
-                }
+                started?.Dispose();
             }
+        }
 
-            if (Process != null)
-                await Process.WaitForAllExitAsync(cancellationToken);
+        private void PublishLaunched(Guid gameId, string installDirectory, CancellationToken cancellationToken)
+        {
+            if (PluginEventBus == null || Process == null)
+                return;
+
+            try
+            {
+                _ = PluginEventBus.PublishAsync(new GameLaunchedEvent(gameId, Process.Id, installDirectory), cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "Failed to publish GameLaunchedEvent");
+            }
+        }
+
+        // Overlay-capable, plain, non-elevated executables take the suspended path: the process is
+        // created suspended, the overlay injects and arms its D3D8/D3D9 CreateDevice hook before the
+        // game runs a single instruction, and only then is the game resumed. This is the only way to
+        // overlay a D3D8/D3D9 exclusive-fullscreen title, whose device is created during startup — too
+        // early for a late attach to intercept. Everything else (elevated, shell, command-template, or
+        // env-var launches) returns false and is started normally.
+        private async Task<bool> TryStartSuspendedWithInjectionAsync(Guid gameId, string installDirectory, CancellationToken cancellationToken)
+        {
+            if (!OperatingSystem.IsWindows() || !IsEligibleForSuspendedInjection())
+                return false;
+
+            try
+            {
+                return await StartSuspendedWithInjectionAsync(gameId, installDirectory, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Suspended-launch injection path failed; falling back to a normal launch");
+
+                return false;
+            }
         }
 
         // A launch qualifies for the suspended overlay-injection path only when there is a bus to
@@ -217,7 +317,7 @@ namespace LANCommander.SDK
         // or a command template rewrite the launch, which is exactly the case we must not intercept).
         private bool IsEligibleForSuspendedInjection()
         {
-            if (pluginEventBus == null)
+            if (PluginEventBus == null)
                 return false;
 
             if (!OperatingSystem.IsWindows())
@@ -239,7 +339,7 @@ namespace LANCommander.SDK
 
         // Creates the game process suspended, publishes GameLaunchInjectingEvent and awaits it so the
         // overlay can inject before the game runs, then resumes the game and adopts the pid so the
-        // existing WaitForAllExitAsync tracking keeps working. Returns false (leaving Process untouched
+        // ProcessTree exit tracking keeps working. Returns false (leaving Process untouched
         // for a normal Start) when the OS refuses the launch because it needs elevation.
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         private async Task<bool> StartSuspendedWithInjectionAsync(Guid gameId, string installDirectory, CancellationToken cancellationToken)
@@ -295,7 +395,7 @@ namespace LANCommander.SDK
                 // never leave the game frozen. On timeout or handler error we resume anyway.
                 try
                 {
-                    var injectTask = pluginEventBus.PublishAsync(new GameLaunchInjectingEvent(gameId, pid, installDirectory), cancellationToken);
+                    var injectTask = PluginEventBus.PublishAsync(new GameLaunchInjectingEvent(gameId, pid, installDirectory), cancellationToken);
                     var timeoutTask = Task.Delay(TimeSpan.FromSeconds(15), cancellationToken);
 
                     if (await Task.WhenAny(injectTask, timeoutTask) == injectTask)
@@ -311,7 +411,7 @@ namespace LANCommander.SDK
                 NativeMethods.ResumeThread(processInformation.hThread);
                 resumed = true;
 
-                // Adopt the natively-created process so WaitForAllExitAsync (and its child tracking) works.
+                // Adopt the natively-created process so ProcessTree (and its child tracking) works.
                 try
                 {
                     Process = Process.GetProcessById(pid);
@@ -335,6 +435,31 @@ namespace LANCommander.SDK
             }
         }
 
+        /// <summary>
+        /// Lets <see cref="GameProcessStarter"/> start the game. Null when there is none, it declines,
+        /// or it fails; the game is then started directly, so a starter can never stop a game from
+        /// running.
+        /// </summary>
+        private async Task<StartedGameProcess> StartWithStarterAsync(
+            string installDirectory, Guid gameId, Models.Manifest.Game manifest, Models.Manifest.Action action, CancellationToken cancellationToken)
+        {
+            if (GameProcessStarter == null)
+                return null;
+
+            try
+            {
+                return await GameProcessStarter.StartAsync(
+                    new GameProcessStartContext(Process.StartInfo, gameId, installDirectory, manifest, action),
+                    cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogError(ex, "Could not start game {GameId} through {Starter}; starting it directly", gameId, GameProcessStarter.GetType().Name);
+
+                return null;
+            }
+        }
+
         private void ApplyCompatibilityOptions(Models.Manifest.Game manifest, Models.Manifest.Action action, string installDirectory)
         {
             if (manifest.Redistributables == null)
@@ -346,6 +471,8 @@ namespace LANCommander.SDK
 
             if (!shimRedistributables.Any())
                 return;
+
+            var shims = CompatibilityResolver.GetShims(manifest);
 
             // Parse per-action overrides
             Dictionary<Guid, Dictionary<string, string>> actionOverrides = null;
@@ -385,10 +512,17 @@ namespace LANCommander.SDK
                 if (schema == null)
                     continue;
 
+                if (!string.IsNullOrWhiteSpace(schema.CommandTemplate)
+                    && !CompatibilityResolver.ShouldWrap(action?.Platforms ?? RuntimePlatform.None, redistributable.Id, shims))
+                {
+                    logger?.LogTrace("Skipping compatibility runtime {Name}; action {Action} runs natively", redistributable.Name, action?.Name);
+                    continue;
+                }
+
                 // Flatten nested options into dot-notation keys
                 var flatOptions = schema.GetFlattenedOptions();
 
-                // Resolve option values: defaults → per-game → per-action overrides
+                // Resolve option values: defaults → per-game → per-action overrides → the player's own
                 var resolvedOptions = new Dictionary<string, string>();
 
                 foreach (var kvp in flatOptions)
@@ -413,6 +547,19 @@ namespace LANCommander.SDK
                     foreach (var kvp in overrides)
                     {
                         resolvedOptions[kvp.Key] = kvp.Value;
+                    }
+                }
+
+                // Apply the player's values, which the launcher keeps locally and win over the server's. A
+                // null takes the option back out.
+                if (manifest.RedistributableOptions != null && manifest.RedistributableOptions.TryGetValue(redistributable.Id, out var playerValues) && playerValues != null)
+                {
+                    foreach (var kvp in playerValues)
+                    {
+                        if (kvp.Value == null)
+                            resolvedOptions.Remove(kvp.Key);
+                        else
+                            resolvedOptions[kvp.Key] = kvp.Value;
                     }
                 }
 
@@ -476,8 +623,6 @@ namespace LANCommander.SDK
                 }
             }
             catch { }
-
-            lobbyClient.ReleaseSteam();
         }
 
         private static class NativeMethods

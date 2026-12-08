@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 
 namespace LANCommander.SDK.Plugins;
@@ -17,8 +18,24 @@ public sealed class PluginManifest
     /// <summary>The assembly the plugin was loaded from.</summary>
     public Assembly Assembly { get; init; } = default!;
 
+    /// <summary>The folder, inside a plugin's folder, that holds what the plugin writes.</summary>
+    public const string DataFolderName = "Data";
+
     /// <summary>Absolute path to the folder the plugin was loaded from.</summary>
     public string Directory { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Absolute path to the folder for the plugin's own files: its settings and anything else it keeps.
+    /// It lives inside <see cref="Directory"/>, survives the plugin being upgraded, and goes when the
+    /// plugin is removed. It may not exist yet. Plugins get it with <see cref="PluginPaths.GetDataDirectory{T}"/>.
+    /// </summary>
+    public string DataDirectory => System.IO.Path.Combine(Directory, DataFolderName);
+
+    /// <summary>See <see cref="LANCommanderPluginAttribute.DataId"/>.</summary>
+    public string? DataId { get; init; }
+
+    /// <summary>See <see cref="LANCommanderPluginAttribute.MigrationAssemblies"/>.</summary>
+    public IReadOnlyList<string> MigrationAssemblies { get; init; } = Array.Empty<string>();
 
     /// <summary>Builds a manifest from an assembly-level plugin attribute.</summary>
     public static PluginManifest FromAttribute(LANCommanderPluginAttribute attribute, Assembly assembly, string directory)
@@ -31,5 +48,7 @@ public sealed class PluginManifest
             Hosts = attribute.Hosts,
             Assembly = assembly,
             Directory = directory,
+            DataId = attribute.DataId,
+            MigrationAssemblies = attribute.MigrationAssemblies ?? Array.Empty<string>(),
         };
 }

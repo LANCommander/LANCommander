@@ -1,39 +1,64 @@
-using System.Linq;
+using System.Collections.Generic;
+using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.Media;
 using LANCommander.Launcher.Plugins.Extensions;
-using Microsoft.Extensions.DependencyInjection;
+using LANCommander.Launcher.ViewModels;
 
 namespace LANCommander.Launcher.Views;
 
 public partial class SettingsView : UserControl
 {
+    /// <summary>Each plugin section's content, built the first time it is shown and kept after.</summary>
+    private readonly Dictionary<ISettingsPageExtension, Control?> _extensionContent = new();
+
+    private SettingsViewModel? _viewModel;
+
     public SettingsView()
     {
         InitializeComponent();
+    }
 
-        AppendPluginSections();
+    protected override void OnDataContextChanged(System.EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        if (_viewModel != null)
+            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+
+        _viewModel = DataContext as SettingsViewModel;
+
+        if (_viewModel != null)
+            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+
+        ShowSelectedSection();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SettingsViewModel.SelectedSection))
+            ShowSelectedSection();
     }
 
     /// <summary>
-    /// Appends any plugin settings sections beneath the built-in sections, styled to
-    /// match the surrounding cards so extensions look native.
+    /// Built-in sections show themselves by binding; a plugin's section has its content put in the
+    /// shared card here. Each section starts at the top.
     /// </summary>
-    private void AppendPluginSections()
+    private void ShowSelectedSection()
     {
-        var extensions = App.Services?
-            .GetServices<ISettingsPageExtension>()
-            .OrderBy(c => c.Order)
-            .ToList();
+        SectionScroller.Offset = Vector.Zero;
 
-        if (extensions == null || extensions.Count == 0)
-            return;
+        var extension = _viewModel?.SelectedSection?.Extension;
 
-        foreach (var extension in extensions)
+        if (extension == null)
         {
-            Control content;
+            ExtensionHost.Content = null;
+            ExtensionCard.IsVisible = false;
+            return;
+        }
 
+        if (!_extensionContent.TryGetValue(extension, out var content))
+        {
             try
             {
                 content = extension.BuildContent();
@@ -41,32 +66,13 @@ public partial class SettingsView : UserControl
             catch
             {
                 // A misbehaving plugin must not break the settings page.
-                continue;
+                content = null;
             }
 
-            var header = new TextBlock
-            {
-                Text = extension.Title,
-                FontWeight = FontWeight.SemiBold,
-                FontSize = 16,
-            };
-
-            var stack = new StackPanel { Spacing = 12 };
-            stack.Children.Add(header);
-            stack.Children.Add(content);
-
-            var card = new Border
-            {
-                Padding = new Avalonia.Thickness(16),
-                CornerRadius = new Avalonia.CornerRadius(8),
-                Child = stack,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-            };
-
-            if (this.TryFindResource("SystemControlBackgroundChromeMediumLowBrush", out var brush) && brush is IBrush background)
-                card.Background = background;
-
-            SectionsPanel.Children.Add(card);
+            _extensionContent[extension] = content;
         }
+
+        ExtensionHost.Content = content;
+        ExtensionCard.IsVisible = content != null;
     }
 }

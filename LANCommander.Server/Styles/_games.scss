@@ -1,0 +1,456 @@
+// The Games list: the list's cells, cover tiles and the floating bulk bar. Its rail, header and
+// filter chips are the shared ones in _filtered-page. Uses the --lc-* tokens from
+// LANCommander.Server.UI's theme only.
+
+$games-mobile-breakpoint: 767px;
+
+.games-mono {
+    font-family: var(--lc-font-mono);
+}
+
+.games-content {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 24px;
+
+    // The table fills what's left: its rows (or tiles) scroll, its footer stays at the bottom
+    > .lc-error-handler,
+    > div:not(.games-bulkbar) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+}
+
+.lc-table.games-table {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    > .lc-table-frame {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .lc-table-rows {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .lc-table-rows-hidden {
+        display: none;
+    }
+
+    .lc-table-rows > .lc-table-grid {
+        height: 100%;
+    }
+
+    .lc-table-tiles {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .lc-table-frame-tiles .lc-table-footer {
+        flex-shrink: 0;
+    }
+}
+
+// The list's cells
+
+.games-table .lc-table-grid {
+    tbody td {
+        font-size: 14px;
+    }
+
+    .games-icon-cell {
+        padding-inline-end: 0;
+    }
+}
+
+.games-title {
+    color: var(--lc-text-title-color);
+
+    [data-lc-child] & {
+        color: var(--lc-text-secondary-color);
+        font-size: 13px;
+    }
+}
+
+.games-title-cell .lc-table-expandable-child {
+    gap: 9px;
+}
+
+// A child row's type: an 18px neutral badge in small caps
+.games-type-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 18px;
+    margin-inline-start: 9px;
+    padding: 0 6px;
+    border: 1px solid var(--lc-border-overlay-color);
+    border-radius: var(--lc-radius-sm);
+    background: var(--lc-popover);
+    color: var(--lc-text-secondary-color);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+.games-muted-cell {
+    color: var(--lc-text-secondary-color);
+    font-size: 13px;
+}
+
+.games-faint-cell {
+    color: var(--lc-text-tertiary-color);
+}
+
+.games-table .lc-table-grid .lc-table-numeric {
+    font-size: 13px;
+}
+
+.games-none {
+    color: var(--lc-text-disabled-color);
+}
+
+.games-danger {
+    color: var(--lc-danger-text-color);
+}
+
+// The icon slot: the game's icon, else a toned tile with its initials, else (no cover either) a
+// dashed amber slot that says the art is missing
+.games-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: var(--lc-radius-md);
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+.games-icon-placeholder {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.games-icon-missing {
+    border: 1px dashed rgba(255, 197, 61, 0.40);
+    background: var(--lc-well);
+    color: var(--lc-warning);
+    font-size: 13px;
+}
+
+// The row menu: a 26px kebab, brighter while its row is hovered
+.games-kebab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lc-radius-md);
+    background: transparent;
+    color: var(--lc-text-tertiary-color);
+    font-size: 16px;
+    cursor: pointer;
+
+    tr:hover & {
+        color: var(--lc-text-title-color);
+    }
+
+    &:hover {
+        background: var(--lc-hover-background);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--lc-selection-rail-color);
+    }
+}
+
+// Cover tiles: 139×200 at the middle size, a 12px title and a mono line beneath
+
+.games-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.games-tile-cover {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 139 / 200;
+    padding: 10px;
+    overflow: hidden;
+    border-radius: var(--lc-radius-md);
+    box-shadow: inset 0 0 0 1px var(--lc-border-card-color);
+    container-type: inline-size;
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+@for $tone from 0 through 5 {
+    .games-tile-tone-#{$tone} {
+        background: linear-gradient(155deg, var(--lc-cover-tone-#{$tone}-light), var(--lc-cover-tone-#{$tone}-dark));
+    }
+}
+
+// The launcher's placeholder: the title, centred, 13/600 at the middle size
+.games-tile-placeholder {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.80);
+    font-size: clamp(10px, 11cqi, 16px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    text-align: center;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+}
+
+// In flight: a 3px bar along the foot of the cover, running until the game is done
+.games-tile-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: 3px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.45);
+
+    &::after {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 40%;
+        background: var(--lc-selection-rail-color);
+        animation: games-tile-progress 1.2s ease-in-out infinite;
+        content: "";
+    }
+}
+
+@keyframes games-tile-progress {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+// Done: an 18px green tick in the corner opposite the selection tick
+.games-tile-done {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--lc-success);
+    color: #FFFFFF;
+    font-size: 10px;
+}
+
+// No match: the cover gives way to a dashed amber frame, since it needs a person
+.games-tile-nomatch-state .games-tile-cover {
+    background: var(--lc-well);
+
+    &::before {
+        position: absolute;
+        inset: 6px;
+        border: 1px dashed rgba(255, 197, 61, 0.40);
+        border-radius: var(--lc-radius-sm);
+        content: "";
+    }
+}
+
+.games-tile-nomatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--lc-warning-text-color);
+    font-size: 11px;
+    text-align: center;
+
+    .lc-icon {
+        color: var(--lc-warning);
+        font-size: 20px;
+    }
+}
+
+.games-tile-caption {
+    margin-top: 8px;
+    overflow: hidden;
+    color: var(--lc-text-title-color);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.games-tile-sub {
+    margin-top: 2px;
+    overflow: hidden;
+    font-family: var(--lc-font-mono);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.games-tile-sub-muted {
+    color: var(--lc-text-tertiary-color);
+}
+
+.games-tile-sub-accent {
+    color: #69B1FF;
+}
+
+.games-tile-sub-success {
+    color: var(--lc-success-text-color);
+}
+
+.games-tile-sub-warning {
+    color: var(--lc-warning-text-color);
+}
+
+.games-tile-sub-danger {
+    color: var(--lc-danger-text-color);
+}
+
+// Floating bulk bar: Popover tone, the one shadow for what floats. It sits over the list, above
+// the table's footer; in the grid, near the bottom.
+
+.games-bulkbar {
+    position: absolute;
+    bottom: 68px;
+    left: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    max-width: calc(100% - 48px);
+    padding: 0 10px 0 14px;
+    border: 1px solid var(--lc-border-overlay-color);
+    border-radius: var(--lc-radius-lg);
+    background: var(--lc-popover);
+    box-shadow: var(--lc-shadow-popover);
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.games-bulkbar-grid {
+    bottom: 22px;
+}
+
+.games-bulkbar-count,
+.games-bulkbar-status {
+    color: var(--lc-text-title-color);
+    font-size: 13px;
+}
+
+.games-bulkbar-link {
+    padding: 0;
+    font-size: 13px;
+}
+
+.games-bulkbar-divider {
+    width: 1px;
+    height: 20px;
+    margin-inline: 2px;
+    background: var(--lc-border-overlay-color);
+}
+
+// Delete is borderless danger text here, beside the raised buttons
+.games-bulkbar .lc-button.games-bulkbar-delete {
+    color: var(--lc-danger-text-color);
+}
+
+.games-bulkbar-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lc-radius-md);
+    background: transparent;
+    color: var(--lc-text-tertiary-color);
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--lc-hover-background);
+        color: var(--lc-text-title-color);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--lc-selection-rail-color);
+    }
+}
+
+// Narrow windows: the list grows with its rows, and the bulk bar floats over the window
+@media (max-width: $games-mobile-breakpoint) {
+    .lc-table.games-table .lc-table-rows > .lc-table-grid {
+        height: auto;
+        max-height: 70vh;
+    }
+
+    .games-bulkbar {
+        position: fixed;
+        bottom: calc(12px + var(--lc-dock-bottom));
+        max-width: calc(100vw - 24px);
+        flex-wrap: wrap;
+        height: auto;
+        padding-block: 6px;
+    }
+}
+
+// Game edit, General: short fields in pairs, so long text gets the full width
+.game-form-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+
+    @media (max-width: 900px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// Add Game: the choice between a lookup and entering the game by hand
+.add-game-mode {
+    margin-bottom: 16px;
+}

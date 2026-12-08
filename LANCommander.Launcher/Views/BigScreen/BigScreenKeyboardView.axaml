@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:osk="using:LANCommander.OnScreenKeyboard"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenKeyboardView"
+             x:DataType="bsvm:BigScreenKeyboard"
+             Classes="BsOwnsLeftRight"
+             HorizontalAlignment="Left"
+             Focusable="True"
+             FocusAdorner="{x:Null}">
+    <!-- The on-screen keyboard. While it has focus the controller is its own (sticks and triggers
+         too); off an edge, focus goes on to the rest of the page. -->
+    <osk:OnScreenKeyboard x:Name="Keys" Engine="{Binding Engine}" HorizontalAlignment="Left"
+                          MaxKeySize="{DynamicResource BsKeySize}" KeyGap="10" />
+</UserControl>

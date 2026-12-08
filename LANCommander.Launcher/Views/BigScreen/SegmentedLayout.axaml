@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             x:Class="LANCommander.Launcher.Views.BigScreen.SegmentedLayout"
+             x:DataType="bsvm:BigScreenSettingsViewModel"
+             VerticalAlignment="Center">
+    <!-- TV or Handheld: how big screen mode is laid out -->
+    <Border CornerRadius="6" Background="#141414" Padding="4">
+        <ItemsControl ItemsSource="{Binding System.LayoutOptions}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="bsvm:SegmentOption">
+                    <Button Classes="Bs BsSegment" Classes.Selected="{Binding IsSelected}" Content="{Binding Label}"
+                            Command="{Binding $parent[views:SegmentedLayout].((bsvm:BigScreenSettingsViewModel)DataContext).System.SelectLayoutCommand}"
+                            CommandParameter="{Binding}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</UserControl>

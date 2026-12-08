@@ -37,6 +37,12 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<DiscoveredServer> DiscoveredServers { get; } = new();
 
+    /// <summary>
+    /// Whether constructing the view model starts a LAN scan. Debug fixtures turn this off so a
+    /// server that happens to be on the network never shows up in a screenshot.
+    /// </summary>
+    internal static bool ScanOnStartup { get; set; } = true;
+
     public event EventHandler? ServerConnected;
 
     public ServerSelectionViewModel(
@@ -54,7 +60,8 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
         if (_settingsProvider.CurrentValue.Authentication?.ServerAddress != null)
             ServerAddress = _settingsProvider.CurrentValue.Authentication.ServerAddress.ToString();
 
-        _ = ScanAsync();
+        if (ScanOnStartup)
+            _ = ScanAsync();
     }
 
     [RelayCommand]
@@ -62,14 +69,14 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
     {
         if (string.IsNullOrWhiteSpace(ServerAddress))
         {
-            StatusMessage = "Please enter a server address";
+            StatusMessage = Localize(Strings.Authentication.Server.Address.Missing);
             HasError = true;
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Testing connection...";
+        StatusMessage = Localize(Strings.Authentication.Server.TestingConnection);
 
         try
         {
@@ -79,12 +86,12 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
 
             ServerAddress = _connectionClient.GetServerAddress().ToString();
 
-            StatusMessage = "Connected!";
+            StatusMessage = Localize(Strings.Authentication.Server.Connected);
             ServerConnected?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Connection failed: {ex.Message}";
+            StatusMessage = Localize(Strings.Authentication.Server.ConnectionFailed, ex.Message);
             HasError = true;
         }
         finally

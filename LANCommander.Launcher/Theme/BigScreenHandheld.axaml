@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Big screen mode's sizes for a handheld at arm's length, in design pixels at 1280 wide. Same keys
+         as BigScreenTelevision.axaml. Every row is at least a 60px target, so it takes a thumb. -->
+
+    <x:Double x:Key="BsSafe">24</x:Double>
+    <Thickness x:Key="BsSafePadding">24,0</Thickness>
+
+    <x:Double x:Key="BsStripHeight">56</x:Double>
+    <x:Double x:Key="BsTabHeight">44</x:Double>
+    <x:Double x:Key="BsTabFont">16</x:Double>
+    <Thickness x:Key="BsTabPadding">16,0</Thickness>
+    <CornerRadius x:Key="BsTabRadius">4</CornerRadius>
+    <x:Double x:Key="BsStatusFont">14</x:Double>
+    <x:Double x:Key="BsClockFont">15</x:Double>
+    <x:Double x:Key="BsDot">8</x:Double>
+    <x:Double x:Key="BsBadgeSize">22</x:Double>
+    <x:Double x:Key="BsBadgeFont">12</x:Double>
+
+    <x:Double x:Key="BsHintBarHeight">60</x:Double>
+    <x:Double x:Key="BsHintFont">14</x:Double>
+    <x:Double x:Key="BsGlyph">26</x:Double>
+    <x:Double x:Key="BsGlyphFont">12</x:Double>
+    <x:Double x:Key="BsGlyphWordFont">11</x:Double>
+    <x:Double x:Key="BsHintGap">26</x:Double>
+
+    <x:Double x:Key="BsKickerFont">12</x:Double>
+    <x:Double x:Key="BsNoteFont">13</x:Double>
+    <x:Double x:Key="BsBodyFont">16</x:Double>
+
+    <x:Double x:Key="BsCoverWidth">160</x:Double>
+    <x:Double x:Key="BsCoverHeight">240</x:Double>
+    <x:Double x:Key="BsCoverGap">16</x:Double>
+    <x:Double x:Key="BsGridRowGap">22</x:Double>
+    <x:Double x:Key="BsCoverTitleFont">14</x:Double>
+    <Thickness x:Key="BsCoverPadding">12</Thickness>
+    <x:Double x:Key="BsCoverLift">-4</x:Double>
+    <Thickness x:Key="BsRingMargin">-6</Thickness>
+    <Thickness x:Key="BsRingThickness">3</Thickness>
+
+    <!-- Shelves keep room around the covers for the focus ring and lift -->
+    <Thickness x:Key="BsShelfPadding">24,20,24,22</Thickness>
+
+    <x:Double x:Key="BsHeroHeight">420</x:Double>
+    <x:Double x:Key="BsHeroTitleFont">34</x:Double>
+    <x:Double x:Key="BsHeroLogoHeight">96</x:Double>
+    <Thickness x:Key="BsHeroMargin">24,20,24,0</Thickness>
+    <x:Double x:Key="BsHeroMinHeight">220</x:Double>
+    <x:Double x:Key="BsHeroMetaFont">15</x:Double>
+    <x:Double x:Key="BsHeroButtonHeight">56</x:Double>
+    <x:Double x:Key="BsHeroButtonFont">18</x:Double>
+    <Thickness x:Key="BsHeroButtonPadding">24,0</Thickness>
+    <x:Double x:Key="BsStatLabelFont">11</x:Double>
+    <x:Double x:Key="BsStatValueFont">16</x:Double>
+    <x:Double x:Key="BsHeroCoverWidth">150</x:Double>
+    <x:Double x:Key="BsHeroCoverHeight">225</x:Double>
+    <x:Double x:Key="BsDetailCoverWidth">150</x:Double>
+    <x:Double x:Key="BsDetailCoverHeight">225</x:Double>
+    <x:Double x:Key="BsStatGap">24</x:Double>
+    <x:Double x:Key="BsBodyLineHeight">24</x:Double>
+
+    <x:Double x:Key="BsPillHeight">36</x:Double>
+    <x:Double x:Key="BsPillFont">14</x:Double>
+    <Thickness x:Key="BsPillPadding">16,0</Thickness>
+    <x:Double x:Key="BsPageTabFont">16</x:Double>
+
+    <x:Double x:Key="BsRowTitleFont">16</x:Double>
+    <x:Double x:Key="BsRowSubFont">14</x:Double>
+    <x:Double x:Key="BsRowMinHeight">60</x:Double>
+    <Thickness x:Key="BsRowPadding">18,8</Thickness>
+    <x:Double x:Key="BsRowIcon">18</x:Double>
+    <x:Double x:Key="BsButtonHeight">48</x:Double>
+    <x:Double x:Key="BsButtonFont">15</x:Double>
+    <x:Double x:Key="BsSwitchWidth">44</x:Double>
+    <x:Double x:Key="BsSwitchHeight">24</x:Double>
+
+    <x:Double x:Key="BsPanelWidth">460</x:Double>
+    <Thickness x:Key="BsPanelOffset">0,0,460,0</Thickness>
+    <x:Double x:Key="BsPanelTitleFont">19</x:Double>
+    <x:Double x:Key="BsPanelHeaderHeight">64</x:Double>
+
+    <x:Double x:Key="BsSettingsRailWidth">280</x:Double>
+    <x:Double x:Key="BsSettingsTitleFont">28</x:Double>
+    <x:Double x:Key="BsSettingsNavFont">16</x:Double>
+    <x:Double x:Key="BsSettingsNavHeight">48</x:Double>
+
+    <x:Double x:Key="BsKeySize">54</x:Double>
+    <x:Double x:Key="BsKeyFont">18</x:Double>
+</ResourceDictionary>

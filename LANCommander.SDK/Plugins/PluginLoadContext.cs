@@ -24,15 +24,28 @@ public sealed class PluginLoadContext : AssemblyLoadContext
     {
         "LANCommander.SDK",
         "LANCommander.Launcher.Plugins",
+        "LANCommander.Server.Plugins",
+        "LANCommander.Server.ImportExport",
         "LANCommander.Server.Services",
+        "LANCommander.Server.UI",
         "Microsoft.Extensions.DependencyInjection",
         "Microsoft.Extensions.Logging",
         "Microsoft.Extensions.Hosting",
         "Microsoft.Extensions.Options",
         "Microsoft.Extensions.Configuration",
+        // IStringLocalizer<T> is injected by the host; a plugin's own copy would be a different type
+        "Microsoft.Extensions.Localization",
         "Avalonia",
         "CommunityToolkit.Mvvm",
         "System.Management.Automation",
+        // A plugin's DbContext runs on the host's EF Core and database providers, at the versions
+        // the host pins; a private copy would be a second EF Core whose types the host can't use
+        "Microsoft.EntityFrameworkCore",
+        "Microsoft.Data.Sqlite",
+        "SQLitePCLRaw",
+        "Pomelo.EntityFrameworkCore",
+        "MySqlConnector",
+        "Npgsql",
     };
 
     public PluginLoadContext(string mainAssemblyPath)
@@ -56,7 +69,7 @@ public sealed class PluginLoadContext : AssemblyLoadContext
         return path is null ? IntPtr.Zero : LoadUnmanagedDllFromPath(path);
     }
 
-    private static bool IsShared(string? simpleName)
+    internal static bool IsShared(string? simpleName)
     {
         if (string.IsNullOrEmpty(simpleName))
             return false;

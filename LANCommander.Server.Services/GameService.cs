@@ -1,4 +1,4 @@
-﻿using System.IO.Compression;
+using System.IO.Compression;
 using LANCommander.Server.Data;
 using LANCommander.Server.Data.Models;
 using LANCommander.Server.Services.Extensions;
@@ -11,6 +11,8 @@ using LANCommander.Server.Services.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using LANCommander.SDK.Plugins;
+using LANCommander.Server.Plugins;
 
 namespace LANCommander.Server.Services
 {
@@ -26,13 +28,15 @@ namespace LANCommander.Server.Services
         GameVersionService gameVersionService,
         MediaService mediaService,
         StorageLocationService storageLocationService,
-        SDK.Services.ScriptClient scriptClient) : BaseDatabaseService<Game>(logger, settingsProvider, cache, httpContextAccessor, contextFactory)
+        GameCustomFieldService gameCustomFieldService,
+        SDK.Services.ScriptClient scriptClient,
+        IPluginEventBus pluginEventBus) : BaseDatabaseService<Game>(logger, settingsProvider, cache, httpContextAccessor, contextFactory)
     {
         public override async Task<Game> AddAsync(Game entity)
         {
             await cache.ExpireGameCacheAsync(entity.Id);
 
-            return await base.AddAsync(entity, async context =>
+            var game = await base.AddAsync(entity, async context =>
             {
                 await context.UpdateRelationshipAsync(g => g.Actions);
                 await context.UpdateRelationshipAsync(g => g.Archives);
@@ -56,6 +60,10 @@ namespace LANCommander.Server.Services
                 await context.UpdateRelationshipAsync(g => g.Tags);
                 await context.UpdateRelationshipAsync(g => g.ExternalIds);
             });
+
+            await pluginEventBus.PublishAsync(new GameCreatedEvent(game.Id, game.Title));
+
+            return game;
         }
 
         public override async Task<ExistingEntityResult<Game>> AddMissingAsync(Expression<Func<Game, bool>> predicate, Game entity)
@@ -72,7 +80,7 @@ namespace LANCommander.Server.Services
             if (entity.Media != null)
                 foreach (var media in entity.Media.Where(m => m.Id == Guid.Empty && String.IsNullOrWhiteSpace(m.Crc32)).ToList())
                     entity.Media.Remove(media);
-            
+
             var update = await base.UpdateAsync(entity, async context =>
             {
                 await context.UpdateRelationshipAsync(g => g.Actions);
@@ -98,6 +106,8 @@ namespace LANCommander.Server.Services
                 await context.UpdateRelationshipAsync(g => g.ExternalIds);
             });
 
+            await pluginEventBus.PublishAsync(new GameUpdatedEvent(update.Id, update.Title));
+
             return update;
         }
 
@@ -105,8 +115,20 @@ namespace LANCommander.Server.Services
         {
             game = await Include(
                 g => g.Archives,
-                g => g.Media)
+                g => g.Media,
+                g => g.CustomFields!)
                 .GetAsync(game.Id);
+
+            // The custom field relationship has no delete action in the database, so a game with any
+            // custom field couldn't be deleted at all
+            if (game.CustomFields != null)
+            {
+                foreach (var customField in game.CustomFields.ToList())
+                    await gameCustomFieldService.DeleteAsync(customField);
+
+                // Already gone; left on the game, deleting it would try to detach them again
+                game.CustomFields = null;
+            }
 
             if (game.Archives != null)
                 foreach (var archive in game.Archives.ToList())
@@ -118,14 +140,16 @@ namespace LANCommander.Server.Services
 
             await cache.ExpireGameCacheAsync(game.Id);
             await base.DeleteAsync(game);
+
+            await pluginEventBus.PublishAsync(new GameDeletedEvent(game.Id, game.Title));
         }
 
         public async Task<ICollection<Game>> GetAddonsAsync(Game game)
         {
-            return await GetAsync(g => g.AddonTypes.Contains(g.Type));
+            return await GetAsync(g => g.BaseGameId == game.Id && g.Type != GameType.MainGame && !g.ShowInLibrary);
         }
 
-        public async Task<SDK.Models.Manifest.Game> GetManifestAsync(Guid id)
+        public async Task<SDK.Models.Manifest.Game?> GetManifestAsync(Guid id)
         {
             var game = await LoadGameForManifestAsync(id);
 
@@ -151,45 +175,46 @@ namespace LANCommander.Server.Services
 
         private async Task<Game> LoadGameForManifestAsync(Guid id)
         {
-            return await Query(q =>
+            return await Query(static q =>
             {
                 return q
                     .AsNoTracking()
                     .AsSplitQuery()
-                    .Include(g => g.Actions)
-                    .Include(g => g.Archives)
-                    .Include(g => g.BaseGame)
-                    .Include(g => g.Categories)
-                    .Include(g => g.Collections)
-                    .Include(g => g.CustomFields)
-                    .Include(g => g.DependentGames)
-                    .Include(g => g.Developers)
-                    .Include(g => g.Engine)
-                    .Include(g => g.Genres)
-                    .Include(g => g.Media)
-                    .Include(g => g.MultiplayerModes)
-                    .Include(g => g.Platforms)
-                    .Include(g => g.Publishers)
-                    .Include(g => g.Redistributables)
-                    .Include(g => g.Tools)
-                    .Include(g => g.SavePaths)
-                    .Include(g => g.Scripts)
-                    .Include(g => g.Tags)
-                    .Include(g => g.ExternalIds);
+                    .Include(static g => g.Actions)
+                    .Include(static g => g.Archives)
+                    .Include(static g => g.BaseGame)
+                    .Include(static g => g.Categories)
+                    .Include(static g => g.Collections)
+                    .Include(static g => g.CustomFields)
+                    .Include(static g => g.DependentGames)
+                    .Include(static g => g.Developers)
+                    .Include(static g => g.Engine)
+                    .Include(static g => g.Genres)
+                    .Include(static g => g.Media)
+                    .Include(static g => g.MultiplayerModes)
+                    .Include(static g => g.Platforms)
+                    .Include(static g => g.Publishers)
+                    .Include(static g => g.Redistributables)
+                        .ThenInclude(static r => r.Scripts)
+                    .Include(static g => g.Tools)
+                    .Include(static g => g.SavePaths)
+                    .Include(static g => g.Scripts)
+                    .Include(static g => g.Tags)
+                    .Include(static g => g.ExternalIds);
             }).GetAsync(id);
         }
 
-        public async Task<SDK.Models.Manifest.Game> GetManifestAsync(Game game)
+        public async Task<SDK.Models.Manifest.Game?> GetManifestAsync(Game game)
         {
             if (game == null)
                 return null;
 
-            // Resolve version-scoped config (Version, Scripts, Actions, SavePaths) from the
-            // newest GameVersion so the manifest reflects that version's config snapshot rather
-            // than the union of all historical (dual-written) config rows hanging off the game.
-            var latestVersion = await gameVersionService.GetLatestAsync(game.Id);
+            // Resolve version-scoped config (Version, Scripts, Actions, SavePaths...) from the version
+            // launchers are offered so the manifest reflects that version's config snapshot rather than
+            // the union of all historical (dual-written) config rows hanging off the game.
+            var currentVersion = await gameVersionService.GetCurrentAsync(game.Id);
 
-            return await BuildManifestAsync(game, latestVersion);
+            return await BuildManifestAsync(game, currentVersion);
         }
 
         private async Task<SDK.Models.Manifest.Game> BuildManifestAsync(Game game, GameVersion version)
@@ -215,68 +240,114 @@ namespace LANCommander.Server.Services
                 manifest.SavePaths = version.SavePaths != null
                     ? version.SavePaths.Select(manifestMapper.ToManifest).ToList()
                     : new List<SDK.Models.Manifest.SavePath>();
+
+                manifest.VersionId = version.Id;
+                manifest.OptionSchema = version.OptionSchema;
+                manifest.Redistributables = await GetVersionRedistributableManifestsAsync(version.Id);
+
+                return manifest;
             }
 
-            if (game.Redistributables != null && game.Redistributables.Any())
+            if (game.Redistributables is not { Count: > 0 })
             {
-                using var context = await contextFactory.CreateDbContextAsync();
+                return manifest;
+            }
 
-                foreach (var redistributable in manifest.Redistributables)
+            using var context = await contextFactory.CreateDbContextAsync();
+
+            foreach (var redistributable in manifest.Redistributables)
+            {
+                var joinEntry = await context.Set<Dictionary<string, object>>("GameRedistributable")
+                    .FirstOrDefaultAsync(e =>
+                        EF.Property<Guid>(e, "GameId") == game.Id &&
+                        EF.Property<Guid>(e, "RedistributableId") == redistributable.Id);
+
+                if (joinEntry != null && joinEntry.TryGetValue("Options", out var options) && options is string optionsJson && !string.IsNullOrWhiteSpace(optionsJson))
                 {
-                    var joinEntry = await context.Set<Dictionary<string, object>>("GameRedistributable")
-                        .FirstOrDefaultAsync(e =>
-                            EF.Property<Guid>(e, "GameId") == game.Id &&
-                            EF.Property<Guid>(e, "RedistributableId") == redistributable.Id);
-
-                    if (joinEntry != null && joinEntry.TryGetValue("Options", out var options) && options is string optionsJson && !string.IsNullOrWhiteSpace(optionsJson))
-                    {
-                        redistributable.Options = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(optionsJson);
-                    }
+                    redistributable.Options = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(optionsJson) ?? [];
                 }
             }
 
             return manifest;
         }
 
+        /// <summary>A version's redistributables as manifests, each carrying that version's option values.</summary>
+        private async Task<List<SDK.Models.Manifest.Redistributable>> GetVersionRedistributableManifestsAsync(Guid versionId)
+        {
+            using var context = await contextFactory.CreateDbContextAsync();
+
+            var rows = await context.GameVersionRedistributables
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Include(r => r.Redistributable)
+                    .ThenInclude(r => r.Scripts)
+                .Include(r => r.Redistributable)
+                    .ThenInclude(r => r.Archives)
+                .Where(r => r.GameVersionId == versionId)
+                .ToListAsync();
+
+            return rows
+                .Where(r => r.Redistributable != null)
+                .Select(r =>
+                {
+                    var redistributable = manifestMapper.ToManifest(r.Redistributable);
+
+                    if (!string.IsNullOrWhiteSpace(r.Options))
+                        redistributable.Options = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(r.Options) ?? [];
+
+                    return redistributable;
+                })
+                .ToList();
+        }
+
+        /// <summary>
+        /// Ids of games hidden from launcher users (<see cref="Game.Published"/> is false).
+        /// Cached under the "Games" tag, so any game change invalidates it.
+        /// </summary>
+        public async Task<IReadOnlySet<Guid>> GetUnpublishedGameIdsAsync()
+        {
+            var ids = await cache.GetOrSetAsync<List<Guid>>("Games/Unpublished", async _ =>
+            {
+                using var context = await contextFactory.CreateDbContextAsync();
+
+                return await context.Set<Game>()
+                    .AsNoTracking()
+                    .Where(g => !g.Published)
+                    .Select(g => g.Id)
+                    .ToListAsync();
+            }, TimeSpan.MaxValue, tags: ["Games"]);
+
+            return ids.ToHashSet();
+        }
+
+        /// <summary>The latest version's values for a redistributable's options.</summary>
         public async Task<string> GetRedistributableOptionsAsync(Guid gameId, Guid redistributableId)
         {
-            using var context = await contextFactory.CreateDbContextAsync();
+            var versionId = await gameVersionService.GetLatestIdAsync(gameId);
 
-            var joinEntry = await context.Set<Dictionary<string, object>>("GameRedistributable")
-                .FirstOrDefaultAsync(e =>
-                    EF.Property<Guid>(e, "GameId") == gameId &&
-                    EF.Property<Guid>(e, "RedistributableId") == redistributableId);
+            if (versionId == null)
+                return null;
 
-            if (joinEntry != null && joinEntry.TryGetValue("Options", out var options) && options is string optionsJson)
-                return optionsJson;
-
-            return null;
+            return await gameVersionService.GetRedistributableOptionsAsync(versionId.Value, redistributableId);
         }
 
+        /// <summary>Sets the latest version's values for a redistributable's options.</summary>
         public async Task SetRedistributableOptionsAsync(Guid gameId, Guid redistributableId, string optionsJson)
         {
-            using var context = await contextFactory.CreateDbContextAsync();
+            var versionId = await gameVersionService.GetOrCreateLatestIdAsync(gameId);
 
-            var joinEntry = await context.Set<Dictionary<string, object>>("GameRedistributable")
-                .FirstOrDefaultAsync(e =>
-                    EF.Property<Guid>(e, "GameId") == gameId &&
-                    EF.Property<Guid>(e, "RedistributableId") == redistributableId);
-
-            if (joinEntry != null)
-            {
-                joinEntry["Options"] = optionsJson;
-                await context.SaveChangesAsync();
-            }
+            await gameVersionService.SetRedistributableOptionsAsync(versionId, redistributableId, optionsJson);
         }
 
-        public async Task<GameCustomField> GetCustomFieldAsync(Guid id, string name)
+        public async Task<GameCustomField?> GetCustomFieldAsync(Guid id, string name)
         {
             var game = await AsNoTracking()
                 .AsSplitQuery()
                 .Include(g => g.CustomFields)
                 .GetAsync(id);
-            
-            return game.CustomFields.FirstOrDefault(c => c.Name == name);
+
+            // The game may not exist yet, e.g. while an import is still waiting to create it
+            return game?.CustomFields?.FirstOrDefault(c => c.Name == name);
         }
 
         public async Task<GameCustomField> SetCustomFieldAsync(Guid id, string name, string value)
@@ -285,24 +356,43 @@ namespace LANCommander.Server.Services
                 .AsSplitQuery()
                 .Include(g => g.CustomFields)
                 .GetAsync(id);
-            
-            if (game.CustomFields.Any(c => c.Name == name))
-                foreach (var customField in game.CustomFields.Where(c => c.Name == name))
-                    customField.Value = value;
-            else
-            {
-                game.CustomFields.Add(new GameCustomField());
-            }
 
-            return await GetCustomFieldAsync(id, name);
+            var existing = game.CustomFields.Where(c => c.Name == name).ToList();
+
+            if (existing.Any())
+                foreach (var customField in existing)
+                {
+                    customField.Value = value;
+
+                    await gameCustomFieldService.UpdateAsync(customField);
+                }
+            else
+                await gameCustomFieldService.AddAsync(new GameCustomField(name, value)
+                {
+                    GameId = id,
+                    Game = game,
+                });
+
+            await cache.ExpireGameCacheAsync(id);
+
+            return (await GetCustomFieldAsync(id, name))!;
         }
 
         public async Task<Archive> GetLatestArchiveAsync(Guid id)
         {
-            var latestVersion = await gameVersionService.GetLatestAsync(id);
+            // The files of the version launchers are offered: its archive, or the newest one below it
+            var versions = (await gameVersionService.GetAllAsync(id)).ToList();
+            var current = versions.FirstOrDefault(v => v.Published) ?? versions.FirstOrDefault();
 
-            if (latestVersion?.Archive != null)
-                return latestVersion.Archive;
+            if (current != null)
+            {
+                var archive = versions
+                    .SkipWhile(v => v.Id != current.Id)
+                    .FirstOrDefault(v => v.Archive != null)?.Archive;
+
+                if (archive != null)
+                    return archive;
+            }
 
             // Fallback for games not yet backfilled into the versioning model.
             var game = await AsNoTracking()
@@ -315,7 +405,7 @@ namespace LANCommander.Server.Services
 
         public async Task<string> GetVersionAsync(Guid id)
         {
-            var latestVersion = await gameVersionService.GetLatestAsync(id);
+            var latestVersion = await gameVersionService.GetCurrentAsync(id);
 
             if (latestVersion != null && !String.IsNullOrWhiteSpace(latestVersion.Version))
                 return latestVersion.Version;
@@ -325,14 +415,38 @@ namespace LANCommander.Server.Services
             return latestArchive?.Version ?? String.Empty;
         }
 
-        public async Task<IEnumerable<Archive>> GetUpdatesAsync(Guid gameId, string version)
+        public async Task<IEnumerable<Archive>> GetUpdatesAsync(Guid gameId, string version, Guid? versionId = null)
         {
-            var newerVersions = await gameVersionService.GetNewerThanAsync(gameId, version);
+            var newerVersions = await gameVersionService.GetNewerThanAsync(gameId, versionId, version);
 
             return newerVersions
                 .Where(v => v.Archive != null)
                 .Select(v => v.Archive)
                 .ToList();
+        }
+
+        /// <summary>
+        /// Whether the version launchers are offered (the newest published one) is newer than the installed
+        /// one (resolved by id, then by version string). Versions without an archive count: they're
+        /// config-only updates. When the installed version can't be resolved, an update is available if the
+        /// offered version is labelled differently from what the client reported.
+        /// </summary>
+        public async Task<bool> HasUpdateAsync(Guid gameId, Guid? versionId, string? version)
+        {
+            var installed = await gameVersionService.ResolveInstalledAsync(gameId, versionId, version);
+            var versions = (await gameVersionService.GetAllAsync(gameId)).ToList();
+
+            // Launchers are offered the newest published version; newer drafts aren't updates. A newer
+            // version is an update even without an archive of its own: it changes the config.
+            var current = versions.FirstOrDefault(v => v.Published) ?? versions.FirstOrDefault();
+
+            if (current == null)
+                return false;
+
+            if (installed == null)
+                return current.Version != (version ?? string.Empty);
+
+            return current.SortOrder > installed.SortOrder;
         }
 
         public async Task PackageAsync(Guid id)
@@ -343,13 +457,13 @@ namespace LANCommander.Server.Services
                 .Include(g => g.CustomFields)
                 .Include(g => g.Scripts)
                 .GetAsync(id);
-            
-            logger?.LogInformation("Packaging game {GameTitle}", game.Title);
+
+            logger.LogInformation("Packaging game {GameTitle}", game.Title);
 
             var latestArchive = game.Archives?.OrderByDescending(a => a.CreatedOn).FirstOrDefault();
             var storageLocation = await storageLocationService.GetOrDefaultAsync(latestArchive?.StorageLocationId, StorageLocationType.Archive);
 
-            string latestArchivePath = null;
+            string? latestArchivePath = null;
             if (latestArchive != null)
                 latestArchivePath = await archiveService.GetArchiveFileLocationAsync(latestArchive);
 
@@ -357,22 +471,23 @@ namespace LANCommander.Server.Services
             {
                 foreach (var script in game.Scripts.Where(s => s.Type == ScriptType.Package))
                 {
-                    var package = await scriptClient.Game_RunPackageScriptAsync(sdkMapper.ToSdk(script), sdkMapper.ToSdk(game), latestArchivePath);
+                    logger.LogInformation("Running script {Name} for game {GameTitle}", script.Name, game.Title);
+                    var package = await scriptClient.RunPackageScriptAsync(sdkMapper.ToSdk(script), sdkMapper.ToSdk(game), latestArchivePath);
 
-                    if (package == null)
+                    if (package is null)
                     {
-                        var message = $"Could not package game {game.Title}, the package script did not return a result";
-                        logger?.LogError(message);
-                        throw new Exception(message);
+                        logger.LogError("Could not package game '{Title} ({Id})', the package script did not return a result", game.Title, game.Id);
+                        return;
                     }
 
-                    if (String.IsNullOrWhiteSpace(package.Path) || !Directory.Exists(package.Path))
+                    if (string.IsNullOrWhiteSpace(package.Path) || !Directory.Exists(package.Path))
                     {
-                        var message = $"Could not package game {game.Title}, the path {package.Path} could not be found";
-                        logger?.LogError(message);
-                        throw new Exception(message);
+                        logger.LogError("Could not package game '{Title} ({Id})', the path {Path} could not be found", game.Title, game.Id, package.Path);
+                        return;
                     }
-                    
+
+                    logger.LogInformation("New archive for game {GameTitle} will be created with version number {GameVersion}", game.Title, package.Version);
+
                     var archive = new Archive
                     {
                         Version = package.Version,
@@ -383,21 +498,22 @@ namespace LANCommander.Server.Services
                     };
 
                     archive = await archiveService.AddAsync(archive);
-                    
+
                     var destination = await archiveService.GetArchiveFileLocationAsync(archive);
-                    
+
                     ZipFile.CreateFromDirectory(package.Path, destination);
 
                     await archiveService.RecalculateFileSizeArchiveAsync(archive);
 
-                    logger?.LogInformation("Successfully packaged {GameTitle} and created new archive with version number {GameVersion}", game.Title, archive.Version);
+                    await gameVersionService.LinkArchiveAsync(archive.Id, changelog: package.Changelog);
+
+                    logger.LogInformation("Successfully packaged {GameTitle} and created new archive with version number {GameVersion}", game.Title, archive.Version);
                 }
             }
             else
             {
-                var message = $"Could not package game {game.Title}, no packaging scripts are defined";
-                logger?.LogWarning(message);
-                throw new Exception(message);
+                logger.LogWarning("Could not package game '{GameTitle}', no packaging scripts are defined", game.Title);
+                return;
             }
         }
     }

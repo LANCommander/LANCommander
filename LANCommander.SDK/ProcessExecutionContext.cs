@@ -252,9 +252,10 @@ namespace LANCommander.SDK
                 // Notify listeners (e.g. the launcher's game overlay) that the process is live, carrying its
                 // pid. Fires for every path: on the suspended path the overlay is already injected via
                 // GameLaunchInjectingEvent, so a listener's re-attach is a no-op, but this still drives its
-                // child-process watch and logo resolution. A game started by GameProcessStarter (e.g. under
-                // the Interposer) only gets this late attach. Fire-and-forget and isolated: a bus failure
-                // must never break the launch.
+                // child-process watch and logo resolution. A GameProcessStarter that creates the game
+                // suspended (the Interposer) publishes the injecting event too, through
+                // GameProcessStartContext.BeforeResumeAsync; one that does not leaves only this late
+                // attach. Fire-and-forget and isolated: a bus failure must never break the launch.
                 PublishLaunched(gameId, installDirectory, cancellationToken);
 
                 // Null only when a suspended game exited between resume and adoption
@@ -390,23 +391,7 @@ namespace LANCommander.SDK
             {
                 logger?.LogTrace("Launched {FileName} suspended (pid {Pid}); awaiting overlay injection", fileName, pid);
 
-                // Await the injecting event so the overlay's CreateDevice hook is armed before the game
-                // creates its device — but bound the wait so a disabled, slow, or failing overlay can
-                // never leave the game frozen. On timeout or handler error we resume anyway.
-                try
-                {
-                    var injectTask = PluginEventBus.PublishAsync(new GameLaunchInjectingEvent(gameId, pid, installDirectory), cancellationToken);
-                    var timeoutTask = Task.Delay(TimeSpan.FromSeconds(15), cancellationToken);
-
-                    if (await Task.WhenAny(injectTask, timeoutTask) == injectTask)
-                        await injectTask; // observe injection exceptions
-                    else
-                        logger?.LogWarning("Overlay injection did not complete within the timeout; resuming pid {Pid} anyway", pid);
-                }
-                catch (Exception ex)
-                {
-                    logger?.LogWarning(ex, "GameLaunchInjectingEvent handling failed; resuming pid {Pid} anyway", pid);
-                }
+                await PublishInjectingAsync(gameId, installDirectory, pid, cancellationToken);
 
                 NativeMethods.ResumeThread(processInformation.hThread);
                 resumed = true;
@@ -435,6 +420,30 @@ namespace LANCommander.SDK
             }
         }
 
+        // Publishes GameLaunchInjectingEvent for a game that is still suspended and awaits it, so the
+        // overlay's CreateDevice hook is armed before the game creates its device. The wait is bounded so
+        // a disabled, slow or failing overlay can never leave the game frozen; on timeout or handler
+        // error the caller resumes the game anyway, so this never throws.
+        private async Task PublishInjectingAsync(Guid gameId, string installDirectory, int pid, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var injectTask = PluginEventBus.PublishAsync(new GameLaunchInjectingEvent(gameId, pid, installDirectory), cancellationToken);
+                var timeoutTask = Task.Delay(InjectingTimeout, cancellationToken);
+
+                if (await Task.WhenAny(injectTask, timeoutTask) == injectTask)
+                    await injectTask; // observe injection exceptions
+                else
+                    logger?.LogWarning("Overlay injection did not complete within the timeout; resuming pid {Pid} anyway", pid);
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "GameLaunchInjectingEvent handling failed; resuming pid {Pid} anyway", pid);
+            }
+        }
+
+        private static readonly TimeSpan InjectingTimeout = TimeSpan.FromSeconds(15);
+
         /// <summary>
         /// Lets <see cref="GameProcessStarter"/> start the game. Null when there is none, it declines,
         /// or it fails; the game is then started directly, so a starter can never stop a game from
@@ -449,7 +458,14 @@ namespace LANCommander.SDK
             try
             {
                 return await GameProcessStarter.StartAsync(
-                    new GameProcessStartContext(Process.StartInfo, gameId, installDirectory, manifest, action),
+                    new GameProcessStartContext(Process.StartInfo, gameId, installDirectory, manifest, action)
+                    {
+                        // A starter that creates the game suspended (the Interposer) gives the overlay the
+                        // same early injection the SDK's own suspended path does
+                        BeforeResumeAsync = PluginEventBus == null
+                            ? null
+                            : (pid, token) => PublishInjectingAsync(gameId, installDirectory, pid, token),
+                    },
                     cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

@@ -7,10 +7,12 @@
       base directory the launcher's bundled copy needs, and the redistributable's option schema;
       1.5.0 adds InterposerService.LibraryDirectory and InterposerNativeOutputPath, which put the
       binaries under Data\Libraries\Interposer\; 1.5.1 reports the game's rich presence to the
-      launcher (InterposerService.PresenceChanged), with or without Discord. To build against an unreleased Interposer, pack it
+      launcher (InterposerService.PresenceChanged), with or without Discord; 1.7.0 adds launch hooks
+      (InterposerService.LaunchHooks, StartAsync), which let the overlay inject into a game the
+      Interposer starts before the game runs. To build against an unreleased Interposer, pack it
       into a folder and pass -p:InterposerVersion=<version> -p:RestoreAdditionalProjectSources=<folder>.
     -->
-    <InterposerVersion Condition="'$(InterposerVersion)' == ''">1.5.3</InterposerVersion>
+    <InterposerVersion Condition="'$(InterposerVersion)' == ''">1.7.0</InterposerVersion>
   </PropertyGroup>
   <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="9.5.2" />

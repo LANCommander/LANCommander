@@ -31,7 +31,16 @@ public sealed record GameProcessStartContext(
     Guid GameId,
     string InstallDirectory,
     Models.Manifest.Game Manifest,
-    Models.Manifest.Action Action);
+    Models.Manifest.Action Action)
+{
+    /// <summary>
+    /// For a starter that creates the game suspended: await this with the game's process ID before
+    /// letting the game run. Listeners that have to be in place before the game's first instruction,
+    /// such as the launcher's overlay arming its device-creation hooks, set up here. Never throws, and
+    /// bounds its own wait, so the game cannot be left suspended. Null when nothing is listening.
+    /// </summary>
+    public Func<int, CancellationToken, Task> BeforeResumeAsync { get; init; }
+}
 
 /// <summary>
 /// A game process an <see cref="IGameProcessStarter"/> started, with whatever has to stay alive while

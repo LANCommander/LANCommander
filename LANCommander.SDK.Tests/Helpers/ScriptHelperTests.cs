@@ -239,4 +239,38 @@ public class ScriptHelperTests : IDisposable
         var path = ScriptHelper.GetScriptFilePath(_tempDir, game.Id, ScriptType.Install);
         Assert.Equal("second", await File.ReadAllTextAsync(path));
     }
+
+    // ── RemoveScriptsExcept ───────────────────────────────────────────────────
+
+    [Fact]
+    public async Task RemoveScriptsExcept_DeletesOnlyScriptTypesNotKept()
+    {
+        var game = MakeGame();
+
+        await ScriptHelper.SaveScriptAsync(game, MakeScript(ScriptType.BeforeStart), _tempDir);
+        await ScriptHelper.SaveScriptAsync(game, MakeScript(ScriptType.AfterStop), _tempDir);
+        await ScriptHelper.SaveScriptAsync(game, MakeScript(ScriptType.Uninstall), _tempDir);
+
+        var deleted = ScriptHelper.RemoveScriptsExcept(_tempDir, game.Id, [ScriptType.BeforeStart, ScriptType.Uninstall]);
+
+        Assert.Equal(1, deleted);
+        Assert.True(File.Exists(ScriptHelper.GetScriptFilePath(_tempDir, game.Id, ScriptType.BeforeStart)));
+        Assert.True(File.Exists(ScriptHelper.GetScriptFilePath(_tempDir, game.Id, ScriptType.Uninstall)));
+        Assert.False(File.Exists(ScriptHelper.GetScriptFilePath(_tempDir, game.Id, ScriptType.AfterStop)));
+    }
+
+    [Fact]
+    public async Task RemoveScriptsExcept_LeavesOtherOwnersScriptsAlone()
+    {
+        var game = MakeGame();
+        var redistributableId = Guid.NewGuid();
+
+        await ScriptHelper.SaveScriptAsync(game, MakeScript(ScriptType.BeforeStart), _tempDir);
+        await ScriptHelper.SaveScriptAsync(new Game { Id = redistributableId }, MakeScript(ScriptType.BeforeStart), _tempDir);
+
+        ScriptHelper.RemoveScriptsExcept(_tempDir, game.Id, []);
+
+        Assert.False(File.Exists(ScriptHelper.GetScriptFilePath(_tempDir, game.Id, ScriptType.BeforeStart)));
+        Assert.True(File.Exists(ScriptHelper.GetScriptFilePath(_tempDir, redistributableId, ScriptType.BeforeStart)));
+    }
 }

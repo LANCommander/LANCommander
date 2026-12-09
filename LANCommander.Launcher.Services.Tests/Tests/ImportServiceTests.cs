@@ -54,6 +54,7 @@ public class ImportServiceTests
             importContextFactory: null!,
             gameClient: null!,
             toolClient: null!,
+            redistributableClient: null!,
             libraryClient: null!,
             playSessionClient: null!,
             dbContext: context,

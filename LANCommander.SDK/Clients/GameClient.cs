@@ -1946,7 +1946,8 @@ namespace LANCommander.SDK.Services
         /// previous version listed. Call after the manifest has been switched to the new version.
         /// </summary>
         /// <param name="previousRedistributableIds">The redistributables the install's previous version listed.</param>
-        public async Task SyncRedistributablesAsync(string installDirectory, Guid gameId, IEnumerable<Guid> previousRedistributableIds, CancellationToken cancellationToken = default)
+        /// <returns>The plan that was carried out.</returns>
+        public async Task<RedistributableSyncPlan> SyncRedistributablesAsync(string installDirectory, Guid gameId, IEnumerable<Guid> previousRedistributableIds, CancellationToken cancellationToken = default)
         {
             var manifests = await GetManifestsAsync(installDirectory, gameId);
 
@@ -1972,7 +1973,7 @@ namespace LANCommander.SDK.Services
             }
 
             if (plan.Install.Count == 0)
-                return;
+                return plan;
 
             var game = new Game { Id = gameId, InstallDirectory = installDirectory };
 
@@ -1996,6 +1997,8 @@ namespace LANCommander.SDK.Services
                     logger?.LogError(ex, "Could not install redistributable {RedistributableId} for game {GameId}", redistributableId, gameId);
                 }
             }
+
+            return plan;
         }
 
         /// <summary>
@@ -2379,17 +2382,9 @@ namespace LANCommander.SDK.Services
             logger?.LogTrace("Refreshing manifest and scripts for game {GameId} in {InstallDirectory}", gameId, installDirectory);
 
             var manifest = await GetManifestAsync(gameId);
-            await ManifestHelper.WriteAsync(manifest, installDirectory);
-
             var scripts = await GetScriptsAsync(gameId);
 
-            if (scripts != null && scripts.Any())
-            {
-                var game = new Game { Id = gameId };
-
-                foreach (var script in scripts)
-                    await ScriptHelper.SaveScriptAsync(game, script, installDirectory);
-            }
+            await WriteRefreshedConfigAsync(installDirectory, gameId, manifest, scripts);
         }
 
         /// <summary>
@@ -2402,17 +2397,51 @@ namespace LANCommander.SDK.Services
             logger?.LogTrace("Refreshing version {VersionId} manifest and scripts for game {GameId} in {InstallDirectory}", versionId, gameId, installDirectory);
 
             var manifest = await GetManifestAsync(gameId, versionId);
-            await ManifestHelper.WriteAsync(manifest, installDirectory);
-
             var scripts = await GetScriptsAsync(gameId, versionId);
 
-            if (scripts != null && scripts.Any())
-            {
-                var game = new Game { Id = gameId };
+            await WriteRefreshedConfigAsync(installDirectory, gameId, manifest, scripts);
+        }
 
-                foreach (var script in scripts)
-                    await ScriptHelper.SaveScriptAsync(game, script, installDirectory);
+        /// <summary>
+        /// Writes a freshly fetched manifest and script set over an install's config. Both are fetched before
+        /// anything is written, so a failed request leaves the install's config as it was. The player's own
+        /// option values in the on-disk manifest are carried over, and scripts the version no longer has are
+        /// removed so they stop running.
+        /// </summary>
+        private async Task WriteRefreshedConfigAsync(string installDirectory, Guid gameId, Models.Manifest.Game manifest, IEnumerable<Script> scripts)
+        {
+            if (manifest == null)
+                return;
+
+            Models.Manifest.Game existing = null;
+
+            try
+            {
+                if (ManifestHelper.Exists(installDirectory, gameId))
+                    existing = await ManifestHelper.ReadAsync<Models.Manifest.Game>(installDirectory, gameId);
             }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "Could not read the existing manifest for game {GameId}; player option values will be rewritten at launch", gameId);
+            }
+
+            ManifestHelper.CarryOverLocalOptions(manifest, existing);
+
+            await ManifestHelper.WriteAsync(manifest, installDirectory);
+
+            var scriptList = scripts?.Where(s => s != null).ToList() ?? [];
+            // A script with no contents isn't written, so it doesn't keep an older file of its type either
+            var writtenTypes = scriptList
+                .Where(s => !String.IsNullOrWhiteSpace(s.Contents))
+                .Select(s => s.Type)
+                .ToList();
+
+            var game = new Game { Id = gameId };
+
+            foreach (var script in scriptList)
+                await ScriptHelper.SaveScriptAsync(game, script, installDirectory);
+
+            ScriptHelper.RemoveScriptsExcept(installDirectory, gameId, writtenTypes);
         }
 
         private async Task<Models.Manifest.Game> WriteManifestAsync(string installDirectory, Game game)
@@ -2455,7 +2484,12 @@ namespace LANCommander.SDK.Services
 
         private async Task WriteScriptsAsync(string installDirectory, Game game)
         {
-            var scripts = await GetScriptsAsync(game.Id);
+            // Scripts belong to a version; fetch the ones for the version whose manifest was just written
+            var versionId = GetInstalledVersionId(installDirectory, game.Id);
+
+            var scripts = versionId is Guid installedVersionId
+                ? await GetScriptsAsync(game.Id, installedVersionId)
+                : await GetScriptsAsync(game.Id);
 
             if (scripts != null && scripts.Any())
             {

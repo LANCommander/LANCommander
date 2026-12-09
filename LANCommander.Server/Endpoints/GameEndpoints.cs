@@ -239,7 +239,10 @@ public static class GameEndpoints
             var results = await scriptService
                 .AsSplitQuery()
                 .AsNoTracking()
-                .GetAsync(s => s.GameVersionId == versionId && s.Type != SDK.Enums.ScriptType.Package);
+                .GetAsync(s => s.GameVersionId == versionId
+                    && s.GameVersion != null
+                    && s.GameVersion.GameId == id
+                    && s.Type != SDK.Enums.ScriptType.Package);
 
             return results.Select(sdkMapper.ToSdk).ToList();
         }, tags: ["Scripts", $"Games/{id}/Scripts", "Games", $"Games/{id}"]);
@@ -470,16 +473,27 @@ public static class GameEndpoints
 
     internal static async Task<IResult> GetScriptsByIdAsync(
         [FromServices] ScriptService scriptService,
+        [FromServices] GameVersionService gameVersionService,
         [FromServices] IFusionCache cache,
         [FromServices] SdkMapper sdkMapper,
         Guid id)
     {
         var scripts = await cache.GetOrSetAsync($"Games/{id}/Scripts", async _ =>
         {
-            var results = await scriptService
-                .AsSplitQuery()
-                .AsNoTracking()
-                .GetAsync(s => s.GameId == id && s.Type != SDK.Enums.ScriptType.Package);
+            // Every version keeps its own copy of the game's scripts, so serve only the version launchers
+            // are offered (the one the game's manifest describes). A game with no versions yet only has
+            // its unversioned scripts.
+            var currentVersionId = await gameVersionService.GetCurrentIdAsync(id);
+
+            var results = currentVersionId is Guid versionId
+                ? await scriptService
+                    .AsSplitQuery()
+                    .AsNoTracking()
+                    .GetAsync(s => s.GameVersionId == versionId && s.Type != SDK.Enums.ScriptType.Package)
+                : await scriptService
+                    .AsSplitQuery()
+                    .AsNoTracking()
+                    .GetAsync(s => s.GameId == id && s.GameVersionId == null && s.Type != SDK.Enums.ScriptType.Package);
 
             return results.Select(sdkMapper.ToSdk).ToList();
         }, tags: ["Scripts", $"Games/{id}/Scripts", "Games", $"Games/{id}"]);

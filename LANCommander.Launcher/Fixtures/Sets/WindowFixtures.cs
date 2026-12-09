@@ -308,10 +308,10 @@ public static class WindowFixtures
         return debugger;
     }
 
-    private static User Person(string name) => new() { Id = FixtureGames.IdFor("user " + name), UserName = name.ToLowerInvariant(), Alias = name };
+    internal static User Person(string name) => new() { Id = FixtureGames.IdFor("user " + name), UserName = name.ToLowerInvariant(), Alias = name };
 
     /// <param name="messages">Sender, minutes after 7:30 PM, and the message.</param>
-    private static ChatThreadViewModel Thread(string? name, User[] participants, params (User From, int Minute, string Text)[] messages)
+    internal static ChatThreadViewModel Thread(string? name, User[] participants, params (User From, int Minute, string Text)[] messages)
     {
         var thread = new ChatThread
         {

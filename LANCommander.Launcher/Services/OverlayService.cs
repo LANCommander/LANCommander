@@ -13,6 +13,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using GameOverlay.Capture;
 using LANCommander.Launcher.Data.Models;
+using LANCommander.Launcher.ViewModels;
 using LANCommander.Launcher.ViewModels.Overlay;
 using LANCommander.Launcher.Views.Overlay;
 using LANCommander.SDK.Enums;
@@ -224,11 +225,13 @@ public sealed class OverlayService : IDisposable
 
         var vm = new OverlayViewModel(this, gameId, gameTitle)
         {
-            ShowLogo = Settings.ShowLogo,
-            CaptureSystemAudio = Settings.CaptureSystemAudio,
-            MirrorNotifications = Settings.MirrorOsNotifications,
             CaptureSupported = true,
+            HotkeyKeys = DescribeHotkey(options.ToggleHotkey),
         };
+        vm.ApplySettings(Settings);
+        vm.ChatWindow.Chat = _chat;
+        // The dock's close button and Escape hand input back to the game, as the hotkey does
+        vm.CloseRequested += (_, _) => overlay.Interactive = false;
 
         // A child discovered after the game's logo already resolved still gets it: the watch caches
         // the bitmap so late attaches don't miss the artwork the root attach received via ResolveLogoAsync.
@@ -249,7 +252,15 @@ public sealed class OverlayService : IDisposable
             ViewModel = vm,
         };
 
-        overlay.Attached += (_, _) => Dispatcher.UIThread.Post(() => vm.FlashNowPlaying(NowPlayingDuration));
+        overlay.Attached += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            vm.FlashNowPlaying(NowPlayingDuration);
+
+            // Once the game is on screen, tell the player how to open the overlay
+            var settings = Settings;
+            if (settings.ShowHotkeyHint)
+                vm.ScheduleHotkeyHint(TimeSpan.FromSeconds(Math.Clamp(settings.HotkeyHintDelaySeconds, 0, 120)));
+        });
         overlay.GameExited += (_, _) =>
         {
             // GameExited also fires when attach fails before the overlay ever went live. With child
@@ -387,6 +398,8 @@ public sealed class OverlayService : IDisposable
             return;
 
         instance.InteractivePoll?.Stop();
+        // Stops its clock and lets go of the shared chat; its timers belong to the UI thread
+        Dispatcher.UIThread.Post(instance.ViewModel.Dispose);
 
         // Finalise capture on a background thread, then dispose the overlay on the UI thread.
         _ = Task.Run(async () =>
@@ -696,10 +709,57 @@ public sealed class OverlayService : IDisposable
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseProcessHandle(IntPtr handle);
 
-    // ── Quick-toggle persistence (from the overlay control panel) ───────────────
+    // ── Settings changed from inside the overlay ────────────────────────────────
 
-    public void SetCaptureSystemAudio(bool value) => _settingsProvider.Update(s => s.Overlay.CaptureSystemAudio = value);
-    public void SetMirrorNotifications(bool value) => _settingsProvider.Update(s => s.Overlay.MirrorOsNotifications = value);
+    /// <summary>The overlay settings as they are now.</summary>
+    public LauncherSettings.OverlaySettings CurrentSettings => Settings;
+
+    /// <summary>
+    /// Saves a change made in an overlay's settings window and applies it to every running overlay,
+    /// so two overlays (a loader and its renderer) never disagree.
+    /// </summary>
+    public void UpdateSettings(Action<LauncherSettings.OverlaySettings> change)
+    {
+        _settingsProvider.Update(s => change(s.Overlay));
+        ApplySettingsToOverlays();
+    }
+
+    /// <summary>Re-applies the saved settings to every running overlay, e.g. after the launcher's Settings page saves.</summary>
+    public void ApplySettingsToOverlays()
+    {
+        var settings = Settings;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            foreach (var instance in _instances.Values)
+                instance.ViewModel.ApplySettings(settings);
+        });
+    }
+
+    /// <summary>Whether chat messages raise a notification (desktop and, mirrored, the overlay).</summary>
+    public bool ChatNotificationsEnabled => _settingsProvider.CurrentValue.Notifications.NotifyOnChatMessage;
+
+    public void SetChatNotificationsEnabled(bool value)
+        => _settingsProvider.Update(s => s.Notifications.NotifyOnChatMessage = value);
+
+    // ── Chat ─────────────────────────────────────────────────────────────────
+
+    private ChatWindowViewModel? _chat;
+
+    /// <summary>
+    /// Hands the overlay the launcher's chat once the user is signed in, so the overlay shows the same
+    /// conversations as the chat window. Null (offline, signed out) leaves the overlay's chat unavailable.
+    /// </summary>
+    public void AttachChat(ChatWindowViewModel? chat)
+    {
+        _chat = chat;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            foreach (var instance in _instances.Values)
+                instance.ViewModel.ChatWindow.Chat = chat;
+        });
+    }
 
     // ── Mapping helpers ─────────────────────────────────────────────────────────
 
@@ -725,6 +785,37 @@ public sealed class OverlayService : IDisposable
         }
 
         return new OverlayHotkey(key, modifiers);
+    }
+
+    /// <summary>The hotkey as keycap labels, e.g. ["Ctrl", "Shift", "F1"], modifiers first.</summary>
+    private static IReadOnlyList<string> DescribeHotkey(OverlayHotkey? hotkey)
+    {
+        if (hotkey is not { } h)
+            return [];
+
+        var keys = new List<string>();
+
+        if (h.Modifiers.HasFlag(KeyModifiers.Control)) keys.Add("Ctrl");
+        if (h.Modifiers.HasFlag(KeyModifiers.Alt)) keys.Add("Alt");
+        if (h.Modifiers.HasFlag(KeyModifiers.Shift)) keys.Add("Shift");
+        if (h.Modifiers.HasFlag(KeyModifiers.Meta)) keys.Add(OperatingSystem.IsMacOS() ? "Cmd" : "Win");
+
+        keys.Add(h.Key switch
+        {
+            >= Key.D0 and <= Key.D9 => ((char)('0' + (h.Key - Key.D0))).ToString(),
+            >= Key.NumPad0 and <= Key.NumPad9 => "Num " + (h.Key - Key.NumPad0),
+            Key.OemTilde => "`",
+            Key.Escape => "Esc",
+            Key.Return => "Enter",
+            Key.Back => "Backspace",
+            Key.Insert => "Ins",
+            Key.Delete => "Del",
+            Key.PageUp => "PgUp",
+            Key.PageDown => "PgDn",
+            _ => h.Key.ToString(),
+        });
+
+        return keys;
     }
 
     private static RecordingOptions BuildRecordingOptions(string outputPath, LauncherSettings.OverlaySettings settings)

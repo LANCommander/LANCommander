@@ -2436,13 +2436,13 @@
     <value>Enable in-game overlay</value>
   </data>
   <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
-    <value>Injects an overlay into launched games for notifications, screenshots and recording. Injection can be flagged by anti-cheat systems and may cause bans in online games. Enable at your own risk.</value>
+    <value>Enables an in-game overlay for chat, notifications, screen shots, and recording gameplay. Injection may be flagged by some anti-cheat systems.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
     <value>Toggle hotkey</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
-    <value>Opens and closes the overlay. Modifiers are comma-separated (e.g. "Shift, Control").</value>
+    <value>Opens and closes the overlay.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
     <value>Modifiers (e.g. Shift)</value>
@@ -2463,11 +2463,14 @@
     <value>Enable the overlay for 32-bit games (experimental)</value>
   </data>
   <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
-    <value>32-bit games are usually older titles, often run through a translation layer such as dgVoodoo, where the overlay can hang or crash the game.</value>
+    <value>32-bit games, usually older titles, often run through a translation layer where the overlay can hang or crash the game.</value>
   </data>
-  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
-    <value>CAPTURE</value>
-    <comment>Group heading: screenshots and recording</comment>
+  <data name="Settings.Capture.Heading" xml:space="preserve">
+    <value>Capture</value>
+    <comment>Settings section: screenshots and recording</comment>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>Screenshots and recordings are taken through the in-game overlay. Turn on the overlay to use them.</value>
   </data>
   <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
     <value>Screenshot folder</value>
@@ -3862,7 +3865,10 @@
     <value>Configure compatibility options via Interposer for games started through the launcher.</value>
   </data>
   <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
-    <value>Draw the launcher over your games, and capture screenshots and recordings.</value>
+    <value>Draw the launcher over your games while you play.</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>Choose where screenshots and recordings are saved and how recordings are encoded.</value>
   </data>
   <data name="Settings.Sections.Plugins.Description" xml:space="preserve">
     <value>Manage plugin installation and configuration.</value>
@@ -4610,5 +4616,71 @@
   </data>
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>Enable support for input using the gyro on compatible controllers.</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>In-game overlay ready</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>to open the overlay</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>Capture isn't available on this platform.</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>LAST SCREENSHOT</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>Capture paths can be configured under Settings.</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>Chat isn't available while offline.</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>NOTIFICATIONS</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>Chat messages</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>ON SCREEN</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>Change hotkey and capture paths under Settings.</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>Very high</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>Show which keys open the overlay when a game starts</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>Shown as a notification shortly after the overlay appears in the game.</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>Delay (seconds)</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>Keep a clock on screen while playing</value>
   </data>
 </root>

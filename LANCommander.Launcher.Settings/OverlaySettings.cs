@@ -47,6 +47,21 @@ namespace LANCommander.Launcher.Settings
         public bool MirrorOsNotifications { get; set; } = true;
 
         /// <summary>
+        /// Whether to remind the player which keys open the overlay, as a notification shortly after
+        /// the overlay attaches to a game.
+        /// </summary>
+        public bool ShowHotkeyHint { get; set; } = true;
+
+        /// <summary>Seconds after the overlay attaches before the hotkey hint shows.</summary>
+        public int HotkeyHintDelaySeconds { get; set; } = 5;
+
+        /// <summary>
+        /// Whether a small clock stays on screen while playing. The clock always shows in the overlay's
+        /// top bar while the overlay is open.
+        /// </summary>
+        public bool PinClock { get; set; } = false;
+
+        /// <summary>
         /// Whether to inject the overlay into 32-bit (WoW64) games. Off by default: 32-bit titles are
         /// overwhelmingly old and/or run through an API translation layer (dgVoodoo), where the
         /// overlay's compositing currently hangs or crashes them. The overlay stays on for 64-bit

@@ -1998,7 +1998,10 @@
     <value>Define os padrões do launcher. Pode ser substituído em cada jogo.</value>
   </data>
   <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
-    <value>Exiba o launcher sobre seus jogos e capture capturas de tela e gravações.</value>
+    <value>Exiba o launcher sobre seus jogos enquanto joga.</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>Escolha onde salvar capturas de tela e gravações e como as gravações são codificadas.</value>
   </data>
   <data name="Settings.Overlay.Heading" xml:space="preserve">
     <value>Sobreposição</value>
@@ -2007,13 +2010,13 @@
     <value>Ativar a sobreposição no jogo</value>
   </data>
   <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
-    <value>Injeta uma sobreposição nos jogos iniciados para notificações, capturas de tela e gravações. A injeção pode ser detectada por sistemas antitrapaça e causar banimentos em jogos online. Ative por sua conta e risco.</value>
+    <value>Ativa uma sobreposição no jogo para chat, notificações, capturas de tela e gravação de partidas. A injeção pode ser detectada por alguns sistemas antitrapaça.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
     <value>Atalho para alternar</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
-    <value>Abre e fecha a sobreposição. Os modificadores são separados por vírgulas (por exemplo, &quot;Shift, Control&quot;).</value>
+    <value>Abre e fecha a sobreposição.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
     <value>Modificadores (ex.: Shift)</value>
@@ -2034,10 +2037,13 @@
     <value>Ativar a sobreposição em jogos de 32 bits (experimental)</value>
   </data>
   <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
-    <value>Jogos de 32 bits costumam ser títulos antigos, muitas vezes executados por uma camada de tradução como o dgVoodoo, onde a sobreposição pode travar ou fechar o jogo.</value>
+    <value>Jogos de 32 bits, geralmente títulos antigos, costumam ser executados por uma camada de tradução onde a sobreposição pode travar ou fechar o jogo.</value>
   </data>
-  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
-    <value>CAPTURA</value>
+  <data name="Settings.Capture.Heading" xml:space="preserve">
+    <value>Captura</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>Capturas de tela e gravações são feitas pela sobreposição do jogo. Ative a sobreposição para usá-las.</value>
   </data>
   <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
     <value>Pasta de capturas de tela</value>
@@ -3940,5 +3946,71 @@
   </data>
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>Ative a entrada pelo giroscópio em controles compatíveis.</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>Sobreposição do jogo pronta</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>para abrir a sobreposição</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>Captura</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>Configurações</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>Captura de tela</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>Gravar</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>A captura não está disponível nesta plataforma.</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>ÚLTIMA CAPTURA DE TELA</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>Os caminhos de captura podem ser configurados em Configurações.</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>O chat não está disponível offline.</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>NOTIFICAÇÕES</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>Mensagens de chat</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>NA TELA</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>Altere o atalho e os caminhos de captura em Configurações.</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>Baixa</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>Média</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>Alta</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>Muito alta</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>Mostrar quais teclas abrem a sobreposição quando um jogo inicia</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>Exibido como notificação logo depois que a sobreposição aparece no jogo.</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>Atraso (segundos)</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>Manter um relógio na tela enquanto joga</value>
   </data>
 </root>

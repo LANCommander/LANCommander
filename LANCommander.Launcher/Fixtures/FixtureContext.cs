@@ -92,6 +92,7 @@ public sealed class FixtureContext : IDisposable
         ServerSelectionViewModel.ScanOnStartup = false;
         InstallOptionsViewModel.FreeSpaceOverride = FreeSpaceFor;
         GameSaveItemViewModel.Now = () => Now;
+        ViewModels.Overlay.OverlayViewModel.Now = () => Now;
 
         // Counts, sizes, dates and sort orders all follow the culture; pin it so baselines don't
         // depend on the machine that renders them.
@@ -135,6 +136,7 @@ public sealed class FixtureContext : IDisposable
         ServerSelectionViewModel.ScanOnStartup = _previousScanOnStartup;
         InstallOptionsViewModel.FreeSpaceOverride = null;
         GameSaveItemViewModel.Now = () => DateTime.Now;
+        ViewModels.Overlay.OverlayViewModel.Now = () => DateTime.Now;
         CultureInfo.CurrentCulture = _previousCulture;
         CultureInfo.CurrentUICulture = _previousUICulture;
 
@@ -188,6 +190,7 @@ public sealed class FixtureContext : IDisposable
         services.AddSingleton<INotificationService, FixtureNotificationService>();
         services.AddSingleton<ITaskbarProgressService, FixtureTaskbarProgressService>();
         services.AddSingleton<NotificationService>();
+        services.AddSingleton<OverlayService>();
         services.AddSingleton<TaskbarProgressService>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IViewRegistry>(_ => App.CreateViewRegistry());

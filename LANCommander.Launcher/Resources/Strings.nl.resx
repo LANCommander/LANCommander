@@ -1998,7 +1998,10 @@
     <value>Stelt de standaardwaarden van de launcher in. Kan per spel worden overschreven.</value>
   </data>
   <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
-    <value>Toon de launcher boven je games en maak screenshots en opnames.</value>
+    <value>Toon de launcher boven je games terwijl je speelt.</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>Kies waar screenshots en opnames worden opgeslagen en hoe opnames worden gecodeerd.</value>
   </data>
   <data name="Settings.Overlay.Heading" xml:space="preserve">
     <value>Overlay</value>
@@ -2007,13 +2010,13 @@
     <value>In-game-overlay inschakelen</value>
   </data>
   <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
-    <value>Injecteert een overlay in gestarte games voor meldingen, screenshots en opnames. Injectie kan door anti-cheatsystemen worden gedetecteerd en kan tot bans leiden in onlinegames. Inschakelen op eigen risico.</value>
+    <value>Schakelt een in-game overlay in voor chat, meldingen, screenshots en het opnemen van gameplay. Injectie kan door sommige anti-cheatsystemen worden gedetecteerd.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
     <value>Sneltoets om te wisselen</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
-    <value>Opent en sluit de overlay. Modificatietoetsen worden gescheiden door komma&apos;s (bijv. &quot;Shift, Control&quot;).</value>
+    <value>Opent en sluit de overlay.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
     <value>Modificatietoetsen (bijv. Shift)</value>
@@ -2034,10 +2037,13 @@
     <value>Overlay inschakelen voor 32-bitgames (experimenteel)</value>
   </data>
   <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
-    <value>32-bitgames zijn meestal oudere titels, die vaak via een vertaallaag zoals dgVoodoo draaien, waar de overlay de game kan laten vastlopen of crashen.</value>
+    <value>32-bitgames, meestal oudere titels, draaien vaak via een vertaallaag waar de overlay de game kan laten vastlopen of crashen.</value>
   </data>
-  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
-    <value>OPNAME</value>
+  <data name="Settings.Capture.Heading" xml:space="preserve">
+    <value>Opname</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>Screenshots en opnames worden via de in-game overlay gemaakt. Schakel de overlay in om ze te gebruiken.</value>
   </data>
   <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
     <value>Map voor screenshots</value>
@@ -3940,5 +3946,71 @@
   </data>
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>Invoer via de gyroscoop van compatibele controllers inschakelen.</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>In-game-overlay gereed</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>om de overlay te openen</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>Opname</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>Schermafbeelding</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>Opnemen</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>Opnemen is niet beschikbaar op dit platform.</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>LAATSTE SCHERMAFBEELDING</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>Opnamepaden stel je in onder Instellingen.</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>Chat is offline niet beschikbaar.</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>MELDINGEN</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>Chatberichten</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>OP HET SCHERM</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>Wijzig de sneltoets en opnamepaden onder Instellingen.</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>Laag</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>Gemiddeld</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>Hoog</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>Zeer hoog</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>Tonen welke toetsen de overlay openen wanneer een game start</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>Verschijnt als melding kort nadat de overlay in de game verschijnt.</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>Vertraging (seconden)</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>Een klok in beeld houden tijdens het spelen</value>
   </data>
 </root>

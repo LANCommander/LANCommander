@@ -1998,7 +1998,10 @@
     <value>런처의 기본값을 설정합니다. 게임별로 재정의할 수 있습니다.</value>
   </data>
   <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
-    <value>게임 위에 런처를 표시하고 스크린샷과 녹화를 캡처합니다.</value>
+    <value>플레이 중인 게임 위에 런처를 표시합니다.</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>스크린샷과 녹화의 저장 위치와 녹화 인코딩 방식을 선택합니다.</value>
   </data>
   <data name="Settings.Overlay.Heading" xml:space="preserve">
     <value>오버레이</value>
@@ -2007,13 +2010,13 @@
     <value>게임 내 오버레이 사용</value>
   </data>
   <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
-    <value>실행한 게임에 알림, 스크린샷 및 녹화를 위한 오버레이를 주입합니다. 주입은 안티치트 시스템에 감지되어 온라인 게임에서 계정 정지를 유발할 수 있습니다. 본인 책임하에 사용하세요.</value>
+    <value>채팅, 알림, 스크린샷, 게임플레이 녹화를 위한 게임 내 오버레이를 활성화합니다. 일부 안티치트 시스템이 주입을 감지할 수 있습니다.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
     <value>전환 단축키</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
-    <value>오버레이를 열고 닫습니다. 보조 키는 쉼표로 구분합니다(예: &quot;Shift, Control&quot;).</value>
+    <value>오버레이를 열고 닫습니다.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
     <value>보조 키(예: Shift)</value>
@@ -2034,10 +2037,13 @@
     <value>32비트 게임에서 오버레이 사용(실험적)</value>
   </data>
   <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
-    <value>32비트 게임은 대개 오래된 게임으로, dgVoodoo 같은 변환 계층을 통해 실행되는 경우가 많으며 오버레이로 인해 게임이 멈추거나 충돌할 수 있습니다.</value>
+    <value>32비트 게임은 대개 오래된 게임으로, 변환 계층을 통해 실행되는 경우가 많으며 오버레이로 인해 게임이 멈추거나 충돌할 수 있습니다.</value>
   </data>
-  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
+  <data name="Settings.Capture.Heading" xml:space="preserve">
     <value>캡처</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>스크린샷과 녹화는 게임 내 오버레이를 통해 이루어집니다. 사용하려면 오버레이를 켜세요.</value>
   </data>
   <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
     <value>스크린샷 폴더</value>
@@ -3940,5 +3946,71 @@
   </data>
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>호환 컨트롤러의 자이로를 이용한 입력을 사용합니다.</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>게임 내 오버레이 준비 완료</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>키를 눌러 오버레이 열기</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>캡처</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>스크린샷</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>녹화</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>이 플랫폼에서는 캡처를 사용할 수 없습니다.</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>최근 스크린샷</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>캡처 경로는 설정에서 구성할 수 있습니다.</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>오프라인 상태에서는 채팅을 사용할 수 없습니다.</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>채팅 메시지</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>화면 표시</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>단축키와 캡처 경로는 설정에서 변경하세요.</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>낮음</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>보통</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>높음</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>매우 높음</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>게임 시작 시 오버레이를 여는 키 표시</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>오버레이가 게임에 나타난 직후 알림으로 표시됩니다.</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>지연 시간(초)</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>플레이 중 화면에 시계 계속 표시</value>
   </data>
 </root>

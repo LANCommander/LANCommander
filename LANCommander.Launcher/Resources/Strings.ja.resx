@@ -1998,7 +1998,10 @@
     <value>ランチャーの既定値を設定します。ゲームごとに上書きできます。</value>
   </data>
   <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
-    <value>ゲームの上にランチャーを表示し、スクリーンショットや録画を行います。</value>
+    <value>プレイ中のゲームの上にランチャーを表示します。</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>スクリーンショットと録画の保存先、および録画のエンコード方法を選択します。</value>
   </data>
   <data name="Settings.Overlay.Heading" xml:space="preserve">
     <value>オーバーレイ</value>
@@ -2007,13 +2010,13 @@
     <value>ゲーム内オーバーレイを有効にする</value>
   </data>
   <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
-    <value>起動したゲームに通知、スクリーンショット、録画用のオーバーレイを注入します。注入はアンチチートシステムに検出され、オンラインゲームでBANの原因となる場合があります。自己責任で有効にしてください。</value>
+    <value>チャット、通知、スクリーンショット、ゲームプレイ録画のためのゲーム内オーバーレイを有効にします。注入は一部のアンチチートシステムに検出される場合があります。</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
     <value>切り替えホットキー</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
-    <value>オーバーレイを開閉します。修飾キーはカンマで区切ります（例: &quot;Shift, Control&quot;）。</value>
+    <value>オーバーレイを開閉します。</value>
   </data>
   <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
     <value>修飾キー（例: Shift）</value>
@@ -2034,10 +2037,13 @@
     <value>32ビットゲームでオーバーレイを有効にする（試験的）</value>
   </data>
   <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
-    <value>32ビットゲームの多くは古いタイトルで、dgVoodooなどの変換レイヤーを介して動作することが多く、オーバーレイによってゲームがフリーズまたはクラッシュする場合があります。</value>
+    <value>32ビットゲームは主に古いタイトルで、変換レイヤーを介して動作することが多く、オーバーレイによってゲームがフリーズまたはクラッシュする場合があります。</value>
   </data>
-  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
+  <data name="Settings.Capture.Heading" xml:space="preserve">
     <value>キャプチャ</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>スクリーンショットと録画はゲーム内オーバーレイを通じて行われます。使用するにはオーバーレイを有効にしてください。</value>
   </data>
   <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
     <value>スクリーンショットの保存先</value>
@@ -3940,5 +3946,71 @@
   </data>
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>対応コントローラーのジャイロによる入力を有効にします。</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>ゲーム内オーバーレイの準備完了</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>でオーバーレイを開く</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>キャプチャ</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>スクリーンショット</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>録画</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>このプラットフォームではキャプチャを利用できません。</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>最新のスクリーンショット</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>キャプチャの保存先は設定で変更できます。</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>オフライン中はチャットを利用できません。</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>チャットメッセージ</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>画面表示</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>ホットキーとキャプチャの保存先は設定で変更できます。</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>ゲーム開始時にオーバーレイを開くキーを表示する</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>オーバーレイがゲームに表示された少し後に通知として表示されます。</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>遅延（秒）</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>プレイ中に時計を画面に表示し続ける</value>
   </data>
 </root>

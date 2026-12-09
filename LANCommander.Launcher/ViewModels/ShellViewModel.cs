@@ -330,6 +330,9 @@ public partial class ShellViewModel : ViewModelBase
         // Saved from the Settings page; reflect it without re-saving or touching running games
         if (SetProperty(ref _isNetworkRelayEnabled, ReadNetworkRelaySetting(), nameof(IsNetworkRelayEnabled)))
             _logger.LogInformation("Network relay setting changed from Settings: {Enabled}", _isNetworkRelayEnabled);
+
+        // Running overlays pick up what they show (logo, clock) without a relaunch
+        _serviceProvider.GetService<OverlayService>()?.ApplySettingsToOverlays();
     }
 
     private void OnNavigationPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -389,6 +392,9 @@ public partial class ShellViewModel : ViewModelBase
         // counted and notified while the user is elsewhere in the launcher
         if (!IsOfflineMode)
             _ = Chat.LoadThreadsAsync();
+
+        // The in-game overlay shows the same conversations; offline there are none to show
+        _serviceProvider.GetService<OverlayService>()?.AttachChat(IsOfflineMode ? null : Chat);
 
         DepotViewModel.IsOfflineMode           = IsOfflineMode;
         DepotBrowseViewModel.IsOfflineMode     = IsOfflineMode;
@@ -688,7 +694,9 @@ public partial class ShellViewModel : ViewModelBase
         var authService = scope.ServiceProvider.GetRequiredService<AuthenticationService>();
         
         await authService.Logout();
-        
+
+        _serviceProvider.GetService<OverlayService>()?.AttachChat(null);
+
         LogoutRequested?.Invoke(this, EventArgs.Empty);
     }
 

@@ -1998,7 +1998,10 @@
     <value>设置启动器的默认值。可针对每个游戏单独覆盖。</value>
   </data>
   <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
-    <value>在游戏上方显示启动器，并截取屏幕截图和录制视频。</value>
+    <value>在游戏运行时于其上方显示启动器。</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>选择屏幕截图和录像的保存位置以及录像的编码方式。</value>
   </data>
   <data name="Settings.Overlay.Heading" xml:space="preserve">
     <value>叠加层</value>
@@ -2007,13 +2010,13 @@
     <value>启用游戏内叠加层</value>
   </data>
   <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
-    <value>向启动的游戏注入叠加层，用于通知、截图和录制。注入可能被反作弊系统检测到，并导致在线游戏中被封禁。启用风险自负。</value>
+    <value>启用游戏内叠加层，用于聊天、通知、截图和录制游戏画面。注入可能会被部分反作弊系统检测到。</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
     <value>切换快捷键</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
-    <value>打开和关闭叠加层。修饰键用逗号分隔（例如 &quot;Shift, Control&quot;）。</value>
+    <value>打开和关闭叠加层。</value>
   </data>
   <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
     <value>修饰键（例如 Shift）</value>
@@ -2034,10 +2037,13 @@
     <value>为 32 位游戏启用叠加层（实验性）</value>
   </data>
   <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
-    <value>32 位游戏通常是较老的作品，常通过 dgVoodoo 等转换层运行，叠加层可能导致游戏卡死或崩溃。</value>
+    <value>32 位游戏通常是较老的作品，常通过转换层运行，叠加层可能导致游戏卡死或崩溃。</value>
   </data>
-  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
+  <data name="Settings.Capture.Heading" xml:space="preserve">
     <value>捕获</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>屏幕截图和录像通过游戏内叠加层完成。请启用叠加层以使用这些功能。</value>
   </data>
   <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
     <value>截图文件夹</value>
@@ -3940,5 +3946,71 @@
   </data>
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>在兼容手柄上启用陀螺仪输入。</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>游戏内覆盖层已就绪</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>打开覆盖层</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>捕获</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>截图</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>录制</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>此平台不支持捕获。</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>最近的截图</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>可在“设置”中配置捕获路径。</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>离线时无法使用聊天。</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>聊天消息</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>屏幕显示</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>请在“设置”中更改快捷键和捕获路径。</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>极高</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>游戏启动时显示打开覆盖层的按键</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>覆盖层出现在游戏中后不久以通知形式显示。</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>延迟（秒）</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>游戏时在屏幕上始终显示时钟</value>
   </data>
 </root>

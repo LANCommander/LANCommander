@@ -1998,7 +1998,10 @@
     <value>Legt die Standardwerte des Launchers fest. Kann pro Spiel überschrieben werden.</value>
   </data>
   <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
-    <value>Den Launcher über deinen Spielen einblenden und Screenshots sowie Aufnahmen erstellen.</value>
+    <value>Den Launcher während des Spielens über deinen Spielen einblenden.</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>Lege fest, wo Screenshots und Aufnahmen gespeichert und wie Aufnahmen kodiert werden.</value>
   </data>
   <data name="Settings.Overlay.Heading" xml:space="preserve">
     <value>Overlay</value>
@@ -2007,13 +2010,13 @@
     <value>In-Game-Overlay aktivieren</value>
   </data>
   <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
-    <value>Fügt gestarteten Spielen ein Overlay für Benachrichtigungen, Screenshots und Aufnahmen hinzu. Die Injektion kann von Anti-Cheat-Systemen erkannt werden und in Onlinespielen zu Sperren führen. Aktivierung auf eigenes Risiko.</value>
+    <value>Aktiviert ein In-Game-Overlay für Chat, Benachrichtigungen, Screenshots und Spielaufnahmen. Die Injektion kann von einigen Anti-Cheat-Systemen erkannt werden.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
     <value>Tastenkürzel zum Umschalten</value>
   </data>
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
-    <value>Öffnet und schließt das Overlay. Modifikatortasten werden durch Kommas getrennt (z. B. &quot;Shift, Control&quot;).</value>
+    <value>Öffnet und schließt das Overlay.</value>
   </data>
   <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
     <value>Modifikatoren (z. B. Shift)</value>
@@ -2034,10 +2037,13 @@
     <value>Overlay für 32-Bit-Spiele aktivieren (experimentell)</value>
   </data>
   <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
-    <value>32-Bit-Spiele sind meist ältere Titel, die oft über eine Übersetzungsschicht wie dgVoodoo laufen, wo das Overlay das Spiel einfrieren oder abstürzen lassen kann.</value>
+    <value>32-Bit-Spiele, meist ältere Titel, laufen oft über eine Übersetzungsschicht, wo das Overlay das Spiel einfrieren oder abstürzen lassen kann.</value>
   </data>
-  <data name="Settings.Overlay.Capture.Label" xml:space="preserve">
-    <value>AUFNAHME</value>
+  <data name="Settings.Capture.Heading" xml:space="preserve">
+    <value>Aufnahme</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>Screenshots und Aufnahmen werden über das Overlay im Spiel erstellt. Aktiviere das Overlay, um sie zu nutzen.</value>
   </data>
   <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
     <value>Screenshot-Ordner</value>
@@ -3940,5 +3946,71 @@
   </data>
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>Eingabe über das Gyroskop kompatibler Controller aktivieren.</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>In-Game-Overlay bereit</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>um das Overlay zu öffnen</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>Aufnahme</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>Aufnehmen</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>Aufnahmen sind auf dieser Plattform nicht verfügbar.</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>LETZTER SCREENSHOT</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>Aufnahmepfade können unter Einstellungen festgelegt werden.</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>Der Chat ist offline nicht verfügbar.</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>BENACHRICHTIGUNGEN</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>Chatnachrichten</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>AUF DEM BILDSCHIRM</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>Tastenkürzel und Aufnahmepfade änderst du unter Einstellungen.</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>Niedrig</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>Mittel</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>Hoch</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>Sehr hoch</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>Beim Spielstart anzeigen, welche Tasten das Overlay öffnen</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>Erscheint als Benachrichtigung kurz nachdem das Overlay im Spiel erscheint.</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>Verzögerung (Sekunden)</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>Beim Spielen eine Uhr eingeblendet lassen</value>
   </data>
 </root>

@@ -102,7 +102,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private InterposerSettingsViewModel? _interposer;
 
-    // Overlay Settings: the in-game overlay and its screenshot / recording capture
+    // Overlay and Capture Settings: the in-game overlay, and the screenshots / recordings taken through it
     [ObservableProperty]
     private bool _overlayEnabled;
 
@@ -153,6 +153,15 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _overlayEnableForThirtyTwoBitGames;
+
+    [ObservableProperty]
+    private bool _overlayShowHotkeyHint = true;
+
+    [ObservableProperty]
+    private int _overlayHotkeyHintDelaySeconds = 5;
+
+    [ObservableProperty]
+    private bool _overlayPinClock;
 
     // Debug Settings
     [ObservableProperty]
@@ -304,6 +313,8 @@ public partial class SettingsViewModel : ViewModelBase
 
         Sections.Add(new SettingsSectionItem(SettingsSectionItem.OverlayKey, "Stack",
             Localize(Strings.Settings.Overlay.Heading), Localize(Strings.Settings.Sections.Overlay.Description)));
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.CaptureKey, "Camera",
+            Localize(Strings.Settings.Capture.Heading), Localize(Strings.Settings.Sections.Capture.Description)));
 
         Sections.Add(new SettingsSectionItem(SettingsSectionItem.PluginsKey, "Package",
             Localize(Strings.Plugins.Title), Localize(Strings.Settings.Sections.Plugins.Description)));
@@ -413,6 +424,9 @@ public partial class SettingsViewModel : ViewModelBase
         OverlayShowNotifications = settings.Overlay.ShowOverlayNotifications;
         OverlayMirrorOsNotifications = settings.Overlay.MirrorOsNotifications;
         OverlayEnableForThirtyTwoBitGames = settings.Overlay.EnableForThirtyTwoBitGames;
+        OverlayShowHotkeyHint = settings.Overlay.ShowHotkeyHint;
+        OverlayHotkeyHintDelaySeconds = settings.Overlay.HotkeyHintDelaySeconds;
+        OverlayPinClock = settings.Overlay.PinClock;
 
         // Debug settings
         EnableScriptDebugging = settings.Debug.EnableScriptDebugging;
@@ -498,6 +512,9 @@ public partial class SettingsViewModel : ViewModelBase
                 s.Overlay.ShowOverlayNotifications = OverlayShowNotifications;
                 s.Overlay.MirrorOsNotifications = OverlayMirrorOsNotifications;
                 s.Overlay.EnableForThirtyTwoBitGames = OverlayEnableForThirtyTwoBitGames;
+                s.Overlay.ShowHotkeyHint = OverlayShowHotkeyHint;
+                s.Overlay.HotkeyHintDelaySeconds = Math.Clamp(OverlayHotkeyHintDelaySeconds, 0, 120);
+                s.Overlay.PinClock = OverlayPinClock;
 
                 // Debug settings
                 s.Debug.EnableScriptDebugging = EnableScriptDebugging;
@@ -642,6 +659,7 @@ public partial class SettingsSectionItem : ObservableObject
     public const string NotificationsKey = "Notifications";
     public const string CompatibilityKey = "Compatibility";
     public const string OverlayKey = "Overlay";
+    public const string CaptureKey = "Capture";
     public const string PluginsKey = "Plugins";
     public const string UpdatesKey = "Updates";
     public const string AdvancedKey = "Advanced";

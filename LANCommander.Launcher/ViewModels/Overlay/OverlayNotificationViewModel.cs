@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,6 +16,7 @@ public partial class OverlayNotificationViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasIcon))]
+    [NotifyPropertyChangedFor(nameof(HasGlyph))]
     private Bitmap? _icon;
 
     private string? _iconPath;
@@ -42,9 +44,19 @@ public partial class OverlayNotificationViewModel : ObservableObject
         }
     }
 
+    /// <summary>A Phosphor icon name (e.g. "Keyboard") shown when there is no image.</summary>
+    public string? Glyph { get; init; }
+
+    /// <summary>
+    /// Keys drawn as keycaps ahead of the message, e.g. ["Shift", "F1"] for "Shift + F1 to open".
+    /// </summary>
+    public IReadOnlyList<string>? Keys { get; init; }
+
     /// <summary>How long the card stays on screen before it auto-dismisses.</summary>
     public TimeSpan Ttl { get; init; } = TimeSpan.FromSeconds(6);
 
     public bool HasMessage => !string.IsNullOrWhiteSpace(Message);
     public bool HasIcon => Icon != null;
+    public bool HasGlyph => Icon == null && !string.IsNullOrWhiteSpace(Glyph);
+    public bool HasKeys => Keys is { Count: > 0 };
 }

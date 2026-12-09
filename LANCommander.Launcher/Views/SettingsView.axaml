@@ -562,7 +562,7 @@
                         <components:InterposerSettingsRows DataContext="{Binding Interposer}" />
                     </StackPanel>
 
-                    <!-- ══ Overlay: the in-game overlay, then what it captures ══════════ -->
+                    <!-- ══ Overlay: the in-game overlay ═══════════════════════════════ -->
                     <StackPanel Spacing="16"
                                 IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Overlay}">
                         <Border Classes="Card">
@@ -595,6 +595,30 @@
                                     </Grid>
                                 </Border>
                                 <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <CheckBox Grid.Column="0" Classes="SettingCheck Captioned" IsChecked="{Binding OverlayShowHotkeyHint}">
+                                            <StackPanel>
+                                                <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.HotkeyHint.Label}" />
+                                                <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.HotkeyHint.Description}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <StackPanel Grid.Column="1" Classes="SettingControl" Orientation="Horizontal" Spacing="8"
+                                                    IsEnabled="{Binding OverlayShowHotkeyHint}">
+                                            <TextBlock Classes="SettingCaption" Margin="0" VerticalAlignment="Center"
+                                                       Text="{Localize Settings.Overlay.HotkeyHint.Delay}" />
+                                            <NumericUpDown Value="{Binding OverlayHotkeyHintDelaySeconds, Mode=TwoWay}"
+                                                           Minimum="0" Maximum="120" Increment="1"
+                                                           FormatString="0"
+                                                           Width="120" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayPinClock}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.PinClock}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
                                     <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayShowLogo}">
                                         <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.ShowLogo}" />
                                     </CheckBox>
@@ -620,11 +644,14 @@
                             </StackPanel>
                         </Border>
 
-                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="2,8,0,-4">
-                            <TextBlock Classes="Kicker" Text="{Localize Settings.Overlay.Capture.Label}"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                    </StackPanel>
 
+                    <!-- ══ Capture: screenshots and recordings, taken through the overlay ══ -->
+                    <StackPanel Spacing="16"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Capture}">
+                        <TextBlock Classes="Caption" TextWrapping="Wrap"
+                                   Text="{Localize Settings.Capture.RequiresOverlay}"
+                                   IsVisible="{Binding !OverlayEnabled}" />
                         <Border Classes="Card" IsEnabled="{Binding OverlayEnabled}">
                             <StackPanel>
                                 <Border Classes="SettingRow">

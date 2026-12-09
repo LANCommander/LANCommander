@@ -1,13 +1,549 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LANCommander.Launcher.ViewModels.Overlay"
+             xmlns:chat="using:LANCommander.Launcher.ViewModels"
+             xmlns:models="using:LANCommander.SDK.Models"
+             xmlns:converters="using:LANCommander.Launcher.Converters"
+             xmlns:controls="using:LANCommander.Launcher.Controls"
              x:Class="LANCommander.Launcher.Views.Overlay.OverlayView"
              x:DataType="vm:OverlayViewModel">
 
-    <!-- Root is intentionally transparent: an opaque background would cover the whole game frame. -->
-    <Grid>
+    <!-- The overlay is composited into the game's own frame. It has no popups (no ComboBox drop-downs,
+         no tooltips), so every control here is drawn inline. Everything uses the launcher's theme
+         resources, which the overlay's offscreen root inherits from the application. -->
 
-        <!-- "Now playing" / active logo -->
+    <UserControl.Resources>
+        <converters:StringToInitialsConverter x:Key="InitialsConverter" />
+        <converters:DateTimeOffsetToTimeStringConverter x:Key="TimeString" />
+        <!-- Messages sit close like lines of one conversation, as in the chat window -->
+        <Thickness x:Key="MarkdownParagraphMargin">0</Thickness>
+        <x:Double x:Key="MarkdownBlockSpacing">2</x:Double>
+        <x:Double x:Key="MarkdownListItemSpacing">2</x:Double>
+        <x:Double x:Key="MarkdownLineHeightScale">1.4</x:Double>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- ── Surfaces ─────────────────────────────────────────────────────── -->
+        <!-- A floating panel over the game: the theme's popover tone on its deeper shadow -->
+        <Style Selector="Border.OverlaySurface">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBorderStrongBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource PopoverShadow}" />
+        </Style>
+
+        <!-- A HUD pill (pinned clock, recording) that sits over gameplay -->
+        <Style Selector="Border.HudPill">
+            <Setter Property="Background" Value="{DynamicResource SurfaceChromeBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+
+        <!-- A key drawn as a keycap, for the hotkey hint and the close hint -->
+        <Style Selector="Border.KeyCap">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBorderStrongBrush}" />
+            <Setter Property="BorderThickness" Value="1,1,1,2" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="MinWidth" Value="22" />
+        </Style>
+        <Style Selector="Border.KeyCap > TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeKicker}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <!-- ── Overlay windows ──────────────────────────────────────────────── -->
+        <Style Selector="HeaderedContentControl.OverlayWindow">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Classes="OverlaySurface" x:DataType="vm:OverlayWindowViewModel" ClipToBounds="True">
+                        <Grid RowDefinitions="Auto,*">
+                            <!-- Title bar: dragging it moves the window (see OverlayView.axaml.cs) -->
+                            <Border Grid.Row="0"
+                                    Classes="DragHandle"
+                                    Background="{DynamicResource SurfaceChromeBrush}"
+                                    BorderBrush="{DynamicResource HairlineBorderBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Cursor="SizeAll">
+                                <Grid ColumnDefinitions="Auto,*,Auto" Height="32">
+                                    <Icon Grid.Column="0" Type="Regular" Value="{Binding Glyph}"
+                                          Width="14" Height="14" Margin="12,0,8,0"
+                                          Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                               FontSize="{DynamicResource FontSizeLabel}"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                    <Button Grid.Column="2" Classes="Text"
+                                            Width="32" Height="32" Padding="0"
+                                            CornerRadius="0"
+                                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                            Command="{Binding CloseCommand}">
+                                        <Icon Type="Regular" Value="X" Width="11" Height="11" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter Grid.Row="1"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- ── Dock ─────────────────────────────────────────────────────────── -->
+        <Style Selector="Button.DockItem">
+            <Setter Property="Width" Value="58" />
+            <Setter Property="Height" Value="50" />
+            <Setter Property="Padding" Value="0,6,0,4" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <Style Selector="Button.DockItem:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <!-- An open window's dock item stays lit -->
+        <Style Selector="Button.DockItem.Active">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.DockItem.Active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+        </Style>
+        <Style Selector="Button.DockItem.Recording">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+        </Style>
+        <Style Selector="Button.DockItem TextBlock.DockLabel">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.DockIndicator">
+            <Setter Property="Width" Value="4" />
+            <Setter Property="Height" Value="4" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+            <Setter Property="Background" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,0,-3" />
+        </Style>
+
+        <!-- ── Settings ─────────────────────────────────────────────────────── -->
+        <!-- One option of a pick-one setting; the chosen one takes the accent -->
+        <Style Selector="ItemsControl.Segments">
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <DataTemplate DataType="vm:OverlayChoice">
+                    <Button Classes="Segment" Classes.Selected="{Binding IsSelected}"
+                            Margin="0,0,4,4" Content="{Binding Label}" Command="{Binding ChooseCommand}" />
+                </DataTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TextBlock.SegmentLabel">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+            <Setter Property="Margin" Value="0,4,0,4" />
+        </Style>
+        <Style Selector="Button.Segment">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        </Style>
+        <Style Selector="Button.Segment.Selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.Segment.Selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Primary5Brush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="CheckBox.OverlayCheck">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        </Style>
+        <Style Selector="TextBlock.Kicker.OverlaySection">
+            <Setter Property="Margin" Value="0,6,0,2" />
+        </Style>
+        <!-- The launcher's settings rail, sized down for a small window -->
+        <Style Selector="Button.RailNav.OverlayRail">
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="10,0,8,0" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+        </Style>
+        <Style Selector="Button.RailNav.OverlayRail.active">
+            <Setter Property="Padding" Value="8,0,8,0" />
+        </Style>
+
+        <!-- ── Chat ─────────────────────────────────────────────────────────── -->
+        <Style Selector="ListBox.Threads">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="ListBox.Threads ListBoxItem">
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <!-- ── Capture window ───────────────────────────────────────────────── -->
+        <DataTemplate DataType="vm:OverlayCaptureWindowViewModel">
+            <HeaderedContentControl Classes="OverlayWindow" Width="320">
+                <StackPanel Margin="14" Spacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Padding="0,10"
+                                IsEnabled="{Binding Owner.CaptureSupported}"
+                                Command="{Binding Owner.CaptureScreenshotCommand}">
+                            <StackPanel Spacing="4">
+                                <Icon Type="Regular" Value="Camera" Width="20" Height="20" />
+                                <TextBlock Text="{Localize Overlay.Dock.Screenshot}" FontSize="{DynamicResource FontSizeLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="1"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Padding="0,10"
+                                Classes.Error="{Binding Owner.IsRecording}"
+                                IsEnabled="{Binding Owner.CaptureSupported}"
+                                Command="{Binding Owner.ToggleRecordingCommand}">
+                            <Panel>
+                                <StackPanel Spacing="4" IsVisible="{Binding !Owner.IsRecording}">
+                                    <Icon Type="Fill" Value="Record" Width="20" Height="20"
+                                          Foreground="{DynamicResource ErrorTextBrush}" />
+                                    <TextBlock Text="{Localize Overlay.Dock.Record}" FontSize="{DynamicResource FontSizeLabel}" />
+                                </StackPanel>
+                                <StackPanel Spacing="4" IsVisible="{Binding Owner.IsRecording}">
+                                    <Icon Type="Fill" Value="Stop" Width="20" Height="20" />
+                                    <TextBlock Text="{Binding Owner.RecordingElapsed}" Classes="Mono"
+                                               FontSize="{DynamicResource FontSizeLabel}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Panel>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Text="{Localize Overlay.Capture.Unsupported}"
+                               IsVisible="{Binding !Owner.CaptureSupported}"
+                               Foreground="{DynamicResource ErrorTextBrush}"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+
+                    <StackPanel Spacing="6" IsVisible="{Binding Owner.HasLastCapture}">
+                        <TextBlock Classes="Kicker" Text="{Localize Overlay.Capture.LastScreenshot}" />
+                        <Border CornerRadius="{DynamicResource RadiusMedium}" ClipToBounds="True"
+                                BorderBrush="{DynamicResource HairlineBorderBrush}" BorderThickness="1">
+                            <Image Source="{Binding Owner.LastScreenshot}" MaxHeight="150" Stretch="Uniform" />
+                        </Border>
+                        <TextBlock Text="{Binding Owner.LastScreenshotName}"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Localize Overlay.Capture.FoldersHint}"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               Foreground="{DynamicResource TextTertiaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </HeaderedContentControl>
+        </DataTemplate>
+
+        <!-- ── Settings window ──────────────────────────────────────────────── -->
+        <!-- A rail of sections down the left and the chosen one beside it, like the launcher's Settings page -->
+        <DataTemplate DataType="vm:OverlaySettingsWindowViewModel">
+            <HeaderedContentControl Classes="OverlayWindow" Width="500" Height="360">
+                <Grid ColumnDefinitions="140,*">
+                    <!-- Sections -->
+                    <Border Grid.Column="0"
+                            Background="{DynamicResource SurfaceChromeBrush}"
+                            BorderBrush="{DynamicResource HairlineBorderBrush}"
+                            BorderThickness="0,0,1,0">
+                        <DockPanel Margin="6,8">
+                            <!-- What can only be changed in the launcher -->
+                            <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="6,0,6,2">
+                                <TextBlock Classes="SegmentLabel" Margin="0"
+                                           Text="{Localize Settings.Overlay.Hotkey.Label}" />
+                                <ItemsControl ItemsSource="{Binding Owner.HotkeyKeys}" IsVisible="{Binding Owner.HasHotkey}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="x:String">
+                                            <Border Classes="KeyCap" Margin="0,0,4,4"><TextBlock Text="{Binding}" /></Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Localize Overlay.Settings.MoreInLauncher}"
+                                           FontSize="{DynamicResource FontSizeCaption}"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <ItemsControl ItemsSource="{Binding Sections}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:OverlaySettingsSection">
+                                        <Button Classes="RailNav OverlayRail"
+                                                Classes.active="{Binding IsSelected}"
+                                                Command="{Binding SelectCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Icon Type="Regular" Value="{Binding Glyph}" Width="14" Height="14"
+                                                      VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- The chosen section -->
+                    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                        <TextBlock Grid.Row="0" Margin="14,12,14,4"
+                                   Text="{Binding SelectedSection.Title}"
+                                   FontSize="{DynamicResource FontSizeBody}"
+                                   FontWeight="SemiBold" />
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <Panel Margin="14,0,14,14">
+                                <!-- Overlay: what shows on screen -->
+                                <StackPanel Spacing="2"
+                                            IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Overlay}">
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding ShowHotkeyHint}"
+                                              Content="{Localize Settings.Overlay.HotkeyHint.Label}" />
+                                    <TextBlock Classes="Kicker OverlaySection" Text="{Localize Overlay.Settings.OnScreen}" />
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding PinClock}"
+                                              Content="{Localize Settings.Overlay.PinClock}" />
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding ShowLogo}"
+                                              Content="{Localize Settings.Overlay.ShowLogo}" />
+                                </StackPanel>
+
+                                <!-- Notifications -->
+                                <StackPanel Spacing="2"
+                                            IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Notifications}">
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding ShowNotifications}"
+                                              Content="{Localize Settings.Overlay.ShowNotifications}" />
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding MirrorNotifications}"
+                                              IsEnabled="{Binding ShowNotifications}"
+                                              Content="{Localize Settings.Overlay.MirrorOsNotifications}" />
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding ChatNotifications}"
+                                              Content="{Localize Overlay.Settings.ChatMessages}" />
+                                </StackPanel>
+
+                                <!-- Capture: how recordings are encoded -->
+                                <StackPanel Spacing="2"
+                                            IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Capture}">
+                                    <TextBlock Classes="SegmentLabel" Text="{Localize Settings.Overlay.Quality}" />
+                                    <ItemsControl Classes="Segments" ItemsSource="{Binding Quality.Options}" />
+                                    <TextBlock Classes="SegmentLabel" Text="{Localize Settings.Overlay.CaptureFps}" />
+                                    <ItemsControl Classes="Segments" ItemsSource="{Binding FrameRate.Options}" />
+                                    <TextBlock Classes="SegmentLabel" Text="{Localize Settings.Overlay.Codec}" />
+                                    <ItemsControl Classes="Segments" ItemsSource="{Binding Codec.Options}" />
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding UseHardwareEncoder}"
+                                              Content="{Localize Settings.Overlay.UseHardwareEncoder}" />
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding CaptureSystemAudio}"
+                                              Content="{Localize Settings.Overlay.CaptureSystemAudio}" />
+                                    <CheckBox Classes="OverlayCheck" IsChecked="{Binding CaptureMicrophone}"
+                                              Content="{Localize Settings.Overlay.CaptureMicrophone}" />
+                                </StackPanel>
+                            </Panel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </HeaderedContentControl>
+        </DataTemplate>
+
+        <!-- ── Chat window ──────────────────────────────────────────────────── -->
+        <!-- A compact view onto the launcher's own chat (ChatWindowViewModel) -->
+        <DataTemplate DataType="vm:OverlayChatWindowViewModel">
+            <HeaderedContentControl Classes="OverlayWindow" Width="500" Height="320">
+                <Panel>
+                    <StackPanel IsVisible="{Binding !IsAvailable}"
+                                VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Spacing="8" Margin="24">
+                        <Icon Type="Regular" Value="ChatCircle" Width="32" Height="32" Opacity="0.3" />
+                        <TextBlock Text="{Localize Overlay.Chat.Unavailable}"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                   TextAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="150,*" IsVisible="{Binding IsAvailable}">
+                        <!-- Conversations -->
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource SurfaceChromeBrush}"
+                                BorderBrush="{DynamicResource HairlineBorderBrush}"
+                                BorderThickness="0,0,1,0">
+                            <Panel>
+                                <ListBox Classes="Threads"
+                                         ItemsSource="{Binding Chat.Threads}"
+                                         SelectedItem="{Binding Chat.SelectedThread}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="chat:ChatThreadViewModel">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding OtherParticipantNames}"
+                                                           FontSize="{DynamicResource FontSizeLabel}"
+                                                           FontWeight="{Binding HasUnread, Converter={x:Static converters:BoolToFontWeightConverter.Instance}}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center" />
+                                                <Border Grid.Column="1"
+                                                        Background="{DynamicResource AccentFillBrush}"
+                                                        CornerRadius="8" Padding="5,0" Margin="6,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        IsVisible="{Binding HasUnread}">
+                                                    <TextBlock Text="{Binding UnreadCount}"
+                                                               FontSize="{DynamicResource FontSizeKicker}"
+                                                               Foreground="White" />
+                                                </Border>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Text="{Localize Chat.Conversations.None.Title}"
+                                           IsVisible="{Binding !Chat.HasThreads}"
+                                           FontSize="{DynamicResource FontSizeCaption}"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           VerticalAlignment="Center" Margin="12" />
+                            </Panel>
+                        </Border>
+
+                        <!-- Messages -->
+                        <Grid Grid.Column="1" RowDefinitions="*,Auto,Auto">
+                            <TextBlock Grid.Row="0"
+                                       Text="{Localize Chat.SelectConversation}"
+                                       IsVisible="{Binding !Chat.HasSelectedThread}"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                            <ScrollViewer Grid.Row="0"
+                                          Classes="ChatMessages"
+                                          VerticalScrollBarVisibility="Auto"
+                                          IsVisible="{Binding Chat.HasSelectedThread}"
+                                          Padding="0,6,0,2">
+                                <ItemsControl ItemsSource="{Binding Chat.SelectedThread.MessageGroups}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="models:ChatMessageGroup">
+                                            <Grid ColumnDefinitions="24,*" Margin="10,3,10,6">
+                                                <Border Grid.Column="0" Width="24" Height="24"
+                                                        CornerRadius="{DynamicResource RadiusMedium}"
+                                                        Background="{DynamicResource AccentFillBrush}"
+                                                        VerticalAlignment="Top">
+                                                    <TextBlock Text="{Binding UserName, Converter={StaticResource InitialsConverter}}"
+                                                               FontSize="{DynamicResource FontSizeKicker}" FontWeight="SemiBold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="{Binding UserName}"
+                                                                   controls:Presence.UserId="{Binding UserId}"
+                                                                   FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding StartedOn, Converter={StaticResource TimeString}}"
+                                                                   Classes="Mono"
+                                                                   FontSize="{DynamicResource FontSizeKicker}"
+                                                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <ItemsControl ItemsSource="{Binding Messages}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="models:ChatMessage">
+                                                                <MarkdownTextBlock Text="{Binding Content}"
+                                                                                   FontSize="{DynamicResource FontSizeLabel}"
+                                                                                   TextElement.Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <TextBlock Grid.Row="1"
+                                       Text="{Binding Chat.SelectedThread.TypingText}"
+                                       IsVisible="{Binding Chat.HasSelectedThread}"
+                                       Height="16" Margin="10,0"
+                                       FontSize="{DynamicResource FontSizeKicker}"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+
+                            <Border Grid.Row="2"
+                                    BorderBrush="{DynamicResource HairlineBorderBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Padding="8,6"
+                                    IsVisible="{Binding Chat.HasSelectedThread}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <!-- Enter sends (OverlayView.axaml.cs) -->
+                                    <TextBox Grid.Column="0"
+                                             Classes="ChatInput"
+                                             Text="{Binding Chat.MessageInput}"
+                                             Watermark="{Localize Chat.MessagePlaceholder}"
+                                             FontSize="{DynamicResource FontSizeLabel}"
+                                             AcceptsReturn="False"
+                                             VerticalAlignment="Center" />
+                                    <Button Grid.Column="1"
+                                            Classes="Primary"
+                                            Padding="10,7" Margin="6,0,0,0"
+                                            Command="{Binding Chat.SendMessageCommand}"
+                                            VerticalAlignment="Center">
+                                        <Icon Type="Regular" Value="PaperPlaneTilt" Width="14" Height="14" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Panel>
+            </HeaderedContentControl>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <!-- Root is intentionally transparent: an opaque background would cover the whole game frame. -->
+    <Panel>
+
+        <!-- ══ HUD: shown over gameplay, overlay closed ═══════════════════════ -->
+
+        <!-- Pinned clock and recording indicator (top-left) -->
+        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="16" Spacing="6">
+            <Border Classes="HudPill" IsVisible="{Binding PinnedClockVisible}" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding Time}" Classes="Mono"
+                           FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+            </Border>
+            <Border Classes="HudPill" IsVisible="{Binding RecordingIndicatorVisible}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource ErrorBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding RecordingElapsed}" Classes="Mono"
+                               FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- "Now playing" logo, flashed as the game starts -->
         <Image Source="{Binding Logo}"
                IsVisible="{Binding LogoVisible}"
                MaxHeight="140"
@@ -21,106 +557,215 @@
             </Image.Effect>
         </Image>
 
-        <!-- Notification stack (top-right) -->
-        <ItemsControl ItemsSource="{Binding Notifications}"
-                      HorizontalAlignment="Right"
-                      VerticalAlignment="Top"
-                      Margin="24"
-                      MaxWidth="360">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="8" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="vm:OverlayNotificationViewModel">
-                    <Border CornerRadius="10"
-                            Padding="14,12"
-                            Background="#E6202428">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="16" OffsetX="0" OffsetY="3" Opacity="0.5" Color="Black" />
-                        </Border.Effect>
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <Border Grid.Column="0"
-                                    IsVisible="{Binding HasIcon}"
-                                    Width="40" Height="40"
-                                    CornerRadius="6"
-                                    ClipToBounds="True">
-                                <Image Source="{Binding Icon}" Stretch="UniformToFill" />
-                            </Border>
-                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Title}"
-                                           FontWeight="SemiBold"
-                                           Foreground="White"
-                                           TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Message}"
-                                           IsVisible="{Binding HasMessage}"
-                                           Foreground="#CCFFFFFF"
-                                           FontSize="12"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!-- ══ Open overlay: the game dimmed, a top bar, windows and the dock ══ -->
+        <Panel IsVisible="{Binding IsInteractive}">
+            <Border Background="{DynamicResource ScrimBrush}" Opacity="0.75" />
 
-        <!-- Interactive control panel (shown only when the overlay is capturing input) -->
-        <Border IsVisible="{Binding IsInteractive}"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Bottom"
-                Margin="0,0,0,48"
-                CornerRadius="14"
-                Padding="20,16"
-                Background="#E6202428">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="24" OffsetX="0" OffsetY="4" Opacity="0.6" Color="Black" />
-            </Border.Effect>
-            <StackPanel Spacing="14" MinWidth="320">
-                <TextBlock Text="{Binding GameTitle}"
-                           FontWeight="Bold"
-                           FontSize="16"
-                           Foreground="White"
-                           HorizontalAlignment="Center" />
-
-                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-                    <Button Command="{Binding ToggleRecordingCommand}"
-                            IsEnabled="{Binding CaptureSupported}"
-                            Padding="16,10"
-                            MinWidth="150">
-                        <Panel>
-                            <TextBlock Text="● Record" IsVisible="{Binding !IsRecording}" />
-                            <TextBlock Text="■ Stop Recording" IsVisible="{Binding IsRecording}" />
+            <Grid RowDefinitions="Auto,*,Auto">
+                <!-- Top bar: the game on the left, the time on the right -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceChromeBrush}"
+                        BorderBrush="{DynamicResource HairlineBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="14,0,6,0"
+                        Height="44">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Panel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left">
+                            <Image Source="{Binding Logo}" IsVisible="{Binding HasLogo}"
+                                   MaxHeight="30" MaxWidth="180" Stretch="Uniform" />
+                            <TextBlock Text="{Binding GameTitle}" IsVisible="{Binding !HasLogo}"
+                                       FontSize="{DynamicResource FontSizeSection}" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
                         </Panel>
-                    </Button>
-                    <Button Content="Screenshot"
-                            Command="{Binding CaptureScreenshotCommand}"
-                            IsEnabled="{Binding CaptureSupported}"
-                            Padding="16,10"
-                            MinWidth="130" />
-                </StackPanel>
 
-                <TextBlock Text="Capture is not available on this platform."
-                           IsVisible="{Binding !CaptureSupported}"
-                           Foreground="#FFD07A7A"
-                           FontSize="12"
-                           HorizontalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                                    VerticalAlignment="Center" Margin="0,0,12,0">
+                            <Icon Type="Regular" Value="Clock" Width="14" Height="14"
+                                  Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <TextBlock Text="{Binding Date}"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Time}" Classes="Mono"
+                                       FontSize="{DynamicResource FontSizeSection}" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
 
-                <StackPanel Spacing="6">
-                    <CheckBox IsChecked="{Binding CaptureSystemAudio}"
-                              Content="Capture system audio"
-                              Foreground="White" />
-                    <CheckBox IsChecked="{Binding MirrorNotifications}"
-                              Content="Show app notifications in overlay"
-                              Foreground="White" />
-                </StackPanel>
+                        <Button Grid.Column="2" Classes="Text"
+                                Padding="8,6"
+                                VerticalAlignment="Center"
+                                Command="{Binding CloseOverlayCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Classes="KeyCap"><TextBlock Text="Esc" /></Border>
+                                <Icon Type="Regular" Value="X" Width="12" Height="12" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
 
-                <TextBlock Text="Configure recording quality and hotkeys in Settings → In-Game Overlay."
-                           Foreground="#99FFFFFF"
-                           FontSize="11"
-                           TextWrapping="Wrap"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
-        </Border>
-    </Grid>
+                <!-- Windows float here; OverlayView.axaml.cs places and drags them -->
+                <Canvas Grid.Row="1" x:Name="WindowLayer" ClipToBounds="True">
+                    <ContentControl Content="{Binding ChatWindow}"
+                                    IsVisible="{Binding ChatWindow.IsOpen}"
+                                    Canvas.Left="{Binding ChatWindow.X}"
+                                    Canvas.Top="{Binding ChatWindow.Y}"
+                                    ZIndex="{Binding ChatWindow.ZIndex}" />
+                    <ContentControl Content="{Binding CaptureWindow}"
+                                    IsVisible="{Binding CaptureWindow.IsOpen}"
+                                    Canvas.Left="{Binding CaptureWindow.X}"
+                                    Canvas.Top="{Binding CaptureWindow.Y}"
+                                    ZIndex="{Binding CaptureWindow.ZIndex}" />
+                    <ContentControl Content="{Binding SettingsWindow}"
+                                    IsVisible="{Binding SettingsWindow.IsOpen}"
+                                    Canvas.Left="{Binding SettingsWindow.X}"
+                                    Canvas.Top="{Binding SettingsWindow.Y}"
+                                    ZIndex="{Binding SettingsWindow.ZIndex}" />
+                </Canvas>
+
+                <!-- Dock: opens windows, plus one-press capture -->
+                <Border Grid.Row="2"
+                        Classes="OverlaySurface"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,14"
+                        Padding="6">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Classes="Text DockItem"
+                                Classes.Active="{Binding ChatWindow.IsOpen}"
+                                Command="{Binding ChatWindow.ToggleCommand}">
+                            <Panel>
+                                <StackPanel Spacing="3">
+                                    <Panel HorizontalAlignment="Center">
+                                        <Icon Type="Regular" Value="ChatCircle" Width="20" Height="20" />
+                                        <Ellipse Width="8" Height="8" Margin="0,-2,-4,0"
+                                                 HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                 Fill="{DynamicResource AccentTextBrush}"
+                                                 IsVisible="{Binding ChatHasUnread}" />
+                                    </Panel>
+                                    <TextBlock Classes="DockLabel" Text="{Localize Chat.Title}" />
+                                </StackPanel>
+                                <Border Classes="DockIndicator" IsVisible="{Binding ChatWindow.IsOpen}" />
+                            </Panel>
+                        </Button>
+                        <Button Classes="Text DockItem"
+                                Classes.Active="{Binding CaptureWindow.IsOpen}"
+                                Command="{Binding CaptureWindow.ToggleCommand}">
+                            <Panel>
+                                <StackPanel Spacing="3">
+                                    <Icon Type="Regular" Value="VideoCamera" Width="20" Height="20" />
+                                    <TextBlock Classes="DockLabel" Text="{Localize Overlay.Dock.Capture}" />
+                                </StackPanel>
+                                <Border Classes="DockIndicator" IsVisible="{Binding CaptureWindow.IsOpen}" />
+                            </Panel>
+                        </Button>
+                        <Button Classes="Text DockItem"
+                                Classes.Active="{Binding SettingsWindow.IsOpen}"
+                                Command="{Binding SettingsWindow.ToggleCommand}">
+                            <Panel>
+                                <StackPanel Spacing="3">
+                                    <Icon Type="Regular" Value="GearSix" Width="20" Height="20" />
+                                    <TextBlock Classes="DockLabel" Text="{Localize Overlay.Dock.Settings}" />
+                                </StackPanel>
+                                <Border Classes="DockIndicator" IsVisible="{Binding SettingsWindow.IsOpen}" />
+                            </Panel>
+                        </Button>
+
+                        <Rectangle Width="1" Height="30" Margin="6,0"
+                                   Fill="{DynamicResource HairlineBorderStrongBrush}"
+                                   VerticalAlignment="Center" />
+
+                        <Button Classes="Text DockItem"
+                                IsEnabled="{Binding CaptureSupported}"
+                                Command="{Binding CaptureScreenshotCommand}">
+                            <StackPanel Spacing="3">
+                                <Icon Type="Regular" Value="Camera" Width="20" Height="20" />
+                                <TextBlock Classes="DockLabel" Text="{Localize Overlay.Dock.Screenshot}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="Text DockItem"
+                                Classes.Recording="{Binding IsRecording}"
+                                IsEnabled="{Binding CaptureSupported}"
+                                Command="{Binding ToggleRecordingCommand}">
+                            <Panel>
+                                <StackPanel Spacing="3" IsVisible="{Binding !IsRecording}">
+                                    <Icon Type="Regular" Value="Record" Width="20" Height="20" />
+                                    <TextBlock Classes="DockLabel" Text="{Localize Overlay.Dock.Record}" />
+                                </StackPanel>
+                                <StackPanel Spacing="3" IsVisible="{Binding IsRecording}">
+                                    <Icon Type="Fill" Value="Stop" Width="20" Height="20" />
+                                    <TextBlock Classes="DockLabel Mono" Text="{Binding RecordingElapsed}" />
+                                </StackPanel>
+                            </Panel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Panel>
+
+        <!-- ══ Notifications (top-right), over everything; below the top bar while it shows ══ -->
+        <Grid RowDefinitions="Auto,*" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <Border Grid.Row="0" Height="44" IsVisible="{Binding IsInteractive}" />
+            <ItemsControl Grid.Row="1"
+                          ItemsSource="{Binding Notifications}"
+                          Margin="16"
+                          Width="320">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:OverlayNotificationViewModel">
+                        <Border Classes="OverlaySurface" Padding="12,10">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Border Grid.Column="0"
+                                        IsVisible="{Binding HasIcon}"
+                                        Width="40" Height="40"
+                                        CornerRadius="{DynamicResource RadiusMedium}"
+                                        ClipToBounds="True"
+                                        VerticalAlignment="Top">
+                                    <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                                </Border>
+                                <Border Grid.Column="0"
+                                        IsVisible="{Binding HasGlyph}"
+                                        Width="36" Height="36"
+                                        CornerRadius="{DynamicResource RadiusMedium}"
+                                        Background="{DynamicResource SurfaceRaisedBrush}"
+                                        VerticalAlignment="Top">
+                                    <Icon Type="Regular" Value="{Binding Glyph}" Width="18" Height="18"
+                                          Foreground="{DynamicResource AccentTextBrush}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="{DynamicResource FontSizeLabel}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextWrapping="Wrap" />
+                                    <!-- Keys first, then what they do: [Shift] [F1] to open the overlay -->
+                                    <WrapPanel>
+                                        <ItemsControl ItemsSource="{Binding Keys}" IsVisible="{Binding HasKeys}"
+                                                      Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="x:String">
+                                                    <Border Classes="KeyCap"><TextBlock Text="{Binding}" /></Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding Message}"
+                                                   IsVisible="{Binding HasMessage}"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   FontSize="{DynamicResource FontSizeCaption}"
+                                                   VerticalAlignment="Center"
+                                                   TextWrapping="Wrap" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </Panel>
 </UserControl>

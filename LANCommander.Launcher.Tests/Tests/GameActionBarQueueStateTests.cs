@@ -81,6 +81,33 @@ public sealed class GameActionBarQueueStateTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Opening_the_game_page_follows_the_queue()
+    {
+        // Already queued behind another download when the page opens
+        _installService.Queue.Add(new InstallQueueGame(_game) { Status = InstallStatus.Queued });
+
+        // Both ways of loading the page start its tracking here
+        var actionBar = new GameActionBarViewModel(_services) { GameId = _game.Id };
+        actionBar.StartRunningCheck();
+
+        try
+        {
+            Assert.True(actionBar.IsQueued);
+            Assert.False(actionBar.CanInstall);
+
+            _installService.Queue[0].Status = InstallStatus.Downloading;
+            _installService.Queue.Move(0, 0);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(actionBar.ShowInstallingLabel);
+        }
+        finally
+        {
+            actionBar.StopRunningCheck();
+        }
+    }
+
+    [AvaloniaFact]
     public void Leaving_the_page_stops_following_the_queue()
     {
         var actionBar = new GameActionBarViewModel(_services) { GameId = _game.Id };

@@ -354,7 +354,6 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         LoadManuals(game);
         await LoadActionsAsync();
         StartRunningCheck();
-        FollowInstallQueue();
 
         // The server's versioning decides whether an update is really available
         if (game.Installed)
@@ -583,9 +582,14 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>
+    /// Starts the page's background tracking: running-state polling, uninstalls and the install queue. Undone by
+    /// <see cref="StopRunningCheck"/>.
+    /// </summary>
     public void StartRunningCheck()
     {
         FollowUninstalls();
+        FollowInstallQueue();
 
         _runningCheckTimer?.Dispose();
         _runningCheckTimer = new System.Threading.Timer(

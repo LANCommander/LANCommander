@@ -2018,11 +2018,8 @@
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
     <value>Opent en sluit de overlay.</value>
   </data>
-  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
-    <value>Modificatietoetsen (bijv. Shift)</value>
-  </data>
-  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
-    <value>Toets (bijv. F1)</value>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>Druk op een toetscombinatie…</value>
   </data>
   <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
     <value>Het logo van de game tonen wanneer de overlay open is</value>

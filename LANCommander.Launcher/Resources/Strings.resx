@@ -2444,11 +2444,8 @@
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
     <value>Opens and closes the overlay.</value>
   </data>
-  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
-    <value>Modifiers (e.g. Shift)</value>
-  </data>
-  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
-    <value>Key (e.g. F1)</value>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>Press a key combination…</value>
   </data>
   <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
     <value>Show the game's logo when the overlay is open</value>

@@ -2018,11 +2018,8 @@
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
     <value>Abre y cierra la superposición.</value>
   </data>
-  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
-    <value>Modificadores (p. ej., Shift)</value>
-  </data>
-  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
-    <value>Tecla (p. ej., F1)</value>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>Pulsa una combinación de teclas…</value>
   </data>
   <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
     <value>Mostrar el logotipo del juego cuando la superposición esté abierta</value>

@@ -2018,11 +2018,8 @@
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
     <value>Apre e chiude l&apos;overlay.</value>
   </data>
-  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
-    <value>Modificatori (ad es. Shift)</value>
-  </data>
-  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
-    <value>Tasto (ad es. F1)</value>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>Premi una combinazione di tasti…</value>
   </data>
   <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
     <value>Mostra il logo del gioco quando l&apos;overlay è aperto</value>

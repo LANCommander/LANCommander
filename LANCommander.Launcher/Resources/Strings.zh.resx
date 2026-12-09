@@ -2018,11 +2018,8 @@
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
     <value>打开和关闭叠加层。</value>
   </data>
-  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
-    <value>修饰键（例如 Shift）</value>
-  </data>
-  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
-    <value>按键（例如 F1）</value>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>请按下组合键…</value>
   </data>
   <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
     <value>打开叠加层时显示游戏徽标</value>

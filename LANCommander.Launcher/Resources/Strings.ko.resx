@@ -2018,11 +2018,8 @@
   <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
     <value>오버레이를 열고 닫습니다.</value>
   </data>
-  <data name="Settings.Overlay.Hotkey.ModifiersPlaceholder" xml:space="preserve">
-    <value>보조 키(예: Shift)</value>
-  </data>
-  <data name="Settings.Overlay.Hotkey.KeyPlaceholder" xml:space="preserve">
-    <value>키(예: F1)</value>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>키 조합을 누르세요…</value>
   </data>
   <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
     <value>오버레이가 열려 있을 때 게임 로고 표시</value>

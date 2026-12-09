@@ -586,12 +586,10 @@
                                             <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.Hotkey.Label}" />
                                             <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.Hotkey.Description}" />
                                         </StackPanel>
-                                        <StackPanel Grid.Column="1" Classes="SettingControl" Orientation="Horizontal" Spacing="8">
-                                            <TextBox Width="160" Text="{Binding OverlayToggleHotkeyModifiers, Mode=TwoWay}"
-                                                     Watermark="{Localize Settings.Overlay.Hotkey.ModifiersPlaceholder}" />
-                                            <TextBox Width="100" Text="{Binding OverlayToggleHotkeyKey, Mode=TwoWay}"
-                                                     Watermark="{Localize Settings.Overlay.Hotkey.KeyPlaceholder}" />
-                                        </StackPanel>
+                                        <components:HotkeyBox Grid.Column="1" Classes="SettingControl"
+                                                              Width="240"
+                                                              Key="{Binding OverlayToggleHotkeyKey}"
+                                                              Modifiers="{Binding OverlayToggleHotkeyModifiers}" />
                                     </Grid>
                                 </Border>
                                 <Border Classes="SettingRow">

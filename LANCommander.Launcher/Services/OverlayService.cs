@@ -13,6 +13,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using GameOverlay.Capture;
 using LANCommander.Launcher.Data.Models;
+using LANCommander.Launcher.Input;
 using LANCommander.Launcher.ViewModels;
 using LANCommander.Launcher.ViewModels.Overlay;
 using LANCommander.Launcher.Views.Overlay;
@@ -768,55 +769,18 @@ public sealed class OverlayService : IDisposable
         if (string.IsNullOrWhiteSpace(settings.ToggleHotkeyKey))
             return null;
 
-        if (!Enum.TryParse<Key>(settings.ToggleHotkeyKey, ignoreCase: true, out var key))
+        if (Hotkeys.ParseKey(settings.ToggleHotkeyKey) is not { } key)
         {
             _logger.LogWarning("Invalid overlay hotkey key '{Key}', using Shift+F1", settings.ToggleHotkeyKey);
             return new OverlayHotkey(Key.F1, KeyModifiers.Shift);
         }
 
-        var modifiers = KeyModifiers.None;
-        if (!string.IsNullOrWhiteSpace(settings.ToggleHotkeyModifiers))
-        {
-            foreach (var token in settings.ToggleHotkeyModifiers.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            {
-                if (Enum.TryParse<KeyModifiers>(token, ignoreCase: true, out var mod))
-                    modifiers |= mod;
-            }
-        }
-
-        return new OverlayHotkey(key, modifiers);
+        return new OverlayHotkey(key, Hotkeys.ParseModifiers(settings.ToggleHotkeyModifiers));
     }
 
     /// <summary>The hotkey as keycap labels, e.g. ["Ctrl", "Shift", "F1"], modifiers first.</summary>
-    private static IReadOnlyList<string> DescribeHotkey(OverlayHotkey? hotkey)
-    {
-        if (hotkey is not { } h)
-            return [];
-
-        var keys = new List<string>();
-
-        if (h.Modifiers.HasFlag(KeyModifiers.Control)) keys.Add("Ctrl");
-        if (h.Modifiers.HasFlag(KeyModifiers.Alt)) keys.Add("Alt");
-        if (h.Modifiers.HasFlag(KeyModifiers.Shift)) keys.Add("Shift");
-        if (h.Modifiers.HasFlag(KeyModifiers.Meta)) keys.Add(OperatingSystem.IsMacOS() ? "Cmd" : "Win");
-
-        keys.Add(h.Key switch
-        {
-            >= Key.D0 and <= Key.D9 => ((char)('0' + (h.Key - Key.D0))).ToString(),
-            >= Key.NumPad0 and <= Key.NumPad9 => "Num " + (h.Key - Key.NumPad0),
-            Key.OemTilde => "`",
-            Key.Escape => "Esc",
-            Key.Return => "Enter",
-            Key.Back => "Backspace",
-            Key.Insert => "Ins",
-            Key.Delete => "Del",
-            Key.PageUp => "PgUp",
-            Key.PageDown => "PgDn",
-            _ => h.Key.ToString(),
-        });
-
-        return keys;
-    }
+    private static IReadOnlyList<string> DescribeHotkey(OverlayHotkey? hotkey) =>
+        hotkey is { } h ? Hotkeys.Describe(h.Key, h.Modifiers) : [];
 
     private static RecordingOptions BuildRecordingOptions(string outputPath, LauncherSettings.OverlaySettings settings)
     {

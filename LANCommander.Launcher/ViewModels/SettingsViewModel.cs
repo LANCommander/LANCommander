@@ -4,9 +4,12 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Data.Converters;
+using Key = Avalonia.Input.Key;
+using KeyModifiers = Avalonia.Input.KeyModifiers;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LANCommander.Launcher.Input;
 using LANCommander.Launcher.Localization;
 using LANCommander.Launcher.Plugins.Extensions;
 using LANCommander.Launcher.Services;
@@ -110,10 +113,10 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _overlayShowLogo = true;
 
     [ObservableProperty]
-    private string _overlayToggleHotkeyKey = "F1";
+    private Key _overlayToggleHotkeyKey = Key.F1;
 
     [ObservableProperty]
-    private string _overlayToggleHotkeyModifiers = "Shift";
+    private KeyModifiers _overlayToggleHotkeyModifiers = KeyModifiers.Shift;
 
     [ObservableProperty]
     private string _overlayRecordingOutputDirectory = string.Empty;
@@ -411,8 +414,17 @@ public partial class SettingsViewModel : ViewModelBase
         // Overlay settings
         OverlayEnabled = settings.Overlay.Enabled;
         OverlayShowLogo = settings.Overlay.ShowLogo;
-        OverlayToggleHotkeyKey = settings.Overlay.ToggleHotkeyKey;
-        OverlayToggleHotkeyModifiers = settings.Overlay.ToggleHotkeyModifiers;
+        // A key the overlay can't read falls back to Shift+F1, as OverlayService does
+        if (Hotkeys.ParseKey(settings.Overlay.ToggleHotkeyKey) is { } hotkey)
+        {
+            OverlayToggleHotkeyKey = hotkey;
+            OverlayToggleHotkeyModifiers = Hotkeys.ParseModifiers(settings.Overlay.ToggleHotkeyModifiers);
+        }
+        else
+        {
+            OverlayToggleHotkeyKey = Key.F1;
+            OverlayToggleHotkeyModifiers = KeyModifiers.Shift;
+        }
         OverlayRecordingOutputDirectory = settings.Overlay.RecordingOutputDirectory ?? string.Empty;
         OverlayScreenshotOutputDirectory = settings.Overlay.ScreenshotOutputDirectory ?? string.Empty;
         SelectedOverlayCodec = settings.Overlay.Codec;
@@ -499,8 +511,8 @@ public partial class SettingsViewModel : ViewModelBase
                 // Overlay settings
                 s.Overlay.Enabled = OverlayEnabled;
                 s.Overlay.ShowLogo = OverlayShowLogo;
-                s.Overlay.ToggleHotkeyKey = string.IsNullOrWhiteSpace(OverlayToggleHotkeyKey) ? "F1" : OverlayToggleHotkeyKey.Trim();
-                s.Overlay.ToggleHotkeyModifiers = OverlayToggleHotkeyModifiers?.Trim() ?? string.Empty;
+                s.Overlay.ToggleHotkeyKey = (OverlayToggleHotkeyKey == Key.None ? Key.F1 : OverlayToggleHotkeyKey).ToString();
+                s.Overlay.ToggleHotkeyModifiers = Hotkeys.FormatModifiers(OverlayToggleHotkeyModifiers);
                 s.Overlay.RecordingOutputDirectory = OverlayRecordingOutputDirectory?.Trim() ?? string.Empty;
                 s.Overlay.ScreenshotOutputDirectory = OverlayScreenshotOutputDirectory?.Trim() ?? string.Empty;
                 s.Overlay.Codec = SelectedOverlayCodec;

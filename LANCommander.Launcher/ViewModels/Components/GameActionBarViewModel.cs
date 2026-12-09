@@ -138,9 +138,11 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowUpdateLabel))]
     [NotifyPropertyChangedFor(nameof(ShowPlayLabel))]
+    [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     private bool _isStarting;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     private bool _isStopping;
 
     // Stats
@@ -767,13 +769,26 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             else if (nowRunning != IsRunning)
             {
                 // Update running state on UI thread
-                Dispatcher.UIThread.Post(() => IsRunning = nowRunning);
+                Dispatcher.UIThread.Post(() => SetRunning(nowRunning));
             }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error checking running state");
         }
+    }
+
+    /// <summary>
+    /// Applies a running state seen by the poll. A game seen running has finished starting: the launch call only
+    /// returns once the game exits, so leaving <see cref="IsStarting"/> set would keep the button, and Stop on it,
+    /// disabled for the whole session.
+    /// </summary>
+    internal void SetRunning(bool running)
+    {
+        IsRunning = running;
+
+        if (running)
+            IsStarting = false;
     }
 
     private async Task RefreshPlayStatsAsync()

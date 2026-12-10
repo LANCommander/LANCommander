@@ -121,13 +121,13 @@ public class AuthenticationClient(
                 .UseRoute("/api/Auth/Logout")
                 .UseAuthenticationToken()
                 .PostAsync();
-
-            connectionClient.DisconnectAsync();
         }
         catch (Exception ex)
         {
-            logger.LogWarning("Could not logout, server inaccessible");
+            logger?.LogWarning(ex, "Could not log out on the server, server inaccessible");
         }
+
+        await connectionClient.DisconnectAsync();
 
         tokenProvider.SetToken(null);
 

@@ -561,15 +561,24 @@ public partial class ShellViewModel : ViewModelBase
     /// library or queueing updates for an account that is no longer signed in.
     /// </summary>
     private CancellationTokenSource? _importCts;
+    private Task _importTask = Task.CompletedTask;
 
-    private Task ImportInBackgroundAsync()
+    /// <summary>
+    /// Starts the background import, or hands back the one already running: going back online or a
+    /// refresh while it runs joins it instead of fetching and writing the same library twice at once.
+    /// Only sign-out, a new sign-in or going offline end a run early (<see cref="CancelBackgroundImport"/>).
+    /// </summary>
+    internal Task ImportInBackgroundAsync()
     {
+        if (_importCts is { IsCancellationRequested: false } && !_importTask.IsCompleted)
+            return _importTask;
+
         CancelBackgroundImport();
 
         var cts = new CancellationTokenSource();
         _importCts = cts;
 
-        return RunBackgroundImportAsync(cts);
+        return _importTask = RunBackgroundImportAsync(cts);
     }
 
     private void CancelBackgroundImport()
@@ -686,7 +695,7 @@ public partial class ShellViewModel : ViewModelBase
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        if (IsOfflineMode || IsSyncing) return;
+        if (IsOfflineMode) return;
         _ = ImportInBackgroundAsync();
     }
 
@@ -805,6 +814,8 @@ public partial class ShellViewModel : ViewModelBase
 
     private void ShowAsOffline()
     {
+        CancelBackgroundImport();
+
         IsOfflineMode = true;
         DepotViewModel.IsOfflineMode           = true;
         DepotBrowseViewModel.IsOfflineMode     = true;

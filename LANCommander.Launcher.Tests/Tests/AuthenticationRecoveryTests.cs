@@ -290,6 +290,69 @@ public class AuthenticationRecoveryTests
         Assert.Equal(0, shell.ChatUnreadCount);
     }
 
+    [AvaloniaFact]
+    public async Task Importing_again_while_an_import_runs_joins_it()
+    {
+        await using var fixture = new RecoveryFixture();
+        var shell = await fixture.SignedInShellAsync();
+        var hold = fixture.Handler.HoldLibrary = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var first = shell.ImportInBackgroundAsync();
+        await WaitUntil(() => fixture.Handler.LibraryRequests == 1);
+
+        // Coming back online or refreshing while it runs.
+        var second = shell.ImportInBackgroundAsync();
+        await shell.RefreshCommand.ExecuteAsync(null);
+        await Task.Delay(100);
+
+        Assert.Same(first, second);
+        Assert.Equal(1, fixture.Handler.LibraryRequests);
+        Assert.True(shell.IsSyncing);
+
+        hold.SetResult();
+        await first;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(shell.IsSyncing);
+        Assert.Equal(1, fixture.Handler.LibraryRequests);
+    }
+
+    [AvaloniaFact]
+    public async Task Going_offline_ends_the_import_so_coming_back_starts_a_fresh_one()
+    {
+        await using var fixture = new RecoveryFixture();
+        var shell = await fixture.SignedInShellAsync();
+        var hold = fixture.Handler.HoldLibrary = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var first = shell.ImportInBackgroundAsync();
+        await WaitUntil(() => fixture.Handler.LibraryRequests == 1);
+
+        await shell.GoOfflineCommand.ExecuteAsync(null);
+        shell.SetOfflineMode(false);
+
+        var second = shell.ImportInBackgroundAsync();
+        await WaitUntil(() => fixture.Handler.LibraryRequests == 2);
+        Assert.NotSame(first, second);
+
+        hold.SetResult();
+        await Task.WhenAll(first, second);
+        Dispatcher.UIThread.RunJobs();
+
+        // The abandoned run finishing late doesn't clear the progress of the one that replaced it, nor the reverse.
+        Assert.False(shell.IsSyncing);
+    }
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!condition() && DateTime.UtcNow < deadline)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10);
+        }
+
+        Assert.True(condition());
+    }
+
     private sealed class RecoveryFixture : IAsyncDisposable
     {
         private readonly HttpClient _httpClient;
@@ -369,6 +432,29 @@ public class AuthenticationRecoveryTests
             ViewModel = new MainWindowViewModel(_services, Connection, authentication, settingsProvider);
         }
 
+        /// <summary>
+        /// The shell as after a normal online sign-in, with a session the server accepts. Imports started from it
+        /// only reach the library download, which <see cref="RecoveryHandler.HoldLibrary"/> can hold.
+        /// </summary>
+        public async Task<ShellViewModel> SignedInShellAsync()
+        {
+            Connection.ServerOnline = false;
+            await ViewModel.InitializeAsync();
+            var shell = ViewModel.ShellViewModel;
+            shell.SetOfflineMode(false);
+            Connection.ComeBackOnline();
+            _services.GetRequiredService<KeepAliveService>().StopWaiting(); // connecting ends the wait
+            _services.GetRequiredService<ITokenProvider>().SetToken(new AuthToken
+            {
+                AccessToken = new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+                    claims: [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())],
+                    expires: DateTime.UtcNow.AddHours(1))),
+                RefreshToken = "refresh-token",
+                Expiration = DateTime.UtcNow.AddHours(1),
+            });
+            return shell;
+        }
+
         public async ValueTask DisposeAsync()
         {
             ViewModel.ServerSelectionViewModel.Dispose();
@@ -425,9 +511,26 @@ public class AuthenticationRecoveryTests
     private sealed class RecoveryHandler : HttpMessageHandler
     {
         public int RequestCount { get; private set; }
+        public int LibraryRequests;
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        /// <summary>While set, library downloads wait for it, holding an import at its first step.</summary>
+        public TaskCompletionSource? HoldLibrary { get; set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.RequestUri!.AbsolutePath == "/api/Library")
+            {
+                Interlocked.Increment(ref LibraryRequests);
+                if (HoldLibrary is { } hold)
+                    await hold.Task;
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("[]") };
+            }
+
+            return await Respond(request);
+        }
+
+        private Task<HttpResponseMessage> Respond(HttpRequestMessage request)
         {
             RequestCount++;
             if (request.RequestUri!.AbsolutePath == "/api/Auth/Refresh")

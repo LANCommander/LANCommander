@@ -91,8 +91,6 @@ public class ConnectionClient(
 
                     OnServerAddressChanged?.Invoke(this, EventArgs.Empty);
 
-                    await ConnectAsync();
-
                     return;
                 }
             }
@@ -116,7 +114,10 @@ public class ConnectionClient(
     {
         if (IsConfigured())
         {
-            if (!IsConnected() && !await rpc.ConnectAsync(GetServerAddress()))
+            if (IsConnected())
+                return true;
+
+            if (!await rpc.ConnectAsync(GetServerAddress()))
             {
                 logger?.LogWarning("Could not connect to the server hub at {ServerAddress}", GetServerAddress());
 

@@ -44,10 +44,29 @@ public class ChatHubClient : IChatClient, IChatHubClient, IDisposable
         _connectionClient.OnDisconnect -= _onDisconnect;
     }
 
+    /// <summary>Connect and disconnect one at a time, so a second caller never builds a connection beside the first.</summary>
+    private readonly System.Threading.SemaphoreSlim _lifecycle = new(1, 1);
+
     private async Task EnsureConnectedAsync()
     {
-        if (_connection?.State == HubConnectionState.Connected)
+        await _lifecycle.WaitAsync();
+
+        try
+        {
+            await EnsureConnectedCoreAsync();
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
+    }
+
+    private async Task EnsureConnectedCoreAsync()
+    {
+        if (_connection is { State: not HubConnectionState.Disconnected })
             return;
+
+        await ReleaseConnectionAsync();
 
         var serverAddress = _connectionClient.GetServerAddress();
         if (serverAddress == null)
@@ -75,6 +94,20 @@ public class ChatHubClient : IChatClient, IChatHubClient, IDisposable
     }
 
     private async Task DisconnectAsync()
+    {
+        await _lifecycle.WaitAsync();
+
+        try
+        {
+            await ReleaseConnectionAsync();
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
+    }
+
+    private async Task ReleaseConnectionAsync()
     {
         if (_connection != null)
         {

@@ -85,4 +85,19 @@ public class ConnectionClientConnectTests
         connectRaised.ShouldBeTrue();
         settings.CurrentValue.Authentication.OfflineModeEnabled.ShouldBeFalse();
     }
+
+    [Fact]
+    public async Task Connecting_again_while_connected_does_not_announce_a_new_connection()
+    {
+        var (client, _, hub) = Create(hubConnects: true);
+        var announced = 0;
+        client.OnConnect += (_, _) => announced++;
+
+        (await client.ConnectAsync()).ShouldBeTrue();
+        (await client.ConnectAsync()).ShouldBeTrue();
+
+        // Everything listening (presence refresh, chat hub, keep-alive) reacts to one connection, once.
+        announced.ShouldBe(1);
+        hub.ConnectAttempts.ShouldBe(1);
+    }
 }

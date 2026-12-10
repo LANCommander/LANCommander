@@ -133,6 +133,23 @@ public class ConnectionClientServerSwitchTests
     }
 
     [Fact]
+    public async Task Resolving_the_address_does_not_open_the_hub()
+    {
+        // The hub takes the user from the token it connects with, and resolving runs before signing in (startup,
+        // password login): connecting then would open it as whoever the old token named, or no one.
+        using var server = new PingResponder();
+        var (client, _, hub) = SignedInTo(server.Address);
+        hub.Connected = false;
+        var announced = 0;
+        client.OnConnect += (_, _) => announced++;
+
+        await client.UpdateServerAddressAsync(server.Address);
+
+        hub.ConnectAttempts.ShouldBe(0);
+        announced.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task A_server_that_cannot_be_reached_leaves_the_current_session_alone()
     {
         using var server = new PingResponder();

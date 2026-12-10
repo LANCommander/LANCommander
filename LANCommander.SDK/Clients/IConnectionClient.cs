@@ -24,6 +24,7 @@ public interface IConnectionClient
     
     /// <summary>
     /// Set the server address to use for all API requests. Address is validated and checked for validity.
+    /// It doesn't open the hub; call <see cref="ConnectAsync"/> once signed in.
     /// </summary>
     /// <param name="address">The address to resolve for a LANCommander server</param>
     public Task UpdateServerAddressAsync(string address);

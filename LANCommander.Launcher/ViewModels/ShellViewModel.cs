@@ -661,11 +661,27 @@ public partial class ShellViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void GoOffline()
+    private async Task GoOfflineAsync()
     {
         if (IsOfflineMode)
             return;
 
+        ShowAsOffline();
+
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+
+            await scope.ServiceProvider.GetRequiredService<IConnectionClient>().EnableOfflineModeAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not disconnect from the server while going offline");
+        }
+    }
+
+    private void ShowAsOffline()
+    {
         IsOfflineMode = true;
         DepotViewModel.IsOfflineMode           = true;
         DepotBrowseViewModel.IsOfflineMode     = true;

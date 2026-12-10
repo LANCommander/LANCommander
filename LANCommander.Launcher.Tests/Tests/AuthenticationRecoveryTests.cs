@@ -119,6 +119,27 @@ public class AuthenticationRecoveryTests
         Assert.True(fixture.Connection.Disconnected);
     }
 
+    [AvaloniaFact]
+    public async Task Going_offline_disconnects_and_switches_the_client_to_offline_mode()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+
+        // Back online: the shell and its views are up, and the client is connected.
+        var shell = fixture.ViewModel.ShellViewModel;
+        shell.SetOfflineMode(false);
+        shell.LibraryViewModel.IsOfflineMode = false;
+        fixture.Connection.ComeBackOnline();
+
+        await shell.GoOfflineCommand.ExecuteAsync(null);
+
+        Assert.True(shell.IsOfflineMode);
+        Assert.True(shell.LibraryViewModel.IsOfflineMode);
+        Assert.True(fixture.Connection.Disconnected);
+        Assert.True(fixture.Connection.IsOfflineMode());
+    }
+
     private sealed class RecoveryFixture : IAsyncDisposable
     {
         private readonly HttpClient _httpClient;
@@ -259,6 +280,11 @@ public class AuthenticationRecoveryTests
         public event EventHandler? OnServerAddressChanged;
         public event EventHandler? OnOfflineModeEnabled;
         public bool Disconnected { get; private set; }
+        public void ComeBackOnline()
+        {
+            Disconnected = false;
+            _offline = false;
+        }
         public bool ServerOnline { get; set; } = true;
         public bool FailDiscovery { get; set; }
         public int DiscoveryAttempts { get; private set; }

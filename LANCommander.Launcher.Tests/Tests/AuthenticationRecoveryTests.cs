@@ -405,6 +405,42 @@ public class AuthenticationRecoveryTests
         Assert.Contains("could not be loaded", fixture.ViewModel.LoginViewModel.StatusMessage);
     }
 
+    [AvaloniaFact]
+    public async Task Coming_back_online_loads_what_an_offline_start_skipped()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.PackagingSession.Supported = true;
+        fixture.UseValidSession(LANCommander.SDK.Roles.Administrator);
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+        var shell = fixture.ViewModel.ShellViewModel;
+        await Pump();
+
+        // Started offline: no packaging, the library page, and nothing asked of the server.
+        Assert.True(shell.IsOfflineMode);
+        Assert.False(shell.CanPackageGames);
+        Assert.True(shell.AreUserLibrariesEnabled);
+        Assert.Same(shell.LibraryViewModel, fixture.Navigation.CurrentView);
+
+        // While it was away, the server turned user libraries off.
+        fixture.Handler.UserLibrariesEnabled = false;
+        fixture.Connection.ComeBackOnline();
+        fixture.Services.GetRequiredService<KeepAliveService>().StopWaiting();
+        while (fixture.Handler.Paths.TryDequeue(out _)) { }
+
+        await shell.ShowAsOnlineAsync();
+        await WaitUntil(() => fixture.Handler.Paths.Contains("/api/Profile"));
+
+        Assert.False(shell.IsOfflineMode);
+        Assert.True(shell.CanPackageGames);
+        Assert.False(shell.AreUserLibrariesEnabled);
+        await WaitUntil(() => ReferenceEquals(shell.DepotViewModel, fixture.Navigation.CurrentView));
+
+        // Going offline again takes packaging away with it.
+        await shell.GoOfflineCommand.ExecuteAsync(null);
+        Assert.False(shell.CanPackageGames);
+    }
+
     private static async Task<List<Exception>> CaptureUnhandledAsync(Func<Task> action)
     {
         var unhandled = new List<Exception>();
@@ -551,13 +587,20 @@ public class AuthenticationRecoveryTests
             return shell;
         }
 
-        /// <summary>Replaces the expired stored session with one the server accepts, naming a user.</summary>
-        public void UseValidSession()
+        /// <summary>Replaces the expired stored session with one the server accepts, naming a user (and roles).</summary>
+        public void UseValidSession(params string[] roles)
         {
+            var claims = new List<System.Security.Claims.Claim>
+            {
+                new(System.Security.Claims.ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),
+            };
+            foreach (var role in roles)
+                claims.Add(new(System.Security.Claims.ClaimTypes.Role, role));
+
             _services.GetRequiredService<ITokenProvider>().SetToken(new AuthToken
             {
                 AccessToken = new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
-                    claims: [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())],
+                    claims: claims,
                     expires: DateTime.UtcNow.AddHours(1))),
                 RefreshToken = "refresh-token",
                 Expiration = DateTime.UtcNow.AddHours(1),
@@ -618,6 +661,10 @@ public class AuthenticationRecoveryTests
     {
         public int Listeners;
 
+        /// <summary>Whether this machine could package games; unsupported unless a test says otherwise.</summary>
+        public bool Supported { get; set; }
+        bool LANCommander.Launcher.Services.Packaging.IPackagingSessionService.IsSupported => Supported;
+
         event EventHandler<LANCommander.Launcher.Services.Packaging.PackagingCounters>? LANCommander.Launcher.Services.Packaging.IPackagingSessionService.CountersChanged
         {
             add => Listeners++;
@@ -662,9 +709,16 @@ public class AuthenticationRecoveryTests
         /// <summary>While set, library downloads wait for it, holding an import at its first step.</summary>
         public TaskCompletionSource? HoldLibrary { get; set; }
 
+        /// <summary>What the server's settings say about user libraries.</summary>
+        public bool UserLibrariesEnabled { get; set; } = true;
+
+        public System.Collections.Concurrent.ConcurrentQueue<string> Paths { get; } = new();
+
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Paths.Enqueue(request.RequestUri!.AbsolutePath);
+
             if (request.RequestUri!.AbsolutePath == "/api/Library")
             {
                 Interlocked.Increment(ref LibraryRequests);
@@ -692,6 +746,7 @@ public class AuthenticationRecoveryTests
                         AllowPassword = false,
                         AllowRegistration = false,
                     },
+                    Library = new { EnableUserLibraries = UserLibrariesEnabled },
                 });
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {

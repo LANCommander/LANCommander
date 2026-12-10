@@ -399,12 +399,6 @@ public partial class ShellViewModel : ViewModelBase
 
         SettingsViewModel.SettingsSaved += OnSettingsSaved;
 
-        var authenticationService = _serviceProvider.GetRequiredService<AuthenticationService>();
-
-        CanPackageGames =
-            PackagingWizardViewModel.Session.IsSupported &&
-            !IsOfflineMode &&
-            authenticationService.CanManageGames();
         // Profile is already created in the constructor; reuse it here
 
         Chat = new ChatWindowViewModel(_serviceProvider);
@@ -461,19 +455,7 @@ public partial class ShellViewModel : ViewModelBase
         DownloadQueue.ToolInstallCompleted += OnToolInstallCompleted;
         DownloadQueue.Initialize();
 
-        if (!IsOfflineMode)
-        {
-            try
-            {
-                using var scope = _serviceProvider.CreateScope();
-                var authenticationClient = scope.ServiceProvider.GetRequiredService<AuthenticationClient>();
-                AreUserLibrariesEnabled = await authenticationClient.GetEnableUserLibrariesAsync();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to fetch user library setting; defaulting to enabled");
-            }
-        }
+        await LoadServerSettingsAsync();
 
         await ImportAndLoadAsync();
         _ = Profile.LoadAsync(IsOfflineMode);
@@ -489,6 +471,35 @@ public partial class ShellViewModel : ViewModelBase
             ShowDepot();
 
         _logger.LogInformation("ShellViewModel initialization complete");
+    }
+
+    /// <summary>
+    /// What the server decides for this user: whether they may package games (also needs a connection) and whether
+    /// user libraries are on. Read at sign-in and again on coming back online, since a launcher started offline
+    /// never had them and the server may have changed them while it was away.
+    /// </summary>
+    private async Task LoadServerSettingsAsync()
+    {
+        var authenticationService = _serviceProvider.GetRequiredService<AuthenticationService>();
+
+        CanPackageGames =
+            PackagingWizardViewModel.Session.IsSupported &&
+            !IsOfflineMode &&
+            authenticationService.CanManageGames();
+
+        if (IsOfflineMode)
+            return;
+
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var authenticationClient = scope.ServiceProvider.GetRequiredService<AuthenticationClient>();
+            AreUserLibrariesEnabled = await authenticationClient.GetEnableUserLibrariesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to fetch user library setting; keeping {Enabled}", AreUserLibrariesEnabled);
+        }
     }
 
     /// <summary>
@@ -724,16 +735,7 @@ public partial class ShellViewModel : ViewModelBase
 
                 if (connectionClient.IsConnected())
                 {
-                    IsOfflineMode = false;
-                    DepotViewModel.IsOfflineMode           = false;
-                    DepotBrowseViewModel.IsOfflineMode     = false;
-                    DepotGameDetailViewModel.IsOfflineMode = false;
-                    GamesListViewModel.IsOfflineMode       = false;
-                    LibraryViewModel.IsOfflineMode         = false;
-                    foreach (var detail in LibraryGameDetails)
-                        detail.IsOfflineMode = false;
-
-                    await ImportAndLoadAsync();
+                    await ShowAsOnlineAsync();
                     return true;
                 }
             }
@@ -812,9 +814,39 @@ public partial class ShellViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Signed back in and connected: switches the views back and loads everything sign-in loads from the server
+    /// that an offline start skipped, or that went stale while offline.
+    /// </summary>
+    internal async Task ShowAsOnlineAsync()
+    {
+        IsOfflineMode = false;
+        DepotViewModel.IsOfflineMode           = false;
+        DepotBrowseViewModel.IsOfflineMode     = false;
+        DepotGameDetailViewModel.IsOfflineMode = false;
+        GamesListViewModel.IsOfflineMode       = false;
+        LibraryViewModel.IsOfflineMode         = false;
+        foreach (var detail in LibraryGameDetails)
+            detail.IsOfflineMode = false;
+
+        await LoadServerSettingsAsync();
+
+        // User libraries were turned off while away: the library page is no longer offered
+        if (!AreUserLibrariesEnabled && ReferenceEquals(_navigationService.CurrentView, LibraryViewModel))
+            ShowDepot();
+
+        _ = Chat.LoadThreadsAsync(force: true);
+        _ = Profile.LoadAsync(isOffline: false);
+        _ = InstallRequiredPluginsAsync();
+
+        await ImportAndLoadAsync();
+    }
+
     private void ShowAsOffline()
     {
         CancelBackgroundImport();
+
+        CanPackageGames = false;
 
         IsOfflineMode = true;
         DepotViewModel.IsOfflineMode           = true;

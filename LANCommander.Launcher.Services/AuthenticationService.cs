@@ -20,8 +20,6 @@ public class AuthenticationService(
     AuthenticationClient authenticationClient,
     ILogger<AuthenticationService> logger) : BaseService(logger)
 {
-    private bool TemporarilyOffline;
-
     public bool IsConnected()
     {
         return connectionClient.IsConnected();
@@ -84,8 +82,6 @@ public class AuthenticationService(
                     throw new InvalidOperationException("Could not reach the server to validate your session.");
 
                 await ConnectIfNeededAsync();
-
-                TemporarilyOffline = false;
 
                 settingsProvider.Update(s =>
                 {
@@ -157,28 +153,11 @@ public class AuthenticationService(
             await connectionClient.ConnectAsync();
     }
 
-    public void LoginOffline()
-    {
-        TemporarilyOffline = true;
-    }
-
-    public async Task SetOfflineModeAsync(bool state)
-    {
-        logger.LogDebug("Going into offline mode, state: {State}", state);
-        await connectionClient.EnableOfflineModeAsync();
-
-        if (state)
-            await connectionClient.DisconnectAsync();
-    }
-
     public async Task Logout()
     {
         using (var op = logger.BeginDebugOperation("Logging out"))
         {
             await authenticationClient.LogoutAsync();
-
-            TemporarilyOffline = false;
-            
             op.Complete();
         }
     }

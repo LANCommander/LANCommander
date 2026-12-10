@@ -38,10 +38,10 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
     public ObservableCollection<DiscoveredServer> DiscoveredServers { get; } = new();
 
     /// <summary>
-    /// Whether constructing the view model starts a LAN scan. Debug fixtures turn this off so a
-    /// server that happens to be on the network never shows up in a screenshot.
+    /// Whether showing the page starts a LAN scan. Debug fixtures turn this off so a server that happens to
+    /// be on the network never shows up in a screenshot.
     /// </summary>
-    internal static bool ScanOnStartup { get; set; } = true;
+    internal static bool ScanWhenShown { get; set; } = true;
 
     public event EventHandler? ServerConnected;
 
@@ -60,9 +60,20 @@ public partial class ServerSelectionViewModel : ViewModelBase, IDisposable
         if (_settingsProvider.CurrentValue.Authentication?.ServerAddress != null)
             ServerAddress = _settingsProvider.CurrentValue.Authentication.ServerAddress.ToString();
 
-        if (ScanOnStartup)
+    }
+
+    /// <summary>
+    /// The page is showing: look for servers on the network. Only then, since most starts go straight to a saved
+    /// server and never show it.
+    /// </summary>
+    public void OnShown()
+    {
+        if (ScanWhenShown)
             _ = ScanAsync();
     }
+
+    /// <summary>The page was left: stop looking for servers.</summary>
+    public void OnHidden() => _discoveryToken?.Cancel();
 
     [RelayCommand]
     private async Task ConnectAsync()

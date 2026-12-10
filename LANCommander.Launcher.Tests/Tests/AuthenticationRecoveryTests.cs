@@ -606,6 +606,41 @@ public class AuthenticationRecoveryTests
     }
 
     [AvaloniaFact]
+    public async Task The_network_is_only_scanned_while_server_selection_is_showing()
+    {
+        await using var fixture = new RecoveryFixture();
+        var servers = fixture.ViewModel.ServerSelectionViewModel;
+
+        // Most starts go straight to a saved server and never show the page
+        Assert.False(servers.IsScanning);
+
+        fixture.ViewModel.CurrentView = servers;
+        Assert.True(servers.IsScanning);
+
+        fixture.ViewModel.CurrentView = fixture.ViewModel.LoginViewModel;
+        await WaitUntil(() => !servers.IsScanning);
+        Assert.False(servers.IsScanning);
+    }
+
+    [AvaloniaFact]
+    public async Task Provider_buttons_hide_while_signing_in_like_the_other_buttons()
+    {
+        await using var fixture = new RecoveryFixture();
+        var login = fixture.ViewModel.LoginViewModel;
+        login.AuthenticationProviders.Add(new LANCommander.SDK.Models.AuthenticationProvider { Name = "Authentik", Slug = "authentik" });
+        Assert.True(login.ShowProviderButtons);
+
+        var changed = new List<string?>();
+        login.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        login.IsLoading = true;
+
+        Assert.False(login.ShowProviderButtons);
+        Assert.False(login.ShowPrimaryButtons);
+        Assert.Contains(nameof(LoginViewModel.ShowProviderButtons), changed);
+    }
+
+    [AvaloniaFact]
     public async Task Links_wait_while_an_update_downloads_and_open_if_it_fails()
     {
         await using var fixture = new RecoveryFixture();

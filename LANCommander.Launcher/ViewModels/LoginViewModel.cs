@@ -59,6 +59,8 @@ public partial class LoginViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPrimaryButtons))]
+    [NotifyPropertyChangedFor(nameof(ShowProviderButtons))]
+    [NotifyPropertyChangedFor(nameof(ShowProviderSeparator))]
     private bool _isLoading;
 
     [ObservableProperty]
@@ -93,10 +95,9 @@ public partial class LoginViewModel : ViewModelBase
 
     public bool ShowRegisterToggle => AllowRegistration && !AutoRedirectToProvider && AllowPassword;
 
-    // Hide provider buttons only in the case the launcher auto-redirects (auto-redirect on + exactly one provider).
-    public bool ShowProviderButtons => AutoRedirectToProvider
+    public bool ShowProviderButtons => !IsLoading && (AutoRedirectToProvider
         ? AuthenticationProviders.Count > 1
-        : AuthenticationProviders.Count >= 1;
+        : AuthenticationProviders.Count >= 1);
 
     // The "or" separator only makes sense when both credential fields and provider buttons are shown.
     public bool ShowProviderSeparator => !AutoRedirectToProvider && AllowPassword && ShowProviderButtons;

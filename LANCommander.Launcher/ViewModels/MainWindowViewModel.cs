@@ -81,6 +81,14 @@ public partial class MainWindowViewModel : ViewModelBase
         ExitLauncherRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    partial void OnCurrentViewChanged(ViewModelBase? oldValue, ViewModelBase newValue)
+    {
+        if (oldValue == ServerSelectionViewModel && newValue != ServerSelectionViewModel)
+            ServerSelectionViewModel.OnHidden();
+        else if (newValue == ServerSelectionViewModel && oldValue != ServerSelectionViewModel)
+            ServerSelectionViewModel.OnShown();
+    }
+
     partial void OnCurrentViewChanged(ViewModelBase value)
     {
         IsShellActive = value is ShellViewModel;

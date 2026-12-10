@@ -29,6 +29,18 @@
                            FontSize="{DynamicResource FontSizeCaption}"
                            HorizontalAlignment="Center" />
             </StackPanel>
+
+            <!-- Startup failed: why, and a way to try again without restarting -->
+            <StackPanel HorizontalAlignment="Center" Spacing="12" MaxWidth="420" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="White"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center" />
+                <Button Content="Retry"
+                        Command="{Binding RetryCommand}"
+                        HorizontalAlignment="Center" />
+            </StackPanel>
         </StackPanel>
 
     </Grid>

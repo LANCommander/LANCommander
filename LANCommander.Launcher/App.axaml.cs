@@ -222,80 +222,83 @@ public partial class App : Application
         _logger?.LogInformation("Renderer debug overlays enabled: {Overlays}", overlays);
     }
 
-    private async Task InitializeApplicationAsync()
+    private Task InitializeApplicationAsync()
     {
-        try
-        {
-            _logger?.LogInformation("Starting async initialization...");
-            
-            // Initialize application (same order as main Launcher/Program.cs)
-            using (var scope = Services!.CreateScope())
-            {
-                var settingsProvider = scope.ServiceProvider.GetRequiredService<SettingsProvider<Settings.Settings>>();
-                var databaseContext = scope.ServiceProvider.GetRequiredService<Data.DatabaseContext>();
+        _logger?.LogInformation("Starting async initialization...");
 
-                // Set default install directory if not configured
-                if (settingsProvider.CurrentValue.Games.InstallDirectories.Length == 0)
+        var mainViewModel = Services!.GetRequiredService<MainWindowViewModel>();
+        var updateService = Services!.GetRequiredService<UpdateService>();
+
+        var startup = new StartupSequence(
+        [
+            new StartupStep("preparing the local library", () => Task.Run(PrepareStorageAsync)),
+            new StartupStep("finishing the last update", () =>
+            {
+                updateService.ConfirmStartup();
+
+                (Services!.GetService<IPackagingWorkerFactory>() as PackagingWorkerFactory)?.LogDiscovery();
+
+                LauncherLibraries.RemoveLegacyLayout(_logger);
+
+                return Task.CompletedTask;
+            }),
+            new StartupStep("connecting and loading your library", async () =>
+            {
+                _logger?.LogInformation("Initializing view model...");
+                await mainViewModel.InitializeAsync();
+                _logger?.LogInformation("View model initialized, application ready");
+            }),
+            new StartupStep("loading plugins", async () =>
+            {
+                try
                 {
-                    _logger?.LogInformation("Setting default install directory");
-                    settingsProvider.Update(static s => s.Games.InstallDirectories = GetOSPlatform() switch
-                    {
-                        var platform when platform == OSPlatform.Windows => [Path.Combine(Path.GetPathRoot(AppContext.BaseDirectory) ?? "C:", "Games")],
-                        var platform when platform == OSPlatform.Linux => [Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games")],
-                        var platform when platform == OSPlatform.OSX => [Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games")],
-                        _ => throw new NotSupportedException("Unsupported OS platform")
-                    });
+                    await Services!.GetRequiredService<LANCommander.SDK.Plugins.PluginLoaderService>()
+                        .InitializeAllAsync(Services!);
+
+                    RegisterPluginNavigationViews();
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogError(ex, "Could not initialize plugins");
                 }
 
-                // Run database migrations
-                _logger?.LogInformation("Running database migrations...");
-                await databaseContext.Database.MigrateAsync().ConfigureAwait(false);
-                await databaseContext.EnableWalModeAsync().ConfigureAwait(false);
-                _logger?.LogInformation("Database migrations complete");
-            }
+                // updated since the last start
+                _ = ShowUpdateNoticesAsync(updateService.TakeNotice(),
+                    Services!.GetRequiredService<LANCommander.PluginManagement.PluginStaging>().TakeUpdateNotes());
 
-            // The window is up and the database migrated: if this launcher was just updated, tell the
-            // previous one it worked so it exits, then delete the files the update replaced
-            var updateService = Services!.GetRequiredService<UpdateService>();
+                _ = updateService.CheckForUpdateAsync();
+            }),
+        ],
+        mainViewModel.SplashViewModel,
+        () => mainViewModel.CurrentView = mainViewModel.SplashViewModel,
+        _logger);
 
-            updateService.ConfirmStartup();
+        return startup.RunAsync();
+    }
 
-            // Report which packaging workers were found. Worker discovery works under
-            // `dotnet run` and can silently fail in a packaged build where the files were never
-            // copied; without this the only symptom is a menu entry that never appears.
-            (Services!.GetService<IPackagingWorkerFactory>() as PackagingWorkerFactory)?.LogDiscovery();
+    private async Task PrepareStorageAsync()
+    {
+        using var scope = Services!.CreateScope();
+        var settingsProvider = scope.ServiceProvider.GetRequiredService<SettingsProvider<Settings.Settings>>();
+        var databaseContext = scope.ServiceProvider.GetRequiredService<Data.DatabaseContext>();
 
-            // An update extracts over the previous release, which kept these beside the executable
-            LauncherLibraries.RemoveLegacyLayout(_logger);
-
-            // Initialize the view model on the UI thread
-            var mainViewModel = Services!.GetRequiredService<MainWindowViewModel>();
-            _logger?.LogInformation("Initializing view model...");
-            await mainViewModel.InitializeAsync().ConfigureAwait(false);
-            _logger?.LogInformation("View model initialized, application ready");
-
-            // Initialize plugins now that the service provider and core services are ready.
-            await Services!.GetRequiredService<LANCommander.SDK.Plugins.PluginLoaderService>()
-                .InitializeAllAsync(Services!).ConfigureAwait(false);
-
-            // Register plugin navigable views with the shared registry so the shell's
-            // content control can render them. The registry's data template reads its registration
-            // list live, so mappings added here are picked up even though the template was attached
-            // when the shell view was constructed.
-            RegisterPluginNavigationViews();
-
-            // What changed in the update just installed, or why it was undone, then in the plugins
-            // updated since the last start
-            _ = ShowUpdateNoticesAsync(updateService.TakeNotice(),
-                Services!.GetRequiredService<LANCommander.PluginManagement.PluginStaging>().TakeUpdateNotes());
-
-            _ = updateService.CheckForUpdateAsync();
-        }
-        catch (Exception ex)
+        if (settingsProvider.CurrentValue.Games.InstallDirectories.Length == 0)
         {
-            _logger?.LogCritical(ex, "Fatal error during async initialization");
-            Console.Error.WriteLine($"Fatal error during async initialization: {ex}");
+            _logger?.LogInformation("Setting default install directory");
+            settingsProvider.Update(static s => s.Games.InstallDirectories = GetOSPlatform() switch
+            {
+                var platform when platform == OSPlatform.Windows => [Path.Combine(Path.GetPathRoot(AppContext.BaseDirectory) ?? "C:", "Games")],
+                var platform when platform == OSPlatform.Linux => [Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games")],
+                var platform when platform == OSPlatform.OSX => [Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games")],
+                _ => throw new NotSupportedException("Unsupported OS platform")
+            });
         }
+
+        // Run database migrations
+        _logger?.LogInformation("Running database migrations...");
+        await databaseContext.Database.MigrateAsync();
+        await databaseContext.EnableWalModeAsync();
+        _logger?.LogInformation("Database migrations complete");
     }
 
     private static async Task ShowUpdateNoticesAsync(UpdateNotice? notice, IReadOnlyList<LANCommander.PluginManagement.PluginUpdateNote> plugins)

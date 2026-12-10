@@ -567,6 +567,74 @@ public class AuthenticationRecoveryTests
         Assert.Contains("timed out", login.StatusMessage);
     }
 
+    [AvaloniaFact]
+    public async Task Links_open_one_after_another_in_the_order_they_arrived()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+
+        var started = new List<string>();
+        var finish = new Dictionary<string, TaskCompletionSource>();
+        var links = new LANCommander.Launcher.Services.Protocol.ProtocolRequestHandler(
+            fixture.Services, NullLogger<LANCommander.Launcher.Services.Protocol.ProtocolRequestHandler>.Instance)
+        {
+            Open = (url, _) =>
+            {
+                started.Add(url);
+                return (finish[url] = new TaskCompletionSource()).Task;
+            },
+        };
+        links.Attach(fixture.ViewModel, () => { });
+
+        links.Enqueue("lancommander://a");
+        links.Enqueue("lancommander://b");
+        await Pump();
+        links.Enqueue("lancommander://c");
+        await Pump();
+
+        // The first is still on its page or asking which action: the rest wait their turn.
+        Assert.Equal(["lancommander://a"], started);
+
+        finish["lancommander://a"].SetResult();
+        await WaitUntil(() => started.Count == 2);
+        Assert.Equal("lancommander://b", started[1]);
+
+        finish["lancommander://b"].SetResult();
+        await WaitUntil(() => started.Count == 3);
+        Assert.Equal("lancommander://c", started[2]);
+    }
+
+    [AvaloniaFact]
+    public async Task Links_waiting_for_sign_in_keep_only_the_latest_few()
+    {
+        await using var fixture = new RecoveryFixture();
+        var opened = new List<string>();
+        var links = new LANCommander.Launcher.Services.Protocol.ProtocolRequestHandler(
+            fixture.Services, NullLogger<LANCommander.Launcher.Services.Protocol.ProtocolRequestHandler>.Instance)
+        {
+            Open = (url, _) =>
+            {
+                opened.Add(url);
+                return Task.CompletedTask;
+            },
+        };
+        links.Attach(fixture.ViewModel, () => { });
+
+        // Still starting up (on the splash), so links wait.
+        for (var i = 1; i <= 15; i++)
+            links.Enqueue($"lancommander://{i}");
+        await Pump();
+        Assert.Empty(opened);
+
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+        await WaitUntil(() => opened.Count == LANCommander.Launcher.Services.Protocol.ProtocolRequestHandler.MaxPending);
+        await Pump();
+
+        Assert.Equal(Enumerable.Range(6, 10).Select(i => $"lancommander://{i}"), opened);
+    }
+
     private static LoginViewModel ProviderReadyLogin(RecoveryFixture fixture)
     {
         var login = fixture.ViewModel.LoginViewModel;

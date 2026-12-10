@@ -22,9 +22,23 @@ namespace LANCommander.Launcher.Services.Protocol;
 /// </summary>
 public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<ProtocolRequestHandler> logger)
 {
+    /// <summary>
+    /// Links kept while the user isn't in the library yet. Past this the oldest are dropped: a burst of clicks
+    /// before signing in shouldn't play out as a long string of page changes afterwards.
+    /// </summary>
+    internal const int MaxPending = 10;
+
     private readonly Queue<string> _pending = new();
     private MainWindowViewModel? _mainWindow;
     private Action? _restoreWindow;
+
+    /// <summary>Whether links are being opened right now. Only touched on the UI thread.</summary>
+    private bool _draining;
+
+    /// <summary>Opens one link; tests replace it to watch the order links open in.</summary>
+    internal Func<string, ShellViewModel, Task>? Open { get; set; }
+
+    private Func<string, ShellViewModel, Task> OpenLink => Open ?? OpenAsync;
 
     /// <summary>Starts handling links once the main window exists. Links queued before this wait for it.</summary>
     public void Attach(MainWindowViewModel mainWindow, Action restoreWindow)
@@ -42,7 +56,12 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
         logger.LogInformation("Received link {Url}", url);
 
         lock (_pending)
+        {
             _pending.Enqueue(url);
+
+            while (_pending.Count > MaxPending)
+                logger.LogWarning("Too many links waiting, dropping {Url}", _pending.Dequeue());
+        }
 
         Dispatcher.UIThread.Post(() =>
         {
@@ -58,22 +77,44 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
             Dispatcher.UIThread.Post(Drain);
     }
 
-    private void Drain()
+    private void Drain() => _ = DrainAsync();
+
+    /// <summary>
+    /// Opens waiting links one after another, each finishing (page shown, any question answered) before the next
+    /// starts, so they don't race each other through navigation and prompts. A game a link starts runs on
+    /// without holding up the links after it. Stops if the user leaves the library (signs out); the rest wait.
+    /// </summary>
+    private async Task DrainAsync()
     {
-        if (_mainWindow is not { IsShellActive: true })
+        if (_draining)
             return;
 
-        List<string> urls;
+        _draining = true;
 
-        lock (_pending)
+        try
         {
-            urls = _pending.ToList();
-            _pending.Clear();
+            while (_mainWindow is { IsShellActive: true } mainWindow && TryTakeNext(out var url))
+            {
+                try
+                {
+                    await OpenLink(url, mainWindow.ShellViewModel);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Could not open link {Url}", url);
+                }
+            }
         }
+        finally
+        {
+            _draining = false;
+        }
+    }
 
-        // Each link runs on its own: a play link holds its task until the game exits
-        foreach (var url in urls)
-            _ = OpenAsync(url, _mainWindow.ShellViewModel);
+    private bool TryTakeNext(out string url)
+    {
+        lock (_pending)
+            return _pending.TryDequeue(out url!);
     }
 
     private async Task OpenAsync(string url, ShellViewModel shell)
@@ -101,8 +142,25 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
 
     private async Task PlayAsync(ProtocolRequest request)
     {
-        using var scope = services.CreateScope();
+        IServiceScope? scope = services.CreateScope();
 
+        try
+        {
+            if (await StartPlayAsync(request, scope))
+                scope = null;
+        }
+        finally
+        {
+            scope?.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Everything a play link asks of the user, then starts the game. True when the game was started, which
+    /// then owns <paramref name="scope"/> until it exits.
+    /// </summary>
+    private async Task<bool> StartPlayAsync(ProtocolRequest request, IServiceScope scope)
+    {
         var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
         var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
 
@@ -113,13 +171,13 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
             // The game's page is already open, with its Install button
             await AlertOverlay.ShowAsync("Not Installed",
                 $"{game?.Title ?? "This game"} isn't installed. Install it, then open the link again.");
-            return;
+            return false;
         }
 
-        if (gameClient.IsRunning(game.Id))
+        if (gameClient.IsRunning(game.Id) || PlaySessionTracker.IsActive(game.Id))
         {
             logger.LogInformation("Ignoring play link for {GameTitle}: it is already running", game.Title);
-            return;
+            return false;
         }
 
         var actions = (await gameClient.GetActionsAsync(game.InstallDirectory, game.Id))?.ToList() ?? [];
@@ -132,7 +190,7 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
             var (chosen, cancelled) = await GameActionsOverlay.ChoosePlayActionAsync(game.Title, actions);
 
             if (cancelled)
-                return;
+                return false;
 
             action = chosen;
         }
@@ -146,7 +204,7 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
                 : joining
                     ? $"{game.Title} has no Join action that can run on this computer."
                     : $"{game.Title} has no action that can run on this computer.");
-            return;
+            return false;
         }
 
         var unused = ProtocolActions.UnusedParameters(action, request.Parameters);
@@ -156,6 +214,25 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
 
         logger.LogInformation("Running action {ActionName} for game {GameId} from a link", action.Name, game.Id);
 
-        await gameService.Run(game, ProtocolActions.ApplyParameters(action, request.Parameters));
+        _ = RunGameAsync(gameService, game, ProtocolActions.ApplyParameters(action, request.Parameters), scope);
+
+        return true;
+    }
+
+    private async Task RunGameAsync(GameService gameService, Data.Models.Game game, SDK.Models.Manifest.Action action, IServiceScope scope)
+    {
+        try
+        {
+            await gameService.Run(game, action);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not run {GameTitle} from a link", game.Title);
+            await AlertOverlay.ShowAsync("Failed to Launch", ex.Message);
+        }
+        finally
+        {
+            scope.Dispose();
+        }
     }
 }

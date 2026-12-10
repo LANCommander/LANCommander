@@ -16,9 +16,9 @@ namespace LANCommander.Launcher.Services.Tests.Tests;
 /// </summary>
 public class ConnectionClientConnectTests
 {
-    private sealed class FakeSubscriber(bool connects) : IRpcSubscriber
+    internal sealed class FakeSubscriber(bool connects) : IRpcSubscriber
     {
-        public bool Connected { get; private set; }
+        public bool Connected { get; set; }
         public int ConnectAttempts { get; private set; }
 
         Task<bool> IRpcSubscriber.ConnectAsync(Uri serverAddress)

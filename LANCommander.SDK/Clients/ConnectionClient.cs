@@ -68,6 +68,17 @@ public class ConnectionClient(
             {
                 if (await PingAsync(uri))
                 {
+                    var previousAddress = GetServerAddress();
+
+                    if (previousAddress != null && !IsSameServer(previousAddress, uri))
+                    {
+                        logger?.LogInformation("Switching servers from {OldServerAddress} to {ServerAddress}", previousAddress, uri);
+
+                        await DisconnectAsync();
+
+                        tokenProvider.SetToken(null);
+                    }
+
                     serverAddressProvider.SetServerAddress(uri);
 
                     logger?.LogInformation("Successfully discovered server at {ServerAddress}", uri.ToString());
@@ -87,6 +98,13 @@ public class ConnectionClient(
         
         throw new InvalidAddressException("Could not find a server at that address");
     }
+
+    /// <summary>
+    /// Same scheme, host, port and path. A trailing slash and the case of the host don't count as a change.
+    /// </summary>
+    internal static bool IsSameServer(Uri a, Uri b) =>
+        Uri.Compare(a, b, UriComponents.SchemeAndServer, UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0
+        && String.Equals(a.AbsolutePath.TrimEnd('/'), b.AbsolutePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
 
     public async Task<bool> ConnectAsync()
     {

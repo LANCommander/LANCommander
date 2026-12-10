@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using LANCommander.Launcher.Services;
 using LANCommander.Launcher.ViewModels.Components;
+using LANCommander.SDK.Plugins;
+using LANCommander.SDK.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace LANCommander.Launcher.Tests.Tests;
@@ -113,6 +117,38 @@ public sealed class GameActionBarPlayButtonTests : IDisposable
         {
             PlaySessionTracker.End(actionBar.GameId);
             actionBar.StopRunningCheck();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Stopping_follows_the_client_instead_of_a_fixed_wait()
+    {
+        // The client has nothing running for this game, as after it has been told to stop
+        var eventBus = new PluginEventBus(NullLogger<PluginEventBus>.Instance);
+        var gameClient = new GameClient(
+            NullLogger<GameClient>.Instance, null!, null!, null!, null!, null!,
+            null!, null!, null!, null!, null!, eventBus, []);
+
+        using var services = new ServiceCollection().AddLogging().AddSingleton(gameClient).BuildServiceProvider();
+
+        var actionBar = new GameActionBarViewModel(services) { GameId = Guid.NewGuid(), IsInstalled = true };
+        actionBar.SetRunning(true);
+        PlaySessionTracker.TryBegin(actionBar.GameId);
+
+        try
+        {
+            await actionBar.StopCommand.ExecuteAsync(null);
+
+            Assert.False(actionBar.IsStopping);
+            Assert.False(actionBar.IsRunning);
+
+            // Still saving: Play waits for the session to close
+            actionBar.IsInSession = true;
+            Assert.False(actionBar.PlayButtonIsEnabled);
+        }
+        finally
+        {
+            PlaySessionTracker.End(actionBar.GameId);
         }
     }
 

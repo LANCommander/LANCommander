@@ -657,7 +657,14 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             return;
 
         // Read the tracker rather than trust the order posts arrive in
-        Dispatcher.UIThread.Post(() => IsInSession = PlaySessionTracker.IsActive(GameId));
+        Dispatcher.UIThread.Post(async () =>
+        {
+            IsInSession = PlaySessionTracker.IsActive(GameId);
+
+            // Play stats only count ended sessions, and the session ends after the game exits and its saves upload
+            if (!IsInSession)
+                await RefreshPlayStatsAsync();
+        });
     }
 
     /// <summary>
@@ -795,14 +802,12 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             if (wasRunning && !nowRunning)
             {
                 // Dispatch UI updates to the UI thread
-                Dispatcher.UIThread.Post(async () =>
+                // Play stats refresh once the session ends, after saves upload (see OnPlaySessionChanged)
+                Dispatcher.UIThread.Post(() =>
                 {
                     IsRunning = false;
                     IsStarting = false;
                     IsStopping = false;
-
-                    // Refresh play stats
-                    await RefreshPlayStatsAsync();
                 });
             }
             else if (nowRunning != IsRunning)
@@ -1275,16 +1280,13 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         IsStopping = true;
         StatusMessage = "Stopping...";
 
+        using var scope = _serviceProvider.CreateScope();
+        var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
+
         try
         {
-            using var scope = _serviceProvider.CreateScope();
-            var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
-
-            gameClient.Stop(GameId);
+            await gameClient.Stop(GameId);
             _logger.LogInformation("Stop requested for game {GameId}", GameId);
-
-            // Wait briefly for process to stop
-            await Task.Delay(500);
 
             StatusMessage = null;
         }
@@ -1296,6 +1298,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         finally
         {
             IsStopping = false;
+            SetRunning(gameClient.IsRunning(GameId));
         }
     }
 

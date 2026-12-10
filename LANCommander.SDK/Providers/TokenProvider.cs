@@ -7,15 +7,15 @@ public class TokenProvider(ISettingsProvider settingsProvider) : ITokenProvider
 {
     private AuthToken? _cachedToken;
 
+    /// <summary>
+    /// Stores the token and nothing else. This runs on every background renewal too, so it must not change offline
+    /// mode: going back online is ConnectionClient.ConnectAsync's job, once the server connection is actually up.
+    /// </summary>
     public void SetToken(AuthToken token)
     {
         _cachedToken = token;
 
-        settingsProvider.Update(s =>
-        {
-            s.Authentication.Token = token;
-            s.Authentication.OfflineModeEnabled = false;
-        });
+        settingsProvider.Update(s => s.Authentication.Token = token);
     }
 
     AuthToken ITokenProvider.GetToken() => _cachedToken ?? settingsProvider.CurrentValue.Authentication?.Token;

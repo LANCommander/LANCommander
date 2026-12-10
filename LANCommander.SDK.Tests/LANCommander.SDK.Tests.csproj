@@ -31,4 +31,9 @@
     <ProjectReference Include="..\LANCommander.SDK\LANCommander.SDK.csproj" />
   </ItemGroup>
 
+  <!-- Hosts a throwaway SignalR hub to test how the RPC client handles a dropped connection -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
 </Project>

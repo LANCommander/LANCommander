@@ -1,148 +1,137 @@
-using System.Timers;
 using LANCommander.SDK.Services;
 using Microsoft.Extensions.Logging;
-using Timer = System.Timers.Timer;
 
 namespace LANCommander.Launcher.Services;
 
-public class KeepAliveService : BaseService
+/// <summary>
+/// Waits for the server to come back after the connection to it was lost. Once the hub has given up reconnecting
+/// on its own (<see cref="IConnectionClient.OnConnectionLost"/>), this pings the server on an interval and raises
+/// <see cref="ServerAvailable"/> the first time it answers. Waiting stops when the launcher connects, goes offline
+/// on purpose or disconnects (logout, server switch).
+/// </summary>
+public sealed class KeepAliveService : BaseService, IDisposable
 {
-    private readonly AuthenticationService _authenticationService;
     private readonly IConnectionClient _connectionClient;
+    private readonly object _lock = new();
+    private CancellationTokenSource? _waiting;
 
-    private Timer? _checkConnectionTimer;
-    private Timer? _retryConnectionTimer;
-    
-    private readonly int _pingInterval = 2000;
-    private readonly int _retryInterval = 1000;
+    /// <summary>How long to wait between pings while the server is away.</summary>
+    public TimeSpan PingInterval { get; set; } = TimeSpan.FromSeconds(5);
 
-    private int _retryCount;
-    private readonly int _maxRetries = 30;
-    private readonly int _retryGracePeriod = 10;
+    /// <summary>The server answered a ping after the connection was lost. Raised off the UI thread, once per loss.</summary>
+    public event EventHandler? ServerAvailable;
 
-    private bool _connectionLost = false;
-    private bool _isCheckConnectionActive = false;
-    private bool _isRetryConnectionActive = false;
-
-    public event EventHandler ConnectionSevered;
-    public event EventHandler ConnectionRetryNext;
-    public event EventHandler ConnectionLostPermanently;
-    public event EventHandler ConnectionEstablished;
-    
-    public KeepAliveService(
-        ILogger<KeepAliveService> logger,
-        AuthenticationService authenticationService,
-        IConnectionClient connectionClient) : base(logger)
+    public bool IsWaitingForServer
     {
-        _authenticationService = authenticationService;
+        get { lock (_lock) return _waiting != null; }
+    }
+
+    public KeepAliveService(ILogger<KeepAliveService> logger, IConnectionClient connectionClient) : base(logger)
+    {
         _connectionClient = connectionClient;
-        
-        connectionClient.OnConnect += (sender, args) => StartMonitoring();
-        connectionClient.OnDisconnect += (sender, args) => StopMonitoring();
 
-        ConnectionEstablished += (sender, args) => StartMonitoring();
+        _connectionClient.OnConnectionLost += OnConnectionLost;
+        _connectionClient.OnConnect += OnStopWaiting;
+        _connectionClient.OnDisconnect += OnStopWaiting;
+        _connectionClient.OnOfflineModeEnabled += OnStopWaiting;
     }
 
-    public (int current, int total) GetRetryCount()
+    private void OnConnectionLost(object? sender, EventArgs e) => StartWaiting();
+
+    private void OnStopWaiting(object? sender, EventArgs e) => StopWaiting();
+
+    /// <summary>Starts pinging for the server, unless that is already happening.</summary>
+    public void StartWaiting()
     {
-        return (_retryCount, _maxRetries);
-    }
+        CancellationTokenSource waiting;
 
-    public void StartMonitoring()
-    {
-        _retryCount = 0;
-        _connectionLost = false;
-
-        _checkConnectionTimer?.Stop();
-        _checkConnectionTimer?.Dispose();
-        
-        _checkConnectionTimer = new Timer(_pingInterval);
-        _checkConnectionTimer.Elapsed += CheckConnection!;
-        _checkConnectionTimer.AutoReset = true;
-        _checkConnectionTimer.Start();
-    }
-
-    public void StopMonitoring()
-    {
-        _retryCount = 0;
-        _checkConnectionTimer?.Stop();
-        _checkConnectionTimer?.Dispose();
-        _retryConnectionTimer?.Stop();
-        _retryConnectionTimer?.Dispose();
-    }
-
-    private async void CheckConnection(object sender, ElapsedEventArgs e)
-    {
-        if (_isCheckConnectionActive) return;
-        _isCheckConnectionActive = true;
-
-        try
+        lock (_lock)
         {
-            var serverOnline = await _authenticationService.IsServerOnlineAsync();
+            if (_waiting != null)
+                return;
 
-            if (!serverOnline && !_connectionLost)
-            {
-                _checkConnectionTimer?.Stop();
-                _checkConnectionTimer?.Dispose();
-                _checkConnectionTimer = null;
-
-                _connectionLost = true;
-
-                _retryConnectionTimer = new Timer(_retryInterval);
-                _retryConnectionTimer.Elapsed += RetryConnection!;
-                _retryConnectionTimer.AutoReset = false;
-                _retryConnectionTimer.Start();
-            }
+            _waiting = waiting = new CancellationTokenSource();
         }
-        finally
+
+        Logger?.LogInformation("Waiting for the server to come back");
+
+        _ = WaitForServerAsync(waiting);
+    }
+
+    public void StopWaiting()
+    {
+        lock (_lock)
         {
-            _isCheckConnectionActive = false;
+            _waiting?.Cancel();
+            _waiting = null;
         }
     }
 
-    private async void RetryConnection(object sender, ElapsedEventArgs e)
+    private async Task WaitForServerAsync(CancellationTokenSource waiting)
     {
-        if (_isRetryConnectionActive) return;
-        _isRetryConnectionActive = true;
-
         try
         {
-            if (_connectionClient.IsConnected() && _connectionLost)
+            while (!waiting.IsCancellationRequested)
             {
-                _connectionLost = false;
+                await Task.Delay(PingInterval, waiting.Token);
 
-                _retryConnectionTimer?.Stop();
-                _retryConnectionTimer?.Dispose();
-                _retryConnectionTimer = null;
+                bool online;
 
-                ConnectionEstablished?.Invoke(this, EventArgs.Empty);
-
-                await _connectionClient.ConnectAsync();
-            }
-            else
-            {
-                _retryCount++;
-                _retryConnectionTimer?.Start();
-                ConnectionRetryNext?.Invoke(this, EventArgs.Empty);
-                
-                if (_retryCount == _retryGracePeriod)
-                    ConnectionSevered?.Invoke(this, EventArgs.Empty);
-
-                if (_retryCount == _maxRetries)
+                try
                 {
-                    _retryConnectionTimer?.Stop();
-                    _retryConnectionTimer?.Dispose();
-                    _retryConnectionTimer = null;
-
-                    ConnectionLostPermanently?.Invoke(this, EventArgs.Empty);
-
-                    await _connectionClient.EnableOfflineModeAsync();
+                    online = await _connectionClient.PingAsync();
                 }
+                catch (Exception ex)
+                {
+                    Logger?.LogDebug(ex, "Ping failed while waiting for the server");
+                    online = false;
+                }
+
+                if (!online)
+                    continue;
+
+                // Only the wait that is still current gets to report; a stopped or replaced one stays quiet.
+                lock (_lock)
+                {
+                    if (_waiting != waiting || waiting.IsCancellationRequested)
+                        return;
+
+                    _waiting = null;
+                }
+
+                Logger?.LogInformation("The server is reachable again");
+
+                ServerAvailable?.Invoke(this, EventArgs.Empty);
+
+                return;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "Stopped waiting for the server after an error");
+
+            lock (_lock)
+            {
+                if (_waiting == waiting)
+                    _waiting = null;
             }
         }
         finally
         {
-            _isRetryConnectionActive = false;
+            waiting.Dispose();
         }
+    }
+
+    public void Dispose()
+    {
+        StopWaiting();
+
+        _connectionClient.OnConnectionLost -= OnConnectionLost;
+        _connectionClient.OnConnect -= OnStopWaiting;
+        _connectionClient.OnDisconnect -= OnStopWaiting;
+        _connectionClient.OnOfflineModeEnabled -= OnStopWaiting;
     }
 }

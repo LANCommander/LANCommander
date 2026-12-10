@@ -1,4 +1,5 @@
 using LANCommander.SDK.Enums;
+using LANCommander.SDK.Exceptions;
 using System;
 using System.ComponentModel;
 using System.Linq;
@@ -28,6 +29,7 @@ public partial class ShellViewModel : ViewModelBase
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<ShellViewModel> _logger;
     private readonly INavigationService _navigationService;
+    private readonly KeepAliveService _keepAlive;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ContentViewTitle))]
@@ -260,6 +262,10 @@ public partial class ShellViewModel : ViewModelBase
         _navigationService = serviceProvider.GetRequiredService<INavigationService>();
 
         _navigationService.PropertyChanged += OnNavigationPropertyChanged;
+
+        _keepAlive = serviceProvider.GetRequiredService<KeepAliveService>();
+        _keepAlive.ServerAvailable += OnServerAvailable;
+        serviceProvider.GetRequiredService<IConnectionClient>().OnConnectionLost += OnConnectionLost;
 
         // Initialize Profile early so titlebar bindings never hit null
         Profile = new ProfileViewModel(serviceProvider);
@@ -616,9 +622,15 @@ public partial class ShellViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task TryGoOnlineAsync()
+    private Task TryGoOnlineAsync() => GoOnlineAsync();
+
+    /// <summary>
+    /// Signs back in and reconnects. Returns false only when the server turned down the stored credentials,
+    /// so trying again later won't help.
+    /// </summary>
+    private async Task<bool> GoOnlineAsync()
     {
-        if (!IsOfflineMode) return;
+        if (!IsOfflineMode || IsCheckingConnection) return true;
 
         IsCheckingConnection = true;
 
@@ -644,11 +656,16 @@ public partial class ShellViewModel : ViewModelBase
                         detail.IsOfflineMode = false;
 
                     await ImportAndLoadAsync();
-                    return;
+                    return true;
                 }
             }
 
             _logger.LogWarning("Server still unreachable");
+        }
+        catch (AuthFailedException ex)
+        {
+            _logger.LogError(ex, "Failed to go online, the server refused the stored credentials");
+            return false;
         }
         catch (Exception ex)
         {
@@ -658,7 +675,34 @@ public partial class ShellViewModel : ViewModelBase
         {
             IsCheckingConnection = false;
         }
+
+        return true;
     }
+
+    /// <summary>
+    /// The hub dropped and SignalR gave up reconnecting. Show the launcher as offline straight away;
+    /// <see cref="KeepAliveService"/> pings until the server is back.
+    /// </summary>
+    private void OnConnectionLost(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
+    {
+        // Before InitializeAsync there are no views to switch yet.
+        if (IsOfflineMode || LibraryViewModel is null)
+            return;
+
+        _logger.LogWarning("Lost the connection to the server, switching to offline mode until it is back");
+
+        ShowAsOffline();
+    });
+
+    private void OnServerAvailable(object? sender, EventArgs e) => Dispatcher.UIThread.Post(async () =>
+    {
+        var worthRetrying = await GoOnlineAsync();
+
+        // The server answered a ping but the sign-in or hub didn't come up: keep waiting, unless our
+        // credentials were refused.
+        if (worthRetrying && IsOfflineMode && LibraryViewModel is not null)
+            _keepAlive.StartWaiting();
+    });
 
     [RelayCommand]
     private async Task GoOfflineAsync()

@@ -85,6 +85,7 @@ public class HubTokenAfterLogoutTests
         public event EventHandler? OnDisconnect { add { } remove { } }
         public event EventHandler? OnServerAddressChanged { add { } remove { } }
         public event EventHandler? OnOfflineModeEnabled { add { } remove { } }
+        public event EventHandler? OnConnectionLost { add { } remove { } }
 
         public void RaiseConnect() => OnConnect?.Invoke(this, EventArgs.Empty);
 

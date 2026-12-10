@@ -10,32 +10,65 @@ using Microsoft.Extensions.Logging;
 
 namespace LANCommander.SDK.Rpc.Clients;
 
-internal partial class RpcSubscriber(ITokenProvider tokenProvider, PresenceClient presence, ILogger<RpcSubscriber> logger) : IRpcSubscriber
+internal partial class RpcSubscriber(ITokenProvider tokenProvider, PresenceClient presence, ILogger<RpcSubscriber> logger) : IRpcSubscriber, IRpcConnectionEvents
 {
     private HubConnection _connection = default!;
-    
+    private volatile bool _stopping;
+
+    public event EventHandler ConnectionLost;
+
+    /// <summary>Waits between SignalR's own reconnect attempts before the connection counts as lost.</summary>
+    internal TimeSpan[] ReconnectDelays { get; set; } =
+        [TimeSpan.Zero, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(30)];
+
     public async Task<bool> ConnectAsync(Uri serverAddress)
     {
         try
         {
-            _connection = new HubConnectionBuilder()
+            _stopping = false;
+
+            var connection = new HubConnectionBuilder()
                 .WithUrl(serverAddress.Join("rpc"), options =>
                 {
                     options.AccessTokenProvider = () => Task.FromResult(tokenProvider.GetToken()?.AccessToken);
                 })
+                .WithAutomaticReconnect(ReconnectDelays)
                 .Build();
 
-            RpcClient.Hub = _connection.ServerProxy<IRpcHub>();
+            _connection = connection;
 
-            _ = _connection.ClientRegistration<IRpcSubscriber>(this);
+            RpcClient.Hub = connection.ServerProxy<IRpcHub>();
 
-            _connection.Closed += _ =>
+            _ = connection.ClientRegistration<IRpcSubscriber>(this);
+
+            connection.Reconnecting += ex =>
             {
+                logger.LogWarning(ex, "Lost the connection to the RPC server, reconnecting");
                 presence.OnDisconnected();
                 return Task.CompletedTask;
             };
 
-            await _connection.StartAsync();
+            connection.Reconnected += _ =>
+            {
+                logger.LogInformation("Reconnected to the RPC server");
+                presence.OnConnected();
+                return Task.CompletedTask;
+            };
+
+            connection.Closed += ex =>
+            {
+                presence.OnDisconnected();
+
+                if (!_stopping && ReferenceEquals(connection, _connection))
+                {
+                    logger.LogWarning(ex, "The connection to the RPC server was lost");
+                    ConnectionLost?.Invoke(this, EventArgs.Empty);
+                }
+
+                return Task.CompletedTask;
+            };
+
+            await connection.StartAsync();
 
             presence.OnConnected();
 
@@ -52,6 +85,8 @@ internal partial class RpcSubscriber(ITokenProvider tokenProvider, PresenceClien
     {
         try
         {
+            _stopping = true;
+
             if (_connection != null)
             {
                 await _connection.StopAsync();

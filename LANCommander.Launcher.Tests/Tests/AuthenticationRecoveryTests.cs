@@ -140,6 +140,54 @@ public class AuthenticationRecoveryTests
         Assert.True(fixture.Connection.IsOfflineMode());
     }
 
+    [AvaloniaFact]
+    public async Task Losing_the_server_goes_offline_and_signs_back_in_once_it_answers()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+
+        // Online, as after a normal sign-in.
+        var shell = fixture.ViewModel.ShellViewModel;
+        shell.SetOfflineMode(false);
+        shell.LibraryViewModel.IsOfflineMode = false;
+        fixture.Connection.ComeBackOnline();
+        var keepAlive = fixture.Services.GetRequiredService<KeepAliveService>();
+        keepAlive.PingInterval = TimeSpan.FromMilliseconds(20);
+
+        fixture.Connection.ServerOnline = false;
+        fixture.Connection.LoseConnection();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(shell.IsOfflineMode);
+        Assert.True(shell.LibraryViewModel.IsOfflineMode);
+        Assert.True(keepAlive.IsWaitingForServer);
+
+        // The server answers again: the shell signs back in. This fixture's stored session is expired, so the
+        // server refuses it, and waiting again would not help.
+        var discoveriesBefore = fixture.Connection.DiscoveryAttempts;
+        fixture.Connection.ServerOnline = true;
+
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (fixture.Connection.DiscoveryAttempts == discoveriesBefore && DateTime.UtcNow < deadline)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10);
+        }
+
+        Assert.True(fixture.Connection.DiscoveryAttempts > discoveriesBefore);
+
+        while (shell.IsCheckingConnection && DateTime.UtcNow < deadline)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(shell.IsCheckingConnection);
+        Assert.False(keepAlive.IsWaitingForServer);
+    }
+
     private sealed class RecoveryFixture : IAsyncDisposable
     {
         private readonly HttpClient _httpClient;
@@ -150,6 +198,7 @@ public class AuthenticationRecoveryTests
         public ConnectedClient Connection { get; } = new();
         public MainWindowViewModel ViewModel { get; }
         public ApiRequestFactory Requests { get; }
+        public IServiceProvider Services => _services;
 
         public RecoveryFixture(bool hasCredentials = true, bool hasServer = true)
         {
@@ -279,6 +328,12 @@ public class AuthenticationRecoveryTests
         public event EventHandler? OnDisconnect;
         public event EventHandler? OnServerAddressChanged;
         public event EventHandler? OnOfflineModeEnabled;
+        public event EventHandler? OnConnectionLost;
+        public void LoseConnection()
+        {
+            Disconnected = true;
+            OnConnectionLost?.Invoke(this, EventArgs.Empty);
+        }
         public bool Disconnected { get; private set; }
         public void ComeBackOnline()
         {

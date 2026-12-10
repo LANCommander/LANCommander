@@ -9,6 +9,12 @@ public interface IConnectionClient
     public event EventHandler OnDisconnect;
     public event EventHandler OnServerAddressChanged;
     public event EventHandler OnOfflineModeEnabled;
+
+    /// <summary>
+    /// The server connection dropped and could not be re-established on its own. Not raised when the connection
+    /// is closed on purpose (logout, going offline, switching servers). Raised off the UI thread.
+    /// </summary>
+    public event EventHandler OnConnectionLost;
     
     public bool IsConnected();
     public bool IsConfigured();

@@ -23,6 +23,12 @@ public class ConnectionClient(
     public event EventHandler OnServerAddressChanged;
     public event EventHandler OnOfflineModeEnabled;
 
+    public event EventHandler OnConnectionLost
+    {
+        add => rpc.ConnectionLost += value;
+        remove => rpc.ConnectionLost -= value;
+    }
+
     public bool IsConnected()
         => rpc.IsConnected;
 

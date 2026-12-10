@@ -92,8 +92,12 @@ public class ConnectionClient(
     {
         if (IsConfigured())
         {
-            if (!IsConnected())
-                await rpc.ConnectAsync(GetServerAddress());
+            if (!IsConnected() && !await rpc.ConnectAsync(GetServerAddress()))
+            {
+                logger?.LogWarning("Could not connect to the server hub at {ServerAddress}", GetServerAddress());
+
+                return false;
+            }
 
             settingsProvider.Update(s => s.Authentication.OfflineModeEnabled = false);
 

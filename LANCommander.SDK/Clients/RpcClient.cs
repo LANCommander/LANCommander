@@ -16,7 +16,7 @@ public class RpcClient(IRpcSubscriber subscriber)
 
     public bool IsConnected => _subscriber.IsConnectedAsync().Result;
 
-    public async Task ConnectAsync(Uri address)
+    public async Task<bool> ConnectAsync(Uri address)
         => await _subscriber.ConnectAsync(address);
     
     public async Task<bool> DisconnectAsync()

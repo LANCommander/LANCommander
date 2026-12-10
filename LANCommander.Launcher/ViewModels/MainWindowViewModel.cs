@@ -336,13 +336,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 if (!_requiresSignIn)
                     return;
 
-                LoginViewModel.Password = string.Empty;
-                LoginViewModel.PasswordConfirmation = string.Empty;
-                LoginViewModel.IsRegistering = false;
-                LoginViewModel.IsServerOffline = false;
-                LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
-                LoginViewModel.StatusMessage = "Your session has expired. Please sign in again.";
-                LoginViewModel.HasError = true;
+                LoginViewModel.ResetForSignIn("Your session has expired. Please sign in again.", isError: true);
                 CurrentView = LoginViewModel;
                 await _connectionClient.DisconnectAsync();
                 await LoginViewModel.LoadAuthenticationProvidersAsync();
@@ -360,8 +354,22 @@ public partial class MainWindowViewModel : ViewModelBase
         CurrentView = ServerSelectionViewModel;
     }
 
-    private void OnLogoutRequested(object? sender, EventArgs e)
+    private async void OnLogoutRequested(object? sender, EventArgs e)
     {
-        CurrentView = LoginViewModel;
+        _requiresSignIn = false;
+
+        try
+        {
+            LoginViewModel.ResetForSignIn();
+            CurrentView = LoginViewModel;
+
+            await LoginViewModel.LoadAuthenticationProvidersAsync();
+
+            LoginViewModel.AutoRedirectToProvider = false;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not finish returning to sign-in after signing out");
+        }
     }
 }

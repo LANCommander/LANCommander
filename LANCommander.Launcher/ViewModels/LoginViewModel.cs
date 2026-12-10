@@ -124,6 +124,21 @@ public partial class LoginViewModel : ViewModelBase
         ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? "Not connected";
     }
 
+    /// <summary>
+    /// Clears what the last sign-in left on the form (password, "Login successful!", register mode, offline flag) so
+    /// the screen reads fresh after a sign-out or an expired session. The username is kept for convenience.
+    /// </summary>
+    public void ResetForSignIn(string? statusMessage = null, bool isError = false)
+    {
+        Password = string.Empty;
+        PasswordConfirmation = string.Empty;
+        IsRegistering = false;
+        IsServerOffline = false;
+        ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
+        StatusMessage = statusMessage ?? string.Empty;
+        HasError = isError;
+    }
+
     public async Task LoadAuthenticationProvidersAsync()
     {
         try

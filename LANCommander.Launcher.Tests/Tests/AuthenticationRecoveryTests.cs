@@ -441,6 +441,47 @@ public class AuthenticationRecoveryTests
         Assert.False(shell.CanPackageGames);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Signing_out_shows_a_fresh_sign_in_form(bool sessionExpired)
+    {
+        await using var fixture = new RecoveryFixture();
+        // An expired session also trips the expiry handling during the sign-out call.
+        if (!sessionExpired)
+            fixture.UseValidSession();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+        var shell = fixture.ViewModel.ShellViewModel;
+        var login = fixture.ViewModel.LoginViewModel;
+
+        // What the last sign-in left on the form.
+        login.Username = "player";
+        login.Password = "secret";
+        login.PasswordConfirmation = "secret";
+        login.IsRegistering = true;
+        login.StatusMessage = "Login successful!";
+        login.AuthenticationProviders.Clear();
+        while (fixture.Handler.Paths.TryDequeue(out _)) { }
+
+        await shell.LogoutCommand.ExecuteAsync(null);
+        await WaitUntil(() => login.AuthenticationProviders.Count == 1);
+        await Pump();
+
+        Assert.Same(login, fixture.ViewModel.CurrentView);
+        Assert.Equal("player", login.Username);
+        Assert.Equal(string.Empty, login.Password);
+        Assert.Equal(string.Empty, login.PasswordConfirmation);
+        Assert.False(login.IsRegistering);
+        Assert.Equal(string.Empty, login.StatusMessage);
+        Assert.False(login.HasError);
+        Assert.Contains("/api/Auth/AuthenticationProviders", fixture.Handler.Paths);
+
+        // The server redirects to its provider automatically, but not right after signing out.
+        Assert.False(login.AutoRedirectToProvider);
+        Assert.True(login.ShowProviderButtons);
+    }
+
     private static async Task<List<Exception>> CaptureUnhandledAsync(Func<Task> action)
     {
         var unhandled = new List<Exception>();

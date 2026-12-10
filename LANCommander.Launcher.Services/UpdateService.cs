@@ -20,11 +20,26 @@ namespace LANCommander.Launcher.Services
     /// Updates the launcher from its server: checks for a newer release, then downloads and stages it for
     /// <see cref="LauncherUpdateHandover"/> to swap in.
     /// </summary>
-    public class UpdateService(
-        ILogger<UpdateService> logger,
-        LauncherClient launcherClient,
-        SettingsProvider<Settings.Settings> settingsProvider) : BaseService(logger)
+    public class UpdateService : BaseService
     {
+        private readonly LauncherClient launcherClient;
+        private readonly SettingsProvider<Settings.Settings> settingsProvider;
+        private readonly IConnectionClient connectionClient;
+
+        public UpdateService(
+            ILogger<UpdateService> logger,
+            LauncherClient launcherClient,
+            SettingsProvider<Settings.Settings> settingsProvider,
+            IConnectionClient connectionClient) : base(logger)
+        {
+            this.launcherClient = launcherClient;
+            this.settingsProvider = settingsProvider;
+            this.connectionClient = connectionClient;
+
+            connectionClient.OnServerAddressChanged += OnServerAddressChanged;
+            connectionClient.OnConnect += OnConnect;
+        }
+
         /// <summary>The running launcher's installation, or null when it can't update itself.</summary>
         public static UpdateInstallation? Installation { get; } =
 #if DEBUG
@@ -33,17 +48,37 @@ namespace LANCommander.Launcher.Services
             UpdateInstallation.Detect();
 #endif
 
+        /// <summary>Stands in for <see cref="Installation"/>; tests set it.</summary>
+        internal UpdateInstallation? InstallationOverride { get; init; }
+
+        /// <summary>Asks the server for its launcher release; tests replace it.</summary>
+        internal Func<UpdatePackageKind, CancellationToken, Task<CheckForUpdateResponse?>>? Check { get; init; }
+
+        private UpdateInstallation? CurrentInstallation => InstallationOverride ?? Installation;
+
         public delegate Task OnUpdateAvailableHandler(CheckForUpdateResponse response);
         public event OnUpdateAvailableHandler? OnUpdateAvailable;
 
-        /// <summary>Raised, on any thread, when an update is found or staged.</summary>
+        /// <summary>Raised, on any thread, when an update is found, withdrawn or staged.</summary>
         public event EventHandler? StateChanged;
 
         private UpdateNotice? _notice;
 
-        public bool IsSupported => Installation != null;
+        private readonly object _offerLock = new();
 
-        /// <summary>The newer release the server last offered, if any.</summary>
+        /// <summary>The server last asked about updates; <see cref="AvailableUpdate"/> came from it.</summary>
+        private Uri? _checkedServer;
+
+        /// <summary>Set when the user switched to another server; it is asked once connected.</summary>
+        private bool _checkOnConnect;
+
+        public bool IsSupported => CurrentInstallation != null;
+
+        /// <summary>
+        /// The newer release the current server last offered, if any. Withdrawn when that server says there is
+        /// none, or when the launcher switches to another server: the offer's checksum belongs to the server it
+        /// came from, so a download from another would never match it.
+        /// </summary>
         public CheckForUpdateResponse? AvailableUpdate { get; private set; }
 
         /// <summary>The version of an update that is downloaded and staged, ready to install.</summary>
@@ -62,17 +97,39 @@ namespace LANCommander.Launcher.Services
 
         public async Task<CheckForUpdateResponse?> CheckForUpdateAsync(CancellationToken cancellationToken = default)
         {
-            if (Installation == null)
+            if (CurrentInstallation is not { } installation)
                 return null;
 
             using (var op = Logger.BeginOperation("Checking for updates"))
             {
-                var response = await launcherClient.CheckForUpdateAsync(Installation.PackageKind, cancellationToken);
+                var server = connectionClient.HasServerAddress() ? connectionClient.GetServerAddress() : null;
+
+                var response = await (Check ?? CheckServerAsync)(installation.PackageKind, cancellationToken);
 
                 op.Complete();
 
-                if (response is not { UpdateAvailable: true } || !IsNewer(response.Version))
+                if (response == null)
                     return null;
+
+                lock (_offerLock)
+                {
+                    if (server != null && connectionClient.HasServerAddress()
+                        && !ConnectionClient.IsSameServer(server, connectionClient.GetServerAddress()))
+                    {
+                        _checkOnConnect = true;
+
+                        return null;
+                    }
+
+                    _checkedServer = server;
+                }
+
+                if (response is not { UpdateAvailable: true } || !IsNewer(response.Version))
+                {
+                    WithdrawOffer();
+
+                    return null;
+                }
 
                 // A newer release than the one staged replaces it
                 if (StagedVersion != null && StagedVersion != response.Version)
@@ -91,11 +148,68 @@ namespace LANCommander.Launcher.Services
             }
         }
 
+        private async Task<CheckForUpdateResponse?> CheckServerAsync(UpdatePackageKind packageKind, CancellationToken cancellationToken) =>
+            await launcherClient.CheckForUpdateAsync(packageKind, cancellationToken);
+
+        /// <summary>Forgets the current offer; a staged update stays, since it is already downloaded and checked.</summary>
+        private void WithdrawOffer()
+        {
+            if (AvailableUpdate == null)
+                return;
+
+            Logger?.LogInformation("Launcher update {Version} is no longer offered", AvailableUpdate.Version);
+
+            AvailableUpdate = null;
+
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnServerAddressChanged(object? sender, EventArgs e)
+        {
+            lock (_offerLock)
+            {
+                // Resolving the same server again (reconnecting, signing in) leaves its offer alone
+                if (_checkedServer == null || !connectionClient.HasServerAddress()
+                    || ConnectionClient.IsSameServer(_checkedServer, connectionClient.GetServerAddress()))
+                    return;
+
+                _checkedServer = null;
+                _checkOnConnect = true;
+            }
+
+            WithdrawOffer();
+        }
+
+        private void OnConnect(object? sender, EventArgs e)
+        {
+            lock (_offerLock)
+            {
+                if (!_checkOnConnect)
+                    return;
+
+                _checkOnConnect = false;
+            }
+
+            _ = CheckAfterSwitchAsync();
+        }
+
+        private async Task CheckAfterSwitchAsync()
+        {
+            try
+            {
+                await CheckForUpdateAsync();
+            }
+            catch (Exception ex)
+            {
+                Logger?.LogError(ex, "Could not check the new server for launcher updates");
+            }
+        }
+
         /// <summary>Downloads <see cref="AvailableUpdate"/>, checks it, and extracts it to the staging directory.</summary>
         /// <param name="progress">Called with the bytes received and the total, when the server reports one.</param>
         public async Task DownloadAsync(Action<DownloadProgressChangedEventArgs>? progress = null, CancellationToken cancellationToken = default)
         {
-            if (Installation == null)
+            if (CurrentInstallation is not { } installation)
                 throw new NotSupportedException("This launcher can't update itself");
 
             var update = AvailableUpdate ?? throw new InvalidOperationException("No update is available");
@@ -106,21 +220,21 @@ namespace LANCommander.Launcher.Services
 
             Directory.CreateDirectory(JournalDirectory);
 
-            var extension = Installation.PackageKind == UpdatePackageKind.AppImage ? "AppImage" : "zip";
+            var extension = installation.PackageKind == UpdatePackageKind.AppImage ? "AppImage" : "zip";
             var packagePath = Path.Combine(JournalDirectory, $"{update.Version}.{extension}");
 
             try
             {
-                await launcherClient.DownloadAsync(packagePath, Installation.PackageKind, progress, cancellationToken);
+                await launcherClient.DownloadAsync(packagePath, installation.PackageKind, progress, cancellationToken);
 
                 if (!await UpdatePackage.VerifyAsync(packagePath, update.Sha256, cancellationToken))
                     throw new InvalidDataException("The downloaded update doesn't match the server's checksum");
 
-                var journal = SelfUpdater.Begin(JournalDirectory, update.Version, Installation, Logger);
+                var journal = SelfUpdater.Begin(JournalDirectory, update.Version, installation, Logger);
 
                 journal.PreviousVersion = GetCurrentVersion().ToString();
 
-                UpdatePackage.Stage(journal, packagePath, Installation.PackageKind);
+                UpdatePackage.Stage(journal, packagePath, installation.PackageKind);
                 journal.Save();
 
                 StagedVersion = update.Version;

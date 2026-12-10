@@ -106,7 +106,7 @@ public class ConnectionClient(
     /// <summary>
     /// Same scheme, host, port and path. A trailing slash and the case of the host don't count as a change.
     /// </summary>
-    internal static bool IsSameServer(Uri a, Uri b) =>
+    public static bool IsSameServer(Uri a, Uri b) =>
         Uri.Compare(a, b, UriComponents.SchemeAndServer, UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0
         && String.Equals(a.AbsolutePath.TrimEnd('/'), b.AbsolutePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
 

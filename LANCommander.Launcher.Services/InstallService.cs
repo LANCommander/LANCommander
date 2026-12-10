@@ -475,18 +475,24 @@ namespace LANCommander.Launcher.Services
             {
                 Logger?.LogTrace("Removing the item {Title} from the queue", queueItem.Title);
 
-                Queue.Remove(queueItem);
+                if (queueItem.Status == InstallStatus.Complete)
+                    Queue.Remove(queueItem);
+                else
+                    RemoveWithDependents(queueItem);
             }
         }
 
         /// <summary>
         /// Removes an item along with everything still waiting to install for it (its addons, redistributables and
-        /// tools, and theirs). Those would otherwise go in anyway: the queue treats a dependency that has left the
-        /// queue as complete.
+        /// tools, and theirs). Every way an item leaves the queue without finishing goes through here: the
+        /// queue treats a dependency that isn't queued as installed, so what waited on it would otherwise go in anyway.
         /// </summary>
         private void RemoveWithDependents(IInstallQueueItem queueItem)
         {
             Queue.Remove(queueItem);
+
+            if (Queue.Any(i => i.Id == queueItem.Id))
+                return;
 
             var waiting = Queue
                 .Where(i => i.DependsOnId == queueItem.Id && i.Status.ValueIsIn(InstallStatus.Queued, InstallStatus.Starting))
@@ -516,7 +522,7 @@ namespace LANCommander.Launcher.Services
             foreach (var item in staleItems)
             {
                 Logger?.LogTrace("Clearing stale queue item {Title} ({Id}) for game {GameId}", item.Title, item.Id, gameId);
-                Queue.Remove(item);
+                RemoveWithDependents(item);
             }
 
             if (staleItems.Count > 0)
@@ -549,7 +555,7 @@ namespace LANCommander.Launcher.Services
             if (queueItem.Status == InstallStatus.Queued)
                 RemoveWithDependents(queueItem);
             else
-                Queue.Remove(queueItem);
+                Remove(queueItem);
 
             OnQueueChanged?.Invoke();
         }
@@ -569,10 +575,25 @@ namespace LANCommander.Launcher.Services
 
             foreach (var candidate in pendingItems)
             {
+                if (!Queue.Contains(candidate))
+                    continue;
+
                 // Check dependency — skip items whose dependency hasn't completed
                 if (candidate.DependsOnId.HasValue)
                 {
-                    var dependency = Queue.FirstOrDefault(i => i.Id == candidate.DependsOnId.Value);
+                    var entries = Queue.Where(i => i.Id == candidate.DependsOnId.Value).ToList();
+                    var dependency = entries.FirstOrDefault(i => !i.Status.ValueIsIn(InstallStatus.Complete, InstallStatus.Failed, InstallStatus.Canceled))
+                        ?? entries.LastOrDefault();
+
+                    if (dependency != null && dependency.Status.ValueIsIn(InstallStatus.Failed, InstallStatus.Canceled))
+                    {
+                        Logger?.LogInformation("[InstallQueue] Next: Dropping {Title} ({Id}): {DepTitle} ({DepId}) did not install",
+                            candidate.Title, candidate.Id, dependency.Title, dependency.Id);
+
+                        RemoveWithDependents(candidate);
+                        OnQueueChanged?.Invoke();
+                        continue;
+                    }
 
                     if (dependency != null && dependency.Status != InstallStatus.Complete)
                     {
@@ -583,7 +604,7 @@ namespace LANCommander.Launcher.Services
 
                     if (dependency == null)
                     {
-                        Logger?.LogInformation("[InstallQueue] Next: {Title} ({Id}) depends on {DependsOnId} but dependency not in queue (assumed complete)",
+                        Logger?.LogInformation("[InstallQueue] Next: {Title} ({Id}) depends on {DependsOnId}, which is not queued: already installed, or finished and cleared",
                             candidate.Title, candidate.Id, candidate.DependsOnId.Value);
                     }
                 }
@@ -1188,7 +1209,7 @@ namespace LANCommander.Launcher.Services
                 catch (InstallCanceledException)
                 {
                     Logger?.LogError("Update canceled, removing from queue");
-                    Queue.Remove(currentItem);
+                    RemoveWithDependents(currentItem);
                     return;
                 }
                 catch (InstallException ex)
@@ -1343,7 +1364,7 @@ namespace LANCommander.Launcher.Services
                 catch (InstallCanceledException)
                 {
                     Logger?.LogError("Version switch canceled, removing from queue");
-                    Queue.Remove(currentItem);
+                    RemoveWithDependents(currentItem);
                     return;
                 }
                 catch (InstallException ex)
@@ -1402,19 +1423,19 @@ namespace LANCommander.Launcher.Services
                 catch (InstallCanceledException ex)
                 {
                     Logger?.LogError("Install canceled, removing from queue");
-                    Queue.Remove(currentItem);
+                    RemoveWithDependents(currentItem);
                     return;
                 }
                 catch (InstallException ex)
                 {
                     Logger?.LogError(ex, "An error occurred during install, removing from queue");
-                    Queue.Remove(currentItem);
+                    RemoveWithDependents(currentItem);
                     return;
                 }
                 catch (Exception ex)
                 {
                     Logger.LogError(ex, "An unknown error occurred during install, removing from queue");
-                    Queue.Remove(currentItem);
+                    RemoveWithDependents(currentItem);
                     return;
                 }
 
@@ -1483,7 +1504,7 @@ namespace LANCommander.Launcher.Services
             catch (InstallCanceledException)
             {
                 Logger?.LogError("Redistributable install canceled, removing from queue");
-                Queue.Remove(currentItem);
+                RemoveWithDependents(currentItem);
                 OnQueueChanged?.Invoke();
                 return;
             }
@@ -1556,7 +1577,7 @@ namespace LANCommander.Launcher.Services
             catch (InstallCanceledException)
             {
                 Logger?.LogError("Redistributable update canceled, removing from queue");
-                Queue.Remove(currentItem);
+                RemoveWithDependents(currentItem);
                 OnQueueChanged?.Invoke();
                 return;
             }

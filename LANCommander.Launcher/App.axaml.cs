@@ -171,6 +171,8 @@ public partial class App : Application
                 // running instance to restore its window instead of opening a duplicate.
                 singleInstance.RestoreRequested += (_, _) =>
                     Avalonia.Threading.Dispatcher.UIThread.Post(mainWindow.RestoreFromTray);
+
+                singleInstance.StartDelivering();
                 mainWindow.Closed += (_, _) => singleInstance.Dispose();
 
                 // Start gamepad navigation (gracefully disabled if SDL3 is absent)
@@ -469,7 +471,17 @@ public partial class App : Application
         services.AddSingleton<TaskbarAttentionService>();
         services.AddSingleton<NotificationSoundPlayer>();
         services.AddSingleton<ChatAvatarCache>();
-        services.AddSingleton<SingleInstanceService>();
+        services.AddSingleton(sp =>
+        {
+            var logger = sp.GetRequiredService<ILogger<SingleInstanceService>>();
+
+            if (SingleInstanceService.Listening is not { } listening)
+                return new SingleInstanceService(logger);
+
+            listening.Logger = logger;
+
+            return listening;
+        });
         services.AddSingleton<ProtocolRequestHandler>();
         services.AddSingleton<INavigationService, NavigationService>();
 

@@ -110,6 +110,8 @@ class Program
             return;
         }
 
+        SingleInstanceService.ListenNow();
+
         // This is the only instance: it opens the link itself once the library is showing
         PendingProtocolUrl = protocolUrl;
         LaunchArguments = args.Where(a => !ProtocolRequest.IsProtocolUrl(a)).ToArray();

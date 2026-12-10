@@ -264,6 +264,32 @@ public class AuthenticationRecoveryTests
         Assert.False(keepAlive.IsWaitingForServer);
     }
 
+    [AvaloniaFact]
+    public async Task Signing_out_clears_what_the_session_showed()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+        var shell = fixture.ViewModel.ShellViewModel;
+
+        // Unread chat, packaging access and offline mode all belong to the signed-in session.
+        shell.ChatUnreadCount = 3;
+        shell.CanPackageGames = true;
+        Assert.True(shell.IsOfflineMode);
+
+        await shell.LogoutCommand.ExecuteAsync(null);
+
+        Assert.Equal(0, shell.ChatUnreadCount);
+        Assert.False(shell.HasUnreadChat);
+        Assert.False(shell.CanPackageGames);
+        Assert.False(shell.IsOfflineMode);
+
+        // Signing back in as someone else starts with no unread messages of their own.
+        shell.ChatUnreadCount = 5;
+        await shell.InitializeAsync();
+        Assert.Equal(0, shell.ChatUnreadCount);
+    }
+
     private sealed class RecoveryFixture : IAsyncDisposable
     {
         private readonly HttpClient _httpClient;
@@ -296,7 +322,8 @@ public class AuthenticationRecoveryTests
             Requests = new ApiRequestFactory(_httpClient, tokens, inMemorySettings, _session);
             var authenticationClient = new AuthenticationClient(
                 NullLogger<AuthenticationClient>.Instance, tokens, null!, inMemorySettings,
-                Requests, Connection, null!,
+                Requests, Connection,
+                new ProfileClient(Requests, NullLogger<ProfileClient>.Instance, Connection),
                 new LANCommander.SDK.Plugins.PluginEventBus(NullLogger<LANCommander.SDK.Plugins.PluginEventBus>.Instance));
             var authentication = new AuthenticationService(
                 tokens, inMemorySettings, null!, Connection, authenticationClient,

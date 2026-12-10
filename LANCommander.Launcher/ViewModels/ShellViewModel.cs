@@ -359,6 +359,9 @@ public partial class ShellViewModel : ViewModelBase
     /// </summary>
     private void ReleasePreviousSession()
     {
+        CancelBackgroundImport();
+        ChatUnreadCount = 0;
+
         if (DownloadQueue is not null)
         {
             DownloadQueue.InstallCompleted -= OnInstallCompleted;
@@ -553,8 +556,33 @@ public partial class ShellViewModel : ViewModelBase
         }
     }
 
-    private async Task ImportInBackgroundAsync()
+    /// <summary>
+    /// The running background import, cancelled when the user signs out so it doesn't keep reconciling the
+    /// library or queueing updates for an account that is no longer signed in.
+    /// </summary>
+    private CancellationTokenSource? _importCts;
+
+    private Task ImportInBackgroundAsync()
     {
+        CancelBackgroundImport();
+
+        var cts = new CancellationTokenSource();
+        _importCts = cts;
+
+        return RunBackgroundImportAsync(cts);
+    }
+
+    private void CancelBackgroundImport()
+    {
+        var cts = Interlocked.Exchange(ref _importCts, null);
+
+        cts?.Cancel();
+    }
+
+    private async Task RunBackgroundImportAsync(CancellationTokenSource cts)
+    {
+        var cancellationToken = cts.Token;
+
         IsImportRunning = true;
 
         try
@@ -569,18 +597,28 @@ public partial class ShellViewModel : ViewModelBase
                 importService.OnImportStatusUpdate.EventRaised += OnImportStatusUpdated;
                 importService.OnImportComplete.EventRaised += OnImportCompleted;
 
-                await importService.ImportLibraryAsync();
+                await importService.ImportLibraryAsync(cancellationToken);
+
+                cancellationToken.ThrowIfCancellationRequested();
 
                 // Queue updates for installed games that take them now the library knows the latest versions
                 try
                 {
-                    await scope.ServiceProvider.GetRequiredService<AutoUpdateService>().CheckAllAsync();
+                    await scope.ServiceProvider.GetRequiredService<AutoUpdateService>().CheckAllAsync(cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Automatic update check failed");
                 }
-            });
+            }, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogInformation("Background import cancelled");
         }
         catch (Exception ex)
         {
@@ -588,12 +626,17 @@ public partial class ShellViewModel : ViewModelBase
         }
         finally
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            var isCurrent = Interlocked.CompareExchange(ref _importCts, null, cts) == cts || _importCts == null;
+
+            if (isCurrent)
             {
-                ImportIndex = 0;
-                ImportTotal = 0;
-                IsImportRunning = false;
-            });
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    ImportIndex = 0;
+                    ImportTotal = 0;
+                    IsImportRunning = false;
+                });
+            }
         }
     }
 
@@ -775,12 +818,19 @@ public partial class ShellViewModel : ViewModelBase
     [RelayCommand]
     private async Task LogoutAsync()
     {
+        // Stop the import first: it reconciles the library against the signed-in user and queues updates
+        CancelBackgroundImport();
+
         using var scope = _serviceProvider.CreateScope();
-        
+
         var authService = scope.ServiceProvider.GetRequiredService<AuthenticationService>();
-        
+
         await authService.Logout();
-        
+
+        ChatUnreadCount = 0;
+        CanPackageGames = false;
+        IsOfflineMode = false;
+
         LogoutRequested?.Invoke(this, EventArgs.Empty);
     }
 

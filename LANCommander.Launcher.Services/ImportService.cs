@@ -36,11 +36,15 @@ namespace LANCommander.Launcher.Services
             await ImportLibraryAsync();
         }
 
-        public async Task ImportLibraryAsync()
+        /// <param name="cancellationToken">Checked between phases. Logging out cancels it, so nothing is imported, reconciled
+        /// or synced for a user who is no longer signed in.</param>
+        public async Task ImportLibraryAsync(CancellationToken cancellationToken = default)
         {
             var remoteLibrary = await libraryClient.GetAsync();
 
             Logger?.LogInformation("Starting library import");
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             var importContext = importContextFactory.Create();
 
@@ -73,7 +77,7 @@ namespace LANCommander.Launcher.Services
 
             var tasks = gamesToImport.Select(async game =>
             {
-                await semaphore.WaitAsync();
+                await semaphore.WaitAsync(cancellationToken);
                 try
                 {
                     var manifest = await gameClient.GetManifestAsync(game.Id);
@@ -95,14 +99,24 @@ namespace LANCommander.Launcher.Services
 
             await Task.WhenAll(tasks);
 
+            cancellationToken.ThrowIfCancellationRequested();
             await importContext.ImportQueueAsync();
+
+            cancellationToken.ThrowIfCancellationRequested();
             await importContext.DownloadPendingMediaAsync();
+
+            cancellationToken.ThrowIfCancellationRequested();
             await importContext.ReconcileMediaAsync();
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             // Make the local library membership match the remote library exactly
             await ReconcileLibraryMembershipAsync(remoteLibrary.Select(g => g.Id).ToList());
 
+            cancellationToken.ThrowIfCancellationRequested();
             await RefreshInstalledGamesAsync(remoteLibrary.Select(g => g.Id).ToList());
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             // Sync play sessions for all library games
             await SyncPlaySessionsAsync(remoteLibrary.Select(g => g.Id));

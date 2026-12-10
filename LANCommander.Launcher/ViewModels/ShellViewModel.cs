@@ -1034,45 +1034,55 @@ public partial class ShellViewModel : ViewModelBase
         _navigationService.NavigateTo(DepotBrowseViewModel);
     }
 
-    private async void OnLibraryChanged(object? sender, EventArgs e)
-    {
-        await LibraryViewModel.LoadGamesAsync();
-        await GamesListViewModel.LoadGamesAsync();
-        await DepotViewModel.LoadAsync();
-        
-        // Re-initialize the browse view with fresh data so "in library" badges update
-        if (_navigationService.CurrentView == DepotBrowseViewModel)
-            DepotBrowseViewModel.Reload(GamesListViewModel.GetAllGames());
-    }
+
+    private async void OnLibraryChanged(object? sender, EventArgs e) => await ReloadGameListsAsync();
 
     private void OnInstallRequested(object? sender, EventArgs e) => DownloadQueue.Show();
 
     private async void OnInstallCompleted(object? sender, Guid gameId)
     {
-        await LibraryViewModel.LoadGamesAsync();
-        await GamesListViewModel.LoadGamesAsync();
-        await DepotViewModel.LoadAsync();
-
-        // Re-initialize the browse view with fresh data so install status updates
-        if (_navigationService.CurrentView == DepotBrowseViewModel)
-            DepotBrowseViewModel.Reload(GamesListViewModel.GetAllGames());
-
-        if (DepotGameDetailViewModel.Id == gameId)
-            await DepotGameDetailViewModel.RefreshInstallStatusAsync();
-
-        foreach (var detail in LibraryGameDetails)
-            if (detail.Id == gameId)
-                await detail.RefreshInstallStatusAsync();
+        await ReloadGameListsAsync();
+        await RefreshInstallStatusAsync(gameId);
     }
-    
-    private async void OnToolInstallCompleted(object? sender, Guid gameId)
+
+    private async void OnToolInstallCompleted(object? sender, Guid gameId) => await RefreshInstallStatusAsync(gameId);
+
+    private async Task ReloadGameListsAsync()
+    {
+        await TryAsync(LibraryViewModel.LoadGamesAsync, "Could not reload the library");
+        await TryAsync(GamesListViewModel.LoadGamesAsync, "Could not reload the games list");
+        await TryAsync(DepotViewModel.LoadAsync, "Could not reload the depot");
+
+        // Re-initialize the browse view with fresh data so "in library" badges and install status update
+        await TryAsync(() =>
+        {
+            if (_navigationService.CurrentView == DepotBrowseViewModel)
+                DepotBrowseViewModel.Reload(GamesListViewModel.GetAllGames());
+
+            return Task.CompletedTask;
+        }, "Could not reload the depot browser");
+    }
+
+    private async Task RefreshInstallStatusAsync(Guid gameId)
     {
         if (DepotGameDetailViewModel.Id == gameId)
-            await DepotGameDetailViewModel.RefreshInstallStatusAsync();
+            await TryAsync(DepotGameDetailViewModel.RefreshInstallStatusAsync, "Could not refresh the depot game page");
 
         foreach (var detail in LibraryGameDetails)
-            if (detail.Id == gameId)
-                await detail.RefreshInstallStatusAsync();
+            if (detail?.Id == gameId)
+                await TryAsync(detail.RefreshInstallStatusAsync, "Could not refresh the library game page");
+    }
+
+    private async Task TryAsync(Func<Task> step, string failure)
+    {
+        try
+        {
+            await step();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, failure);
+        }
     }
 
     [RelayCommand]

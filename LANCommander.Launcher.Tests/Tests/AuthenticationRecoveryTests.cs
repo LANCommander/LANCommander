@@ -341,6 +341,53 @@ public class AuthenticationRecoveryTests
         Assert.False(shell.IsSyncing);
     }
 
+    [AvaloniaFact]
+    public async Task A_failing_refresh_after_an_install_or_library_change_is_logged_not_thrown()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+        var shell = fixture.ViewModel.ShellViewModel;
+
+        var unhandled = new List<Exception>();
+        DispatcherUnhandledExceptionEventHandler capture = (_, e) =>
+        {
+            unhandled.Add(e.Exception);
+            e.Handled = true;
+        };
+        Dispatcher.UIThread.UnhandledException += capture;
+
+        try
+        {
+            // Something in the refresh goes wrong (here, the check for the depot browser being open).
+            fixture.Navigation.FailCurrentView = true;
+
+            Raise(shell.DownloadQueue, nameof(DownloadQueueViewModel.InstallCompleted), Guid.NewGuid());
+            Raise(shell.DownloadQueue, nameof(DownloadQueueViewModel.ToolInstallCompleted), Guid.NewGuid());
+            Raise(shell.GameDetailViewModel, nameof(GameDetailViewModel.LibraryChanged), EventArgs.Empty);
+
+            for (var i = 0; i < 20; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                await Task.Delay(10);
+            }
+
+            Assert.True(fixture.Navigation.CurrentViewFailures >= 2);
+            Assert.Empty(unhandled);
+        }
+        finally
+        {
+            Dispatcher.UIThread.UnhandledException -= capture;
+        }
+    }
+
+    private static void Raise<TArgs>(object source, string eventName, TArgs args)
+    {
+        var field = source.GetType().GetField(eventName,
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        ((Delegate?)field.GetValue(source))?.DynamicInvoke(source, args);
+    }
+
     private static async Task WaitUntil(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow.AddSeconds(10);
@@ -365,6 +412,7 @@ public class AuthenticationRecoveryTests
         public ApiRequestFactory Requests { get; }
         public IServiceProvider Services => _services;
         public CountingPackagingSession PackagingSession { get; } = new();
+        public FailingNavigation Navigation { get; } = new();
 
         public RecoveryFixture(bool hasCredentials = true, bool hasServer = true)
         {
@@ -406,7 +454,7 @@ public class AuthenticationRecoveryTests
             {
                 options.Authentication = settings.Authentication;
             });
-            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<INavigationService>(Navigation);
             services.AddSingleton<IBatteryService, NullBatteryService>();
             services.AddSingleton<IVolumeService, NullVolumeService>();
             services.AddSingleton<IDeviceCatalog, NullDeviceCatalog>();
@@ -463,6 +511,39 @@ public class AuthenticationRecoveryTests
             _httpClient.Dispose();
             await _database.DisposeAsync();
         }
+    }
+
+    /// <summary>The real navigation service, whose current view can be made to throw on demand.</summary>
+    private sealed class FailingNavigation : INavigationService
+    {
+        private readonly NavigationService _inner = new();
+        public bool FailCurrentView { get; set; }
+        public int CurrentViewFailures;
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged
+        {
+            add => _inner.PropertyChanged += value;
+            remove => _inner.PropertyChanged -= value;
+        }
+
+        public LANCommander.Launcher.ViewModels.ViewModelBase? CurrentView
+        {
+            get
+            {
+                if (!FailCurrentView) return _inner.CurrentView;
+                Interlocked.Increment(ref CurrentViewFailures);
+                throw new InvalidOperationException("Navigation unavailable");
+            }
+        }
+
+        public bool CanGoBack => _inner.CanGoBack;
+        public bool IsNavigating => _inner.IsNavigating;
+        public void NavigateTo(LANCommander.Launcher.ViewModels.ViewModelBase viewModel, bool clearHistory = false,
+            Func<Task>? initializeAsync = null, bool replaceCurrent = false)
+            => _inner.NavigateTo(viewModel, clearHistory, initializeAsync, replaceCurrent);
+        public bool IsInHistory(LANCommander.Launcher.ViewModels.ViewModelBase viewModel) => _inner.IsInHistory(viewModel);
+        public void GoBack() => _inner.GoBack();
+        public void ReplaceCurrent(LANCommander.Launcher.ViewModels.ViewModelBase viewModel) => _inner.ReplaceCurrent(viewModel);
     }
 
     /// <summary>The unsupported session, counting who listens to it.</summary>

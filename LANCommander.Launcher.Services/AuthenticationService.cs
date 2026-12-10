@@ -75,10 +75,13 @@ public class AuthenticationService(
             {
                 await connectionClient.UpdateServerAddressAsync(serverAddress.ToString());
 
+                if (string.IsNullOrWhiteSpace(token?.AccessToken))
+                    throw new AuthFailedException("Could not validate your session. Please sign in again.");
+
                 tokenProvider.SetToken(token);
 
                 if (!await authenticationClient.ValidateTokenAsync())
-                    throw new AuthFailedException("Could not validate your session. Please sign in again.");
+                    throw new InvalidOperationException("Could not reach the server to validate your session.");
 
                 await ConnectIfNeededAsync();
 

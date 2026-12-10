@@ -482,6 +482,26 @@ public class AuthenticationRecoveryTests
         Assert.True(login.ShowProviderButtons);
     }
 
+    [AvaloniaFact]
+    public async Task A_sign_in_that_fails_without_refusing_the_session_opens_the_library_offline()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.UseValidSession();
+        fixture.Handler.FailValidation = true;
+        var keepAlive = fixture.Services.GetRequiredService<KeepAliveService>();
+        keepAlive.PingInterval = TimeSpan.FromMinutes(5); // nothing retries during the test
+
+        await fixture.ViewModel.InitializeAsync();
+
+        // The server answered the ping but errored while checking the stored session: that's not a refusal.
+        Assert.Same(fixture.ViewModel.ShellViewModel, fixture.ViewModel.CurrentView);
+        Assert.True(fixture.ViewModel.ShellViewModel.IsOfflineMode);
+        Assert.True(fixture.Connection.IsOfflineMode());
+        Assert.True(keepAlive.IsWaitingForServer);
+        Assert.False(fixture.ViewModel.LoginViewModel.HasError);
+        keepAlive.StopWaiting();
+    }
+
     private static async Task<List<Exception>> CaptureUnhandledAsync(Func<Task> action)
     {
         var unhandled = new List<Exception>();
@@ -753,6 +773,9 @@ public class AuthenticationRecoveryTests
         /// <summary>What the server's settings say about user libraries.</summary>
         public bool UserLibrariesEnabled { get; set; } = true;
 
+        /// <summary>The server answers, but fails while checking a session.</summary>
+        public bool FailValidation { get; set; }
+
         public System.Collections.Concurrent.ConcurrentQueue<string> Paths { get; } = new();
 
         protected override async Task<HttpResponseMessage> SendAsync(
@@ -774,6 +797,9 @@ public class AuthenticationRecoveryTests
         private Task<HttpResponseMessage> Respond(HttpRequestMessage request)
         {
             RequestCount++;
+            if (FailValidation && request.RequestUri!.AbsolutePath == "/api/Auth/Validate")
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+
             if (request.RequestUri!.AbsolutePath == "/api/Auth/Refresh")
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
 

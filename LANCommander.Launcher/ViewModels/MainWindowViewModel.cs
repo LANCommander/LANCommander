@@ -199,22 +199,14 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 if (serverOnline)
                 {
+                    var signedIn = false;
+
                     try
                     {
                         SplashViewModel.UpdateStatus("Authenticating...");
                         // Try to login with stored credentials
                         await _authenticationService.Login();
-                        
-                        if (!_requiresSignIn)
-                        {
-                            SplashViewModel.UpdateStatus("Loading library...");
-                            // Token is valid - go directly to shell in online mode
-                            ShellViewModel.SetOfflineMode(false);
-                            await ShellViewModel.InitializeAsync();
-                            if (!_requiresSignIn)
-                                CurrentView = ShellViewModel;
-                            return;
-                        }
+                        signedIn = true;
                     }
                     catch (AuthFailedException ex)
                     {
@@ -222,21 +214,37 @@ public partial class MainWindowViewModel : ViewModelBase
                         LoginViewModel.HasError = true;
                         _logger.LogWarning(ex, "Stored authentication session is no longer valid");
                     }
+                    catch (Exception ex) when (_requiresSignIn)
+                    {
+                        _logger.LogWarning(ex, "Signing in with the stored session failed after it expired");
+                    }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Token validation failed");
-                        // Token validation failed - continue to check offline mode
+                        // The session wasn't refused, the sign-in just didn't get through (network, server error,
+                        // hub). The stored session still opens the cached library, as when the server is unreachable,
+                        // and the launcher signs in once the server answers properly.
+                        _logger.LogWarning(ex, "Could not sign in with the stored session, starting in offline mode");
+                        await _connectionClient.EnableOfflineModeAsync();
+                        await StartOfflineAsync("Could not sign in, starting in offline mode...");
+                        return;
+                    }
+
+                    if (signedIn && !_requiresSignIn)
+                    {
+                        SplashViewModel.UpdateStatus("Loading library...");
+                        // Token is valid - go directly to shell in online mode
+                        ShellViewModel.SetOfflineMode(false);
+                        await ShellViewModel.InitializeAsync();
+                        if (!_requiresSignIn)
+                            CurrentView = ShellViewModel;
+                        return;
                     }
                 }
                 else
                 {
                     // Server offline but we have stored credentials - go to shell in offline mode
                     _logger.LogInformation("Server unreachable, starting in offline mode with stored credentials");
-                    SplashViewModel.UpdateStatus("Server offline, starting in offline mode...");
-                    ShellViewModel.SetOfflineMode(true);
-                    await ShellViewModel.InitializeAsync();
-                    CurrentView = ShellViewModel;
-                    ShellViewModel.WaitForServer();
+                    await StartOfflineAsync("Server offline, starting in offline mode...");
                     return;
                 }
             }
@@ -259,6 +267,16 @@ public partial class MainWindowViewModel : ViewModelBase
         
         // No saved server - show server selection
         CurrentView = ServerSelectionViewModel;
+    }
+
+    /// <summary>Opens the cached library offline and signs in once the server answers.</summary>
+    private async Task StartOfflineAsync(string status)
+    {
+        SplashViewModel.UpdateStatus(status);
+        ShellViewModel.SetOfflineMode(true);
+        await ShellViewModel.InitializeAsync();
+        CurrentView = ShellViewModel;
+        ShellViewModel.WaitForServer();
     }
 
     // Both handlers are async void (event signatures), so nothing may escape them: an exception would take the

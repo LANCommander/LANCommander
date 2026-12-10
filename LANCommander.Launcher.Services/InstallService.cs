@@ -515,20 +515,35 @@ namespace LANCommander.Launcher.Services
                 OnQueueChanged?.Invoke();
         }
 
+        /// <summary>
+        /// A canceled item leaves the queue rather than staying as a Canceled row, which nothing shows or clears. One
+        /// still waiting goes at once, with everything waiting on it; one under way is told to stop and leaves when
+        /// its install gives up. If it finishes first it stays Complete, as it is.
+        /// </summary>
         public async Task CancelInstallAsync(Guid queueItemId)
         {
-            var queueItem = Queue.FirstOrDefault(i => i.Id == queueItemId);
+            // The same id can be in the queue more than once; cancel the one still going
+            var items = Queue.Where(i => i.Id == queueItemId).ToList();
+            var queueItem = items.FirstOrDefault(i => i.State)
+                ?? items.FirstOrDefault(i => i.Status == InstallStatus.Queued)
+                ?? items.FirstOrDefault();
 
             if (queueItem == null)
                 return;
 
+            Logger?.LogTrace("Canceling install queue item {QueueItem}", queueItem.Title);
+
             await queueItem.CancellationToken.CancelAsync();
 
-            queueItem.Status = InstallStatus.Canceled;
+            if (queueItem.State)
+                return;
+
+            if (queueItem.Status == InstallStatus.Queued)
+                RemoveWithDependents(queueItem);
+            else
+                Queue.Remove(queueItem);
 
             OnQueueChanged?.Invoke();
-
-            Logger?.LogTrace("Canceling install queue item {QueueItem}", queueItem.Title);
         }
 
         public async Task Next()
@@ -1448,8 +1463,8 @@ namespace LANCommander.Launcher.Services
             }
             catch (InstallCanceledException)
             {
-                Logger?.LogError("Redistributable install canceled");
-                currentItem.Status = InstallStatus.Canceled;
+                Logger?.LogError("Redistributable install canceled, removing from queue");
+                Queue.Remove(currentItem);
                 OnQueueChanged?.Invoke();
                 await Next();
                 return;
@@ -1525,8 +1540,8 @@ namespace LANCommander.Launcher.Services
             }
             catch (InstallCanceledException)
             {
-                Logger?.LogError("Redistributable update canceled");
-                currentItem.Status = InstallStatus.Canceled;
+                Logger?.LogError("Redistributable update canceled, removing from queue");
+                Queue.Remove(currentItem);
                 OnQueueChanged?.Invoke();
                 await Next();
                 return;

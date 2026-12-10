@@ -214,7 +214,7 @@ public static class GameContextMenu
         items.Add(Item("Report Issue", vm, "ReportIssueCommand"));
         items.Add(Separator(vm, "IsInstalled"));
         items.Add(Item("Verify Files", vm, "VerifyFilesCommand", visiblePath: "IsInstalled", enabledPath: "IsVerifyingFiles", enabledInvert: true));
-        items.Add(Destructive(Item("Uninstall", vm, "UninstallCommand", visiblePath: "IsInstalled", enabledPath: "IsUninstalling", enabledInvert: true)));
+        items.Add(Destructive(Item("Uninstall", vm, "UninstallCommand", visiblePath: "IsInstalled", enabledPath: "CanUninstall")));
         items.Add(Item("Add to Library", vm, "AddToLibraryCommand", visiblePath: "IsInLibrary", visibleInvert: true));
         items.Add(Destructive(Item("Remove from Library", vm, "RemoveFromLibraryCommand", enabledPath: "IsInLibrary")));
 

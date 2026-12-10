@@ -501,6 +501,14 @@ namespace LANCommander.Launcher.Services
             }
         }
 
+        /// <summary>
+        /// The queue is installing, updating or verifying this game, or something that installs into it.
+        /// Uninstalling now would delete files out from under it, and it would mark the game installed again
+        /// when it finishes. Queued items don't count: <see cref="ClearCompleted"/> drops them on uninstall.
+        /// </summary>
+        public bool IsWorkingOn(Guid gameId) =>
+            Queue.ToList().Any(i => i.State && (i.Id == gameId || i.DependsOnId == gameId));
+
         public void ClearCompleted(Guid gameId)
         {
             var staleItems = Queue.Where(i => !i.State && (i.Id == gameId || i.DependsOnId == gameId)).ToList();

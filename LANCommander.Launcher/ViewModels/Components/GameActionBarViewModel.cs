@@ -66,6 +66,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(CanManage))]
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
     [NotifyPropertyChangedFor(nameof(InstallStateDetail))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
     private bool _isInstalled;
 
     /// <summary>Set while this bar is preparing an install: options, the dialog, and adding it to the queue.</summary>
@@ -74,6 +75,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
     [NotifyPropertyChangedFor(nameof(ShowInstallLabel))]
     [NotifyPropertyChangedFor(nameof(ShowInstallingLabel))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
     private bool _isInstalling;
 
     /// <summary>The game is in the install queue, waiting for the items ahead of it.</summary>
@@ -90,6 +92,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
     [NotifyPropertyChangedFor(nameof(ShowInstallLabel))]
     [NotifyPropertyChangedFor(nameof(ShowInstallingLabel))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
     private bool _isInstallInProgress;
 
     /// <summary>
@@ -105,6 +108,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowPlayLabel))]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
     private bool _isUninstalling;
 
     [ObservableProperty]
@@ -134,6 +138,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowPlayLabel))]
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
     private bool _isRunning;
 
     /// <summary>
@@ -142,12 +147,14 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
     private bool _isInSession;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowUpdateLabel))]
     [NotifyPropertyChangedFor(nameof(ShowPlayLabel))]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
     private bool _isStarting;
 
     [ObservableProperty]
@@ -302,6 +309,13 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     public bool CanInstall => !IsOfflineMode && !IsInstalled && !IsInstalling && !IsQueued && !IsInstallInProgress;
 
     /// <summary>
+    /// Not while the game is being installed, updated or verified (the queue would mark it installed again when it
+    /// finishes), nor while it is starting, running or still saving its last session.
+    /// </summary>
+    public bool CanUninstall => IsInstalled && !IsUninstalling && !IsInstalling && !IsInstallInProgress
+                                && !IsStarting && !IsRunning && !IsInSession;
+
+    /// <summary>
     /// Disabled while launching, stopping or uninstalling, and while a session is under way but the game isn't
     /// running: starting from elsewhere, or closing after it exited. While it runs, the button is Stop.
     /// </summary>
@@ -389,8 +403,11 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         IsUpdateAvailable = item.IsUpdateAvailable;
         IsUninstalling = UninstallTracker.IsUninstalling(item.Id);
 
+        FollowInstallQueue();
+        FollowPlaySessions();
+
         using var scope = _serviceProvider.CreateScope();
-        
+
         var libraryService = scope.ServiceProvider.GetRequiredService<LibraryService>();
         var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
         var settingsProvider = scope.ServiceProvider.GetRequiredService<ISettingsProvider>();
@@ -1950,6 +1967,14 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     private async Task UninstallAsync()
     {
         if (!IsInstalled || IsUninstalling) return;
+
+        if (!CanUninstall)
+        {
+            StatusMessage = IsInstalling || IsInstallInProgress
+                ? "Can't uninstall while the game is being installed, updated or verified"
+                : "Can't uninstall while the game is running or saving";
+            return;
+        }
 
         var gameId = GameId;
 

@@ -200,8 +200,17 @@ namespace LANCommander.Launcher.Services
         public delegate Task OnUninstallHandler(Game game);
         public event OnUninstallHandler OnUninstall;
 
+        /// <exception cref="InvalidOperationException">
+        /// The game is being installed, updated or verified, or it is running or still saving its last session.
+        /// </exception>
         public async Task UninstallAsync(Game game)
         {
+            if (serviceProvider.GetService<InstallService>()?.IsWorkingOn(game.Id) == true)
+                throw new InvalidOperationException($"{game.Title} can't be uninstalled while it's being installed, updated or verified.");
+
+            if (PlaySessionTracker.IsActive(game.Id) || gameClient.IsRunning(game.Id))
+                throw new InvalidOperationException($"{game.Title} can't be uninstalled while it's running or still saving its last session.");
+
             using (var operation = Logger.BeginOperation("Uninstalling game {GameTitle} ({GameId})", game.Title, game.Id))
             {
                 try

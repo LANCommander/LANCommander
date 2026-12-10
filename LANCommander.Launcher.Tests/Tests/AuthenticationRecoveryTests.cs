@@ -502,6 +502,85 @@ public class AuthenticationRecoveryTests
         keepAlive.StopWaiting();
     }
 
+    [AvaloniaFact]
+    public async Task Changing_server_while_waiting_on_a_provider_stops_waiting_without_reporting_a_timeout()
+    {
+        await using var fixture = new RecoveryFixture();
+        var login = ProviderReadyLogin(fixture);
+        var provider = new LANCommander.SDK.Models.AuthenticationProvider { Name = "Authentik", Slug = "authentik" };
+
+        var signIn = login.LoginWithProviderCommand.ExecuteAsync(provider);
+        await WaitUntil(() => fixture.Handler.TokenRedemptions > 0);
+        Assert.True(login.IsLoading);
+
+        login.ChangeServerCommand.Execute(null);
+        await signIn;
+        var redemptions = fixture.Handler.TokenRedemptions;
+        await Pump();
+
+        Assert.False(login.HasError);
+        Assert.False(login.IsLoading);
+        Assert.Equal(string.Empty, login.StatusMessage);
+        Assert.Equal(redemptions, fixture.Handler.TokenRedemptions); // stopped asking
+    }
+
+    [AvaloniaFact]
+    public async Task A_second_provider_sign_in_replaces_the_first_without_the_first_reporting_anything()
+    {
+        await using var fixture = new RecoveryFixture();
+        var login = ProviderReadyLogin(fixture);
+
+        var first = login.LoginWithProviderCommand.ExecuteAsync(new LANCommander.SDK.Models.AuthenticationProvider { Name = "Authentik", Slug = "authentik" });
+        await WaitUntil(() => fixture.Handler.TokenRedemptions > 0);
+
+        // The command is busy with the first; the user clicks the other provider (as auto-redirect or a
+        // second button would), which goes through the same method.
+        var second = login.LoginWithProviderCommand.CanExecute(null)
+            ? login.LoginWithProviderCommand.ExecuteAsync(new LANCommander.SDK.Models.AuthenticationProvider { Name = "Discord", Slug = "discord" })
+            : InvokeProviderSignIn(login, new LANCommander.SDK.Models.AuthenticationProvider { Name = "Discord", Slug = "discord" });
+        await first;
+        await Pump();
+
+        // The first ending doesn't put its result over the second, which is still waiting.
+        Assert.False(login.HasError);
+        Assert.True(login.IsLoading);
+        Assert.Equal("Signing in with Discord...", login.StatusMessage);
+
+        // Signing out (or the session screen resetting) stops the second quietly too.
+        login.ResetForSignIn();
+        await second;
+        Assert.False(login.IsLoading);
+        Assert.False(login.HasError);
+    }
+
+    [AvaloniaFact]
+    public async Task A_provider_sign_in_that_runs_out_of_time_says_so()
+    {
+        await using var fixture = new RecoveryFixture();
+        var login = ProviderReadyLogin(fixture);
+        login.ProviderSignInTimeout = TimeSpan.FromMilliseconds(100);
+
+        await login.LoginWithProviderCommand.ExecuteAsync(new LANCommander.SDK.Models.AuthenticationProvider { Name = "Authentik", Slug = "authentik" });
+
+        Assert.True(login.HasError);
+        Assert.False(login.IsLoading);
+        Assert.Contains("timed out", login.StatusMessage);
+    }
+
+    private static LoginViewModel ProviderReadyLogin(RecoveryFixture fixture)
+    {
+        var login = fixture.ViewModel.LoginViewModel;
+        login.IsServerOffline = false;
+        login.OpenBrowser = _ => { };
+        login.ProviderPollInterval = TimeSpan.FromMilliseconds(20);
+        return login;
+    }
+
+    private static Task InvokeProviderSignIn(LoginViewModel login, LANCommander.SDK.Models.AuthenticationProvider provider) =>
+        (Task)typeof(LoginViewModel)
+            .GetMethod("LoginWithProviderAsync", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(login, [provider])!;
+
     private static async Task<List<Exception>> CaptureUnhandledAsync(Func<Task> action)
     {
         var unhandled = new List<Exception>();
@@ -773,6 +852,9 @@ public class AuthenticationRecoveryTests
         /// <summary>What the server's settings say about user libraries.</summary>
         public bool UserLibrariesEnabled { get; set; } = true;
 
+        /// <summary>How often the launcher asked whether a browser sign-in had finished.</summary>
+        public int TokenRedemptions;
+
         /// <summary>The server answers, but fails while checking a session.</summary>
         public bool FailValidation { get; set; }
 
@@ -797,6 +879,13 @@ public class AuthenticationRecoveryTests
         private Task<HttpResponseMessage> Respond(HttpRequestMessage request)
         {
             RequestCount++;
+            // The browser sign-in hasn't finished yet
+            if (request.RequestUri!.AbsolutePath.StartsWith("/api/Auth/Token/"))
+            {
+                Interlocked.Increment(ref TokenRedemptions);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            }
+
             if (FailValidation && request.RequestUri!.AbsolutePath == "/api/Auth/Validate")
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
 

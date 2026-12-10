@@ -177,6 +177,9 @@ public class NotificationService(
                     Localize("RestartAsAdministrator"),
                     _ => Dispatcher.UIThread.InvokeAsync(() =>
                     {
+                        if (IsHeldForUpdate)
+                            return;
+
                         ActivateMainWindow();
 
                         onRestartElevated();
@@ -194,6 +197,10 @@ public class NotificationService(
 
     // ── Navigation helpers ───────────────────────────────────────────────────
 
+    /// <summary>Whether a launcher update is downloading; notifications then leave the launcher alone.</summary>
+    private static bool IsHeldForUpdate =>
+        Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: Views.MainWindow { IsHeldForUpdate: true } };
+
     private static void ActivateMainWindow()
     {
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -202,6 +209,9 @@ public class NotificationService(
 
     private async Task NavigateToGameAsync(Guid gameId)
     {
+        if (IsHeldForUpdate)
+            return;
+
         var shell = serviceProvider.GetRequiredService<MainWindowViewModel>().ShellViewModel;
         
         await shell.NavigateToGameByIdAsync(gameId);
@@ -211,6 +221,9 @@ public class NotificationService(
 
     private async Task NavigateAndPlayAsync(Guid gameId)
     {
+        if (IsHeldForUpdate)
+            return;
+
         var shell = serviceProvider.GetRequiredService<MainWindowViewModel>().ShellViewModel;
         
         await shell.NavigateToGameByIdAsync(gameId);

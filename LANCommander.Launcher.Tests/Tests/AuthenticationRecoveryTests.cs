@@ -606,6 +606,37 @@ public class AuthenticationRecoveryTests
     }
 
     [AvaloniaFact]
+    public async Task Links_wait_while_an_update_downloads_and_open_if_it_fails()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+
+        var opened = new List<string>();
+        var links = new LANCommander.Launcher.Services.Protocol.ProtocolRequestHandler(
+            fixture.Services, NullLogger<LANCommander.Launcher.Services.Protocol.ProtocolRequestHandler>.Instance)
+        {
+            Open = (url, _) =>
+            {
+                opened.Add(url);
+                return Task.CompletedTask;
+            },
+        };
+        links.Attach(fixture.ViewModel, () => { });
+        await Pump();
+
+        links.Paused = true;
+        links.Enqueue("lancommander://a");
+        await Pump();
+
+        // The library is up, but a link (which may start a game) waits until the update is done with
+        Assert.Empty(opened);
+
+        links.Paused = false;
+        await WaitUntil(() => opened.Count == 1);
+    }
+
+    [AvaloniaFact]
     public async Task Links_waiting_for_sign_in_keep_only_the_latest_few()
     {
         await using var fixture = new RecoveryFixture();

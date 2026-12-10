@@ -40,6 +40,24 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
 
     private Func<string, ShellViewModel, Task> OpenLink => Open ?? OpenAsync;
 
+    private bool _paused;
+
+    /// <summary>
+    /// Holds links back while set (a launcher update is downloading, with the window held hidden); they open once
+    /// it is cleared. Only set on the UI thread.
+    /// </summary>
+    public bool Paused
+    {
+        get => _paused;
+        set
+        {
+            _paused = value;
+
+            if (!value)
+                Drain();
+        }
+    }
+
     /// <summary>Starts handling links once the main window exists. Links queued before this wait for it.</summary>
     public void Attach(MainWindowViewModel mainWindow, Action restoreWindow)
     {
@@ -82,7 +100,7 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
     /// <summary>
     /// Opens waiting links one after another, each finishing (page shown, any question answered) before the next
     /// starts, so they don't race each other through navigation and prompts. A game a link starts runs on
-    /// without holding up the links after it. Stops if the user leaves the library (signs out); the rest wait.
+    /// without holding up the links after it. Stops if the user leaves the library (signs out) or links are paused; the rest wait.
     /// </summary>
     private async Task DrainAsync()
     {
@@ -93,7 +111,7 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
 
         try
         {
-            while (_mainWindow is { IsShellActive: true } mainWindow && TryTakeNext(out var url))
+            while (!_paused && _mainWindow is { IsShellActive: true } mainWindow && TryTakeNext(out var url))
             {
                 try
                 {

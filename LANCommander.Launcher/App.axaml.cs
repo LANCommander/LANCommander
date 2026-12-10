@@ -149,6 +149,7 @@ public partial class App : Application
 
                 var protocolHandler = Services.GetRequiredService<ProtocolRequestHandler>();
                 protocolHandler.Attach(mainViewModel, mainWindow.RestoreFromTray);
+                mainWindow.HeldForUpdateChanged += (_, _) => protocolHandler.Paused = mainWindow.IsHeldForUpdate;
 
                 if (Program.PendingProtocolUrl is { } pendingUrl)
                     protocolHandler.Enqueue(pendingUrl);

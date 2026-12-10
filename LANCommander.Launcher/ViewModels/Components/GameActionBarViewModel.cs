@@ -1554,10 +1554,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                     optionsSection.ActionAsync = async () =>
                     {
-                        var values = optionsVm.CollectValues();
-                        localGame.Options = System.Text.Json.JsonSerializer.Serialize(values);
+                        var options = System.Text.Json.JsonSerializer.Serialize(optionsVm.CollectValues());
 
-                        await gameService.UpdateAsync(localGame);
+                        // Only this field: the game may have been updated or switched since the dialog opened
+                        await gameService.PatchAsync(GameId, g => g.Options = options);
 
                         optionsSection.Status = "Saved";
                         _logger.LogInformation("Saved game options for {GameId} ({Title})", GameId, Title);
@@ -1583,10 +1583,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 compatibilitySection.ActionAsync = async () =>
                 {
-                    localGame.RedistributableOptions = RedistributableOptionValues.With(
-                        localGame.RedistributableOptions, InterposerOptions.RedistributableId, interposerVm.CollectValues());
+                    var values = interposerVm.CollectValues();
 
-                    await gameService.UpdateAsync(localGame);
+                    await gameService.PatchAsync(GameId, g => g.RedistributableOptions = RedistributableOptionValues.With(
+                        g.RedistributableOptions, InterposerOptions.RedistributableId, values));
 
                     compatibilitySection.Status = "Saved. Applies the next time you play.";
                     _logger.LogInformation("Saved Interposer settings for {GameId} ({Title})", GameId, Title);
@@ -1612,6 +1612,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 {
                     _logger.LogInformation("Modifying game {GameId} ({Title}): install dir={Dir}, addons={AddonCount}, tools={ToolCount}",
                         GameId, Title, modifyVm.SelectedInstallDirectory, modifyVm.SelectedAddons.Length, modifyVm.SelectedTools.Length);
+
+                    await dbContext.Entry(localGame).ReloadAsync();
 
                     await installService.Add(
                         localGame,
@@ -1667,8 +1669,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 {
                     try
                     {
-                        localGame.AutoUpdate = autoUpdate;
-                        await gameService.UpdateAsync(localGame);
+                        await gameService.PatchAsync(GameId, g => g.AutoUpdate = autoUpdate);
 
                         versionsSection.Status = "Saved";
                         _logger.LogInformation("Automatic updates {State} for game {GameId} ({Title})", autoUpdate ? "enabled" : "disabled", GameId, Title);
@@ -1701,6 +1702,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                             {
                                 _logger.LogInformation("Queuing switch of game {GameId} ({Title}) to version {Version}", GameId, Title, chosen.Version.Version);
 
+                                await dbContext.Entry(localGame).ReloadAsync();
+
                                 await installService.AddVersionSwitchAsync(localGame, chosen.Version);
 
                                 StatusMessage = "Added to download queue";
@@ -1732,7 +1735,6 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             if (IsInstalled)
             {
                 var saveService = scope.ServiceProvider.GetRequiredService<SaveService>();
-                var installDir = localGame.InstallDirectory;
 
                 async Task ReloadSavesAsync(GameSavesViewModel vm)
                 {
@@ -1748,7 +1750,9 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                             {
                                 try
                                 {
-                                    await saveService.DownloadAsync(installDir!, GameId, downloaded.Save.Id);
+                                    await dbContext.Entry(localGame).ReloadAsync();
+
+                                    await saveService.DownloadAsync(localGame.InstallDirectory!, GameId, downloaded.Save.Id);
                                     _logger.LogInformation("Downloaded save {SaveId} for game {GameId} ({Title})", downloaded.Save.Id, GameId, Title);
                                 }
                                 catch (Exception ex)
@@ -1795,7 +1799,9 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 {
                     try
                     {
-                        await saveService.UploadAsync(installDir!, GameId);
+                        await dbContext.Entry(localGame).ReloadAsync();
+
+                        await saveService.UploadAsync(localGame.InstallDirectory!, GameId);
                         await ReloadSavesAsync(savesVm);
                         savesSection.Status = "Uploaded";
                         _logger.LogInformation("Uploaded save for game {GameId} ({Title})", GameId, Title);

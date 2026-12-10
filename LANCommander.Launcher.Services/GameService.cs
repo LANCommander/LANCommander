@@ -200,6 +200,28 @@ namespace LANCommander.Launcher.Services
         public delegate Task OnUninstallHandler(Game game);
         public event OnUninstallHandler OnUninstall;
 
+        /// <summary>
+        /// Changes one thing about a game as it is stored now. Unlike <see cref="BaseDatabaseService{T}.UpdateAsync"/>,
+        /// which writes back every column of the object it is given, this rereads the game first, so changes that landed
+        /// since it was loaded (an update or version switch finishing while a dialog was open) aren't overwritten.
+        /// </summary>
+        /// <returns>The game as stored after the change.</returns>
+        public async Task<Game> PatchAsync(Guid gameId, Action<Game> patch)
+        {
+            var game = await Context.Set<Game>().FirstOrDefaultAsync(g => g.Id == gameId)
+                ?? throw new InvalidOperationException("Game not found in local database");
+
+            // Already tracked by this context, perhaps long ago: take what's stored now
+            await Context.Entry(game).ReloadAsync();
+
+            patch(game);
+
+            if (Context.Database.CurrentTransaction == null)
+                await Context.SaveChangesAsync();
+
+            return game;
+        }
+
         /// <exception cref="InvalidOperationException">
         /// The game is being installed, updated or verified, or it is running or still saving its last session.
         /// </exception>

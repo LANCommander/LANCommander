@@ -21,7 +21,7 @@ internal partial class RpcSubscriber(ITokenProvider tokenProvider, PresenceClien
             _connection = new HubConnectionBuilder()
                 .WithUrl(serverAddress.Join("rpc"), options =>
                 {
-                    options.AccessTokenProvider = () => Task.FromResult(tokenProvider.GetToken().AccessToken);
+                    options.AccessTokenProvider = () => Task.FromResult(tokenProvider.GetToken()?.AccessToken);
                 })
                 .Build();
 

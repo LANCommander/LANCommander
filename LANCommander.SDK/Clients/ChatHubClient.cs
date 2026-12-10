@@ -58,7 +58,7 @@ public class ChatHubClient : IChatClient, IChatHubClient, IDisposable
             _connection = new HubConnectionBuilder()
                 .WithUrl(serverAddress.Join("hubs/chat"), options =>
                 {
-                    options.AccessTokenProvider = () => Task.FromResult(_tokenProvider.GetToken().AccessToken);
+                    options.AccessTokenProvider = () => Task.FromResult(_tokenProvider.GetToken()?.AccessToken);
                 })
                 .WithAutomaticReconnect()
                 .Build();

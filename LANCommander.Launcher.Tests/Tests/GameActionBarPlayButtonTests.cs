@@ -152,6 +152,44 @@ public sealed class GameActionBarPlayButtonTests : IDisposable
         }
     }
 
+    [AvaloniaFact]
+    public async Task A_second_press_while_choosing_an_action_does_not_open_another_chooser()
+    {
+        var actionBar = CreateActionBar();
+
+        foreach (var name in new[] { "Play", "Play (Vulkan)" })
+            actionBar.Actions.Add(new GameActionViewModel(new SDK.Models.Manifest.Action { Name = name }, _ => Task.CompletedTask));
+
+        var choice = new TaskCompletionSource<(SDK.Models.Manifest.Action?, bool)>();
+        var choosers = 0;
+
+        actionBar.ChoosePlayAction = (_, _, _) =>
+        {
+            choosers++;
+            return choice.Task;
+        };
+
+        // Play and Stop share a button whose command allows overlapping presses
+        var first = actionBar.PrimaryActionCommand.ExecuteAsync(null);
+        var second = actionBar.PrimaryActionCommand.ExecuteAsync(null);
+
+        try
+        {
+            Assert.Equal(1, choosers);
+            Assert.True(actionBar.IsStarting);
+            Assert.False(actionBar.PlayButtonIsEnabled);
+        }
+        finally
+        {
+            // Backing out of the choice; always answered, so a failure above can't leave the presses waiting
+            choice.TrySetResult((null, true));
+            await Task.WhenAll(first, second);
+        }
+
+        Assert.False(actionBar.IsStarting);
+        Assert.True(actionBar.PlayButtonIsEnabled);
+    }
+
     private GameActionBarViewModel CreateActionBar() => new(_services) { GameId = Guid.NewGuid(), IsInstalled = true };
 
     private static List<string?> TrackChanges(GameActionBarViewModel actionBar)

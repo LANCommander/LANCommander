@@ -1091,6 +1091,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task PlayOrStopAsync() => IsRunning ? StopAsync() : PlayAsync();
 
+    /// <summary>Asks which action to play when there's more than one. Replaceable so tests can hold the choice open.</summary>
+    internal Func<string, IEnumerable<SDK.Models.Manifest.Action>, IEnumerable<GameActionViewModel>?, Task<(SDK.Models.Manifest.Action? Action, bool Cancelled)>> ChoosePlayAction { get; set; }
+        = Views.GameActionsOverlay.ChoosePlayActionAsync;
+
     [RelayCommand]
     private async Task PlayAsync()
     {
@@ -1099,8 +1103,21 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         // With actions loaded, play the primary one, or ask which when there are several
         if (Actions.Any())
         {
-            var (chosen, _) = await Views.GameActionsOverlay.ChoosePlayActionAsync(
-                Title, Actions.Select(a => a.Action), Actions);
+            SDK.Models.Manifest.Action? chosen;
+
+            // Starting from the press, so a second press (Play and Stop share a button that allows overlapping
+            // presses) doesn't open a second chooser
+            IsStarting = true;
+
+            try
+            {
+                (chosen, _) = await ChoosePlayAction(Title, Actions.Select(a => a.Action), Actions);
+            }
+            finally
+            {
+                // Handed straight to RunActionAsync, which sets it again for the launch
+                IsStarting = false;
+            }
 
             if (chosen != null)
                 await RunActionAsync(chosen);
@@ -1138,7 +1155,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 // The primary action (the player's pick of several), else the first secondary one;
                 // never a Config or Join action
-                var (primaryAction, cancelled) = await Views.GameActionsOverlay.ChoosePlayActionAsync(Title, actions);
+                var (primaryAction, cancelled) = await ChoosePlayAction(Title, actions, null);
 
                 if (cancelled)
                 {
@@ -1297,6 +1314,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
         finally
         {
+            // Take the client's word for whether it's still running rather than wait a fixed time. Once stopped, the
+            // session stays under way while saves upload, which keeps the button disabled until it ends.
             IsStopping = false;
             SetRunning(gameClient.IsRunning(GameId));
         }

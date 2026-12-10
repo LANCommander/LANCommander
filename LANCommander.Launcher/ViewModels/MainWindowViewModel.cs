@@ -236,6 +236,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     ShellViewModel.SetOfflineMode(true);
                     await ShellViewModel.InitializeAsync();
                     CurrentView = ShellViewModel;
+                    ShellViewModel.WaitForServer();
                     return;
                 }
             }

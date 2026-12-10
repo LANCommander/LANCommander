@@ -55,6 +55,33 @@ public class AuthenticationRecoveryTests
     }
 
     [AvaloniaFact]
+    public async Task Starting_offline_signs_in_once_the_server_answers()
+    {
+        await using var fixture = new RecoveryFixture();
+        var keepAlive = fixture.Services.GetRequiredService<KeepAliveService>();
+        keepAlive.PingInterval = TimeSpan.FromMilliseconds(20);
+        fixture.Connection.ServerOnline = false;
+
+        await fixture.ViewModel.InitializeAsync();
+
+        Assert.True(fixture.ViewModel.ShellViewModel.IsOfflineMode);
+        Assert.True(keepAlive.IsWaitingForServer);
+        Assert.Equal(0, fixture.Connection.DiscoveryAttempts);
+
+        fixture.Connection.ServerOnline = true;
+
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (fixture.Connection.DiscoveryAttempts == 0 && DateTime.UtcNow < deadline)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10);
+        }
+
+        // Signing back in starts by re-resolving the saved server.
+        Assert.True(fixture.Connection.DiscoveryAttempts > 0);
+    }
+
+    [AvaloniaFact]
     public async Task Unreachable_saved_server_without_credentials_shows_offline_login()
     {
         await using var fixture = new RecoveryFixture(hasCredentials: false);
@@ -131,6 +158,7 @@ public class AuthenticationRecoveryTests
         shell.SetOfflineMode(false);
         shell.LibraryViewModel.IsOfflineMode = false;
         fixture.Connection.ComeBackOnline();
+        fixture.Services.GetRequiredService<KeepAliveService>().StopWaiting(); // connecting ends the wait
 
         await shell.GoOfflineCommand.ExecuteAsync(null);
 
@@ -152,6 +180,7 @@ public class AuthenticationRecoveryTests
         shell.SetOfflineMode(false);
         shell.LibraryViewModel.IsOfflineMode = false;
         fixture.Connection.ComeBackOnline();
+        fixture.Services.GetRequiredService<KeepAliveService>().StopWaiting(); // connecting ends the wait
         var keepAlive = fixture.Services.GetRequiredService<KeepAliveService>();
         keepAlive.PingInterval = TimeSpan.FromMilliseconds(20);
 

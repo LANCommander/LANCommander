@@ -694,6 +694,16 @@ public partial class ShellViewModel : ViewModelBase
         ShowAsOffline();
     });
 
+    /// <summary>
+    /// The launcher started offline because the server couldn't be reached. Watch for it the same way as after
+    /// a lost connection, so the launcher signs in once the server is up. Not used for "Go offline", which is a choice.
+    /// </summary>
+    public void WaitForServer()
+    {
+        if (IsOfflineMode)
+            _keepAlive.StartWaiting();
+    }
+
     private void OnServerAvailable(object? sender, EventArgs e) => Dispatcher.UIThread.Post(async () =>
     {
         var worthRetrying = await GoOnlineAsync();

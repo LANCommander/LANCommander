@@ -80,6 +80,8 @@ public class AuthenticationService(
                 if (!await authenticationClient.ValidateTokenAsync())
                     throw new AuthFailedException("Could not validate your session. Please sign in again.");
 
+                await ConnectIfNeededAsync();
+
                 TemporarilyOffline = false;
 
                 settingsProvider.Update(s =>
@@ -121,6 +123,8 @@ public class AuthenticationService(
             // registration failure. Log it instead of reporting it back to the user as one.
             try
             {
+                await ConnectIfNeededAsync();
+
                 settingsProvider.Update(s =>
                 {
                     s.Authentication.ServerAddress = connectionClient.GetServerAddress();
@@ -138,6 +142,16 @@ public class AuthenticationService(
 
             op.Complete();
         }
+    }
+
+    /// <summary>
+    /// Opens the server hub with the token that was just stored. A refused hub is logged by the
+    /// connection client and isn't treated as a login failure, since the API itself still works.
+    /// </summary>
+    private async Task ConnectIfNeededAsync()
+    {
+        if (!connectionClient.IsConnected())
+            await connectionClient.ConnectAsync();
     }
 
     public void LoginOffline()

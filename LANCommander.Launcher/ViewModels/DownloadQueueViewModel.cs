@@ -29,7 +29,7 @@ namespace LANCommander.Launcher.ViewModels;
 /// <summary>
 /// ViewModel for the download/install queue panel
 /// </summary>
-public partial class DownloadQueueViewModel : ViewModelBase
+public partial class DownloadQueueViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<DownloadQueueViewModel> _logger;
@@ -130,6 +130,26 @@ public partial class DownloadQueueViewModel : ViewModelBase
         if (IsFixtureRequested)
             _ = SeedFixtureAsync();
 #endif
+    }
+
+    /// <summary>
+    /// Stops listening to the install queue. InstallService outlives this view model (it is rebuilt on every
+    /// sign-in), so without this each old copy keeps handling, and re-announcing, every install.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_installService == null)
+            return;
+
+        _installService.OnQueueChanged -= OnQueueChanged;
+        _installService.OnProgress -= OnProgress;
+        _installService.OnTaskProgressUpdate -= OnTaskProgressUpdate;
+        _installService.OnInstallComplete -= OnInstallComplete;
+        _installService.OnToolInstallComplete -= OnToolInstallComplete;
+        _installService.OnInstallQueueComplete -= OnInstallQueueComplete;
+        _installService.OnInstallFail -= OnInstallFail;
+
+        _installService = null;
     }
 
     private Task OnQueueChanged()

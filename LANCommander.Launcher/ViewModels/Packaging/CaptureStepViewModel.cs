@@ -18,7 +18,7 @@ namespace LANCommander.Launcher.ViewModels.Packaging;
 /// Shared behaviour for any step that runs an executable under instrumentation: the base
 /// installer, and afterwards any patch or mod installer.
 /// </summary>
-public abstract partial class CaptureStepViewModel : PackagingStepViewModel
+public abstract partial class CaptureStepViewModel : PackagingStepViewModel, IDisposable
 {
     // Generous: the capture summary lists every process and the busiest directories, and it is
     // useless if the running log has already pushed it out of the buffer.
@@ -46,6 +46,15 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
     }
 
     protected IPackagingSessionService Session { get; }
+
+    /// <summary>Stops listening to the packaging session, a singleton that outlives the wizard.</summary>
+    public void Dispose()
+    {
+        Session.CountersChanged -= OnCountersChanged;
+        Session.Logged -= OnLogged;
+        Session.InstallerExited -= OnInstallerExited;
+        Session.ElevationRequired -= OnElevationRequired;
+    }
 
     protected ILogger Logger { get; }
 

@@ -15,6 +15,7 @@ using LANCommander.Launcher.Services.Extensions;
 using LANCommander.Launcher.Services.Platform;
 using LANCommander.Launcher.ViewModels;
 using LANCommander.SDK.Abstractions;
+using LANCommander.SDK.Enums;
 using LANCommander.SDK.Exceptions;
 using LANCommander.SDK.Extensions;
 using LANCommander.SDK.Factories;
@@ -79,6 +80,52 @@ public class AuthenticationRecoveryTests
 
         // Signing back in starts by re-resolving the saved server.
         Assert.True(fixture.Connection.DiscoveryAttempts > 0);
+    }
+
+    [AvaloniaFact]
+    public async Task Signing_in_again_leaves_the_previous_sessions_views_behind()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.Connection.ServerOnline = false;
+        await fixture.ViewModel.InitializeAsync();
+        var shell = fixture.ViewModel.ShellViewModel;
+        var oldChat = shell.Chat;
+        var oldQueue = shell.DownloadQueue;
+        var packagingListeners = fixture.PackagingSession.Listeners;
+        Assert.True(packagingListeners > 0);
+
+        // Every later sign-in rebuilds the shell's views like this.
+        await shell.InitializeAsync();
+        Assert.Equal(packagingListeners, fixture.PackagingSession.Listeners);
+        Assert.NotSame(oldChat, shell.Chat);
+        Assert.NotSame(oldQueue, shell.DownloadQueue);
+
+        // Chat reads the signed-in user from the token; this fixture's token doesn't name one.
+        fixture.Services.GetRequiredService<ITokenProvider>().SetToken(new AuthToken
+        {
+            AccessToken = new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+                claims: [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())])),
+        });
+
+        var chatClient = (ChatClient)fixture.Services.GetRequiredService<IChatClient>();
+        await chatClient.AddedToThreadAsync(new ChatThread { Id = Guid.NewGuid(), Participants = [] });
+
+        var installService = fixture.Services.GetRequiredService<InstallService>();
+        installService.Queue.Add(new Launcher.Models.InstallQueueGame(new Game { Id = Guid.NewGuid(), Title = "Queued" })
+        {
+            Status = InstallStatus.Queued,
+        });
+
+        for (var i = 0; i < 20; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10);
+        }
+
+        Assert.Single(shell.Chat.Threads);
+        Assert.Single(shell.DownloadQueue.QueueItems);
+        Assert.Empty(oldChat.Threads);
+        Assert.Empty(oldQueue.QueueItems);
     }
 
     [AvaloniaFact]
@@ -228,6 +275,7 @@ public class AuthenticationRecoveryTests
         public MainWindowViewModel ViewModel { get; }
         public ApiRequestFactory Requests { get; }
         public IServiceProvider Services => _services;
+        public CountingPackagingSession PackagingSession { get; } = new();
 
         public RecoveryFixture(bool hasCredentials = true, bool hasServer = true)
         {
@@ -278,6 +326,8 @@ public class AuthenticationRecoveryTests
             services.AddSingleton<TaskbarProgressService>();
             services.AddSingleton<InstallService>();
             services.AddSingleton<IConnectionClient>(Connection);
+            services.RemoveAll<LANCommander.Launcher.Services.Packaging.IPackagingSessionService>();
+            services.AddSingleton<LANCommander.Launcher.Services.Packaging.IPackagingSessionService>(PackagingSession);
             services.AddSingleton<ISettingsProvider>(inMemorySettings);
             services.AddSingleton<ITokenProvider>(tokens);
             services.AddSingleton(Requests);
@@ -299,6 +349,38 @@ public class AuthenticationRecoveryTests
             _session.Dispose();
             _httpClient.Dispose();
             await _database.DisposeAsync();
+        }
+    }
+
+    /// <summary>The unsupported session, counting who listens to it.</summary>
+    private sealed class CountingPackagingSession
+        : LANCommander.Launcher.Services.Packaging.UnsupportedPackagingSessionService,
+          LANCommander.Launcher.Services.Packaging.IPackagingSessionService
+    {
+        public int Listeners;
+
+        event EventHandler<LANCommander.Launcher.Services.Packaging.PackagingCounters>? LANCommander.Launcher.Services.Packaging.IPackagingSessionService.CountersChanged
+        {
+            add => Listeners++;
+            remove => Listeners--;
+        }
+
+        event EventHandler<string>? LANCommander.Launcher.Services.Packaging.IPackagingSessionService.Logged
+        {
+            add => Listeners++;
+            remove => Listeners--;
+        }
+
+        event EventHandler? LANCommander.Launcher.Services.Packaging.IPackagingSessionService.InstallerExited
+        {
+            add => Listeners++;
+            remove => Listeners--;
+        }
+
+        event EventHandler<string>? LANCommander.Launcher.Services.Packaging.IPackagingSessionService.ElevationRequired
+        {
+            add => Listeners++;
+            remove => Listeners--;
         }
     }
 

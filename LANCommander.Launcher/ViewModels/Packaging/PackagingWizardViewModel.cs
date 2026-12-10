@@ -22,7 +22,7 @@ namespace LANCommander.Launcher.ViewModels.Packaging;
 /// stack for app-level pages, so pushing seven steps onto it would let the titlebar back button
 /// walk the user out of a live capture.
 /// </remarks>
-public partial class PackagingWizardViewModel : ViewModelBase
+public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly INavigationService _navigationService;
@@ -52,6 +52,13 @@ public partial class PackagingWizardViewModel : ViewModelBase
     }
 
     public IPackagingSessionService Session { get; }
+
+    /// <summary>Detaches the steps from the packaging session, which outlives the wizard (rebuilt on every sign-in).</summary>
+    public void Dispose()
+    {
+        foreach (var step in Steps.OfType<IDisposable>())
+            step.Dispose();
+    }
 
     public PackageDefinition Package { get; private set; } = new();
 

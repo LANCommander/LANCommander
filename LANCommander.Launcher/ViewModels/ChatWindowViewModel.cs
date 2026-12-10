@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LANCommander.Launcher.ViewModels;
 
-public partial class ChatWindowViewModel : ViewModelBase
+public partial class ChatWindowViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<ChatWindowViewModel> _logger;
@@ -113,6 +113,21 @@ public partial class ChatWindowViewModel : ViewModelBase
     {
         if (SelectedThread == null && Threads.Count > 0)
             SelectedThread = Threads[0];
+    }
+
+    /// <summary>
+    /// Stops listening to the chat client, which outlives this view model (it is rebuilt on every sign-in).
+    /// Otherwise each old copy keeps picking up new threads and notifying about their messages.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_chatClient != null)
+            _chatClient.ThreadAdded -= OnThreadAdded;
+
+        _chatClient = null;
+
+        _typingNotifier?.Dispose();
+        _typingNotifier = null;
     }
 
     /// <summary>Someone started a thread with this user; listen to it like the rest</summary>

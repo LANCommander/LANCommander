@@ -352,9 +352,35 @@ public partial class ShellViewModel : ViewModelBase
         _logger.LogInformation("Offline mode set to: {IsOffline}", offline);
     }
 
+    /// <summary>
+    /// Every sign-in rebuilds the views below. The ones that listen to long-lived services (install queue, chat
+    /// client, packaging session, play/uninstall trackers) are detached first. Otherwise each old set keeps
+    /// reacting alongside the new one, and install-complete handling and chat notifications repeat once per sign-in.
+    /// </summary>
+    private void ReleasePreviousSession()
+    {
+        if (DownloadQueue is not null)
+        {
+            DownloadQueue.InstallCompleted -= OnInstallCompleted;
+            DownloadQueue.ToolInstallCompleted -= OnToolInstallCompleted;
+            DownloadQueue.Dispose();
+        }
+
+        Chat?.Dispose();
+        PackagingWizardViewModel?.Dispose();
+
+        if (SettingsViewModel is not null)
+            SettingsViewModel.SettingsSaved -= OnSettingsSaved;
+
+        foreach (var detail in LibraryGameDetails)
+            detail?.ActionBar.StopRunningCheck();
+    }
+
     public async Task InitializeAsync()
     {
         _logger.LogInformation("ShellViewModel initializing... (Offline: {IsOffline})", IsOfflineMode);
+
+        ReleasePreviousSession();
 
         DepotViewModel           = new DepotViewModel(_serviceProvider);
         DepotBrowseViewModel     = new DepotBrowseViewModel(_serviceProvider);

@@ -381,6 +381,61 @@ public class AuthenticationRecoveryTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task A_library_that_fails_to_load_after_sign_in_returns_to_sign_in_instead_of_crashing()
+    {
+        await using var fixture = new RecoveryFixture();
+        fixture.UseValidSession();
+        var unhandled = await CaptureUnhandledAsync(async () =>
+        {
+            // Loading the shell goes wrong partway (here, opening the library page).
+            fixture.Navigation.FailNavigateTo = true;
+
+            Raise(fixture.ViewModel.LoginViewModel, nameof(LoginViewModel.LoginSucceeded), EventArgs.Empty);
+
+            // Loading the shell takes a moment; it fails once it reaches the library page.
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            while (fixture.ViewModel.CurrentView is SplashViewModel && DateTime.UtcNow < deadline)
+                await Pump();
+        });
+
+        Assert.Empty(unhandled);
+        Assert.Same(fixture.ViewModel.LoginViewModel, fixture.ViewModel.CurrentView);
+        Assert.True(fixture.ViewModel.LoginViewModel.HasError);
+        Assert.Contains("could not be loaded", fixture.ViewModel.LoginViewModel.StatusMessage);
+    }
+
+    private static async Task<List<Exception>> CaptureUnhandledAsync(Func<Task> action)
+    {
+        var unhandled = new List<Exception>();
+        DispatcherUnhandledExceptionEventHandler capture = (_, e) =>
+        {
+            unhandled.Add(e.Exception);
+            e.Handled = true;
+        };
+        Dispatcher.UIThread.UnhandledException += capture;
+
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            Dispatcher.UIThread.UnhandledException -= capture;
+        }
+
+        return unhandled;
+    }
+
+    private static async Task Pump()
+    {
+        for (var i = 0; i < 20; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10);
+        }
+    }
+
     private static void Raise<TArgs>(object source, string eventName, TArgs args)
     {
         var field = source.GetType().GetField(eventName,
@@ -492,6 +547,13 @@ public class AuthenticationRecoveryTests
             shell.SetOfflineMode(false);
             Connection.ComeBackOnline();
             _services.GetRequiredService<KeepAliveService>().StopWaiting(); // connecting ends the wait
+            UseValidSession();
+            return shell;
+        }
+
+        /// <summary>Replaces the expired stored session with one the server accepts, naming a user.</summary>
+        public void UseValidSession()
+        {
             _services.GetRequiredService<ITokenProvider>().SetToken(new AuthToken
             {
                 AccessToken = new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
@@ -500,7 +562,6 @@ public class AuthenticationRecoveryTests
                 RefreshToken = "refresh-token",
                 Expiration = DateTime.UtcNow.AddHours(1),
             });
-            return shell;
         }
 
         public async ValueTask DisposeAsync()
@@ -536,11 +597,15 @@ public class AuthenticationRecoveryTests
             }
         }
 
-        public bool CanGoBack => _inner.CanGoBack;
         public bool IsNavigating => _inner.IsNavigating;
+        public bool CanGoBack => _inner.CanGoBack;
+        public bool FailNavigateTo { get; set; }
         public void NavigateTo(LANCommander.Launcher.ViewModels.ViewModelBase viewModel, bool clearHistory = false,
             Func<Task>? initializeAsync = null, bool replaceCurrent = false)
-            => _inner.NavigateTo(viewModel, clearHistory, initializeAsync, replaceCurrent);
+        {
+            if (FailNavigateTo) throw new InvalidOperationException("Navigation unavailable");
+            _inner.NavigateTo(viewModel, clearHistory, initializeAsync, replaceCurrent);
+        }
         public bool IsInHistory(LANCommander.Launcher.ViewModels.ViewModelBase viewModel) => _inner.IsInHistory(viewModel);
         public void GoBack() => _inner.GoBack();
         public void ReplaceCurrent(LANCommander.Launcher.ViewModels.ViewModelBase viewModel) => _inner.ReplaceCurrent(viewModel);

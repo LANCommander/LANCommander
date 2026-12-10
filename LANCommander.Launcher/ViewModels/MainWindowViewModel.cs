@@ -261,25 +261,67 @@ public partial class MainWindowViewModel : ViewModelBase
         CurrentView = ServerSelectionViewModel;
     }
 
-    private async void OnServerConnected(object? sender, EventArgs e)
+    // Both handlers are async void (event signatures), so nothing may escape them: an exception would take the
+    // launcher down mid sign-in. Each still ends on a screen the user can act on.
+
+    private async void OnServerConnected(object? sender, EventArgs e) => await ShowSignInForConnectedServerAsync();
+
+    private async Task ShowSignInForConnectedServerAsync()
     {
-        LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
-        LoginViewModel.IsServerOffline = false;
-        await LoginViewModel.LoadAuthenticationProvidersAsync();
+        try
+        {
+            LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
+            LoginViewModel.IsServerOffline = false;
+            await LoginViewModel.LoadAuthenticationProvidersAsync();
+        }
+        catch (Exception ex)
+        {
+            // Password sign-in still works without the provider list
+            _logger.LogError(ex, "Could not load the sign-in options for the server");
+        }
+
         CurrentView = LoginViewModel;
-        await LoginViewModel.TryAutoRedirectToProviderAsync();
+
+        try
+        {
+            await LoginViewModel.TryAutoRedirectToProviderAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not redirect to the server's sign-in provider");
+        }
     }
 
-    private async void OnLoginSucceeded(object? sender, EventArgs e)
+    private async void OnLoginSucceeded(object? sender, EventArgs e) => await EnterShellAfterSignInAsync();
+
+    private async Task EnterShellAfterSignInAsync()
     {
         _requiresSignIn = false;
         // Show the splash screen with a loading message while initializing
         SplashViewModel.UpdateStatus("Loading library...");
         CurrentView = SplashViewModel;
 
-        // Initialize shell fully before switching view to avoid rendering uninitialized state
-        ShellViewModel.SetOfflineMode(false);
-        await ShellViewModel.InitializeAsync();
+        try
+        {
+            // Initialize shell fully before switching view to avoid rendering uninitialized state
+            ShellViewModel.SetOfflineMode(false);
+            await ShellViewModel.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            // Otherwise the splash would stay up for good. Signing in again rebuilds the shell from scratch.
+            _logger.LogError(ex, "Could not load the launcher after signing in");
+
+            if (!_requiresSignIn)
+            {
+                LoginViewModel.StatusMessage = "Signed in, but the library could not be loaded. Please try again.";
+                LoginViewModel.HasError = true;
+                CurrentView = LoginViewModel;
+            }
+
+            return;
+        }
+
         if (!_requiresSignIn)
             CurrentView = ShellViewModel;
     }

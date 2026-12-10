@@ -20,7 +20,32 @@ namespace LANCommander.SDK.Tests.Clients;
 /// </summary>
 public class RpcConnectionLossTests
 {
-    private sealed class EmptyHub : Hub;
+    /// <summary>How many clients the server has connected right now.</summary>
+    private sealed class OpenConnections
+    {
+        private int _count;
+
+        public int Count => Volatile.Read(ref _count);
+
+        public void Opened() => Interlocked.Increment(ref _count);
+
+        public void Closed() => Interlocked.Decrement(ref _count);
+    }
+
+    private sealed class EmptyHub(OpenConnections open) : Hub
+    {
+        public override Task OnConnectedAsync()
+        {
+            open.Opened();
+            return base.OnConnectedAsync();
+        }
+
+        public override Task OnDisconnectedAsync(Exception? exception)
+        {
+            open.Closed();
+            return base.OnDisconnectedAsync(exception);
+        }
+    }
 
     private sealed class TestServer : IAsyncDisposable
     {
@@ -31,12 +56,39 @@ public class RpcConnectionLossTests
         public Uri Address => new(_app.Services.GetRequiredService<IServer>()
             .Features.Get<IServerAddressesFeature>()!.Addresses.First() + "/");
 
+        public int OpenConnections => _app.Services.GetRequiredService<OpenConnections>().Count;
+
+        /// <summary>The server notices a client leaving a moment after it goes.</summary>
+        public async Task<int> OpenConnectionsSettledAsync()
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            var count = OpenConnections;
+
+            for (var stableSince = DateTime.UtcNow; DateTime.UtcNow < deadline; await Task.Delay(20))
+            {
+                if (OpenConnections != count)
+                {
+                    count = OpenConnections;
+                    stableSince = DateTime.UtcNow;
+                }
+                else if (DateTime.UtcNow - stableSince > TimeSpan.FromMilliseconds(300))
+                {
+                    break;
+                }
+            }
+
+            return count;
+        }
+
         public static async Task<TestServer> StartAsync()
         {
             var builder = WebApplication.CreateSlimBuilder();
             builder.WebHost.UseUrls("http://127.0.0.1:0");
+            // A server going away drops its clients rather than waiting up to 30 s for them to leave
+            builder.WebHost.UseShutdownTimeout(TimeSpan.FromSeconds(1));
             builder.Logging.ClearProviders();
             builder.Services.AddSignalR();
+            builder.Services.AddSingleton<OpenConnections>();
 
             var app = builder.Build();
             app.MapHub<EmptyHub>("/rpc");
@@ -117,5 +169,53 @@ public class RpcConnectionLossTests
         await server.StopAsync();
 
         await lost.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    [Fact]
+    public async Task Connecting_again_replaces_the_previous_connection()
+    {
+        await using var server = await TestServer.StartAsync();
+        var (_, client) = CreateClient();
+
+        Assert.True(await client.ConnectAsync(server.Address));
+        Assert.True(await client.ConnectAsync(server.Address));
+        Assert.True(await client.ConnectAsync(server.Address));
+
+        Assert.Equal(1, await server.OpenConnectionsSettledAsync());
+        Assert.True(client.IsConnected);
+
+        Assert.True(await client.DisconnectAsync());
+
+        Assert.Equal(0, await server.OpenConnectionsSettledAsync());
+        Assert.False(client.IsConnected);
+    }
+
+    /// <summary>
+    /// Presence and game keep-alives call the hub through one shared reference. It must only ever point at a connection
+    /// that is up, never at one that is disconnected, failed to start or was lost.
+    /// </summary>
+    [Fact]
+    public async Task The_shared_hub_is_only_handed_out_while_connected()
+    {
+        await using var server = await TestServer.StartAsync();
+        var (_, client) = CreateClient();
+        var lost = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.ConnectionLost += (_, _) => lost.TrySetResult();
+
+        Assert.True(await client.ConnectAsync(server.Address));
+        Assert.NotNull(RpcClient.Hub);
+
+        Assert.True(await client.DisconnectAsync());
+        Assert.Null(RpcClient.Hub);
+
+        Assert.True(await client.ConnectAsync(server.Address));
+        Assert.NotNull(RpcClient.Hub);
+
+        await server.StopAsync();
+        await lost.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Null(RpcClient.Hub);
+
+        Assert.False(await client.ConnectAsync(server.Address));
+        Assert.Null(RpcClient.Hub);
     }
 }

@@ -29,7 +29,13 @@ namespace LANCommander.Launcher.Services
 
         private Stopwatch Stopwatch { get; set; }
 
-        public ObservableCollection<IInstallQueueItem> Queue { get; set; }
+        public ObservableCollection<IInstallQueueItem> Queue { get; }
+
+        /// <summary>
+        /// A copy of <see cref="Queue"/> taken whenever it changes, for the SDK's progress callbacks. They run on download
+        /// threads, and enumerating the live collection there while the queue changes would throw mid-install.
+        /// </summary>
+        private IInstallQueueItem[] _queueSnapshot = [];
 
         public delegate Task OnProgressHandler(InstallProgress progress);
 
@@ -117,6 +123,8 @@ namespace LANCommander.Launcher.Services
 
             Queue.CollectionChanged += (sender, e) =>
             {
+                Volatile.Write(ref _queueSnapshot, Queue.ToArray());
+
                 OnQueueChanged?.Invoke();
             };
 
@@ -146,7 +154,7 @@ namespace LANCommander.Launcher.Services
                 if (redistributableId == null)
                     return;
 
-                var queueItem = Queue.FirstOrDefault(i =>
+                var queueItem = FindQueued(i =>
                     i.Id == redistributableId &&
                     i.ItemType == InstallPlanItemType.Redistributable &&
                     i.State);
@@ -163,14 +171,19 @@ namespace LANCommander.Launcher.Services
             _toolClient.OnTaskProgress += OnSdkTaskProgress;
         }
 
-        private void UpdateQueueItemFromProgress(InstallProgress progress)
+        /// <summary>Finds a queue item from any thread, without touching the live collection.</summary>
+        private IInstallQueueItem? FindQueued(Predicate<IInstallQueueItem> match) =>
+            Array.Find(Volatile.Read(ref _queueSnapshot), match);
+
+        /// <summary>Called on SDK download threads.</summary>
+        internal void UpdateQueueItemFromProgress(InstallProgress progress)
         {
             var entityId = progress.Game?.Id ?? progress.Tool?.Id ?? progress.Redistributable?.Id;
 
             if (entityId == null)
                 return;
 
-            var queueItem = Queue.FirstOrDefault(i => i.Id == entityId);
+            var queueItem = FindQueued(i => i.Id == entityId);
 
             if (queueItem != null)
             {
@@ -186,10 +199,11 @@ namespace LANCommander.Launcher.Services
             }
         }
 
-        private void OnSdkTaskProgress(InstallTaskProgress taskProgress)
+        /// <summary>Called on SDK download threads.</summary>
+        internal void OnSdkTaskProgress(InstallTaskProgress taskProgress)
         {
             // Update the matching queue item's current task and progress
-            var queueItem = Queue.FirstOrDefault(i => i.Id == taskProgress.QueueItemId);
+            var queueItem = FindQueued(i => i.Id == taskProgress.QueueItemId);
 
             if (queueItem != null)
             {

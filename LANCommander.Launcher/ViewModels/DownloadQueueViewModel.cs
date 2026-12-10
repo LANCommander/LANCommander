@@ -777,10 +777,7 @@ public partial class InstallQueueItemViewModel : ViewModelBase
             _speedValues.RemoveAt(0);
     }
 
-    public bool IsActive => Status != InstallStatus.Queued &&
-                           Status != InstallStatus.Complete &&
-                           Status != InstallStatus.Failed &&
-                           Status != InstallStatus.Canceled;
+    public bool IsActive => Status.IsUnderway();
 
     public bool IsQueued => Status == InstallStatus.Queued;
     public bool IsCompleted => Status == InstallStatus.Complete;

@@ -272,13 +272,14 @@ namespace LANCommander.Launcher.Services
                 gameInfo.Title, game.Id, addonIds?.Length ?? 0, toolIds?.Length ?? 0);
             var plan = await _gameClient.GenerateInstallPlanAsync(game.Id, installDirectory, addonIds, toolIds);
 
-            // Clear all non-active items for entities in the plan to avoid stale history
+            // Clear finished items for entities in the plan to avoid stale history. One still waiting stays: it can be
+            // a redistributable another game is waiting on, which the plan below then won't queue twice.
             try
             {
                 var planEntityIds = plan.Items.Select(i => i.EntityId).ToHashSet();
                 planEntityIds.Add(game.Id);
 
-                var staleItems = Queue.Where(i => !i.State && planEntityIds.Contains(i.Id)).ToList();
+                var staleItems = Queue.Where(i => i.Status.IsFinished() && planEntityIds.Contains(i.Id)).ToList();
 
                 foreach (var queueItem in staleItems)
                 {
@@ -316,7 +317,7 @@ namespace LANCommander.Launcher.Services
             foreach (var planItem in plan.Items.OrderBy(i => i.Order))
             {
                 // Skip if already queued
-                if (Queue.Any(i => i.Id == planItem.EntityId && i.Status.ValueIsIn(InstallStatus.Queued, InstallStatus.Starting, InstallStatus.Downloading, InstallStatus.VerifyingFiles)))
+                if (Queue.Any(i => i.Id == planItem.EntityId && !i.Status.IsFinished()))
                 {
                     Logger?.LogInformation("[InstallQueue] Add: Skipping plan item {Title} ({EntityId}), already in queue", planItem.Title, planItem.EntityId);
                     continue;
@@ -451,7 +452,7 @@ namespace LANCommander.Launcher.Services
 
             foreach (var planItem in plan.Items.OrderBy(i => i.Order))
             {
-                if (Queue.Any(i => i.Id == planItem.EntityId && i.Status.ValueIsIn(InstallStatus.Queued, InstallStatus.Starting, InstallStatus.Downloading, InstallStatus.VerifyingFiles)))
+                if (Queue.Any(i => i.Id == planItem.EntityId && !i.Status.IsFinished()))
                     continue;
 
                 var queueItem = new InstallQueueTool(planItem, toolInfo);
@@ -596,7 +597,7 @@ namespace LANCommander.Launcher.Services
                 if (candidate.DependsOnId.HasValue)
                 {
                     var entries = Queue.Where(i => i.Id == candidate.DependsOnId.Value).ToList();
-                    var dependency = entries.FirstOrDefault(i => !i.Status.ValueIsIn(InstallStatus.Complete, InstallStatus.Failed, InstallStatus.Canceled))
+                    var dependency = entries.FirstOrDefault(i => !i.Status.IsFinished())
                         ?? entries.LastOrDefault();
 
                     if (dependency != null && dependency.Status.ValueIsIn(InstallStatus.Failed, InstallStatus.Canceled))
@@ -656,7 +657,7 @@ namespace LANCommander.Launcher.Services
         private bool HasOutstandingRedistributables(Guid gameId)
             => Queue.Any(i => i.ItemType == InstallPlanItemType.Redistributable
                 && i.DependsOnId == gameId
-                && !i.Status.ValueIsIn(InstallStatus.Complete, InstallStatus.Failed, InstallStatus.Canceled));
+                && !i.Status.IsFinished());
 
         private Task AnnounceInstalledWhenRedistributablesSettleAsync(Game game)
         {
@@ -733,7 +734,7 @@ namespace LANCommander.Launcher.Services
                 }
 
                 var allTerminal = groupItems.All(i =>
-                    i.Status.ValueIsIn(InstallStatus.Complete, InstallStatus.Failed, InstallStatus.Canceled));
+                    i.Status.IsFinished());
 
                 var rootItem = groupItems.FirstOrDefault(i => i.Id == rootId);
 
@@ -1263,10 +1264,10 @@ namespace LANCommander.Launcher.Services
             }
         }
 
-        /// <summary>Whether the game already has a queue item that is waiting or in progress.</summary>
+        /// <summary>Whether the game already has a queue item that is waiting or under way (moving and running scripts included).</summary>
         public bool IsActive(Guid gameId)
             => Queue.Any(i => i.Id == gameId
-                && i.Status.ValueIsIn(InstallStatus.Queued, InstallStatus.Starting, InstallStatus.Downloading, InstallStatus.VerifyingFiles));
+                && !i.Status.IsFinished());
 
         /// <summary>
         /// Queues an explicit install/rollback of an already-installed game to a specific version.
@@ -1291,7 +1292,7 @@ namespace LANCommander.Launcher.Services
                 throw new InstallException($"Could not fetch game info for game {localGame.Id}");
 
             // Drop any settled (non-active) history for this game so the switch shows as a fresh item.
-            var staleItems = Queue.Where(i => !i.State && i.Id == localGame.Id).ToList();
+            var staleItems = Queue.Where(i => i.Status.IsFinished() && i.Id == localGame.Id).ToList();
 
             foreach (var staleItem in staleItems)
                 Queue.Remove(staleItem);

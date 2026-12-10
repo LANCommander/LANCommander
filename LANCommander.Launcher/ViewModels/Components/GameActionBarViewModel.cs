@@ -781,7 +781,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
 
         IsQueued = item?.Status == InstallStatus.Queued;
-        IsInstallInProgress = item != null && (item.State || item.Status == InstallStatus.Starting);
+        IsInstallInProgress = item?.State == true;
     }
 
     /// <summary>

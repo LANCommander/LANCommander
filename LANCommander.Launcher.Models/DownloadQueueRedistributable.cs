@@ -14,23 +14,7 @@ namespace LANCommander.Launcher.Models
         public DateTime QueuedOn { get; set; }
         public DateTime? CompletedOn { get; set; }
         public bool IsUpdate { get; set; }
-        public bool State
-        {
-            get
-            {
-                switch (Status)
-                {
-                    case InstallStatus.Starting:
-                    case InstallStatus.Downloading:
-                    case InstallStatus.InstallingRedistributables:
-                    case InstallStatus.RunningScripts:
-                        return true;
-
-                    default:
-                        return false;
-                }
-            }
-        }
+        public bool State => Status.IsUnderway();
         public InstallStatus Status { get; set; }
         public SDK.Models.Redistributable Redistributable { get; set; }
         public InstallPlanItemType ItemType => InstallPlanItemType.Redistributable;

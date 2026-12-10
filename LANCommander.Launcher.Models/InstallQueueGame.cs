@@ -18,28 +18,7 @@ namespace LANCommander.Launcher.Models
         public DateTime? CompletedOn { get; set; }
         public bool IsUpdate { get; set; }
         public SDK.Models.GameVersion? TargetVersion { get; set; }
-        public bool State {
-            get
-            {
-                switch (Status)
-                {
-                    case InstallStatus.Starting:
-                    case InstallStatus.Moving:
-                    case InstallStatus.Downloading:
-                    case InstallStatus.InstallingRedistributables:
-                    case InstallStatus.InstallingMods:
-                    case InstallStatus.InstallingExpansions:
-                    case InstallStatus.InstallingAddons:
-                    case InstallStatus.VerifyingFiles:
-                    case InstallStatus.RunningScripts:
-                    case InstallStatus.DownloadingSaves:
-                        return true;
-
-                    default:
-                        return false;
-                }
-            }
-        }
+        public bool State => Status.IsUnderway();
         public InstallStatus Status { get; set; }
         public SDK.Models.Game Game { get; set; }
         public InstallPlanItemType ItemType => InstallPlanItemType.Game;

@@ -272,7 +272,27 @@ namespace LANCommander.Launcher.Services
             }
         }
 
+        /// <summary>
+        /// Plays the game, from before-start scripts until saves are uploaded and the session is recorded.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">A session for this game is already under way, including one
+        /// still closing after the game exited.</exception>
         public async Task Run(Game game, SDK.Models.Manifest.Action action)
+        {
+            if (!PlaySessionTracker.TryBegin(game.Id))
+                throw new InvalidOperationException($"{game.Title} is already running or still saving its last session.");
+
+            try
+            {
+                await RunSessionAsync(game, action);
+            }
+            finally
+            {
+                PlaySessionTracker.End(game.Id);
+            }
+        }
+
+        private async Task RunSessionAsync(Game game, SDK.Models.Manifest.Action action)
         {
             Guid userId;
             string alias = null;

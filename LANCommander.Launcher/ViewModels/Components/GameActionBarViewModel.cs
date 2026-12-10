@@ -133,7 +133,16 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowUpdateLabel))]
     [NotifyPropertyChangedFor(nameof(ShowPlayLabel))]
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
+    [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     private bool _isRunning;
+
+    /// <summary>
+    /// A play session for this game is under way, wherever it was launched from. It outlasts the game process, while
+    /// saves upload and the session is recorded, and the game can't be launched again until it ends.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
+    private bool _isInSession;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowUpdateLabel))]
@@ -292,7 +301,11 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// </summary>
     public bool CanInstall => !IsOfflineMode && !IsInstalled && !IsInstalling && !IsQueued && !IsInstallInProgress;
 
-    public bool PlayButtonIsEnabled => !IsStopping && !IsStarting && !IsUninstalling;
+    /// <summary>
+    /// Disabled while launching, stopping or uninstalling, and while a session is under way but the game isn't
+    /// running: starting from elsewhere, or closing after it exited. While it runs, the button is Stop.
+    /// </summary>
+    public bool PlayButtonIsEnabled => !IsStopping && !IsStarting && !IsUninstalling && (IsRunning || !IsInSession);
 
     /// <summary>First half of the status line under the title: what state the install is in.</summary>
     public string InstallStateText =>
@@ -592,6 +605,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     {
         FollowUninstalls();
         FollowInstallQueue();
+        FollowPlaySessions();
 
         _runningCheckTimer?.Dispose();
         _runningCheckTimer = new System.Threading.Timer(
@@ -619,6 +633,31 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
         StopFollowingInstallQueue();
         StopFollowingUninstalls();
+        StopFollowingPlaySessions();
+    }
+
+    /// <summary>
+    /// Mirrors this game's play session onto the play button, wherever it was launched from. Static event, so dropped
+    /// in <see cref="StopRunningCheck"/>.
+    /// </summary>
+    private void FollowPlaySessions()
+    {
+        StopFollowingPlaySessions();
+
+        PlaySessionTracker.Changed += OnPlaySessionChanged;
+
+        IsInSession = PlaySessionTracker.IsActive(GameId);
+    }
+
+    private void StopFollowingPlaySessions() => PlaySessionTracker.Changed -= OnPlaySessionChanged;
+
+    private void OnPlaySessionChanged(Guid gameId, bool active)
+    {
+        if (gameId != GameId)
+            return;
+
+        // Read the tracker rather than trust the order posts arrive in
+        Dispatcher.UIThread.Post(() => IsInSession = PlaySessionTracker.IsActive(GameId));
     }
 
     /// <summary>
@@ -1050,7 +1089,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task PlayAsync()
     {
-        if (!IsInstalled || IsStarting || IsRunning) return;
+        if (!IsInstalled || IsStarting || IsRunning || PlaySessionTracker.IsActive(GameId)) return;
 
         // With actions loaded, play the primary one, or ask which when there are several
         if (Actions.Any())
@@ -1188,7 +1227,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// </summary>
     public async Task RunActionAsync(SDK.Models.Manifest.Action action)
     {
-        if (!IsInstalled || IsStarting || IsRunning) return;
+        if (!IsInstalled || IsStarting || IsRunning || PlaySessionTracker.IsActive(GameId)) return;
 
         IsStarting = true;
         StatusMessage = $"Starting {action.Name}...";

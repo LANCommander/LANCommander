@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using LANCommander.Launcher.Services;
 using LANCommander.Launcher.ViewModels.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -59,6 +61,59 @@ public sealed class GameActionBarPlayButtonTests : IDisposable
         Assert.False(actionBar.IsStarting);
         Assert.Contains(nameof(GameActionBarViewModel.PlayButtonIsEnabled), changed);
         Assert.True(actionBar.PlayButtonIsEnabled);
+    }
+
+    [AvaloniaFact]
+    public void Play_stays_disabled_until_the_last_session_has_closed()
+    {
+        var actionBar = CreateActionBar();
+        actionBar.StartRunningCheck();
+
+        try
+        {
+            PlaySessionTracker.TryBegin(actionBar.GameId);
+            Dispatcher.UIThread.RunJobs();
+
+            // Launched from elsewhere, not running yet
+            Assert.False(actionBar.PlayButtonIsEnabled);
+
+            actionBar.SetRunning(true);
+            Assert.True(actionBar.PlayButtonIsEnabled);
+
+            // The game has exited, but its saves are still uploading
+            actionBar.SetRunning(false);
+            Assert.False(actionBar.PlayButtonIsEnabled);
+
+            PlaySessionTracker.End(actionBar.GameId);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(actionBar.PlayButtonIsEnabled);
+        }
+        finally
+        {
+            PlaySessionTracker.End(actionBar.GameId);
+            actionBar.StopRunningCheck();
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_page_opened_during_a_session_shows_it()
+    {
+        var actionBar = CreateActionBar();
+        PlaySessionTracker.TryBegin(actionBar.GameId);
+
+        try
+        {
+            actionBar.StartRunningCheck();
+
+            Assert.True(actionBar.IsInSession);
+            Assert.False(actionBar.PlayButtonIsEnabled);
+        }
+        finally
+        {
+            PlaySessionTracker.End(actionBar.GameId);
+            actionBar.StopRunningCheck();
+        }
     }
 
     private GameActionBarViewModel CreateActionBar() => new(_services) { GameId = Guid.NewGuid(), IsInstalled = true };

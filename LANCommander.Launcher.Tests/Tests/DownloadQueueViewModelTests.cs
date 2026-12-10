@@ -82,6 +82,52 @@ public class DownloadQueueViewModelTests
         Assert.Equal(0f, fixture.ViewModel.CurrentProgress);
     }
 
+    [AvaloniaFact]
+    public async Task Taskbar_error_clears_once_the_failed_item_is_removed()
+    {
+        using var fixture = new QueueFixture();
+        fixture.Covers.Release();
+
+        var failed = new InstallQueueGame(fixture.Game) { Status = InstallStatus.Failed };
+        var completed = new InstallQueueGame(new Game { Id = Guid.NewGuid(), Title = "Half-Life" }) { Status = InstallStatus.Complete };
+
+        fixture.InstallService.Queue.Add(failed);
+        fixture.InstallService.Queue.Add(completed);
+        await fixture.SettleAsync();
+
+        // As an install failing does
+        fixture.Taskbar.SetError();
+
+        // Dismissing something else leaves the failure showing
+        fixture.InstallService.Remove(completed);
+        await fixture.SettleAsync();
+
+        Assert.Equal(TaskbarProgressState.Error, fixture.TaskbarState);
+
+        fixture.InstallService.Remove(failed);
+        await fixture.SettleAsync();
+
+        Assert.Equal(TaskbarProgressState.None, fixture.TaskbarState);
+    }
+
+    /// <summary>Records what the queue last told the taskbar to show.</summary>
+    private sealed class RecordingTaskbar : ITaskbarProgressService
+    {
+        public TaskbarProgressState State { get; private set; } = TaskbarProgressState.None;
+
+        public bool IsSupported => true;
+
+        public void SetState(TaskbarProgressState state) => State = state;
+
+        public void SetProgress(ulong completed, ulong total) => State = TaskbarProgressState.Normal;
+
+        public void SetProgress(double progress) => State = TaskbarProgressState.Normal;
+
+        public void SetWindow(IntPtr hwnd) { }
+
+        public void Dispose() { }
+    }
+
     private sealed class QueueFixture : IDisposable
     {
         private readonly string _mediaPath = Path.Combine(Path.GetTempPath(), $"LANCommander.QueueTests.{Guid.NewGuid():N}");
@@ -92,6 +138,13 @@ public class DownloadQueueViewModelTests
         public CoverHandler Covers { get; } = new();
         public InstallService InstallService { get; }
         public DownloadQueueViewModel ViewModel { get; }
+
+        private readonly RecordingTaskbar _taskbar = new();
+
+        /// <summary>What the queue last told the taskbar to show, and the service it drives it through.</summary>
+        public TaskbarProgressState TaskbarState => _taskbar.State;
+
+        public TaskbarProgressService Taskbar => _services.GetRequiredService<TaskbarProgressService>();
 
         public Game Game { get; } = new()
         {
@@ -140,7 +193,7 @@ public class DownloadQueueViewModelTests
             services.AddLogging();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<INotificationService, FixtureNotificationService>();
-            services.AddSingleton<ITaskbarProgressService, FixtureTaskbarProgressService>();
+            services.AddSingleton<ITaskbarProgressService>(_taskbar);
             services.AddSingleton<NotificationService>();
             services.AddSingleton<TaskbarProgressService>();
             services.AddSingleton(mediaClient);

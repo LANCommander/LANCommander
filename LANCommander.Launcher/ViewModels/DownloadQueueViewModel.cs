@@ -432,6 +432,9 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
         CurrentItem = QueueItems.FirstOrDefault(i => i.IsActive);
 
+        if (!HasActiveDownload && !HasFailedItems)
+            _taskbarProgressService.ClearProgress();
+
         // Don't let the last download's figures linger into the next one. Back-to-back items
         // usually never pass through "no active download" between refreshes, so also reset when
         // the active item changes; the new item's own progress events fill these in again.

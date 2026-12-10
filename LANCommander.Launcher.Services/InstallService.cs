@@ -760,8 +760,7 @@ namespace LANCommander.Launcher.Services
                 {
                     Logger?.LogInformation("[InstallQueue] Next(Game): Game {Id} info could not be retrieved from the server", queueItem.Id);
 
-                    queueItem.Status = InstallStatus.Failed;
-                    OnQueueChanged?.Invoke();
+                    Fail(queueItem, localGame);
                     return;
                 }
 
@@ -864,9 +863,26 @@ namespace LANCommander.Launcher.Services
             {
                 Logger?.LogError(ex, "An unknown error occured while trying to process game {GameTitle} ({GameId})", queueItem.Title, queueItem.Id);
 
-                queueItem.Status = InstallStatus.Failed;
-                OnQueueChanged?.Invoke();
+                // Also where a failed move ends up
+                Fail(queueItem, localGame);
             }
+        }
+
+        /// <summary>
+        /// Marks a game's queue item failed and reports it, which is what notifies the player and turns the taskbar
+        /// red. A failure before the game was loaded locally is reported with what the queue item knows of it.
+        /// </summary>
+        private void Fail(InstallQueueGame queueItem, Game? localGame)
+        {
+            queueItem.Status = InstallStatus.Failed;
+            OnQueueChanged?.Invoke();
+
+            OnInstallFail?.Invoke(localGame ?? new Game
+            {
+                Id = queueItem.Id,
+                Title = queueItem.Title,
+                InstallDirectory = queueItem.InstallDirectory,
+            });
         }
 
         private async Task Next(InstallQueueTool queueItem)
@@ -1001,17 +1017,13 @@ namespace LANCommander.Launcher.Services
                 catch (InstallException ex)
                 {
                     Logger?.LogError(ex, "An error occurred during install, removing from queue");
-                    currentItem.Status = InstallStatus.Failed;
-                    OnQueueChanged?.Invoke();
-                    OnInstallFail?.Invoke(localGame);
+                    Fail(currentItem, localGame);
                     return;
                 }
                 catch (Exception ex)
                 {
                     Logger?.LogError(ex, "An unknown error occurred during install, removing from queue");
-                    currentItem.Status = InstallStatus.Failed;
-                    OnQueueChanged?.Invoke();
-                    OnInstallFail?.Invoke(localGame);
+                    Fail(currentItem, localGame);
                     return;
                 }
 
@@ -1167,17 +1179,13 @@ namespace LANCommander.Launcher.Services
                 catch (InstallException ex)
                 {
                     Logger?.LogError(ex, "An error occurred during update, removing from queue");
-                    currentItem.Status = InstallStatus.Failed;
-                    OnQueueChanged?.Invoke();
-                    OnInstallFail?.Invoke(localGame);
+                    Fail(currentItem, localGame);
                     return;
                 }
                 catch (Exception ex)
                 {
                     Logger?.LogError(ex, "An unknown error occurred during update");
-                    currentItem.Status = InstallStatus.Failed;
-                    OnQueueChanged?.Invoke();
-                    OnInstallFail?.Invoke(localGame);
+                    Fail(currentItem, localGame);
                     return;
                 }
 
@@ -1326,17 +1334,13 @@ namespace LANCommander.Launcher.Services
                 catch (InstallException ex)
                 {
                     Logger?.LogError(ex, "An error occurred during version switch");
-                    currentItem.Status = InstallStatus.Failed;
-                    OnQueueChanged?.Invoke();
-                    OnInstallFail?.Invoke(localGame);
+                    Fail(currentItem, localGame);
                     return;
                 }
                 catch (Exception ex)
                 {
                     Logger?.LogError(ex, "An unknown error occurred during version switch");
-                    currentItem.Status = InstallStatus.Failed;
-                    OnQueueChanged?.Invoke();
-                    OnInstallFail?.Invoke(localGame);
+                    Fail(currentItem, localGame);
                     return;
                 }
 

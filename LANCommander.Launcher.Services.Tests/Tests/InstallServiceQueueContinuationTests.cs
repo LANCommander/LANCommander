@@ -30,6 +30,8 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
     private static readonly Guid CanceledGameId = Guid.NewGuid();
     private static readonly Guid UnknownGameId = Guid.NewGuid();
     private static readonly Guid OtherUnknownGameId = Guid.NewGuid();
+    private static readonly Guid ErroringGameId = Guid.NewGuid();
+    private static readonly Guid NotLocalGameId = Guid.NewGuid();
 
     private readonly DbContextOptions _databaseOptions =
         new DbContextOptionsBuilder().UseInMemoryDatabase($"InstallServiceQueueContinuation-{Guid.NewGuid()}").Options;
@@ -47,7 +49,8 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
             context.Games!.AddRange(
                 GameFactory.Make("Canceled", CanceledGameId),
                 GameFactory.Make("Unknown", UnknownGameId),
-                GameFactory.Make("Other unknown", OtherUnknownGameId));
+                GameFactory.Make("Other unknown", OtherUnknownGameId),
+                GameFactory.Make("Erroring", ErroringGameId));
 
             context.SaveChanges();
         }
@@ -130,6 +133,31 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
         next.Status.ShouldBe(InstallStatus.Failed);
     }
 
+    [Fact]
+    public async Task Every_way_a_game_fails_is_reported()
+    {
+        var subject = CreateSubject();
+        var reported = new List<(Guid Id, string Title)>();
+
+        subject.OnInstallFail += game =>
+        {
+            reported.Add((game.Id, game.Title));
+            return Task.CompletedTask;
+        };
+
+        // The server doesn't have it; the server errors; it isn't in the local database and can't be imported
+        var unknown = QueueGame(subject, UnknownGameId);
+        var erroring = QueueGame(subject, ErroringGameId);
+        var notLocal = QueueGame(subject, NotLocalGameId);
+
+        await subject.Next();
+
+        new[] { unknown, erroring, notLocal }.ShouldAllBe(i => i.Status == InstallStatus.Failed);
+
+        // Reported with the local game where there is one, otherwise with what the queue knows of it
+        reported.ShouldBe([(UnknownGameId, "Unknown"), (ErroringGameId, "Erroring"), (NotLocalGameId, notLocal.Title)]);
+    }
+
     private static InstallQueueGame QueueGame(InstallService subject, Guid id)
     {
         var item = new InstallQueueGame(new Game { Id = id, Title = id.ToString() });
@@ -164,7 +192,7 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
     }
 
     /// <summary>
-    /// Knows only the game being canceled; answers <c>null</c> for any other game, as the server does for one it
+    /// Knows only the game being canceled and errors for one other; answers <c>null</c> for any other game, as the server does for one it
     /// doesn't have, and fails every tool request.
     /// </summary>
     private sealed class ServerHandler : HttpMessageHandler
@@ -176,6 +204,7 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
             var response = segments switch
             {
                 ["api", "Games", var id] when Guid.Parse(id) == CanceledGameId => Json(new Game { Id = CanceledGameId, Title = "Canceled" }),
+                ["api", "Games", var id] when Guid.Parse(id) == ErroringGameId => new HttpResponseMessage(HttpStatusCode.InternalServerError),
                 ["api", "Games", _] => Json<Game?>(null),
                 _ => new HttpResponseMessage(HttpStatusCode.InternalServerError),
             };

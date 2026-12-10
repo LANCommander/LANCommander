@@ -968,8 +968,15 @@ namespace LANCommander.Launcher.Services
             }
             catch (Exception ex)
             {
+                // Left Downloading it would count as active and stop later additions from starting the queue
                 Logger?.LogError(ex, "An error occurred while installing redistributable {Title}", queueItem.Title);
+
+                queueItem.Status = InstallStatus.Failed;
+                OnQueueChanged?.Invoke();
             }
+
+            // Outside the try: a failure further down the queue isn't this redistributable's, and mustn't stop it
+            await Next();
         }
 
         private async Task Install(InstallQueueGame currentItem, Game localGame, SDK.Models.Game remoteGame, QueueScope scope)
@@ -1470,7 +1477,6 @@ namespace LANCommander.Launcher.Services
                 Logger?.LogError("Redistributable install canceled, removing from queue");
                 Queue.Remove(currentItem);
                 OnQueueChanged?.Invoke();
-                await Next();
                 return;
             }
             catch (Exception ex)
@@ -1478,7 +1484,6 @@ namespace LANCommander.Launcher.Services
                 Logger?.LogError(ex, "Redistributable {Title} failed to install", currentItem.Title);
                 currentItem.Status = InstallStatus.Failed;
                 OnQueueChanged?.Invoke();
-                await Next();
                 return;
             }
 
@@ -1491,7 +1496,6 @@ namespace LANCommander.Launcher.Services
 
             Logger?.LogTrace("Install of redistributable {Title} complete!", currentItem.Title);
 
-            await Next();
         }
 
         private async Task UpdateRedistributable(DownloadQueueRedistributable currentItem)
@@ -1516,7 +1520,6 @@ namespace LANCommander.Launcher.Services
                     Logger?.LogInformation("[InstallQueue] UpdateRedistributable: No updates found for {Title} ({Id})", currentItem.Title, currentItem.Id);
                     currentItem.Status = InstallStatus.Complete;
                     OnQueueChanged?.Invoke();
-                    await Next();
                     return;
                 }
 
@@ -1547,7 +1550,6 @@ namespace LANCommander.Launcher.Services
                 Logger?.LogError("Redistributable update canceled, removing from queue");
                 Queue.Remove(currentItem);
                 OnQueueChanged?.Invoke();
-                await Next();
                 return;
             }
             catch (Exception ex)
@@ -1555,7 +1557,6 @@ namespace LANCommander.Launcher.Services
                 Logger?.LogError(ex, "Redistributable {Title} failed to update", currentItem.Title);
                 currentItem.Status = InstallStatus.Failed;
                 OnQueueChanged?.Invoke();
-                await Next();
                 return;
             }
 
@@ -1568,7 +1569,6 @@ namespace LANCommander.Launcher.Services
 
             Logger?.LogTrace("Update of redistributable {Title} complete!", currentItem.Title);
 
-            await Next();
         }
 
         private async Task UpdateRedistributablesForGameAsync(string installDirectory, IEnumerable<SDK.Models.Redistributable> redistributables, CancellationToken cancellationToken = default)

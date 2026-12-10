@@ -158,6 +158,36 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
         reported.ShouldBe([(UnknownGameId, "Unknown"), (ErroringGameId, "Erroring"), (NotLocalGameId, notLocal.Title)]);
     }
 
+    [Fact]
+    public async Task A_redistributable_that_throws_fails_instead_of_staying_active_and_the_queue_moves_on()
+    {
+        var subject = CreateSubject();
+
+        var redistributable = new DownloadQueueRedistributable(new Redistributable { Id = Guid.NewGuid(), Name = "Runtime" });
+        subject.Queue.Add(redistributable);
+        var game = QueueGame(subject, UnknownGameId);
+
+        // Something escapes while the redistributable is being started; here a queue-change listener
+        var thrown = false;
+        subject.OnQueueChanged += () =>
+        {
+            if (!thrown && redistributable.Status == InstallStatus.Downloading)
+            {
+                thrown = true;
+                throw new InvalidOperationException("Listener failed");
+            }
+
+            return Task.CompletedTask;
+        };
+
+        await subject.Next();
+
+        thrown.ShouldBeTrue();
+        redistributable.Status.ShouldBe(InstallStatus.Failed);
+        game.Status.ShouldBe(InstallStatus.Failed);
+        subject.Queue.ShouldNotContain(i => i.State);
+    }
+
     private static InstallQueueGame QueueGame(InstallService subject, Guid id)
     {
         var item = new InstallQueueGame(new Game { Id = id, Title = id.ToString() });

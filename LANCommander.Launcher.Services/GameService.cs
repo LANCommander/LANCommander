@@ -29,7 +29,6 @@ namespace LANCommander.Launcher.Services
         IPluginEventBus pluginEventBus,
         IServiceProvider serviceProvider) : BaseDatabaseService<Game>(dbContext, logger)
     {
-        public Dictionary<Guid, Process> RunningProcesses = new Dictionary<Guid, Process>();
 
         /// <summary>
         /// Loads a game's addons into <see cref="Game.DependentGames"/> so their install state can be changed and saved

@@ -18,7 +18,6 @@ namespace LANCommander.Launcher.Services
         private readonly GameService GameService;
         private readonly LibraryClient LibraryClient;
 
-        public Dictionary<Guid, Process> RunningProcesses = new Dictionary<Guid, Process>();
 
         public ObservableCollection<ListItem> Items { get; set; } = new ObservableCollection<ListItem>();
 

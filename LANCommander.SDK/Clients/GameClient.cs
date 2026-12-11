@@ -116,7 +116,7 @@ namespace LANCommander.SDK.Services
 
         private readonly InstallProgress _installProgress = new();
 
-        private readonly Dictionary<Guid, CancellationTokenSource> _running = new();
+        private readonly RunningGames _running = new();
 
         public async Task<IEnumerable<Game>> GetAsync()
         {
@@ -3230,11 +3230,11 @@ namespace LANCommander.SDK.Services
                 await pluginEventBus.PublishAsync(new GameBeforeLaunchEvent(gameId, installDirectory, action?.Name));
 
                 Task heartbeatTask = null;
+                CancellationTokenSource cancellationTokenSource = null;
 
                 try
                 {
-                    var cancellationTokenSource = new CancellationTokenSource();
-                    _running[gameId] = cancellationTokenSource;
+                    cancellationTokenSource = _running.Start(gameId);
 
                     heartbeatTask = SendKeepAlivesAsync(gameId, cancellationTokenSource.Token);
 
@@ -3284,8 +3284,8 @@ namespace LANCommander.SDK.Services
                     if (!runWrapperHandled)
                         await context.ExecuteGameActionAsync(installDirectory, gameId, action, args, cancellationTokenSource.Token);
 
-                    _running.Remove(gameId);
-                    
+                    _running.End(gameId, cancellationTokenSource);
+
                     await StopHeartbeatAsync(cancellationTokenSource, heartbeatTask);
                     
                     cancellationTokenSource.Dispose();
@@ -3294,11 +3294,10 @@ namespace LANCommander.SDK.Services
                 }
                 catch (Exception ex)
                 {
-                    if (_running.TryGetValue(gameId, out var cts))
+                    if (cancellationTokenSource != null && _running.End(gameId, cancellationTokenSource))
                     {
-                        _running.Remove(gameId);
-                        await StopHeartbeatAsync(cts, heartbeatTask);
-                        cts.Dispose();
+                        await StopHeartbeatAsync(cancellationTokenSource, heartbeatTask);
+                        cancellationTokenSource.Dispose();
                     }
                     logger?.LogError(ex, "Game failed to run");
                     throw;
@@ -3412,23 +3411,9 @@ namespace LANCommander.SDK.Services
             }
         }
 
-        public async Task Stop(Guid gameId)
-        {
-            if (_running.ContainsKey(gameId))
-            {
-                await _running[gameId].CancelAsync();
+        public Task Stop(Guid gameId) => _running.StopAsync(gameId);
 
-                _running.Remove(gameId);
-            }
-        }
-
-        public bool IsRunning(Guid gameId)
-        {
-            if (!_running.ContainsKey(gameId))
-                return false;
-
-            return !_running[gameId].IsCancellationRequested;
-        }
+        public bool IsRunning(Guid gameId) => _running.IsRunning(gameId);
 
         /// <summary>
         /// Uploads an .lcx package and imports it, creating or updating the game it describes.

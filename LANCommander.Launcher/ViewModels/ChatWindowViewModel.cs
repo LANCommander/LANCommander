@@ -128,6 +128,9 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
 
         _typingNotifier?.Dispose();
         _typingNotifier = null;
+
+        foreach (var thread in Threads)
+            thread.Dispose();
     }
 
     /// <summary>Someone started a thread with this user; listen to it like the rest</summary>
@@ -157,15 +160,7 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
                 ? await _chatClient.LoadThreadsAsync()
                 : await _chatClient.GetThreadsAsync();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                Threads.Clear();
-
-                foreach (var thread in threads.OrderByDescending(t => t.LastActivityOn))
-                    Threads.Add(WrapThread(thread));
-
-                OnPropertyChanged(nameof(HasThreads));
-            });
+            await Dispatcher.UIThread.InvokeAsync(() => ReplaceThreads(threads));
 
             _initialized = true;
 
@@ -179,6 +174,36 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
         {
             IsLoading = false;
         }
+    }
+
+    /// <summary>
+    /// Shows the threads the client returned. A forced load gets new <see cref="ChatThread"/>s from the server, and the
+    /// client routes messages and typing to those from then on, so a view model around an old one would go quiet. Each
+    /// thread keeps its view model while it is the same object, gets a new one when it isn't, and the open conversation
+    /// moves to its thread's new view model. Dropped view models are disposed (their typing state holds a timer).
+    /// </summary>
+    private void ReplaceThreads(IEnumerable<ChatThread> threads)
+    {
+        var selectedId = SelectedThread?.Thread.Id;
+        var previous = Threads.ToList();
+        var current = new List<ChatThreadViewModel>();
+
+        foreach (var thread in threads.OrderByDescending(t => t.LastActivityOn))
+            current.Add(previous.FirstOrDefault(vm => ReferenceEquals(vm.Thread, thread)) ?? WrapThread(thread));
+
+        Threads.Clear();
+
+        foreach (var vm in current)
+            Threads.Add(vm);
+
+        OnPropertyChanged(nameof(HasThreads));
+
+        // Clearing the list may have cleared the selection too; either way, the open thread is now this one
+        if (selectedId != null)
+            SelectedThread = current.FirstOrDefault(vm => vm.Thread.Id == selectedId);
+
+        foreach (var vm in previous.Except(current))
+            vm.Dispose();
     }
 
     /// <summary>What arrived while the launcher was closed, so the badges start out right</summary>
@@ -295,8 +320,10 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
     {
         SendMessageCommand.NotifyCanExecuteChanged();
 
-        // The box is shared, so whatever was being written was for the thread being left
-        _typingNotifier?.Stop();
+        // The box is shared, so whatever was being written was for the thread being left. A reload moving the same
+        // conversation to a new view model leaves nothing.
+        if (oldValue?.Thread.Id != newValue?.Thread.Id)
+            _typingNotifier?.Stop();
 
         if (newValue != null)
         {
@@ -431,6 +458,8 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
             // Deleting the open one moves on to the next conversation down, or the one above if it was the last
             if (wasSelected)
                 SelectedThread = Threads.Count == 0 ? null : Threads[Math.Clamp(index, 0, Threads.Count - 1)];
+
+            threadVm.Dispose();
         });
     }
 
@@ -555,8 +584,17 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
 
 // ── ChatThreadViewModel ───────────────────────────────────────────────────────
 
-public partial class ChatThreadViewModel : ViewModelBase
+public partial class ChatThreadViewModel : ViewModelBase, IDisposable
 {
+    /// <summary>Stops the typing state's expiry timer once the thread leaves the list.</summary>
+    public void Dispose()
+    {
+        IsDisposed = true;
+        Typing.Dispose();
+    }
+
+    internal bool IsDisposed { get; private set; }
+
     public ChatThread Thread { get; }
 
     public string Title => Thread.Title;

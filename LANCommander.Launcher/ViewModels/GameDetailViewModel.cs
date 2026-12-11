@@ -194,8 +194,14 @@ public partial class GameDetailViewModel : ViewModelBase
 
     public bool HasPlayerInfo => Singleplayer || HasMultiplayer;
 
+    /// <summary>The shown game's screenshots and videos are still loading. Only that load clears it; an abandoned one doesn't.</summary>
     [ObservableProperty]
     private bool _isLoadingMedia;
+
+    /// <summary>Loads one screenshot into the carousel; tests replace it.</summary>
+    internal Func<int, int, SDK.Models.Media, Task>? LoadScreenshot { get; set; }
+
+    internal int LoadVersion => _loadVersion;
 
     private bool _isOfflineMode;
     public bool IsOfflineMode
@@ -320,6 +326,9 @@ public partial class GameDetailViewModel : ViewModelBase
     public async Task LoadGameAsync(SDK.Models.Game game)
     {
         var version = ++_loadVersion;
+
+        // Until this game's carousel starts; the previous game's load no longer clears it
+        IsLoadingMedia = false;
 
         Id = game.Id;
         Title = game.Title ?? "Unknown";
@@ -471,7 +480,7 @@ public partial class GameDetailViewModel : ViewModelBase
     /// are downloaded/decoded concurrently and pop in as each one finishes, so no item
     /// blocks the others.
     /// </summary>
-    private async Task LoadCarouselMediaAsync(SDK.Models.Game game, int version)
+    internal async Task LoadCarouselMediaAsync(SDK.Models.Game game, int version)
     {
         if (game.Media == null)
             return;
@@ -486,7 +495,8 @@ public partial class GameDetailViewModel : ViewModelBase
         try
         {
             using var scope = _serviceProvider.CreateScope();
-            var mediaClient = scope.ServiceProvider.GetRequiredService<MediaClient>();
+            // Always registered in the app; tests that replace LoadScreenshot have none
+            var mediaClient = scope.ServiceProvider.GetService<MediaClient>()!;
 
             var screenshotTasks = new List<Task>();
 
@@ -509,7 +519,9 @@ public partial class GameDetailViewModel : ViewModelBase
                 }
                 else
                 {
-                    screenshotTasks.Add(LoadScreenshotAsync(version, index, media, mediaClient));
+                    screenshotTasks.Add(LoadScreenshot != null
+                        ? LoadScreenshot(version, index, media)
+                        : LoadScreenshotAsync(version, index, media, mediaClient));
                 }
             }
 
@@ -533,7 +545,9 @@ public partial class GameDetailViewModel : ViewModelBase
         }
         finally
         {
-            IsLoadingMedia = false;
+            // A newer load or a release owns the flag now
+            if (version == _loadVersion)
+                IsLoadingMedia = false;
         }
     }
 
@@ -836,6 +850,7 @@ public partial class GameDetailViewModel : ViewModelBase
     public void ReleaseMedia()
     {
         _loadVersion++;
+        IsLoadingMedia = false;
         ClearMediaItems();
     }
 

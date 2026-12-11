@@ -96,8 +96,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     private bool _isInstallInProgress;
 
     /// <summary>
-    /// Adding a game to an idle queue runs the install inside that call, so <see cref="IsInstalling"/> covers it;
-    /// one added behind another download returns at once and only the queue knows it's still coming.
+    /// <see cref="IsInstalling"/> covers getting the game into the queue; adding it returns once it is queued, and
+    /// from then on the queue (<see cref="IsInstallInProgress"/>) knows it is installing.
     /// </summary>
     public bool ShowInstallingLabel => !IsQueued && (IsInstalling || IsInstallInProgress);
 
@@ -1079,6 +1079,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             _logger.LogInformation("Adding game {GameId} ({Title}) to update queue", GameId, Title);
 
             await installService.Add(localGame, localGame.InstallDirectory);
+
+            UpdateQueueState();
 
             StatusMessage = "Added to download queue";
             InstallRequested?.Invoke(this, EventArgs.Empty);

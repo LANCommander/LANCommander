@@ -163,7 +163,7 @@ namespace LANCommander.Launcher.Services
                 var game = await gameService.GetAsync(options.GameId);
 
                 await installService.Add(game, options.InstallDirectory);
-                await installService.Next();
+                await installService.WhenIdleAsync();
 
                 game = await gameService.GetAsync(options.GameId);
 

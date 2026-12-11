@@ -37,6 +37,13 @@ namespace LANCommander.Launcher.Services
         /// </summary>
         private IInstallQueueItem[] _queueSnapshot = [];
 
+        private readonly object _drainGate = new();
+        private Task _drain = Task.CompletedTask;
+        private bool _drainRequested;
+
+        /// <summary>Works through the queue; tests replace it to hold the queue mid-install.</summary>
+        internal Func<Task>? RunQueue { get; set; }
+
         public delegate Task OnProgressHandler(InstallProgress progress);
 
         public event OnProgressHandler OnProgress;
@@ -408,7 +415,7 @@ namespace LANCommander.Launcher.Services
                 {
                     Logger?.LogInformation("[InstallQueue] Add: No active items, starting first queued item: {Title} ({Id})", firstItem.Title, firstItem.Id);
                     firstItem.Status = InstallStatus.Starting;
-                    await Next();
+                    StartQueue();
                 }
                 else
                 {
@@ -465,7 +472,7 @@ namespace LANCommander.Launcher.Services
                 if (firstItem != null)
                 {
                     firstItem.Status = InstallStatus.Starting;
-                    await Next();
+                    StartQueue();
                 }
             }
 
@@ -573,6 +580,73 @@ namespace LANCommander.Launcher.Services
                 Remove(queueItem);
 
             OnQueueChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Starts working through the queue without waiting for it, so adding a game returns once it is queued rather than
+        /// once every install ahead of and behind it is done. One run at a time: one already going picks the new items
+        /// up, and goes round again if asked while finishing.
+        /// </summary>
+        private void StartQueue()
+        {
+            TaskCompletionSource run;
+
+            lock (_drainGate)
+            {
+                _drainRequested = true;
+
+                if (!_drain.IsCompleted)
+                    return;
+
+                run = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _drain = run.Task;
+            }
+
+            _ = DrainAsync(run);
+        }
+
+        private async Task DrainAsync(TaskCompletionSource run)
+        {
+            while (true)
+            {
+                lock (_drainGate)
+                {
+                    if (!_drainRequested)
+                    {
+                        run.SetResult();
+                        return;
+                    }
+
+                    _drainRequested = false;
+                }
+
+                try
+                {
+                    await (RunQueue ?? Next)();
+                }
+                catch (Exception ex)
+                {
+                    Logger?.LogError(ex, "[InstallQueue] Working through the queue failed");
+                }
+            }
+        }
+
+        private Task CurrentDrain
+        {
+            get
+            {
+                lock (_drainGate)
+                    return _drain;
+            }
+        }
+
+        /// <summary>Completes once the queue has nothing left to work on (for the command line, which waits for its install).</summary>
+        public async Task WhenIdleAsync()
+        {
+            Task drain;
+
+            while (!(drain = CurrentDrain).IsCompleted)
+                await drain;
         }
 
         public async Task Next()
@@ -1323,7 +1397,7 @@ namespace LANCommander.Launcher.Services
             if (!Queue.Any(i => i.State))
             {
                 queueItem.Status = InstallStatus.Starting;
-                await Next();
+                StartQueue();
             }
 
             OnQueueChanged?.Invoke();

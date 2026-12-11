@@ -67,6 +67,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
     [NotifyPropertyChangedFor(nameof(InstallStateDetail))]
     [NotifyPropertyChangedFor(nameof(CanUninstall))]
+    [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isInstalled;
 
     /// <summary>Set while this bar is preparing an install: options, the dialog, and adding it to the queue.</summary>
@@ -109,6 +110,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
     [NotifyPropertyChangedFor(nameof(CanUninstall))]
+    [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isUninstalling;
 
     [ObservableProperty]
@@ -139,6 +141,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(InstallStateText))]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     [NotifyPropertyChangedFor(nameof(CanUninstall))]
+    [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isRunning;
 
     /// <summary>
@@ -148,6 +151,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     [NotifyPropertyChangedFor(nameof(CanUninstall))]
+    [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isInSession;
 
     [ObservableProperty]
@@ -155,10 +159,12 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowPlayLabel))]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
     [NotifyPropertyChangedFor(nameof(CanUninstall))]
+    [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isStarting;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
+    [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isStopping;
 
     // Stats
@@ -321,6 +327,13 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// </summary>
     public bool PlayButtonIsEnabled => !IsStopping && !IsStarting && !IsUninstalling && (IsRunning || !IsInSession);
 
+    /// <summary>
+    /// Whether Play would launch the game now (what <see cref="PlayAsync"/> checks): installed, not uninstalling, and no
+    /// launch, run or session of it under way. For places that only start the game, like the context menu, where Play
+    /// on a running game did nothing and "Play Without Updating" stopped it.
+    /// </summary>
+    public bool CanPlay => IsInstalled && !IsUninstalling && !IsStarting && !IsStopping && !IsRunning && !IsInSession;
+
     /// <summary>First half of the status line under the title: what state the install is in.</summary>
     public string InstallStateText =>
         IsUninstalling ? Localize("GameStateUninstalling")
@@ -414,6 +427,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
         IsInLibrary = await libraryService.IsInLibraryAsync(item.Id);
         IsScriptDebuggingEnabled = settingsProvider.CurrentValue.Debug.EnableScriptDebugging;
+
+        IsRunning = scope.ServiceProvider.GetRequiredService<GameClient>().IsRunning(item.Id);
 
         var localGame = await gameService.GetAsync(item.Id);
         

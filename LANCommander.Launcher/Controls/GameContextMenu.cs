@@ -187,9 +187,9 @@ public static class GameContextMenu
         {
             // Primary action (state-driven)
             Item("Install", vm, "InstallCommand", visiblePath: "IsInstalled", visibleInvert: true, enabledPath: "CanInstall"),
-            Item("Play", vm, "PlayCommand", visiblePath: "IsInstalled"),
+            Item("Play", vm, "PlayCommand", visiblePath: "IsInstalled", enabledPath: "CanPlay"),
             Item("Update", vm, "UpdateGameCommand", visiblePath: "ShowUpdateLabel"),
-            Item("Play Without Updating", vm, "PlayOrStopCommand", visiblePath: "IsUpdateAvailable"),
+            Item("Play Without Updating", vm, "PlayCommand", visiblePath: "IsUpdateAvailable", enabledPath: "CanPlay"),
         };
 
         // Dynamic, game-defined secondary actions

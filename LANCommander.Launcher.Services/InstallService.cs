@@ -182,6 +182,12 @@ namespace LANCommander.Launcher.Services
         private IInstallQueueItem? FindQueued(Predicate<IInstallQueueItem> match) =>
             Array.Find(Volatile.Read(ref _queueSnapshot), match);
 
+        /// <summary>
+        /// The queue as of its last change, safe to read from any thread. The live <see cref="Queue"/> is changed by the
+        /// queue runner's threads, so reading it (enumerating, or indexing it twice) can throw or see two versions.
+        /// </summary>
+        public IReadOnlyList<IInstallQueueItem> QueueSnapshot => Volatile.Read(ref _queueSnapshot);
+
         /// <summary>Called on SDK download threads.</summary>
         internal void UpdateQueueItemFromProgress(InstallProgress progress)
         {

@@ -168,7 +168,7 @@ public sealed class UpdateInstaller(UpdateService updateService, InstallService 
     /// <summary>Asks before updating when games are installing or waiting to. Returns whether to go ahead.</summary>
     private async Task<bool> ConfirmInstallsCanStopAsync()
     {
-        var unfinished = installService.Queue
+        var unfinished = installService.QueueSnapshot
             .Where(i => i.Status is not (InstallStatus.Complete or InstallStatus.Failed or InstallStatus.Canceled))
             .ToList();
 

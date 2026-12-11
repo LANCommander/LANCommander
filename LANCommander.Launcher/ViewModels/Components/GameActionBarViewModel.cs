@@ -884,19 +884,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         if (_followedInstallService is not { } installService || GameId == Guid.Empty)
             return;
 
-        IInstallQueueItem? item;
-
-        try
-        {
-            item = installService.Queue
-                .ToList()
-                .LastOrDefault(i => i.Id == GameId && i.ItemType is InstallPlanItemType.Game or InstallPlanItemType.Addon);
-        }
-        catch (InvalidOperationException)
-        {
-            // Changed underneath the snapshot; the change raises another notification
-            return;
-        }
+        var item = installService.QueueSnapshot
+            .LastOrDefault(i => i.Id == GameId && i.ItemType is InstallPlanItemType.Game or InstallPlanItemType.Addon);
 
         IsQueued = item?.Status == InstallStatus.Queued;
         IsInstallInProgress = item?.State == true;

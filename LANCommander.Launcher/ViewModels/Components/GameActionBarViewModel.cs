@@ -41,6 +41,16 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     // LoadActionsAsync may populate the lists or the Play actions show up twice
     private int _actionsLoadVersion;
 
+    // The detail page keeps one bar and loads each game it shows into it. A load (or refresh) that is still awaiting
+    // when the next game's load starts must not write its game's install state over the new one.
+    private int _loadGeneration;
+
+    /// <summary>Reads whether the game is in the library and its local record; tests replace it.</summary>
+    internal Func<Guid, Task<(bool InLibrary, Game? LocalGame)>>? ReadLocal { get; set; }
+
+    /// <summary>Reads the game's ended play sessions; tests replace it.</summary>
+    internal Func<Guid, Task<List<PlaySession>>>? ReadPlaySessions { get; set; }
+
     [ObservableProperty]
     private Guid _gameId;
 
@@ -384,6 +394,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// </summary>
     public async Task LoadFromLocalGameAsync(Game game)
     {
+        var load = ++_loadGeneration;
+
         GameId = game.Id;
         Title = game.Title ?? "Unknown";
         IsInstalled = game.Installed;
@@ -391,18 +403,22 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         InstalledVersion = game.Installed ? game.InstalledVersion : null;
         OptionSchema = GameService.GetOptionSchema(game);
         IsUpdateAvailable = game.IsUpdateAvailable();
+        IsScriptDebuggingEnabled = ReadScriptDebugging();
 
-        using var scope = _serviceProvider.CreateScope();
-        
-        var libraryService = scope.ServiceProvider.GetRequiredService<LibraryService>();
-        var settingsProvider = scope.ServiceProvider.GetRequiredService<ISettingsProvider>();
+        var (inLibrary, _) = await ReadLocalAsync(game.Id);
 
-        IsInLibrary = await libraryService.IsInLibraryAsync(game.Id);
-        IsScriptDebuggingEnabled = settingsProvider.CurrentValue.Debug.EnableScriptDebugging;
+        if (load != _loadGeneration)
+            return;
+
+        IsInLibrary = inLibrary;
 
         await LoadPlayStatsAsync(game.Id);
         LoadManuals(game);
         await LoadActionsAsync();
+
+        if (load != _loadGeneration)
+            return;
+
         StartRunningCheck();
 
         // The server's versioning decides whether an update is really available
@@ -459,19 +475,19 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// </summary>
     public async Task LoadFromSdkGameAsync(SDK.Models.Game game)
     {
+        var load = ++_loadGeneration;
+
         GameId = game.Id;
         Title = game.Title ?? "Unknown";
+        IsScriptDebuggingEnabled = ReadScriptDebugging();
 
-        using var scope = _serviceProvider.CreateScope();
-        var libraryService = scope.ServiceProvider.GetRequiredService<LibraryService>();
-        var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
-        var settingsProvider = scope.ServiceProvider.GetRequiredService<ISettingsProvider>();
+        var (inLibrary, localGame) = await ReadLocalAsync(game.Id);
 
-        IsInLibrary = await libraryService.IsInLibraryAsync(game.Id);
-        IsScriptDebuggingEnabled = settingsProvider.CurrentValue.Debug.EnableScriptDebugging;
+        if (load != _loadGeneration)
+            return;
 
-        // Check if installed from local database
-        var localGame = await gameService.GetAsync(game.Id);
+        IsInLibrary = inLibrary;
+
         if (localGame != null)
         {
             IsInstalled = localGame.Installed;
@@ -480,6 +496,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             OptionSchema = GameService.GetOptionSchema(localGame);
             IsUpdateAvailable = localGame.IsUpdateAvailable();
             await LoadPlayStatsAsync(localGame.Id);
+
+            if (load != _loadGeneration)
+                return;
+
             LoadManuals(localGame);
         }
         else
@@ -509,11 +529,46 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
 
         await LoadActionsAsync();
+
+        if (load != _loadGeneration)
+            return;
+
         StartRunningCheck();
 
         // The server's versioning decides whether an update is really available
         if (localGame != null && localGame.Installed)
             _ = CheckForUpdateFromServerAsync(localGame.Id);
+    }
+
+    private async Task<(bool InLibrary, Game? LocalGame)> ReadLocalAsync(Guid gameId)
+    {
+        if (ReadLocal != null)
+            return await ReadLocal(gameId);
+
+        using var scope = _serviceProvider.CreateScope();
+        var libraryService = scope.ServiceProvider.GetRequiredService<LibraryService>();
+        var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
+
+        var inLibrary = await libraryService.IsInLibraryAsync(gameId);
+        var localGame = await gameService.GetAsync(gameId);
+
+        return (inLibrary, localGame);
+    }
+
+    private bool ReadScriptDebugging() =>
+        _serviceProvider.GetService<ISettingsProvider>()?.CurrentValue.Debug.EnableScriptDebugging ?? false;
+
+    /// <summary>
+    /// Sets <see cref="IsUpdateAvailable"/> from a background update check, unless the bar has moved on to another
+    /// game since the check started.
+    /// </summary>
+    internal async Task SetUpdateAvailableAsync(Guid gameId, bool available)
+    {
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            if (GameId == gameId)
+                IsUpdateAvailable = available;
+        });
     }
 
     private static string FormatBytes(long bytes)
@@ -610,13 +665,16 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     {
         if (GameId == Guid.Empty) return;
 
+        // A refresh for the game shown when it started; a load of another game since supersedes it
+        var load = _loadGeneration;
+
         try
         {
-            using var scope = _serviceProvider.CreateScope();
-            var gameService = scope.ServiceProvider.GetRequiredService<GameService>();
-            var libraryService = scope.ServiceProvider.GetRequiredService<LibraryService>();
+            var (inLibrary, localGame) = await ReadLocalAsync(GameId);
 
-            var localGame = await gameService.GetAsync(GameId);
+            if (load != _loadGeneration)
+                return;
+
             if (localGame != null)
             {
                 IsInstalled = localGame.Installed;
@@ -624,10 +682,18 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 InstalledVersion = localGame.Installed ? localGame.InstalledVersion : null;
                 OptionSchema = GameService.GetOptionSchema(localGame);
                 IsUpdateAvailable = localGame.IsUpdateAvailable();
-                IsInLibrary = await libraryService.IsInLibraryAsync(GameId);
+                IsInLibrary = inLibrary;
                 await LoadPlayStatsAsync(localGame.Id);
+
+                if (load != _loadGeneration)
+                    return;
+
                 LoadManuals(localGame);
                 await LoadActionsAsync();
+
+                if (load != _loadGeneration)
+                    return;
+
                 StatusMessage = IsInstalled ? "Installation complete!" : null;
                 _logger.LogInformation("Refreshed action bar for {Title}: Installed={Installed}", Title, IsInstalled);
             }
@@ -921,14 +987,25 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private async Task LoadPlayStatsAsync(Guid gameId)
+    private async Task<List<PlaySession>> ReadPlaySessionsAsync(Guid gameId)
     {
+        if (ReadPlaySessions != null)
+            return await ReadPlaySessions(gameId);
+
         using var scope = _serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<Data.DatabaseContext>();
 
-        var playSessions = await dbContext.Set<Data.Models.PlaySession>()
+        return await dbContext.Set<PlaySession>()
             .Where(ps => ps.GameId == gameId && ps.Start != null && ps.End != null)
             .ToListAsync();
+    }
+
+    private async Task LoadPlayStatsAsync(Guid gameId)
+    {
+        var playSessions = await ReadPlaySessionsAsync(gameId);
+
+        if (gameId != GameId)
+            return;
 
         if (playSessions.Any())
         {
@@ -1016,7 +1093,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
             if (!localGame.AutoUpdate)
             {
-                await Dispatcher.UIThread.InvokeAsync(() => IsUpdateAvailable = false);
+                await SetUpdateAvailableAsync(gameId, false);
 
                 if (localGame.InstalledVersionId is Guid frozenVersionId && !string.IsNullOrEmpty(localGame.InstallDirectory))
                 {
@@ -1073,10 +1150,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 if (localGame != null)
                 {
-                    await Dispatcher.UIThread.InvokeAsync(() =>
-                    {
-                        IsUpdateAvailable = true;
-                    });
+                    await SetUpdateAvailableAsync(gameId, true);
 
                     if (gameHasUpdate)
                         await autoUpdateService.QueueAsync(localGame);
@@ -1085,7 +1159,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             else
             {
                 // Versions with archives, not version labels, decide whether there's an update
-                await Dispatcher.UIThread.InvokeAsync(() => IsUpdateAvailable = false);
+                await SetUpdateAvailableAsync(gameId, false);
 
                 if (!string.IsNullOrEmpty(localGame.InstallDirectory))
                 {

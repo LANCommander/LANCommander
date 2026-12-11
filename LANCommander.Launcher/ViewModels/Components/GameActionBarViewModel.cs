@@ -402,7 +402,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         InstallDirectory = game.InstallDirectory;
         InstalledVersion = game.Installed ? game.InstalledVersion : null;
         OptionSchema = GameService.GetOptionSchema(game);
-        IsUpdateAvailable = game.IsUpdateAvailable();
+        IsUpdateAvailable = GameUpdates.IsAvailable(game);
         IsScriptDebuggingEnabled = ReadScriptDebugging();
 
         var (inLibrary, _) = await ReadLocalAsync(game.Id);
@@ -462,7 +462,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             IsInstalled = localGame.Installed;
             InstallDirectory = localGame.InstallDirectory;
             InstalledVersion = localGame.Installed ? localGame.InstalledVersion : null;
-            IsUpdateAvailable = localGame.IsUpdateAvailable();
+            IsUpdateAvailable = GameUpdates.IsAvailable(localGame);
             
             await LoadPlayStatsAsync(localGame.Id);
             LoadManuals(localGame);
@@ -481,8 +481,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         Title = game.Title ?? "Unknown";
         IsScriptDebuggingEnabled = ReadScriptDebugging();
 
+        // Check if installed from local database
         var (inLibrary, localGame) = await ReadLocalAsync(game.Id);
 
+        // Another game was loaded meanwhile; its state is the one to show
         if (load != _loadGeneration)
             return;
 
@@ -494,7 +496,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             InstallDirectory = localGame.InstallDirectory;
             InstalledVersion = localGame.Installed ? localGame.InstalledVersion : null;
             OptionSchema = GameService.GetOptionSchema(localGame);
-            IsUpdateAvailable = localGame.IsUpdateAvailable();
+            IsUpdateAvailable = GameUpdates.IsAvailable(localGame);
             await LoadPlayStatsAsync(localGame.Id);
 
             if (load != _loadGeneration)
@@ -681,7 +683,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 InstallDirectory = localGame.InstallDirectory;
                 InstalledVersion = localGame.Installed ? localGame.InstalledVersion : null;
                 OptionSchema = GameService.GetOptionSchema(localGame);
-                IsUpdateAvailable = localGame.IsUpdateAvailable();
+                IsUpdateAvailable = GameUpdates.IsAvailable(localGame);
                 IsInLibrary = inLibrary;
                 await LoadPlayStatsAsync(localGame.Id);
 
@@ -1093,6 +1095,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
             if (!localGame.AutoUpdate)
             {
+                GameUpdates.SetRedistributableUpdate(gameId, false);
                 await SetUpdateAvailableAsync(gameId, false);
 
                 if (localGame.InstalledVersionId is Guid frozenVersionId && !string.IsNullOrEmpty(localGame.InstallDirectory))
@@ -1150,6 +1153,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 if (localGame != null)
                 {
+                    // Kept where a refresh, the library and the menu read it; the local record only knows the game's own version
+                    GameUpdates.SetRedistributableUpdate(gameId, !gameHasUpdate);
                     await SetUpdateAvailableAsync(gameId, true);
 
                     if (gameHasUpdate)
@@ -1159,6 +1164,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             else
             {
                 // Versions with archives, not version labels, decide whether there's an update
+                GameUpdates.SetRedistributableUpdate(gameId, false);
                 await SetUpdateAvailableAsync(gameId, false);
 
                 if (!string.IsNullOrEmpty(localGame.InstallDirectory))

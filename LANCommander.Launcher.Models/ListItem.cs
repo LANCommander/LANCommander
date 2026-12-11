@@ -13,10 +13,7 @@ namespace LANCommander.Launcher.Models
     {
         NotInstalled,
         Installed,
-        Queued,
-        Installing,
         UpdateAvailable,
-        Uninstalling,
     }
 
     public enum ListItemType
@@ -55,7 +52,7 @@ namespace LANCommander.Launcher.Models
 
             var manifestPath = ManifestHelper.GetPath(game.InstallDirectory, game.Id);
 
-            if (game.IsUpdateAvailable())
+            if (GameUpdates.IsAvailable(game))
                 State = ListItemState.UpdateAvailable;
             else if (game.Installed && File.Exists(manifestPath))
                 State = ListItemState.Installed;

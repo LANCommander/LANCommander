@@ -105,4 +105,60 @@ public class GameUpdateStateTests
 
         InstallService.ResolveInstalledVersion([older, newer], game).ShouldBe(newer);
     }
+
+    [Fact]
+    public void RedistributableUpdateTheServerFoundIsAvailableForAnInstallOnTheLatestVersion()
+    {
+        var game = OnLatestVersion();
+        GameUpdates.SetRedistributableUpdate(game.Id, true);
+
+        try
+        {
+            game.IsUpdateAvailable().ShouldBeFalse();
+            GameUpdates.IsAvailable(game).ShouldBeTrue();
+            game.AsListItem().State.ShouldBe(ListItemState.UpdateAvailable);
+        }
+        finally
+        {
+            GameUpdates.SetRedistributableUpdate(game.Id, false);
+        }
+
+        GameUpdates.IsAvailable(game).ShouldBeFalse();
+        game.AsListItem().State.ShouldNotBe(ListItemState.UpdateAvailable);
+    }
+
+    [Fact]
+    public void RedistributableUpdateIsNotOfferedToAFrozenOrUninstalledGame()
+    {
+        var frozen = OnLatestVersion();
+        frozen.AutoUpdate = false;
+        var uninstalled = OnLatestVersion();
+        uninstalled.Installed = false;
+
+        GameUpdates.SetRedistributableUpdate(frozen.Id, true);
+        GameUpdates.SetRedistributableUpdate(uninstalled.Id, true);
+
+        try
+        {
+            GameUpdates.IsAvailable(frozen).ShouldBeFalse();
+            GameUpdates.IsAvailable(uninstalled).ShouldBeFalse();
+        }
+        finally
+        {
+            GameUpdates.SetRedistributableUpdate(frozen.Id, false);
+            GameUpdates.SetRedistributableUpdate(uninstalled.Id, false);
+        }
+    }
+
+    private static LANCommander.Launcher.Data.Models.Game OnLatestVersion()
+    {
+        var versionId = Guid.NewGuid();
+        var game = GameFactory.Make("Game", installed: true);
+        game.InstalledVersion = "1.0";
+        game.InstalledVersionId = versionId;
+        game.LatestVersion = "1.0";
+        game.LatestVersionId = versionId;
+
+        return game;
+    }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LANCommander.Launcher.Data.Models;
+using LANCommander.Launcher.Models;
 using LANCommander.SDK.Enums;
 
 namespace LANCommander.Launcher.ViewModels.Components;
@@ -169,7 +170,7 @@ public partial class GameItemViewModel : ViewModelBase
         HasOnlineMultiplayer = game.MultiplayerModes?.Any(m => m.Type == MultiplayerType.Online) ?? false;
         MaxPlayers = game.MultiplayerModes?.Where(m => m.MaxPlayers > 0).Select(m => m.MaxPlayers).DefaultIfEmpty(0).Max() ?? 0;
         IsInstalled = game.Installed;
-        IsUpdateAvailable = game.IsUpdateAvailable();
+        IsUpdateAvailable = GameUpdates.IsAvailable(game);
         CoverPath = coverPath;
         CoverMimeType = coverMimeType;
         HasCover = !string.IsNullOrEmpty(coverPath);

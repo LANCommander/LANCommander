@@ -159,7 +159,7 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
     }
 
     [Fact]
-    public async Task A_redistributable_that_throws_fails_instead_of_staying_active_and_the_queue_moves_on()
+    public async Task A_queue_listener_that_throws_does_not_fail_the_install_it_hears_about_and_the_queue_moves_on()
     {
         var subject = CreateSubject();
 
@@ -167,7 +167,8 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
         subject.Queue.Add(redistributable);
         var game = QueueGame(subject, UnknownGameId);
 
-        // Something escapes while the redistributable is being started; here a queue-change listener
+        // A listener breaks while the redistributable is being started. It used to throw into the install and fail it;
+        // the install doesn't depend on who is listening.
         var thrown = false;
         subject.OnQueueChanged += () =>
         {
@@ -183,9 +184,72 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
         await subject.Next();
 
         thrown.ShouldBeTrue();
-        redistributable.Status.ShouldBe(InstallStatus.Failed);
+        redistributable.Status.ShouldBe(InstallStatus.Complete);
         game.Status.ShouldBe(InstallStatus.Failed);
         subject.Queue.ShouldNotContain(i => i.State);
+    }
+
+    [Fact]
+    public async Task A_failure_handler_that_throws_does_not_stop_the_others_or_the_queue()
+    {
+        var subject = CreateSubject();
+        var unknown = QueueGame(subject, UnknownGameId);
+        var otherUnknown = QueueGame(subject, OtherUnknownGameId);
+        var reported = new List<Guid>();
+
+        subject.OnInstallFail += _ => throw new InvalidOperationException("handler broke");
+        subject.OnInstallFail += game =>
+        {
+            reported.Add(game.Id);
+            return Task.CompletedTask;
+        };
+
+        await subject.Next();
+
+        // Every handler hears about each failure, and the queue goes on to the next game
+        reported.ShouldBe([UnknownGameId, OtherUnknownGameId]);
+        unknown.Status.ShouldBe(InstallStatus.Failed);
+        otherUnknown.Status.ShouldBe(InstallStatus.Failed);
+    }
+
+    [Fact]
+    public async Task A_handler_that_fails_later_is_logged_rather_than_lost()
+    {
+        var logger = new ErrorLog();
+        var subject = CreateSubject(logger);
+        QueueGame(subject, UnknownGameId);
+        var handlerFails = new TaskCompletionSource();
+
+        subject.OnInstallFail += async _ =>
+        {
+            await handlerFails.Task;
+            throw new InvalidOperationException("handler broke later");
+        };
+
+        await subject.Next();
+        handlerFails.SetResult();
+
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!logger.Errors.Any(e => e.Message == "handler broke later") && DateTime.UtcNow < deadline)
+            await Task.Delay(10);
+
+        logger.Errors.ShouldContain(e => e.Message == "handler broke later");
+    }
+
+    private sealed class ErrorLog : Microsoft.Extensions.Logging.ILogger<InstallService>
+    {
+        public System.Collections.Concurrent.ConcurrentBag<Exception> Errors { get; } = new();
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId,
+            TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (exception != null)
+                Errors.Add(exception);
+        }
     }
 
     private static InstallQueueGame QueueGame(InstallService subject, Guid id)
@@ -196,7 +260,7 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
         return item;
     }
 
-    private InstallService CreateSubject()
+    private InstallService CreateSubject(Microsoft.Extensions.Logging.ILogger<InstallService>? logger = null)
     {
         var services = new ServiceCollection();
         services.AddScoped(_ => new DatabaseContext(NullLoggerFactory.Instance, _databaseOptions));
@@ -217,7 +281,7 @@ public sealed class InstallServiceQueueContinuationTests : IDisposable
             redistributableClient, null!, null!, null!, toolClient, eventBus, []);
 
         return new InstallService(
-            NullLogger<InstallService>.Instance, _services.GetRequiredService<IServiceScopeFactory>(), gameClient,
+            logger ?? NullLogger<InstallService>.Instance, _services.GetRequiredService<IServiceScopeFactory>(), gameClient,
             redistributableClient, toolClient, null!, eventBus);
     }
 

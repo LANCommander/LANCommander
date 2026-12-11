@@ -11,7 +11,7 @@ using LANCommander.SDK.Services;
 
 namespace LANCommander.Launcher.Services
 {
-    public class LibraryService : BaseDatabaseService<Library>
+    public class LibraryService : BaseDatabaseService<Library>, IDisposable
     {
         private readonly AuthenticationService AuthenticationService;
         private readonly InstallService InstallService;
@@ -51,6 +51,12 @@ namespace LANCommander.Launcher.Services
             InstallService.OnInstallComplete += InstallService_OnInstallComplete;
             Filter.OnChanged += Filter_OnChanged;
         }
+
+        /// <summary>
+        /// Scoped, but the install queue is a singleton: left subscribed, every scope's service (and its database
+        /// context) would stay alive for the life of the app and be called on each finished install.
+        /// </summary>
+        public void Dispose() => InstallService.OnInstallComplete -= InstallService_OnInstallComplete;
 
         private async Task Filter_OnChanged()
         {

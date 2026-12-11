@@ -66,6 +66,19 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _isStartingThread;
 
+    /// <summary>Why the last attempt to start a chat failed, shown in the picker so it can be tried again</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNewThreadError))]
+    private string? _newThreadError;
+
+    public bool HasNewThreadError => NewThreadError != null;
+
+    /// <summary>
+    /// Bumped each time the picker opens or is cancelled. Work started from it (loading users, starting a chat) only
+    /// touches the picker while it is still the one the user is looking at.
+    /// </summary>
+    private int _pickerSession;
+
     public bool HasSelectedUsers => AvailableUsers.Any(u => u.IsSelected);
 
     // ── Window state ─────────────────────────────────────────────────────────
@@ -480,8 +493,11 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
         if (_chatClient == null)
             return;
 
+        var session = ++_pickerSession;
+
         IsCreatingThread = true;
         UserSearchText = string.Empty;
+        NewThreadError = null;
 
         try
         {
@@ -490,6 +506,9 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                if (session != _pickerSession)
+                    return;
+
                 AvailableUsers.Clear();
 
                 foreach (var user in users.Where(u => u.Id != currentUserId))
@@ -506,20 +525,26 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
                 }
 
                 ApplyUserFilter();
+                OnPropertyChanged(nameof(HasSelectedUsers));
             });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load users for new thread");
-            IsCreatingThread = false;
+
+            if (session == _pickerSession)
+                IsCreatingThread = false;
         }
     }
 
     [RelayCommand]
     private void CancelNewThread()
     {
+        _pickerSession++;
+
         IsCreatingThread = false;
         UserSearchText = string.Empty;
+        NewThreadError = null;
         
         foreach (var u in AvailableUsers)
             u.IsSelected = false;
@@ -536,7 +561,10 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
         if (selected.Count == 0)
             return;
 
+        var session = _pickerSession;
+
         IsStartingThread = true;
+        NewThreadError = null;
 
         try
         {
@@ -548,32 +576,47 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
 
             var threadId = await _chatClient.StartThreadAsync(userIds);
 
-            if (threadId != Guid.Empty)
+            if (threadId == Guid.Empty)
             {
-                // Reload threads so the new one appears
-                await LoadThreadsAsync(force: true);
+                await Dispatcher.UIThread.InvokeAsync(() => FailNewThread(session));
 
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    // Select the newly created thread
-                    var newThread = Threads.FirstOrDefault(t => t.Thread.Id == threadId);
-                    
-                    if (newThread != null)
-                        SelectedThread = newThread;
-
-                    IsCreatingThread = false;
-                    UserSearchText = string.Empty;
-                });
+                return;
             }
+
+            await LoadThreadsAsync(force: true);
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (session != _pickerSession)
+                    return;
+
+                // Select the newly created thread
+                var newThread = Threads.FirstOrDefault(t => t.Thread.Id == threadId);
+
+                if (newThread != null)
+                    SelectedThread = newThread;
+
+                IsCreatingThread = false;
+                UserSearchText = string.Empty;
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to start new chat thread");
+
+            await Dispatcher.UIThread.InvokeAsync(() => FailNewThread(session));
         }
         finally
         {
             IsStartingThread = false;
         }
+    }
+
+    /// <summary>Leaves the picker open with the same people picked, so starting the chat can be tried again</summary>
+    private void FailNewThread(int session)
+    {
+        if (session == _pickerSession)
+            NewThreadError = "Couldn't start the chat. Try again.";
     }
 
     partial void OnUserSearchTextChanged(string value) => ApplyUserFilter();

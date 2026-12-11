@@ -321,19 +321,25 @@
                                     </ItemsControl>
                                 </ScrollViewer>
 
-                                <!-- Start Chat button -->
-                                <Button Grid.Row="3"
-                                        Classes="Primary"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center"
-                                        Margin="8,6" Padding="0,8"
-                                        Command="{Binding StartNewThreadCommand}"
-                                        IsEnabled="{Binding HasSelectedUsers}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Icon Type="Regular" Value="ChatCircleDots" Width="14" Height="14" />
-                                        <TextBlock Text="Start Chat" FontSize="{DynamicResource FontSizeLabel}" />
-                                    </StackPanel>
-                                </Button>
+                                <StackPanel Grid.Row="3">
+                                    <TextBlock Text="{Binding NewThreadError}"
+                                               IsVisible="{Binding HasNewThreadError}"
+                                               Foreground="{DynamicResource ErrorTextBrush}"
+                                               FontSize="{DynamicResource FontSizeLabel}"
+                                               TextWrapping="Wrap"
+                                               Margin="12,6,12,0" />
+                                    <Button Classes="Primary"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            Margin="8,6" Padding="0,8"
+                                            Command="{Binding StartNewThreadCommand}"
+                                            IsEnabled="{Binding HasSelectedUsers}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Icon Type="Regular" Value="ChatCircleDots" Width="14" Height="14" />
+                                            <TextBlock Text="Start Chat" FontSize="{DynamicResource FontSizeLabel}" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
 
                             </Grid>
 

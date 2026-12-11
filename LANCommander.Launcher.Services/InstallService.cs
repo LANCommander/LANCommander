@@ -818,12 +818,17 @@ namespace LANCommander.Launcher.Services
 
                 var rootItem = groupItems.FirstOrDefault(i => i.Id == rootId);
 
-                // Wait until everything in the group has settled, and only announce
-                // completion when the base game itself actually installed.
-                if (!allTerminal || rootItem == null || rootItem.Status != InstallStatus.Complete)
+                if (!allTerminal)
                     continue;
 
                 _pendingNotificationRoots.Remove(rootId);
+
+                if (rootItem == null || rootItem.Status != InstallStatus.Complete)
+                {
+                    Logger?.LogInformation("[InstallQueue] NotifySettledGroups: Batch for {RootId} settled without its game installing ({Status}), not announcing",
+                        rootId, rootItem?.Status.ToString() ?? "removed");
+                    continue;
+                }
 
                 Game? rootGame;
 

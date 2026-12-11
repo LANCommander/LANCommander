@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -31,6 +32,12 @@ public partial class VerifyFilesViewModel : ViewModelBase
 
     /// <summary>Raised when a check or repair ends (completed, stopped or failed).</summary>
     public event EventHandler? Finished;
+
+    /// <summary>Checks the files; tests replace it.</summary>
+    internal Func<IProgress<ArchiveValidationProgress>, CancellationToken, Task>? CheckFiles { get; set; }
+
+    /// <summary>Downloads the failed files again; tests replace it.</summary>
+    internal Func<IReadOnlyList<(Guid GameId, string FilePath)>, CancellationToken, Task>? RepairFiles { get; set; }
 
     public ObservableCollection<VerifyProblemViewModel> Problems { get; } = new();
 
@@ -141,6 +148,9 @@ public partial class VerifyFilesViewModel : ViewModelBase
         if (IsBusy)
             return;
 
+        if (!TryBeginWork("check"))
+            return;
+
         Problems.Clear();
         CheckedFiles = TotalFiles = MismatchCount = MissingCount = 0;
         Progress = 0;
@@ -178,15 +188,19 @@ public partial class VerifyFilesViewModel : ViewModelBase
 
         try
         {
-            using var scope = _serviceProvider.CreateScope();
-            var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
-
+            if (CheckFiles != null)
+                await CheckFiles(progress, _cts.Token);
 #if DEBUG
-            if (IsFixtureRequested)
+            else if (IsFixtureRequested)
                 await RunFixtureCheckAsync(progress, _cts.Token);
-            else
 #endif
-            await gameClient.ValidateFilesAsync(_installDirectory, GameId, progress, _cts.Token);
+            else
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
+
+                await gameClient.ValidateFilesAsync(_installDirectory, GameId, progress, _cts.Token);
+            }
 
             IsCheckComplete = true;
             CurrentFile = string.Empty;
@@ -209,8 +223,50 @@ public partial class VerifyFilesViewModel : ViewModelBase
             IsChecking = false;
             _cts.Dispose();
             _cts = null;
+            VerifyTracker.End(GameId);
             Finished?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    /// <summary>
+    /// Claims the game's files for a check or repair. Not while the game is uninstalling, running (or saving its last
+    /// session), or in the install queue: those change or lock the same files, so a check would report them as damaged
+    /// and a repair would write under them. Nor beside another check of the same game. Says why on the page when not.
+    /// </summary>
+    private bool TryBeginWork(string what)
+    {
+        var reason = WhyNotNow();
+
+        if (reason == null && !VerifyTracker.TryBegin(GameId))
+            reason = "the files are already being checked or repaired";
+
+        if (reason == null)
+            return true;
+
+        StatusTitle = what == "check" ? "Can't check files right now" : "Can't repair files right now";
+        ErrorMessage = $"Not while {reason}.";
+        _logger.LogInformation("Not starting a file {What} for {GameId} ({Title}): {Reason}", what, GameId, Title, reason);
+
+        return false;
+    }
+
+    private string? WhyNotNow()
+    {
+        if (UninstallTracker.IsUninstalling(GameId))
+            return "the game is being uninstalled";
+
+        if (PlaySessionTracker.IsActive(GameId))
+            return "the game is running or saving its last session";
+
+        using var scope = _serviceProvider.CreateScope();
+
+        if (scope.ServiceProvider.GetService<GameClient>()?.IsRunning(GameId) == true)
+            return "the game is running or saving its last session";
+
+        if (scope.ServiceProvider.GetService<InstallService>()?.IsActive(GameId) == true)
+            return "the game is being installed or updated";
+
+        return null;
     }
 
     [RelayCommand]
@@ -226,24 +282,32 @@ public partial class VerifyFilesViewModel : ViewModelBase
         if (!CanRepair)
             return;
 
+        if (!TryBeginWork("repair"))
+            return;
+
         IsRepairing = true;
         ErrorMessage = null;
         CurrentFile = string.Empty;
         StatusTitle = Problems.Count == 1 ? "Repairing 1 file" : $"Repairing {Problems.Count:N0} files";
 
+        _cts = new CancellationTokenSource();
+        var entries = Problems.Select(p => (p.Conflict.GameId ?? GameId, p.Conflict.FullName)).ToList();
+
         try
         {
-            using var scope = _serviceProvider.CreateScope();
-            var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
-
+            if (RepairFiles != null)
+                await RepairFiles(entries, _cts.Token);
 #if DEBUG
-            if (IsFixtureRequested)
+            else if (IsFixtureRequested)
                 await RunFixtureRepairAsync();
-            else
 #endif
-            await gameClient.DownloadFilesAsync(
-                _installDirectory,
-                Problems.Select(p => (p.Conflict.GameId ?? GameId, p.Conflict.FullName)).ToList());
+            else
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var gameClient = scope.ServiceProvider.GetRequiredService<GameClient>();
+
+                await gameClient.DownloadFilesAsync(_installDirectory, entries, _cts.Token);
+            }
 
             foreach (var problem in Problems)
                 problem.IsRepaired = true;
@@ -252,6 +316,13 @@ public partial class VerifyFilesViewModel : ViewModelBase
             IsRepaired = true;
             StatusTitle = Problems.Count == 1 ? "Repaired 1 file" : $"Repaired {Problems.Count:N0} files";
             _logger.LogInformation("Repaired {Count} file(s) for game {GameId} ({Title})", Problems.Count, GameId, Title);
+        }
+        catch (OperationCanceledException)
+        {
+            // Files already downloaded stay; the rest still differ, so the list keeps them all until checked again.
+            StatusTitle = "Repair stopped";
+            ErrorMessage = "Some files may already have been downloaded again. Check again to see what still differs.";
+            _logger.LogInformation("File repair for {GameId} ({Title}) stopped by the user", GameId, Title);
         }
         catch (Exception ex)
         {
@@ -262,6 +333,9 @@ public partial class VerifyFilesViewModel : ViewModelBase
         finally
         {
             IsRepairing = false;
+            _cts.Dispose();
+            _cts = null;
+            VerifyTracker.End(GameId);
             Finished?.Invoke(this, EventArgs.Empty);
         }
     }

@@ -3650,12 +3650,12 @@ namespace LANCommander.SDK.Services
         /// <param name="entries">
         /// A collection of tuples containing the game ID and the corresponding file path.
         /// </param>
-        public async Task DownloadFilesAsync(string installDirectory, IEnumerable<(Guid GameId, string FilePath)> entries)
+        public async Task DownloadFilesAsync(string installDirectory, IEnumerable<(Guid GameId, string FilePath)> entries, CancellationToken cancellationToken = default)
         {
             var groups = entries.GroupBy(x => x.GameId);
             foreach (var group in groups)
             {
-                await DownloadFilesAsync(installDirectory, group.Key, group.Select(x => x.FilePath).ToList());
+                await DownloadFilesAsync(installDirectory, group.Key, group.Select(x => x.FilePath).ToList(), cancellationToken);
             }
         }
 

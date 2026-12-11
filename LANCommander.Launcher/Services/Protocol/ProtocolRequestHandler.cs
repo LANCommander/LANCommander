@@ -198,6 +198,13 @@ public sealed class ProtocolRequestHandler(IServiceProvider services, ILogger<Pr
             return false;
         }
 
+        if (VerifyTracker.IsVerifying(game.Id))
+        {
+            await AlertOverlay.ShowAsync("Checking Files",
+                $"{game.Title}'s files are being checked or repaired. Open the link again once that's done.");
+            return false;
+        }
+
         var actions = (await gameClient.GetActionsAsync(game.InstallDirectory, game.Id))?.ToList() ?? [];
         var action = ProtocolActions.Select(actions, request.Kind, request.ActionId);
 

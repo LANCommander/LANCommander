@@ -113,7 +113,14 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isUninstalling;
 
+    /// <summary>
+    /// The game's files are being checked or repaired, from this bar or any other (<see cref="VerifyTracker"/>).
+    /// Play, Update and Uninstall wait for it: they would change or lock the files being compared or rewritten.
+    /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlayButtonIsEnabled))]
+    [NotifyPropertyChangedFor(nameof(CanUninstall))]
+    [NotifyPropertyChangedFor(nameof(CanPlay))]
     private bool _isVerifyingFiles;
 
     [ObservableProperty]
@@ -319,20 +326,21 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// finishes), nor while it is starting, running or still saving its last session.
     /// </summary>
     public bool CanUninstall => IsInstalled && !IsUninstalling && !IsInstalling && !IsInstallInProgress
-                                && !IsStarting && !IsRunning && !IsInSession;
+                                && !IsStarting && !IsRunning && !IsInSession && !IsVerifyingFiles;
 
     /// <summary>
     /// Disabled while launching, stopping or uninstalling, and while a session is under way but the game isn't
     /// running: starting from elsewhere, or closing after it exited. While it runs, the button is Stop.
     /// </summary>
-    public bool PlayButtonIsEnabled => !IsStopping && !IsStarting && !IsUninstalling && (IsRunning || !IsInSession);
+    public bool PlayButtonIsEnabled => !IsStopping && !IsStarting && !IsUninstalling && (IsRunning || !IsInSession && !IsVerifyingFiles);
 
     /// <summary>
     /// Whether Play would launch the game now (what <see cref="PlayAsync"/> checks): installed, not uninstalling, and no
     /// launch, run or session of it under way. For places that only start the game, like the context menu, where Play
     /// on a running game did nothing and "Play Without Updating" stopped it.
     /// </summary>
-    public bool CanPlay => IsInstalled && !IsUninstalling && !IsStarting && !IsStopping && !IsRunning && !IsInSession;
+    public bool CanPlay => IsInstalled && !IsUninstalling && !IsStarting && !IsStopping && !IsRunning && !IsInSession
+                           && !IsVerifyingFiles;
 
     /// <summary>First half of the status line under the title: what state the install is in.</summary>
     public string InstallStateText =>
@@ -418,6 +426,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
         FollowInstallQueue();
         FollowPlaySessions();
+        FollowVerifies();
 
         using var scope = _serviceProvider.CreateScope();
 
@@ -638,6 +647,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         FollowUninstalls();
         FollowInstallQueue();
         FollowPlaySessions();
+        FollowVerifies();
 
         _runningCheckTimer?.Dispose();
         _runningCheckTimer = new System.Threading.Timer(
@@ -666,6 +676,31 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         StopFollowingInstallQueue();
         StopFollowingUninstalls();
         StopFollowingPlaySessions();
+        StopFollowingVerifies();
+    }
+
+    /// <summary>
+    /// Mirrors checks and repairs of this game's files onto the bar, wherever they were started (another bar, or
+    /// "Check again" on the verify page). Static event, so dropped in <see cref="StopRunningCheck"/>.
+    /// </summary>
+    private void FollowVerifies()
+    {
+        StopFollowingVerifies();
+
+        VerifyTracker.Changed += OnVerifyChanged;
+
+        IsVerifyingFiles = VerifyTracker.IsVerifying(GameId);
+    }
+
+    private void StopFollowingVerifies() => VerifyTracker.Changed -= OnVerifyChanged;
+
+    private void OnVerifyChanged(Guid gameId, bool verifying)
+    {
+        if (gameId != GameId)
+            return;
+
+        // Read the tracker rather than trust the order posts arrive in
+        Dispatcher.UIThread.Post(() => IsVerifyingFiles = VerifyTracker.IsVerifying(GameId));
     }
 
     /// <summary>
@@ -1078,6 +1113,12 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     {
         if (!IsInstalled || !IsUpdateAvailable || IsInstalling) return;
 
+        if (VerifyTracker.IsVerifying(GameId))
+        {
+            StatusMessage = "Can't update while the game's files are being checked or repaired";
+            return;
+        }
+
         IsInstalling = true;
         StatusMessage = "Preparing to update...";
 
@@ -1132,7 +1173,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task PlayAsync()
     {
-        if (!IsInstalled || IsStarting || IsRunning || PlaySessionTracker.IsActive(GameId)) return;
+        if (!IsInstalled || IsStarting || IsRunning || PlaySessionTracker.IsActive(GameId) || VerifyTracker.IsVerifying(GameId)) return;
 
         // With actions loaded, play the primary one, or ask which when there are several
         if (Actions.Any())
@@ -1283,7 +1324,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     /// </summary>
     public async Task RunActionAsync(SDK.Models.Manifest.Action action)
     {
-        if (!IsInstalled || IsStarting || IsRunning || PlaySessionTracker.IsActive(GameId)) return;
+        if (!IsInstalled || IsStarting || IsRunning || PlaySessionTracker.IsActive(GameId) || VerifyTracker.IsVerifying(GameId)) return;
 
         IsStarting = true;
         StatusMessage = $"Starting {action.Name}...";
@@ -1995,6 +2036,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         {
             StatusMessage = IsInstalling || IsInstallInProgress
                 ? "Can't uninstall while the game is being installed, updated or verified"
+                : IsVerifyingFiles
+                ? "Can't uninstall while the game's files are being checked or repaired"
                 : "Can't uninstall while the game is running or saving";
             return;
         }
@@ -2053,14 +2096,12 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task VerifyFilesAsync()
     {
-        if (!IsInstalled || IsVerifyingFiles || string.IsNullOrEmpty(InstallDirectory)) return;
+        // Another bar or page already checking this game owns it; the verify page shows why if anything else blocks it
+        if (!IsInstalled || VerifyTracker.IsVerifying(GameId) || string.IsNullOrEmpty(InstallDirectory)) return;
 
         // Checking and repairing happen on their own page, so the user sees what is wrong before
-        // anything on disk is replaced.
+        // anything on disk is replaced. IsVerifyingFiles follows VerifyTracker, which the page claims.
         var verify = new VerifyFilesViewModel(_serviceProvider, GameId, Title, InstallDirectory);
-
-        IsVerifyingFiles = true;
-        verify.Finished += (_, _) => IsVerifyingFiles = verify.IsBusy;
 
         _serviceProvider.GetRequiredService<INavigationService>().NavigateTo(verify);
         await verify.StartAsync();

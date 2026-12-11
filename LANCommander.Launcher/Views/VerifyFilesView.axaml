@@ -39,7 +39,7 @@
                         MinHeight="36" Padding="16,0"
                         VerticalContentAlignment="Center"
                         VerticalAlignment="Bottom"
-                        IsVisible="{Binding IsChecking}" />
+                        IsVisible="{Binding IsBusy}" />
                 <StackPanel>
                     <Button Classes="Text"
                             Command="{Binding BackCommand}"

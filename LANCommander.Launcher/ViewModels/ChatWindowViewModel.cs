@@ -218,11 +218,19 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
             if (threadVm == SelectedThread)
                 continue;
 
+            var readMarks = threadVm.ReadMarks;
+
             try
             {
                 var count = await _chatClient.GetUnreadMessageCountAsync(threadVm.Thread.Id);
 
-                await Dispatcher.UIThread.InvokeAsync(() => threadVm.UnreadCount = count);
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (threadVm.ReadMarks != readMarks || threadVm == SelectedThread)
+                        return;
+
+                    threadVm.UnreadCount = Math.Max(threadVm.UnreadCount, count);
+                });
             }
             catch (Exception ex)
             {
@@ -362,6 +370,7 @@ public partial class ChatWindowViewModel : ViewModelBase, IDisposable
         try
         {
             threadVm.UnreadCount = 0;
+            threadVm.ReadMarks++;
             
             UpdateTotalUnreadCount();
             
@@ -594,6 +603,9 @@ public partial class ChatThreadViewModel : ViewModelBase, IDisposable
     }
 
     internal bool IsDisposed { get; private set; }
+
+    /// <summary>How many times this thread has been marked read, so an unread count asked for before then can be dropped</summary>
+    internal int ReadMarks { get; set; }
 
     public ChatThread Thread { get; }
 

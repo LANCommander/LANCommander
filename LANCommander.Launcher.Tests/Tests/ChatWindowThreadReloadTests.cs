@@ -1,17 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using LANCommander.Launcher.Services;
+using LANCommander.Launcher.Tests.Helpers;
 using LANCommander.Launcher.ViewModels;
-using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Models;
-using LANCommander.SDK.Providers;
-using LANCommander.SDK.Services;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace LANCommander.Launcher.Tests.Tests;
@@ -25,18 +20,7 @@ public sealed class ChatWindowThreadReloadTests : IDisposable
     private readonly FakeChatClient _chat = new();
     private readonly ServiceProvider _services;
 
-    public ChatWindowThreadReloadTests()
-    {
-        // Signed out: no token, so the current user is nobody
-        var settings = new InMemorySettings(new Launcher.Settings.Settings());
-
-        _services = new ServiceCollection()
-            .AddLogging()
-            .AddSingleton<IChatClient>(_chat)
-            .AddSingleton(new AuthenticationService(
-                new TokenProvider(settings), settings, null!, null!, null!, NullLogger<AuthenticationService>.Instance))
-            .BuildServiceProvider();
-    }
+    public ChatWindowThreadReloadTests() => _services = _chat.BuildServices();
 
     public void Dispose() => _services.Dispose();
 
@@ -93,55 +77,5 @@ public sealed class ChatWindowThreadReloadTests : IDisposable
         Assert.Equal(2, window.Threads.Count);
 
         return window;
-    }
-
-    /// <summary>Two threads; every load from the server gives them new objects, as the real client's does.</summary>
-    private sealed class FakeChatClient : IChatClient
-    {
-        private readonly Guid[] _ids = [Guid.NewGuid(), Guid.NewGuid()];
-
-        public Dictionary<Guid, ChatThread> Threads { get; } = new();
-
-        public event Action<ChatThread>? ThreadAdded { add { } remove { } }
-
-        public Task<IEnumerable<ChatThread>> LoadThreadsAsync()
-        {
-            Threads.Clear();
-
-            for (var i = 0; i < _ids.Length; i++)
-                Threads[_ids[i]] = new ChatThread { Id = _ids[i], Name = $"Thread {i}", LastActivityOn = DateTimeOffset.UtcNow.AddMinutes(-i) };
-
-            return Task.FromResult<IEnumerable<ChatThread>>(Threads.Values.ToList());
-        }
-
-        public async Task<IEnumerable<ChatThread>> GetThreadsAsync() =>
-            Threads.Count == 0 ? await LoadThreadsAsync() : Threads.Values.ToList();
-
-        public async Task ReceiveMessageAsync(Guid threadId, ChatMessage message)
-        {
-            if (Threads.TryGetValue(threadId, out var thread))
-                await thread.MessageReceivedAsync(message);
-        }
-
-        public Task<InfiniteResponse<ChatMessage>> GetMessagesAsync(Guid threadId, Guid? cursor, int count) =>
-            Task.FromResult(new InfiniteResponse<ChatMessage> { Items = [] });
-
-        public Task<int> GetUnreadMessageCountAsync(Guid threadId) => Task.FromResult(0);
-        public Task UpdatedReadStatus(Guid threadId) => Task.CompletedTask;
-        public Task SendTypingAsync(Guid threadId, bool isTyping) => Task.CompletedTask;
-        public Task<ChatThread> GetThreadAsync(Guid threadId) => Task.FromResult(Threads[threadId]);
-        public Task<Guid> StartThreadAsync(IEnumerable<string> userIdentifiers) => Task.FromResult(Guid.Empty);
-        public Task HideThreadAsync(Guid threadId) => Task.CompletedTask;
-        public Task<IEnumerable<User>> GetUsersAsync() => Task.FromResult<IEnumerable<User>>([]);
-        public Task ReceiveMessagesAsync(Guid threadId, IEnumerable<ChatMessage> messages) => Task.CompletedTask;
-        public Task StartTypingAsync(Guid threadId, string userId) => Task.CompletedTask;
-        public Task StopTypingAsync(Guid threadId, string userId) => Task.CompletedTask;
-        public Task SendMessageAsync(Guid threadId, string message) => Task.CompletedTask;
-    }
-
-    private sealed class InMemorySettings(Launcher.Settings.Settings settings) : ISettingsProvider
-    {
-        public SDK.Models.Settings CurrentValue => settings;
-        public void Update(Action<SDK.Models.Settings> patch) => patch(settings);
     }
 }

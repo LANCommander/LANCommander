@@ -50,7 +50,11 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
     private volatile ScriptWorkspace? _workspace;
     private volatile IReadOnlySet<Guid> _ownerIds;
     private int _attached;
-    private volatile bool _stepIntoNextRun;
+    /// <summary>
+    /// F11 on an idle window: the script it ran breaks on its first line. Only that script takes it; another
+    /// script of the game that happens to attach first (an install, a redistributable) runs as normal.
+    /// </summary>
+    private StepIntoRequest? _stepIntoRequest;
     private ScriptKey? _runningKey;
     private ScriptType? _runningType;
     private int _stoppedLine;
@@ -631,9 +635,10 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         }
 
         IsRunRequested = true;
-        _stepIntoNextRun = stepIntoOnStart;
-
         var entry = document.Entry;
+        var stepInto = stepIntoOnStart ? new StepIntoRequest(entry.Key) : null;
+
+        Volatile.Write(ref _stepIntoRequest, stepInto);
 
         StatusText = $"Running {entry.Name}...";
 
@@ -656,7 +661,9 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             }
             finally
             {
-                _stepIntoNextRun = false;
+                if (stepInto is not null)
+                    Interlocked.CompareExchange(ref _stepIntoRequest, null, stepInto);
+
                 Dispatcher.UIThread.Post(() => IsRunRequested = false);
             }
         });
@@ -675,6 +682,11 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
     }
 
     // ---- IScriptDebugTarget (script threads) ----------------------------------------------
+
+    private sealed class StepIntoRequest(ScriptKey key)
+    {
+        public ScriptKey Key { get; } = key;
+    }
 
     public ScriptDebugRemoteEndpoint? RemoteEndpoint => _pipeServer?.Endpoint;
 
@@ -774,8 +786,9 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             ? document.Breakpoints.Published
             : [];
 
-        var stepIntoOnStart = _stepIntoNextRun;
-        _stepIntoNextRun = false;
+        var stepInto = Volatile.Read(ref _stepIntoRequest);
+        var stepIntoOnStart = stepInto?.Key == identity.Key
+            && Interlocked.CompareExchange(ref _stepIntoRequest, null, stepInto) == stepInto;
 
         return new ScriptDebugAttachment
         {

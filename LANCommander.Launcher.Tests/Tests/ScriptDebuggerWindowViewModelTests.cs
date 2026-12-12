@@ -285,6 +285,41 @@ public sealed class ScriptDebuggerWindowViewModelTests : IDisposable
         Assert.Equal(2, runs);
     }
 
+    [AvaloniaTheory]
+    [InlineData(ScriptType.Install, true)]
+    [InlineData(ScriptType.AfterStop, false)]
+    public void StepInto_BreaksOnlyInTheScriptItRan(ScriptType attaching, bool expected)
+    {
+        var path = ScriptHelper.GetScriptFilePath(_installDirectory, _gameId, ScriptType.Install);
+
+        using var debugger = new ScriptDebuggerWindowViewModel(_services, _gameId);
+
+        var finish = new TaskCompletionSource<object?>();
+        var started = false;
+
+        debugger.RunScript = (_, _) =>
+        {
+            started = true;
+            return finish.Task;
+        };
+
+        debugger.ApplyWorkspace(Workspace(path));
+        debugger.StepIntoCommand.Execute(null);
+
+        PumpUntil(() => started);
+
+        // Whichever of the game's scripts reaches the debugger first.
+        var attachment = debugger.BeginAttach(new ScriptIdentity(
+            new ScriptKey(_gameId, attaching), ScriptOwnerKind.Game, _gameId, _installDirectory, path));
+
+        Assert.NotNull(attachment);
+        Assert.Equal(expected, attachment.StepIntoOnStart);
+
+        finish.SetResult(0);
+
+        PumpUntil(() => !debugger.IsRunRequested);
+    }
+
     [Fact]
     public void ScriptItems_ShowTheNameAndTheTypeSeparately()
     {

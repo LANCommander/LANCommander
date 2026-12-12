@@ -24,33 +24,48 @@ public sealed class NotificationSoundPlayer(ILogger<NotificationSoundPlayer> log
     MediaPlayer? _player;
     string? _chatMessagePath;
     DateTime _lastPlayed;
+    bool _disposed;
+
+    /// <summary>Writes the chime out for LibVLC and returns its path. A seam: tests have no Avalonia assets.</summary>
+    internal Func<string> ExtractChatMessage { get; set; } = () => Extract(ChatMessageAsset, "chat-message.mp3");
+
+    /// <summary>Plays a sound file. A seam: tests have no LibVLC.</summary>
+    internal Action<string>? PlayFile { get; set; }
 
     public void PlayChatMessage()
     {
         lock (_lock)
         {
-            if (DateTime.UtcNow - _lastPlayed < MinimumGap)
+            if (_disposed || DateTime.UtcNow - _lastPlayed < MinimumGap)
                 return;
-
-            _lastPlayed = DateTime.UtcNow;
 
             try
             {
-                _chatMessagePath ??= Extract(ChatMessageAsset, "chat-message.mp3");
+                _chatMessagePath ??= ExtractChatMessage();
 
-                var libVlc = VideoFrameRenderer.SharedLibVLC;
+                if (PlayFile != null)
+                    PlayFile(_chatMessagePath);
+                else
+                    Play(_chatMessagePath);
 
-                _player ??= new MediaPlayer(libVlc);
-
-                using var media = new Media(libVlc, _chatMessagePath, FromType.FromPath);
-
-                _player.Play(media);
+                _lastPlayed = DateTime.UtcNow;
             }
             catch (Exception ex)
             {
                 logger.LogWarning(ex, "Could not play the chat message sound");
             }
         }
+    }
+
+    void Play(string path)
+    {
+        var libVlc = VideoFrameRenderer.SharedLibVLC;
+
+        _player ??= new MediaPlayer(libVlc);
+
+        using var media = new Media(libVlc, path, FromType.FromPath);
+
+        _player.Play(media);
     }
 
     /// <summary>LibVLC reads files, not Avalonia resources, so the sound is written out once</summary>
@@ -72,6 +87,8 @@ public sealed class NotificationSoundPlayer(ILogger<NotificationSoundPlayer> log
     {
         lock (_lock)
         {
+            _disposed = true;
+
             _player?.Dispose();
             _player = null;
         }

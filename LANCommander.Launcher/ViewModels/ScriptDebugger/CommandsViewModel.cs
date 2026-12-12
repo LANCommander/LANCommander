@@ -104,13 +104,16 @@ public sealed partial class CommandsViewModel : ObservableObject
 
     // ---- loading ------------------------------------------------------------------------
 
+    // Bumped by every load. A newer load supersedes one in flight rather than being dropped; only the
+    // newest may fill the pane or end the loading state.
+    private int _loadGeneration;
+
     /// <summary>
     /// Load, or reload, the list. Awaited by nobody: the pane fills in when it fills in.
     /// </summary>
     public async Task LoadAsync()
     {
-        if (IsLoading)
-            return;
+        var generation = ++_loadGeneration;
 
         IsLoading = true;
         StatusText = "Loading commands...";
@@ -119,6 +122,9 @@ public sealed partial class CommandsViewModel : ObservableObject
         {
             var (commands, source) = await _catalog.ListAsync();
 
+            if (generation != _loadGeneration)
+                return;
+
             _all = commands;
             _source = source;
 
@@ -126,15 +132,20 @@ public sealed partial class CommandsViewModel : ObservableObject
             RebuildFilterChoices();
             ApplyFilter();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (generation == _loadGeneration)
         {
             _all = Array.Empty<CommandInfoSnapshot>();
             VisibleItems = Array.Empty<CommandItemViewModel>();
             StatusText = ex.GetBaseException().Message;
         }
+        catch (Exception)
+        {
+            // Superseded; the newer load reports for itself.
+        }
         finally
         {
-            IsLoading = false;
+            if (generation == _loadGeneration)
+                IsLoading = false;
         }
     }
 
@@ -143,10 +154,11 @@ public sealed partial class CommandsViewModel : ObservableObject
 
     /// <summary>
     /// Called when a run ends. A session-sourced list outlives the runspace that produced it and
-    /// can name commands that no longer resolve, so it is rebuilt from the catalogue.
+    /// can name commands that no longer resolve, so it is rebuilt from the catalogue. A load still in
+    /// flight may be asking the session too, so it is superseded as well.
     /// </summary>
     public Task ResetToCatalogAsync() =>
-        _source == CommandSource.Session ? LoadAsync() : Task.CompletedTask;
+        _source == CommandSource.Session || IsLoading ? LoadAsync() : Task.CompletedTask;
 
     /// <summary>Called by the main view model as the debug session changes state.</summary>
     public void SetSessionAvailable(bool available)

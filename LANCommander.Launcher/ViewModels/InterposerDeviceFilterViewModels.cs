@@ -100,6 +100,19 @@ public abstract partial class InterposerDeviceFilterViewModel : ViewModelBase
 
     public bool IsSelecting => SelectedMode.Mode == DeviceFilterMode.Selected;
 
+    partial void OnSelectedModeChanged(DeviceFilterModeItem value) => OnSelectionChanged();
+
+    /// <summary>Runs when the mode or a pick changes, for state that depends on what is picked.</summary>
+    protected virtual void OnSelectionChanged()
+    {
+    }
+
+    /// <summary>
+    /// True when the picks, as stored, would filter nothing -- the DLL lets everything through a filter
+    /// whose lists are all empty. Saved as Show all, which is what the game would get anyway.
+    /// </summary>
+    protected virtual bool PicksLetEverythingThrough => false;
+
     public string? InheritedSource { get; }
 
     public string? InheritedSourceText => InheritedSource == null ? null : $"Default set by {InheritedSource}";
@@ -170,6 +183,10 @@ public abstract partial class InterposerDeviceFilterViewModel : ViewModelBase
         switch (SelectedMode.Mode)
         {
             case DeviceFilterMode.All:
+                values[_enabledKey] = "false";
+                break;
+
+            case DeviceFilterMode.Selected when PicksLetEverythingThrough:
                 values[_enabledKey] = "false";
                 break;
 
@@ -345,12 +362,16 @@ public partial class InterposerControllerFilterViewModel : InterposerDeviceFilte
 
         foreach (var (deviceClass, label) in DeviceClasses)
         {
-            Kinds.Add(new SelectableDeviceViewModel
+            var kind = new SelectableDeviceViewModel
             {
                 Label = label,
                 Entry = deviceClass,
                 IsSelected = classes.Contains(deviceClass, StringComparer.OrdinalIgnoreCase),
-            });
+            };
+
+            kind.PropertyChanged += (_, _) => OnSelectionChanged();
+
+            Kinds.Add(kind);
         }
     }
 
@@ -361,6 +382,14 @@ public partial class InterposerControllerFilterViewModel : InterposerDeviceFilte
     public bool HasControllers => Controllers.Count > 0;
 
     public bool HasNoControllers => IsLoaded && Controllers.Count == 0;
+
+    /// <summary>Picking, with no kind and no controller picked: the game would see every device.</summary>
+    public bool NothingPicked => IsSelecting && PicksLetEverythingThrough;
+
+    protected override bool PicksLetEverythingThrough =>
+        !Kinds.Any(k => k.IsSelected) && (IsLoaded ? !Controllers.Any(c => c.IsSelected) : _names.Count == 0);
+
+    protected override void OnSelectionChanged() => OnPropertyChanged(nameof(NothingPicked));
 
     protected override async Task LoadAsync(IDeviceCatalog catalog)
     {
@@ -403,9 +432,18 @@ public partial class InterposerControllerFilterViewModel : InterposerDeviceFilte
         OnPropertyChanged(nameof(HasControllers));
     }
 
-    protected override void OnLoaded() => OnPropertyChanged(nameof(HasNoControllers));
+    protected override void OnLoaded()
+    {
+        OnPropertyChanged(nameof(HasNoControllers));
+        OnSelectionChanged();
+    }
 
-    private void AddController(SelectableDeviceViewModel item) => Controllers.Add(item);
+    private void AddController(SelectableDeviceViewModel item)
+    {
+        item.PropertyChanged += (_, _) => OnSelectionChanged();
+
+        Controllers.Add(item);
+    }
 
     protected override void CollectSelection(Dictionary<string, string?> values)
     {
@@ -508,10 +546,12 @@ public sealed record AudioDirectionModeItem(AudioDirectionMode Mode, string Labe
 public partial class AudioDirectionFilterViewModel : ObservableObject
 {
     private readonly List<string> _entries;
+    private readonly bool _allowNone;
 
     internal AudioDirectionFilterViewModel(string title, string? seed, bool allowNone)
     {
         Title = title;
+        _allowNone = allowNone;
         _entries = string.IsNullOrWhiteSpace(seed) ? new() : ParseEntries(seed);
 
         Modes = [new(AudioDirectionMode.All, "All of them"), new(AudioDirectionMode.Selected, "Only the ones I pick")];
@@ -536,6 +576,16 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
 
     public bool IsSelecting => SelectedMode.Mode == AudioDirectionMode.Selected;
 
+    partial void OnSelectedModeChanged(AudioDirectionModeItem value) => OnPropertyChanged(nameof(NothingPicked));
+
+    /// <summary>
+    /// Picking, with nothing picked, in a direction that cannot be emptied: an empty playback list would hide
+    /// every speaker. Saved as not filtering this direction, and said so under the list.
+    /// </summary>
+    public bool NothingPicked => IsSelecting && !_allowNone && !Picked().Any();
+
+    private IEnumerable<string> Picked() => _filled ? Devices.Where(d => d.IsSelected).Select(d => d.Entry) : _entries;
+
     public ObservableCollection<SelectableDeviceViewModel> Devices { get; } = new();
 
     private bool _filled;
@@ -553,7 +603,7 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
 
             matched.UnionWith(hits);
 
-            Devices.Add(new SelectableDeviceViewModel
+            Add(new SelectableDeviceViewModel
             {
                 Label = device.Name,
                 Detail = device.IsDefault ? "Windows default" : null,
@@ -565,7 +615,7 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
         // Devices not plugged in now, or names typed in by hand: kept, under the text the rule holds
         foreach (var entry in _entries.Where(e => !matched.Contains(e)))
         {
-            Devices.Add(new SelectableDeviceViewModel
+            Add(new SelectableDeviceViewModel
             {
                 Label = entry,
                 Detail = "Not connected",
@@ -575,6 +625,15 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
         }
 
         _filled = true;
+
+        OnPropertyChanged(nameof(NothingPicked));
+    }
+
+    private void Add(SelectableDeviceViewModel device)
+    {
+        device.PropertyChanged += (_, _) => OnPropertyChanged(nameof(NothingPicked));
+
+        Devices.Add(device);
     }
 
     /// <summary>The stored list as JSON, "[]" for none, or null for not filtering this direction.</summary>
@@ -582,7 +641,8 @@ public partial class AudioDirectionFilterViewModel : ObservableObject
     {
         AudioDirectionMode.All => null,
         AudioDirectionMode.None => "[]",
-        _ => JsonSerializer.Serialize(_filled ? Devices.Where(d => d.IsSelected).Select(d => d.Entry).ToList() : _entries),
+        _ when NothingPicked => null,
+        _ => JsonSerializer.Serialize(Picked().ToList()),
     };
 
     private static List<string> ParseEntries(string json)

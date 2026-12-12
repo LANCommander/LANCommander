@@ -174,6 +174,10 @@
 
                 <StackPanel Spacing="4" Margin="0,6,0,0" IsVisible="{Binding IsSelecting}">
                     <TextBlock Text="Kinds of device" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                    <TextBlock Text="Nothing is picked, so the game will see every device, as with Show all."
+                               IsVisible="{Binding NothingPicked}"
+                               FontSize="{DynamicResource FontSizeCaption}" Opacity="0.6"
+                               TextWrapping="Wrap" />
                     <ItemsControl ItemsSource="{Binding Kinds}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -210,6 +214,10 @@
                 <ItemsControl ItemsSource="{Binding Devices}"
                               IsVisible="{Binding IsSelecting}"
                               Margin="0,2,0,0" />
+                <TextBlock Text="Nothing is picked, so the game will see all of them."
+                           IsVisible="{Binding NothingPicked}"
+                           FontSize="{DynamicResource FontSizeCaption}" Opacity="0.6"
+                           TextWrapping="Wrap" />
             </StackPanel>
         </DataTemplate>
 

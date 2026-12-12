@@ -70,7 +70,7 @@ public class NotificationService(
                 .AddButton(Localize("ViewInLibrary"), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)))
                 .Build();
 
-            notificationService.ShowAsync(request);
+            _ = ShowAsync(request, "install-complete", gameTitle);
         }
         catch (Exception ex)
         {
@@ -80,6 +80,9 @@ public class NotificationService(
 
     public void NotifyInstallFailed(string gameTitle, Guid gameId)
     {
+        if (!notificationService.IsSupported)
+            return;
+
         var settings = GetNotificationSettings();
         if (!settings.NotifyOnInstallFailed)
             return;
@@ -92,7 +95,7 @@ public class NotificationService(
 
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
-            notificationService.ShowAsync(builder.Build());
+            _ = ShowAsync(builder.Build(), "install-failed", gameTitle);
         }
         catch (Exception ex)
         {
@@ -144,7 +147,7 @@ public class NotificationService(
                     .OnActivated(_ => Dispatcher.UIThread.InvokeAsync(onActivated))
                     .AddButton(Localize("OpenChat"), _ => Dispatcher.UIThread.InvokeAsync(onActivated));
 
-            notificationService.ShowAsync(builder.Build());
+            _ = ShowAsync(builder.Build(), "chat", threadTitle);
         }
         catch (Exception ex)
         {
@@ -187,11 +190,27 @@ public class NotificationService(
 
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
-            notificationService.ShowAsync(builder.Build());
+            _ = ShowAsync(builder.Build(), "elevation-required", installerName);
         }
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Failed to send elevation-required notification for {Installer}", installerName);
+        }
+    }
+
+    /// <summary>
+    /// Shows a toast without holding up the caller. Showing one runs a process on Windows and Linux, which can fail
+    /// long after the request is built, so that failure is logged here rather than lost in an unobserved task.
+    /// </summary>
+    private async Task ShowAsync(NotificationRequest request, string kind, string subject)
+    {
+        try
+        {
+            await notificationService.ShowAsync(request);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to show {Kind} notification for {Subject}", kind, subject);
         }
     }
 

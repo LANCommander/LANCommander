@@ -560,6 +560,10 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         StatusText = "Drafts applied to the installed scripts";
     }
 
+    /// <summary>
+    /// Discards the drafts the notice counts, those of installed scripts. Drafts of addons, redistributables
+    /// and tools that aren't installed are still waiting to be written in when they are, so they stay.
+    /// </summary>
     [RelayCommand]
     private void DiscardPendingDrafts()
     {
@@ -568,7 +572,9 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         if (workspace is null)
             return;
 
-        foreach (var entry in workspace.Scripts)
+        using var scope = _services.CreateScope();
+
+        foreach (var entry in scope.ServiceProvider.GetRequiredService<ScriptDebugWorkspaceService>().GetPendingDrafts(workspace))
             ScriptDrafts.Discard(GameId, entry.Key);
 
         PendingDraftCount = 0;

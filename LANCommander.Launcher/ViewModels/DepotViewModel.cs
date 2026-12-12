@@ -133,14 +133,7 @@ public partial class DepotViewModel : ViewModelBase
         IsLoading = true;
         HasError  = false;
 
-        PopularGames.Clear();
-        NewReleases.Clear();
-        MultiplayerGames.Clear();
-        BacklogGames.Clear();
-        BrowseTags.Clear();
-        BrowseCollections.Clear();
-        GenreChips.Clear();
-        GenresExpanded = false;
+        ClearSections();
 
         _logger.LogInformation("Loading depot home (offline: {IsOffline})", IsOfflineMode);
 
@@ -151,6 +144,7 @@ public partial class DepotViewModel : ViewModelBase
             if (IsOfflineMode)
             {
                 await LoadOfflineAsync(scope);
+                UpdateSectionFlags();
                 return;
             }
 
@@ -292,19 +286,7 @@ public partial class DepotViewModel : ViewModelBase
             MultiplayerTitles = allGames.Count(g => g.MultiplayerModes?.Any() == true);
             BacklogTitles     = allGames.Count(g => librarySet.Contains(g.Id));
 
-            // Update visibility flags
-            HasPopularGames     = PopularGames.Count > 0;
-            HasNewReleases      = NewReleases.Count > 0;
-            HasMultiplayerGames = MultiplayerGames.Count > 0;
-            HasBacklogGames     = BacklogGames.Count > 0;
-            HasBrowseGenres     = GenreChips.Count > 0;
-            HasBrowseTags       = BrowseTags.Count > 0;
-            HasBrowseCollections = BrowseCollections.Count > 0;
-            HasBrowseData       = HasBrowseGenres || HasBrowseTags || HasBrowseCollections;
-            HasContent          = HasPopularGames || HasNewReleases || HasMultiplayerGames || HasBacklogGames || HasBrowseData;
-
-            OnPropertyChanged(nameof(VisibleGenreChips));
-            OnPropertyChanged(nameof(HasMoreGenres));
+            UpdateSectionFlags();
 
             _logger.LogInformation(
                 "Depot home loaded — popular:{P} new:{N} mp:{M} backlog:{B}",
@@ -313,6 +295,13 @@ public partial class DepotViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load depot home");
+
+            ClearSections();
+
+            TotalTitles = 0;
+            MultiplayerTitles = 0;
+            BacklogTitles = 0;
+
             StatusMessage = $"Failed to load: {ex.Message}";
             HasError = true;
         }
@@ -349,16 +338,43 @@ public partial class DepotViewModel : ViewModelBase
             BacklogGames.Add(vm);
         }
 
-        HasPopularGames  = PopularGames.Count > 0;
-        HasBacklogGames  = BacklogGames.Count > 0;
         TotalTitles      = BacklogGames.Count;
         BacklogTitles    = BacklogGames.Count;
         MultiplayerTitles = 0;
-        HasBrowseData    = false;
-        HasBrowseGenres  = false;
-        HasBrowseTags    = false;
-        HasBrowseCollections = false;
-        HasContent       = HasPopularGames || HasBacklogGames;
+    }
+
+    private void ClearSections()
+    {
+        PopularGames.Clear();
+        NewReleases.Clear();
+        MultiplayerGames.Clear();
+        BacklogGames.Clear();
+        BrowseTags.Clear();
+        BrowseCollections.Clear();
+        GenreChips.Clear();
+        GenresExpanded = false;
+
+        UpdateSectionFlags();
+    }
+
+    /// <summary>
+    /// Which sections show, read off what they hold. One place for every flag, so no load path (offline,
+    /// failed) can leave one describing an earlier load.
+    /// </summary>
+    private void UpdateSectionFlags()
+    {
+        HasPopularGames      = PopularGames.Count > 0;
+        HasNewReleases       = NewReleases.Count > 0;
+        HasMultiplayerGames  = MultiplayerGames.Count > 0;
+        HasBacklogGames      = BacklogGames.Count > 0;
+        HasBrowseGenres      = GenreChips.Count > 0;
+        HasBrowseTags        = BrowseTags.Count > 0;
+        HasBrowseCollections = BrowseCollections.Count > 0;
+        HasBrowseData        = HasBrowseGenres || HasBrowseTags || HasBrowseCollections;
+        HasContent           = HasPopularGames || HasNewReleases || HasMultiplayerGames || HasBacklogGames || HasBrowseData;
+
+        OnPropertyChanged(nameof(VisibleGenreChips));
+        OnPropertyChanged(nameof(HasMoreGenres));
     }
 
     // ── Commands ──────────────────────────────────────────────────────────────

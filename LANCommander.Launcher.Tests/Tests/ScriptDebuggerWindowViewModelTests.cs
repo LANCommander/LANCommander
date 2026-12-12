@@ -320,6 +320,57 @@ public sealed class ScriptDebuggerWindowViewModelTests : IDisposable
         PumpUntil(() => !debugger.IsRunRequested);
     }
 
+    [AvaloniaFact]
+    public async Task OverlappingLoads_ShowTheNewest_AndStayLoadingUntilItEnds()
+    {
+        var path = ScriptHelper.GetScriptFilePath(_installDirectory, _gameId, ScriptType.Install);
+
+        using var debugger = new ScriptDebuggerWindowViewModel(_services, _gameId);
+
+        var older = new TaskCompletionSource<ScriptDebuggerWindowViewModel.LoadedWorkspace>();
+        var newer = new TaskCompletionSource<ScriptDebuggerWindowViewModel.LoadedWorkspace>();
+        var reads = new[] { older, newer };
+        var next = 0;
+
+        debugger.ReadWorkspace = () => reads[next++].Task;
+
+        var first = debugger.LoadAsync();
+        var second = debugger.LoadAsync();
+
+        newer.SetResult(new(Workspace(path, Entry(ScriptType.AfterStop, path)), 0, false));
+        await second;
+
+        Assert.False(debugger.IsLoading);
+        Assert.Equal(2, debugger.Owners[0].Scripts.Count);
+
+        // The older read finishing last must not put back what it saw.
+        older.SetResult(new(Workspace(path), 3, true));
+        await first;
+
+        Assert.Equal(2, debugger.Owners[0].Scripts.Count);
+        Assert.Equal(0, debugger.PendingDraftCount);
+        Assert.False(debugger.IsAdministrator);
+
+        // And the older one ending first must not end the newer one's loading state.
+        older = new();
+        newer = new();
+        reads = [older, newer];
+        next = 0;
+
+        first = debugger.LoadAsync();
+        second = debugger.LoadAsync();
+
+        older.SetResult(new(Workspace(path), 0, false));
+        await first;
+
+        Assert.True(debugger.IsLoading);
+
+        newer.SetResult(new(Workspace(path), 0, false));
+        await second;
+
+        Assert.False(debugger.IsLoading);
+    }
+
     [Fact]
     public void ScriptItems_ShowTheNameAndTheTypeSeparately()
     {

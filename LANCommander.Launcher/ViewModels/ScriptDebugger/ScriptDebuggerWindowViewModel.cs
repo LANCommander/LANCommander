@@ -68,6 +68,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
 
         GameId = gameId;
         RunScript = RunThroughScriptClientAsync;
+        ReadWorkspace = ReadWorkspaceAsync;
         _ownerIds = new HashSet<Guid> { gameId };
 
         Console = new ConsoleViewModel { Controller = _controller };
@@ -256,45 +257,72 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
 
     // ---- loading ------------------------------------------------------------------------
 
+    private int _loadGeneration;
+
+    /// <summary>What one load found.</summary>
+    internal sealed record LoadedWorkspace(ScriptWorkspace Workspace, int PendingDraftCount, bool IsAdministrator);
+
+    /// <summary>Reads the workspace. Replaceable so tests can control when a load finishes.</summary>
+    internal Func<Task<LoadedWorkspace>> ReadWorkspace { get; set; }
+
     public async Task LoadAsync()
     {
+        var generation = ++_loadGeneration;
+
         IsLoading = true;
 
         try
         {
-            using var scope = _services.CreateScope();
+            var loaded = await ReadWorkspace();
 
-            var workspaceService = scope.ServiceProvider.GetRequiredService<ScriptDebugWorkspaceService>();
-            var workspace = await workspaceService.LoadAsync(GameId);
+            if (generation != _loadGeneration)
+                return;
 
-            ApplyWorkspace(workspace);
+            ApplyWorkspace(loaded.Workspace);
 
-            PendingDraftCount = workspaceService.GetPendingDrafts(workspace).Count;
-
-            try
-            {
-                var authentication = scope.ServiceProvider.GetService<AuthenticationService>();
-                var connection = scope.ServiceProvider.GetService<IConnectionClient>();
-
-                IsAdministrator = authentication?.CanManageGames() == true
-                    && connection?.IsConnected() == true
-                    && connection.IsOfflineMode() == false;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogDebug(ex, "Could not determine whether the user can manage games");
-                IsAdministrator = false;
-            }
+            PendingDraftCount = loaded.PendingDraftCount;
+            IsAdministrator = loaded.IsAdministrator;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not load scripts for game {GameId}", GameId);
-            WorkspaceMessage = "Could not load this game's scripts: " + ex.GetBaseException().Message;
+
+            if (generation == _loadGeneration)
+                WorkspaceMessage = "Could not load this game's scripts: " + ex.GetBaseException().Message;
         }
         finally
         {
-            IsLoading = false;
+            if (generation == _loadGeneration)
+                IsLoading = false;
         }
+    }
+
+    private async Task<LoadedWorkspace> ReadWorkspaceAsync()
+    {
+        using var scope = _services.CreateScope();
+
+        var workspaceService = scope.ServiceProvider.GetRequiredService<ScriptDebugWorkspaceService>();
+        var workspace = await workspaceService.LoadAsync(GameId);
+        var pendingDrafts = workspaceService.GetPendingDrafts(workspace).Count;
+
+        bool isAdministrator;
+
+        try
+        {
+            var authentication = scope.ServiceProvider.GetService<AuthenticationService>();
+            var connection = scope.ServiceProvider.GetService<IConnectionClient>();
+
+            isAdministrator = authentication?.CanManageGames() == true
+                && connection?.IsConnected() == true
+                && connection.IsOfflineMode() == false;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Could not determine whether the user can manage games");
+            isAdministrator = false;
+        }
+
+        return new LoadedWorkspace(workspace, pendingDrafts, isAdministrator);
     }
 
     /// <summary>Show a freshly loaded workspace, keeping open documents and the selection.</summary>

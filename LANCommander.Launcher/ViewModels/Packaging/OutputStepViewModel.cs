@@ -1,11 +1,13 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LANCommander.Launcher.Services;
+using LANCommander.Packaging.Models;
 using LANCommander.Packaging.LCX;
 using LANCommander.SDK.Extensions;
 using LANCommander.SDK.Services;
@@ -93,6 +95,8 @@ public partial class OutputStepViewModel : PackagingStepViewModel
 
     public override void Reset()
     {
+        CancelBuild();
+
         SaveToDisk = true;
         OutputPath = string.Empty;
         PublishToServer = false;
@@ -127,75 +131,133 @@ public partial class OutputStepViewModel : PackagingStepViewModel
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// The build in progress. Cancelled when the wizard is reset or left, and compared by reference so a build
+    /// that outlives its session can never write into the step of the next one.
+    /// </summary>
+    private CancellationTokenSource? _build;
+
+    /// <summary>Writes the .lcx. Replaceable so tests can hold a build open.</summary>
+    internal Func<PackageDefinition, IProgress<string>, CancellationToken, Task> BuildPackage { get; set; } =
+        (package, progress, cancellationToken) => LCXBuilder.BuildAsync(package, progress, cancellationToken);
+
+    /// <summary>Stops the build in progress, if any, and forgets it. Its late results are dropped.</summary>
+    public void CancelBuild()
+    {
+        var build = Interlocked.Exchange(ref _build, null);
+
+        if (build is null)
+            return;
+
+        build.Cancel();
+
+        IsBuilding = false;
+        IsProgressIndeterminate = false;
+    }
+
     [RelayCommand]
     private async Task BuildAsync()
     {
         if (!CanBuild)
             return;
 
+        var build = new CancellationTokenSource();
+        _build = build;
+
+        bool IsCurrent() => ReferenceEquals(_build, build);
+
         IsBuilding = true;
         IsComplete = false;
         ErrorMessage = null;
         Progress = 0;
+
+        // Everything the build needs is read now: a reset replaces the package and the options.
+        var package = Package;
+        var publish = PublishToServer;
+        var outputPath = OutputPath;
 
         // Temp only when the user did not ask for a file of their own.
         var buildingToTemp = !SaveToDisk;
 
         var targetPath = buildingToTemp
             ? Path.Combine(Path.GetTempPath(), $"lancommander-{Guid.NewGuid():N}.lcx")
-            : OutputPath;
+            : outputPath;
+
+        var finished = false;
 
         try
         {
-            Package.OutputPath = targetPath;
-            Package.PatchGameSpy = PatchGameSpy;
-            Package.CompressionLevel = CompressionLevel;
+            package.OutputPath = targetPath;
+            package.PatchGameSpy = PatchGameSpy;
+            package.CompressionLevel = CompressionLevel;
 
             IsProgressIndeterminate = true;
 
             var progress = new Progress<string>(message =>
-                Dispatcher.UIThread.Post(() => Status = message));
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (IsCurrent())
+                        Status = message;
+                }));
 
-            await Task.Run(() => LCXBuilder.BuildAsync(Package, progress));
+            await Task.Run(() => BuildPackage(package, progress, build.Token), build.Token);
 
-            if (PublishToServer)
-                await PublishAsync(targetPath);
+            finished = true;
+
+            build.Token.ThrowIfCancellationRequested();
+
+            if (publish)
+                await PublishAsync(targetPath, IsCurrent);
+
+            if (!IsCurrent())
+                return;
 
             IsComplete = true;
 
-            Status = BuildCompletionMessage(buildingToTemp);
+            Status = BuildCompletionMessage(publish, buildingToTemp, outputPath);
+        }
+        catch (OperationCanceledException) when (build.IsCancellationRequested)
+        {
+            _logger.LogInformation("Packaging was cancelled");
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
-            Status = "Packaging failed.";
-
             _logger.LogError(ex, "Could not build the package");
+
+            if (IsCurrent())
+            {
+                ErrorMessage = ex.Message;
+                Status = "Packaging failed.";
+            }
         }
         finally
         {
-            IsProgressIndeterminate = false;
-            IsBuilding = false;
+            if (IsCurrent())
+            {
+                IsProgressIndeterminate = false;
+                IsBuilding = false;
+                _build = null;
+            }
 
-            // Clean up only a file we created ourselves. The Packager deleted the user's chosen
-            // output after a successful upload, which threw away exactly what they asked for.
-            if (buildingToTemp)
+            if (buildingToTemp || !finished)
                 TryDelete(targetPath);
+
+            build.Dispose();
         }
     }
 
-    private string BuildCompletionMessage(bool buildingToTemp)
+    private static string BuildCompletionMessage(bool published, bool buildingToTemp, string outputPath)
     {
-        if (PublishToServer && !buildingToTemp)
-            return $"Published to the server and saved to {OutputPath}.";
+        if (published && !buildingToTemp)
+            return $"Published to the server and saved to {outputPath}.";
 
-        if (PublishToServer)
+        if (published)
             return "Published to the server.";
 
-        return $"Saved to {OutputPath}.";
+        return $"Saved to {outputPath}.";
     }
 
-    private async Task PublishAsync(string packagePath)
+    private async Task PublishAsync(string packagePath, Func<bool> isCurrent)
     {
         Status = "Uploading...";
 
@@ -206,11 +268,17 @@ public partial class OutputStepViewModel : PackagingStepViewModel
         var uploadProgress = new Progress<long>(uploaded =>
             Dispatcher.UIThread.Post(() =>
             {
+                if (!isCurrent())
+                    return;
+
                 Progress = totalBytes > 0 ? uploaded * 100d / totalBytes : 0;
                 Status = $"Uploading... {Progress:0}%";
             }));
 
         var result = await _gameClient.ImportAsync(packagePath, uploadProgress: uploadProgress);
+
+        if (!isCurrent())
+            return;
 
         // The import itself is a single request with no streaming progress, so show that it is
         // working rather than pretending to know how far along it is.

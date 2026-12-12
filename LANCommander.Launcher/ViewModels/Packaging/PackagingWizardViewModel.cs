@@ -273,12 +273,16 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>
-    /// Stops any capture in progress. Called when the wizard is navigated away from, so a
-    /// forgotten session cannot keep injecting in the background.
+    /// Stops any capture or build in progress. Called when the wizard is navigated away from, so a
+    /// forgotten session cannot keep injecting in the background, and a build nobody is watching cannot
+    /// finish into the next package's output step.
     /// </summary>
     public async Task ShutdownAsync()
     {
         IsOpen = false;
+
+        foreach (var output in Steps.OfType<OutputStepViewModel>())
+            output.CancelBuild();
 
         try
         {

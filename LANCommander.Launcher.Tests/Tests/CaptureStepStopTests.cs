@@ -130,6 +130,52 @@ public sealed class CaptureStepStopTests : IDisposable
         Assert.Contains(reported, monitor.Log);
     }
 
+    public enum Elsewhere { StillOnTheStep, MovedToAnotherStep, WizardClosed, AnotherCaptureRunning }
+
+    [AvaloniaTheory]
+    [InlineData(Elsewhere.StillOnTheStep, 1)]
+    [InlineData(Elsewhere.MovedToAnotherStep, 0)]
+    [InlineData(Elsewhere.WizardClosed, 0)]
+    [InlineData(Elsewhere.AnotherCaptureRunning, 0)]
+    public async Task Restarting_AsAdministrator_OnlyHappens_WhereTheCaptureStillIs(Elsewhere where, int restarts)
+    {
+        using var wizard = new PackagingWizardViewModel(_services);
+        var monitor = wizard.Steps.OfType<MonitorStepViewModel>().Single();
+
+        _session.FinishStopping();
+        await wizard.ResetAsync();
+
+        await monitor.SetInstallerAsync(_installer);
+
+        _session.RaiseElevationRequired("needs admin");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(monitor.NeedsElevation);
+
+        switch (where)
+        {
+            case Elsewhere.MovedToAnotherStep:
+                await monitor.StopCommand.ExecuteAsync(null);
+                wizard.CurrentStep = wizard.Steps[1];
+                break;
+
+            case Elsewhere.WizardClosed:
+                await wizard.ShutdownAsync();
+                await monitor.StopCommand.ExecuteAsync(null);
+                break;
+
+            case Elsewhere.AnotherCaptureRunning:
+                await monitor.StopCommand.ExecuteAsync(null);
+                _session.RunId = 2;
+                break;
+        }
+
+        // What the notification's "Restart as administrator" button does.
+        await monitor.ElevateCommand.ExecuteAsync(null);
+
+        Assert.Equal(restarts, _session.ElevatedRestarts);
+    }
+
     private static T Unused<T>() where T : class => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
 
     private sealed class SlowStoppingSession : UnsupportedPackagingSessionService, IPackagingSessionService
@@ -155,7 +201,27 @@ public sealed class CaptureStepStopTests : IDisposable
 
         bool IPackagingSessionService.IsSupported => true;
 
-        int IPackagingSessionService.CurrentRunId => 1;
+        public int RunId { get; set; } = 1;
+
+        public int ElevatedRestarts { get; private set; }
+
+        private EventHandler<string>? _elevationRequired;
+
+        public void RaiseElevationRequired(string message) => _elevationRequired?.Invoke(this, message);
+
+        int IPackagingSessionService.CurrentRunId => RunId;
+
+        event EventHandler<string>? IPackagingSessionService.ElevationRequired
+        {
+            add => _elevationRequired += value;
+            remove => _elevationRequired -= value;
+        }
+
+        Task IPackagingSessionService.RestartElevatedAsync(CancellationToken cancellationToken)
+        {
+            ElevatedRestarts++;
+            return Task.CompletedTask;
+        }
 
         event EventHandler? IPackagingSessionService.InstallerExited
         {

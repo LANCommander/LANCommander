@@ -222,10 +222,13 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel, IDi
     /// <summary>
     /// Restarts the capture with elevated workers, after the user consents to UAC.
     /// </summary>
+    private bool CanElevate =>
+        NeedsElevation && Wizard.IsOpen && ReferenceEquals(Wizard.CurrentStep, this) && OwnsCurrentRun;
+
     [RelayCommand]
     protected async Task ElevateAsync()
     {
-        if (!NeedsElevation)
+        if (!CanElevate)
             return;
 
         try

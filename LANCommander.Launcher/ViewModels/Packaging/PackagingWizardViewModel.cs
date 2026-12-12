@@ -53,6 +53,12 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
 
     public IPackagingSessionService Session { get; }
 
+    /// <summary>
+    /// Between being opened (<see cref="ResetAsync"/>) and navigated away from (<see cref="ShutdownAsync"/>).
+    /// Anything that outlives the page, like a notification, checks this before touching the session.
+    /// </summary>
+    public bool IsOpen { get; private set; }
+
     /// <summary>Detaches the steps from the packaging session, which outlives the wizard (rebuilt on every sign-in).</summary>
     public void Dispose()
     {
@@ -127,6 +133,8 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
     public async Task ResetAsync()
     {
         await Session.StopAsync();
+
+        IsOpen = true;
 
         Session.Reset();
 
@@ -270,6 +278,8 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
     /// </summary>
     public async Task ShutdownAsync()
     {
+        IsOpen = false;
+
         try
         {
             await Session.StopAsync();

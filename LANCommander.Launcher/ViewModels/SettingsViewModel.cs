@@ -201,10 +201,14 @@ public partial class SettingsViewModel : ViewModelBase
         var updateService = _serviceProvider.GetRequiredService<UpdateService>();
 
         IsUpdateSupported = updateService.IsSupported;
-        RefreshUpdateState(updateService);
 
-        if (IsUpdateSupported && !updateService.IsUpdateAvailable)
-            _ = CheckForUpdatesAsync();
+        if (!IsUpdateBusy)
+        {
+            RefreshUpdateState(updateService);
+
+            if (IsUpdateSupported && !updateService.IsUpdateAvailable)
+                _ = CheckForUpdatesAsync();
+        }
 
         _logger.LogInformation("Settings loaded");
     }
@@ -290,6 +294,9 @@ public partial class SettingsViewModel : ViewModelBase
         InstallDirectories.Remove(item);
     }
 
+    /// <summary>Asks the server for a newer launcher. A seam for tests.</summary>
+    internal Func<UpdateService, Task> CheckServerForUpdate { get; set; } = updates => updates.CheckForUpdateAsync();
+
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
     {
@@ -303,7 +310,7 @@ public partial class SettingsViewModel : ViewModelBase
 
         try
         {
-            await updateService.CheckForUpdateAsync();
+            await CheckServerForUpdate(updateService);
 
             RefreshUpdateState(updateService);
         }

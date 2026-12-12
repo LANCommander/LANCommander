@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using LANCommander.SDK.Models;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
@@ -48,7 +49,13 @@ public static class GlobalVariableStore
         }
     }
 
+    private static readonly TimeSpan[] ReplaceRetryDelays =
+        [TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(400)];
+
+    private static readonly TimeSpan StaleTemporaryAge = TimeSpan.FromMinutes(1);
+
     /// <summary>Writes <paramref name="variables"/> to <paramref name="path"/> (the default file when null).</summary>
+    /// <exception cref="IOException">The file stayed in use and couldn't be replaced; it keeps its previous contents.</exception>
     public static void Save(IEnumerable<GlobalVariable> variables, string path = null)
     {
         path ??= DefaultPath;
@@ -62,15 +69,81 @@ public static class GlobalVariableStore
             if (!String.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
+            RemoveStaleTemporaries(path);
+
+            if (ReadOrNull(path) == yaml)
+                return;
+
             // Write beside the file then swap, so a runspace reading it never sees half a file
             var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
 
-            File.WriteAllText(temporary, yaml);
+            try
+            {
+                File.WriteAllText(temporary, yaml);
 
+                for (var attempt = 0; ; attempt++)
+                {
+                    try
+                    {
+                        if (File.Exists(path))
+                            File.Replace(temporary, path, null);
+                        else
+                            File.Move(temporary, path);
+
+                        return;
+                    }
+                    catch (IOException) when (attempt < ReplaceRetryDelays.Length)
+                    {
+                        Thread.Sleep(ReplaceRetryDelays[attempt]);
+                    }
+                }
+            }
+            finally
+            {
+                TryDelete(temporary);
+            }
+        }
+    }
+
+    private static string ReadOrNull(string path)
+    {
+        try
+        {
+            return File.Exists(path) ? File.ReadAllText(path) : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Temporary files left by saves that never finished, e.g. the process ended mid-save</summary>
+    private static void RemoveStaleTemporaries(string path)
+    {
+        var directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
+
+        try
+        {
+            foreach (var temporary in Directory.EnumerateFiles(directory, $"{Path.GetFileName(path)}.*.tmp"))
+            {
+                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(temporary) > StaleTemporaryAge)
+                    TryDelete(temporary);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
             if (File.Exists(path))
-                File.Replace(temporary, path, null);
-            else
-                File.Move(temporary, path);
+                File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
         }
     }
 

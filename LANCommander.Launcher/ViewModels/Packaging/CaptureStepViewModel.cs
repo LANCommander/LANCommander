@@ -251,15 +251,45 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel, IDi
         }
     }
 
+    /// <summary>The stop in progress, if any. Stopping can take up to 30 s.</summary>
+    private Task? _stopping;
+
     /// <summary>
-    /// Ends the capture.
+    /// Ends the capture. The Stop button, the installer exiting and leaving the step can all ask at once
+    /// while a stop is still under way (monitoring only ends once it finishes); they share that one stop
+    /// rather than each stopping the session and summarising the capture again.
     /// </summary>
     [RelayCommand]
-    protected async Task StopAsync()
+    protected Task StopAsync()
     {
-        if (!IsMonitoring)
-            return;
+        if (_stopping is { } stopping)
+            return stopping;
 
+        if (!IsMonitoring)
+            return Task.CompletedTask;
+
+        var stop = StopOnceAsync();
+
+        if (!stop.IsCompleted)
+            _stopping = stop;
+
+        return stop;
+    }
+
+    private async Task StopOnceAsync()
+    {
+        try
+        {
+            await StopCaptureAsync();
+        }
+        finally
+        {
+            _stopping = null;
+        }
+    }
+
+    private async Task StopCaptureAsync()
+    {
         Status = "Stopping...";
 
         try

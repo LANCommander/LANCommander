@@ -28,6 +28,15 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
     private string? _baselineFor;
 
     /// <summary>
+    /// Bumped by every scan and by a reset. A folder walk can take minutes; one that has been superseded by
+    /// then (the baseline was retaken, the package was reset) must not apply what it found.
+    /// </summary>
+    private int _scanGeneration;
+
+    /// <summary>Walks the install folder. Replaceable so tests can hold a scan open.</summary>
+    internal Func<string, Task<DirectorySnapshot>> CaptureFolder { get; set; } = path => DirectoryScanner.CaptureAsync(path);
+
+    /// <summary>
     /// Every added or modified path from the last scan, uncapped.
     /// </summary>
     /// <remarks>
@@ -102,6 +111,9 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
     {
         base.Reset();
 
+        _scanGeneration++;
+        IsScanning = false;
+
         _baseline = null;
         _baselineFor = null;
 
@@ -141,31 +153,40 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
         if (string.IsNullOrWhiteSpace(directory))
             return;
 
+        var generation = ++_scanGeneration;
+
         IsScanning = true;
         ScanSummary = "Taking a snapshot of the install folder...";
 
         try
         {
-            _baseline = await DirectoryScanner.CaptureAsync(directory);
+            var baseline = await CaptureFolder(directory);
+
+            if (generation != _scanGeneration)
+                return;
+
+            _baseline = baseline;
             _baselineFor = directory;
 
-            BaselineFileCount = _baseline.FileCount;
+            BaselineFileCount = baseline.FileCount;
 
             ClearDiff();
 
-            ScanSummary = _baseline.RootExists
+            ScanSummary = baseline.RootExists
                 ? $"Baseline taken: {BaselineFileCount:N0} file(s) in {directory}."
                 : $"{directory} does not exist yet.";
         }
         catch (Exception ex)
         {
-            ScanSummary = $"Could not read the install folder: {ex.Message}";
-
             Logger.LogError(ex, "Could not baseline the install directory {Directory}", directory);
+
+            if (generation == _scanGeneration)
+                ScanSummary = $"Could not read the install folder: {ex.Message}";
         }
         finally
         {
-            IsScanning = false;
+            if (generation == _scanGeneration)
+                IsScanning = false;
         }
     }
 
@@ -176,16 +197,25 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
     [RelayCommand]
     private async Task RescanAsync()
     {
-        if (IsScanning || _baseline == null)
+        // Read once: the field can be replaced or cleared while the folder is being walked.
+        var baseline = _baseline;
+
+        if (IsScanning || baseline == null)
             return;
+
+        var generation = ++_scanGeneration;
 
         IsScanning = true;
         ScanSummary = "Scanning for changes...";
 
         try
         {
-            var current = await DirectoryScanner.CaptureAsync(Package.InstallDirectory);
-            var diff = DirectoryScanner.Diff(_baseline, current);
+            var current = await CaptureFolder(Package.InstallDirectory);
+
+            if (generation != _scanGeneration)
+                return;
+
+            var diff = DirectoryScanner.Diff(baseline, current);
 
             ApplyDiff(diff);
 
@@ -193,13 +223,15 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
         }
         catch (Exception ex)
         {
-            ScanSummary = $"Could not scan the install folder: {ex.Message}";
-
             Logger.LogError(ex, "Could not scan the install directory for changes");
+
+            if (generation == _scanGeneration)
+                ScanSummary = $"Could not scan the install folder: {ex.Message}";
         }
         finally
         {
-            IsScanning = false;
+            if (generation == _scanGeneration)
+                IsScanning = false;
         }
     }
 
@@ -245,6 +277,11 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
     [RelayCommand]
     private async Task ResetBaselineAsync()
     {
+        // A scan in progress (the button is disabled, but a stopped capture starts one on its own) is
+        // comparing against the current baseline; let it finish rather than pull it out from under it.
+        if (IsScanning)
+            return;
+
         _baseline = null;
         _baselineFor = null;
 

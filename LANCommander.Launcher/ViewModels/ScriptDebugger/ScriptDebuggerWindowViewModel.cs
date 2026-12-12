@@ -63,6 +63,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         _logger = services.GetRequiredService<ILogger<ScriptDebuggerWindowViewModel>>();
 
         GameId = gameId;
+        RunScript = RunThroughScriptClientAsync;
         _ownerIds = new HashSet<Guid> { gameId };
 
         Console = new ConsoleViewModel { Controller = _controller };
@@ -171,6 +172,16 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
     [NotifyPropertyChangedFor(nameof(CanRun))]
     private DebugSessionState _state = DebugSessionState.Idle;
 
+    /// <summary>
+    /// True from the moment Run asks for a script until that run returns. The session only reports Starting
+    /// once the script thread gets going, so without this a second F5 in between started a second run.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyPropertyChangedFor(nameof(CanRunDirectly))]
+    [NotifyPropertyChangedFor(nameof(CanRun))]
+    private bool _isRunRequested;
+
     /// <summary>The line the debugger is stopped on in the open document, or 0.</summary>
     [ObservableProperty]
     private int _currentLine;
@@ -224,7 +235,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
 
     public bool IsStopped => State is DebugSessionState.Stopped or DebugSessionState.Evaluating;
 
-    public bool IsIdle => State is DebugSessionState.Idle;
+    public bool IsIdle => State is DebugSessionState.Idle && !IsRunRequested;
 
     public bool CanStep => IsStopped;
 
@@ -619,6 +630,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             return;
         }
 
+        IsRunRequested = true;
         _stepIntoNextRun = stepIntoOnStart;
 
         var entry = document.Entry;
@@ -629,11 +641,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         {
             try
             {
-                using var scope = _services.CreateScope();
-
-                var result = await scope.ServiceProvider
-                    .GetRequiredService<ScriptDebugRunner>()
-                    .RunAsync(entry, GameId, installDirectory);
+                var result = await RunScript(entry, installDirectory);
 
                 Dispatcher.UIThread.Post(() =>
                     Console.AppendLine(ConsoleOutputKind.System, $"[debugger] {entry.Name} returned {result ?? "nothing"}"));
@@ -649,8 +657,21 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             finally
             {
                 _stepIntoNextRun = false;
+                Dispatcher.UIThread.Post(() => IsRunRequested = false);
             }
         });
+    }
+
+    /// <summary>Runs one script through ScriptClient. Replaceable so tests can hold a run open.</summary>
+    internal Func<ScriptEntry, string, Task<object?>> RunScript { get; set; }
+
+    private async Task<object?> RunThroughScriptClientAsync(ScriptEntry entry, string installDirectory)
+    {
+        using var scope = _services.CreateScope();
+
+        return await scope.ServiceProvider
+            .GetRequiredService<ScriptDebugRunner>()
+            .RunAsync(entry, GameId, installDirectory);
     }
 
     // ---- IScriptDebugTarget (script threads) ----------------------------------------------

@@ -242,6 +242,49 @@ public sealed class ScriptDebuggerWindowViewModelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void PressingRunTwice_StartsOneRun_UntilItReturns()
+    {
+        var path = ScriptHelper.GetScriptFilePath(_installDirectory, _gameId, ScriptType.Install);
+
+        using var debugger = new ScriptDebuggerWindowViewModel(_services, _gameId);
+
+        var runs = 0;
+        var finish = new TaskCompletionSource<object?>();
+
+        debugger.RunScript = (_, _) =>
+        {
+            runs++;
+            return finish.Task;
+        };
+
+        debugger.ApplyWorkspace(Workspace(path));
+
+        Assert.True(debugger.CanRun);
+
+        // Back to back, before the script thread has reported anything.
+        debugger.RunCommand.Execute(null);
+        debugger.RunCommand.Execute(null);
+        debugger.StepIntoCommand.Execute(null);
+
+        PumpUntil(() => runs > 0);
+
+        Assert.Equal(1, runs);
+        Assert.False(debugger.CanRun);
+
+        finish.SetResult(0);
+
+        PumpUntil(() => debugger.IsIdle);
+
+        Assert.True(debugger.CanRun);
+
+        debugger.RunCommand.Execute(null);
+
+        PumpUntil(() => runs > 1);
+
+        Assert.Equal(2, runs);
+    }
+
     [Fact]
     public void ScriptItems_ShowTheNameAndTheTypeSeparately()
     {

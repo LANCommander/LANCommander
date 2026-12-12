@@ -46,7 +46,6 @@ public sealed partial class ConsoleViewModel : ObservableObject, IConsoleSink, I
     private readonly StringBuilder _partialLine = new();
 
     private TaskCompletionSource<string?>? _inputRequest;
-    private CancellationTokenRegistration _inputCancellation;
 
     public ConsoleViewModel()
     {
@@ -96,20 +95,19 @@ public sealed partial class ConsoleViewModel : ObservableObject, IConsoleSink, I
         Dispatcher.UIThread.Post(() => ProgressText = text);
     }
 
-    public Task<string?> ReadLineAsync(string? prompt, bool secure, CancellationToken cancellationToken)
+    public async Task<string?> ReadLineAsync(string? prompt, bool secure, CancellationToken cancellationToken)
     {
         // RunContinuationsAsynchronously so completing this from the UI thread does not resume the
         // blocked pipeline continuation inline on the UI thread.
         var request = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        if (cancellationToken.IsCancellationRequested)
-        {
-            request.TrySetCanceled(cancellationToken);
-            return request.Task;
-        }
+        cancellationToken.ThrowIfCancellationRequested();
 
         Dispatcher.UIThread.Post(() =>
         {
+            if (request.Task.IsCompleted)
+                return;
+
             _inputRequest = request;
             InputPrompt = prompt ?? string.Empty;
             IsSecureInput = secure;
@@ -120,15 +118,15 @@ public sealed partial class ConsoleViewModel : ObservableObject, IConsoleSink, I
         });
 
         // Cancelling the session token (Shift+F5) has to release a script blocked in Read-Host,
-        // or the pipeline never unwinds and the application cannot be closed.
-        _inputCancellation.Dispose();
-        _inputCancellation = cancellationToken.Register(() =>
+        // or the pipeline never unwinds and the application cannot be closed. The registration
+        // belongs to this request alone: tidying up an earlier one can never unhook it.
+        using var registration = cancellationToken.Register(() =>
         {
-            request.TrySetCanceled();
-            Dispatcher.UIThread.Post(EndInputPrompt);
+            if (request.TrySetCanceled(cancellationToken))
+                Dispatcher.UIThread.Post(() => EndInputPrompt(request));
         });
 
-        return request.Task;
+        return await request.Task.ConfigureAwait(false);
     }
 
     // ---- UI thread ----------------------------------------------------------------------
@@ -144,7 +142,7 @@ public sealed partial class ConsoleViewModel : ObservableObject, IConsoleSink, I
             case ConsoleInputMode.AwaitingInput:
                 AppendLine(ConsoleOutputKind.Echo, IsSecureInput ? "********" : text);
                 var request = _inputRequest;
-                EndInputPrompt();
+                EndInputPrompt(request);
                 request?.TrySetResult(text);
                 break;
 
@@ -164,11 +162,13 @@ public sealed partial class ConsoleViewModel : ObservableObject, IConsoleSink, I
         }
     }
 
-    private void EndInputPrompt()
+    /// <summary>Close the prompt for this request, unless a newer Read-Host has already taken it over.</summary>
+    private void EndInputPrompt(TaskCompletionSource<string?>? request)
     {
+        if (!ReferenceEquals(_inputRequest, request))
+            return;
+
         _inputRequest = null;
-        _inputCancellation.Dispose();
-        _inputCancellation = default;
         IsSecureInput = false;
         InputPrompt = string.Empty;
         InputMode = Controller?.State == DebugSessionState.Stopped
@@ -200,7 +200,6 @@ public sealed partial class ConsoleViewModel : ObservableObject, IConsoleSink, I
     public void Dispose()
     {
         _drainTimer.Stop();
-        _inputCancellation.Dispose();
         _inputRequest?.TrySetResult(string.Empty);
     }
 

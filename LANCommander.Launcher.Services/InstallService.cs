@@ -1251,8 +1251,8 @@ namespace LANCommander.Launcher.Services
 
                 Logger?.LogTrace("Install of game {GameTitle} ({GameId}) complete!", localGame.Title, localGame.Id);
 
-                // Installing or updating the game brought its redistributables up to date too
-                GameUpdates.SetRedistributableUpdate(localGame.Id, false);
+                // The update check answered for the install this replaced
+                GameUpdates.Forget(localGame.Id);
 
                 Raise(OnInstallComplete, h => h(localGame), nameof(OnInstallComplete));
 
@@ -1390,8 +1390,8 @@ namespace LANCommander.Launcher.Services
 
                 Logger?.LogTrace("Update of game {GameTitle} ({GameId}) complete!", localGame.Title, localGame.Id);
 
-                // Installing or updating the game brought its redistributables up to date too
-                GameUpdates.SetRedistributableUpdate(localGame.Id, false);
+                // The update check answered for the install this replaced
+                GameUpdates.Forget(localGame.Id);
 
                 Raise(OnInstallComplete, h => h(localGame), nameof(OnInstallComplete));
 
@@ -1540,8 +1540,8 @@ namespace LANCommander.Launcher.Services
                 Logger?.LogInformation("[InstallQueue] SwitchToVersion: Completed switch of {Title} ({Id}) to version {Version}",
                     localGame.Title, localGame.Id, version.Version);
 
-                // Installing or updating the game brought its redistributables up to date too
-                GameUpdates.SetRedistributableUpdate(localGame.Id, false);
+                // The update check answered for the install this replaced
+                GameUpdates.Forget(localGame.Id);
 
                 Raise(OnInstallComplete, h => h(localGame), nameof(OnInstallComplete));
 

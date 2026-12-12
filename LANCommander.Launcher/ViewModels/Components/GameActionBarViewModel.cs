@@ -1084,7 +1084,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
             if (!localGame.AutoUpdate)
             {
-                GameUpdates.SetRedistributableUpdate(gameId, false);
+                GameUpdates.SetCheckResult(gameId, false);
                 await SetUpdateAvailableAsync(gameId, false);
 
                 if (localGame.InstalledVersionId is Guid frozenVersionId && !string.IsNullOrEmpty(localGame.InstallDirectory))
@@ -1142,8 +1142,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 if (localGame != null)
                 {
-                    // Kept where a refresh, the library and the menu read it; the local record only knows the game's own version
-                    GameUpdates.SetRedistributableUpdate(gameId, !gameHasUpdate);
+                    GameUpdates.SetCheckResult(gameId, true);
                     await SetUpdateAvailableAsync(gameId, true);
 
                     if (gameHasUpdate)
@@ -1152,8 +1151,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             }
             else
             {
-                // Versions with archives, not version labels, decide whether there's an update
-                GameUpdates.SetRedistributableUpdate(gameId, false);
+                GameUpdates.SetCheckResult(gameId, false);
                 await SetUpdateAvailableAsync(gameId, false);
 
                 if (!string.IsNullOrEmpty(localGame.InstallDirectory))
@@ -1804,7 +1802,10 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                         if (autoUpdate)
                             _ = CheckForUpdateFromServerAsync(GameId);
                         else
+                        {
+                            GameUpdates.SetCheckResult(GameId, false);
                             IsUpdateAvailable = false;
+                        }
                     }
                     catch (Exception ex)
                     {

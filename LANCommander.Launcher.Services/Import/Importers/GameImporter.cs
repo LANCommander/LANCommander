@@ -1,3 +1,4 @@
+using LANCommander.Launcher.Models;
 using LANCommander.Launcher.Services.Exceptions;
 using LANCommander.SDK.Helpers;
 using LANCommander.SDK.Models.Manifest;
@@ -116,6 +117,9 @@ public class GameImporter(
             existing.OptionSchema = importItemInfo.Record.OptionSchema;
             existing.CreatedOn = importItemInfo.Record.CreatedOn;
             existing.ImportedOn = DateTime.UtcNow;
+            if (existing.LatestVersionId != importItemInfo.Record.VersionId || existing.LatestVersion != importItemInfo.Record.Version)
+                GameUpdates.Forget(existing.Id);
+
             existing.LatestVersion = importItemInfo.Record.Version;
             existing.LatestVersionId = importItemInfo.Record.VersionId;
 

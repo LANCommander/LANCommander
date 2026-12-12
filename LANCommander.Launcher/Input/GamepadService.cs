@@ -22,10 +22,6 @@ namespace LANCommander.Launcher.Input;
 /// </summary>
 public sealed class GamepadService : IDisposable
 {
-    private static readonly TimeSpan RepeatDelay    = TimeSpan.FromMilliseconds(400);
-    private static readonly TimeSpan RepeatInterval = TimeSpan.FromMilliseconds(120);
-    private const short DeadZone = 8_000;
-
     /// <summary>
     /// True after any gamepad input has been received this session.
     /// Used by AutoFocus to decide whether to auto-focus on view load.
@@ -39,21 +35,31 @@ public sealed class GamepadService : IDisposable
 
     private readonly Dictionary<SDL_JoystickID, nint> _controllers = new();
 
-    // Per-axis repeat state (Key.None = centered)
-    private Key _axisXKey = Key.None;
-    private Key _axisYKey = Key.None;
-    private DateTime _axisXStart,  _axisYStart;
-    private DateTime _axisXRepeat, _axisYRepeat;
+    // Each pad's left stick, so pads don't cancel each other's held directions
+    private readonly StickRepeat<SDL_JoystickID> _sticks = new();
+
+    private int _started;
 
     public GamepadService(ILogger<GamepadService> logger)
     {
         _logger = logger;
+        Poll = PollLoop;
     }
 
+    /// <summary>The background loop. A seam for tests, which have no SDL.</summary>
+    internal Action Poll { get; set; }
+
+    /// <summary>
+    /// Starts polling, once: a second poll thread would split SDL's events with the first, share the
+    /// controller list across threads, and outlive <see cref="Stop"/>, which only reaches the newest.
+    /// </summary>
     public void Start()
     {
+        if (Interlocked.Exchange(ref _started, 1) == 1)
+            return;
+
         _cts    = new CancellationTokenSource();
-        _thread = new Thread(PollLoop) { IsBackground = true, Name = "GamepadPollThread" };
+        _thread = new Thread(() => Poll()) { IsBackground = true, Name = "GamepadPollThread" };
         _thread.Start();
     }
 
@@ -138,7 +144,7 @@ public sealed class GamepadService : IDisposable
                 break;
 
             case SDL_EventType.SDL_EVENT_GAMEPAD_AXIS_MOTION:
-                OnAxis(ev.gaxis.Axis, ev.gaxis.value);
+                OnAxis(ev.gaxis.which, ev.gaxis.Axis, ev.gaxis.value);
                 break;
         }
     }
@@ -161,6 +167,8 @@ public sealed class GamepadService : IDisposable
             SDL_CloseGamepad((SDL_Gamepad*)handle);
             _controllers.Remove(instanceId);
         }
+
+        _sticks.Forget(instanceId);
 
         _logger.LogInformation("Gamepad {InstanceId} disconnected", instanceId);
     }
@@ -199,61 +207,21 @@ public sealed class GamepadService : IDisposable
     // Left-stick axes → arrow keys with initial delay + auto-repeat
     // -------------------------------------------------------------------------
 
-    private void OnAxis(SDL_GamepadAxis axis, short value)
+    private void OnAxis(SDL_JoystickID pad, SDL_GamepadAxis axis, short value)
     {
-        if (axis == SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX)
-        {
-            var key = value < -DeadZone ? Key.Left
-                    : value >  DeadZone ? Key.Right
-                    : Key.None;
+        if (axis is not (SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX or SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY))
+            return;
 
-            if (key != _axisXKey)
-            {
-                _axisXKey = key;
-                if (key != Key.None)
-                {
-                    _axisXStart = _axisXRepeat = DateTime.UtcNow;
-                    SimulateKey(key);
-                }
-            }
-        }
-        else if (axis == SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY)
-        {
-            var key = value < -DeadZone ? Key.Up
-                    : value >  DeadZone ? Key.Down
-                    : Key.None;
+        var key = _sticks.Move(pad, axis == SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY, value, DateTime.UtcNow);
 
-            if (key != _axisYKey)
-            {
-                _axisYKey = key;
-                if (key != Key.None)
-                {
-                    _axisYStart = _axisYRepeat = DateTime.UtcNow;
-                    SimulateKey(key);
-                }
-            }
-        }
+        if (key != Key.None)
+            SimulateKey(key);
     }
 
     private void TickAxisRepeat()
     {
-        var now = DateTime.UtcNow;
-
-        if (_axisXKey != Key.None
-            && now - _axisXStart  > RepeatDelay
-            && now - _axisXRepeat > RepeatInterval)
-        {
-            _axisXRepeat = now;
-            SimulateKey(_axisXKey);
-        }
-
-        if (_axisYKey != Key.None
-            && now - _axisYStart  > RepeatDelay
-            && now - _axisYRepeat > RepeatInterval)
-        {
-            _axisYRepeat = now;
-            SimulateKey(_axisYKey);
-        }
+        foreach (var key in _sticks.Tick(DateTime.UtcNow))
+            SimulateKey(key);
     }
 
     // -------------------------------------------------------------------------

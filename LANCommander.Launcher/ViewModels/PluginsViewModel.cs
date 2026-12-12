@@ -66,6 +66,8 @@ public partial class PluginsViewModel : ViewModelBase
         _settingsProvider = serviceProvider.GetRequiredService<SettingsProvider<Settings.Settings>>();
         _navigationService = serviceProvider.GetRequiredService<INavigationService>();
         _logger = serviceProvider.GetRequiredService<ILogger<PluginsViewModel>>();
+
+        FindPlugins = FindPluginsAsync;
     }
 
     public async Task LoadAsync()
@@ -204,44 +206,36 @@ public partial class PluginsViewModel : ViewModelBase
 
     #region Browse
 
+    private int _searchGeneration;
+
+    /// <summary>Finds the plugins matching a term. A seam for tests.</summary>
+    internal Func<string, Task<PluginSearchFindings>> FindPlugins { get; set; }
+
+    /// <summary>
+    /// The newest search wins: one started while another runs (a new term entered, or the registries
+    /// saved) is not dropped, and the older one's results and errors are thrown away when it ends.
+    /// </summary>
     [RelayCommand]
     private async Task SearchAsync()
     {
-        if (IsSearching)
-            return;
+        var generation = ++_searchGeneration;
 
         IsSearching = true;
         SearchErrors.Clear();
 
         try
         {
-            var term = SearchTerm.Trim();
-            var results = new List<PluginListingItem>();
+            var found = await FindPlugins(SearchTerm.Trim());
 
-            if (_plugins.UseServer)
-            {
-                results.AddRange(_serverPlugins
-                    .Where(p => term.Length == 0 || new[] { p.Id, p.Title, p.Description }
-                        .Any(text => text?.Contains(term, StringComparison.OrdinalIgnoreCase) == true))
-                    .Select(p => PluginListingItem.FromServer(p, InstalledVersionOf(p.Id))));
-            }
+            if (generation != _searchGeneration)
+                return;
 
-            if (_plugins.Feeds.Feeds.Count > 0)
-            {
-                var found = await _plugins.SearchAsync(term);
-
-                foreach (var error in found.Errors)
-                    SearchErrors.Add(error);
-
-                // A package the server offers is installed from the server
-                results.AddRange(found.Packages
-                    .Where(p => !results.Any(r => r.Id.Equals(p.Id, StringComparison.OrdinalIgnoreCase)))
-                    .Select(p => PluginListingItem.FromFeed(p, InstalledVersionOf(p.Id))));
-            }
+            foreach (var error in found.Errors)
+                SearchErrors.Add(error);
 
             Results.Clear();
 
-            foreach (var result in results)
+            foreach (var result in found.Results)
                 Results.Add(result);
 
             HasNoResults = Results.Count == 0;
@@ -249,12 +243,42 @@ public partial class PluginsViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not search for plugins");
-            SearchErrors.Add(ex.Message);
+
+            if (generation == _searchGeneration)
+                SearchErrors.Add(ex.Message);
         }
         finally
         {
-            IsSearching = false;
+            if (generation == _searchGeneration)
+                IsSearching = false;
         }
+    }
+
+    private async Task<PluginSearchFindings> FindPluginsAsync(string term)
+    {
+        var results = new List<PluginListingItem>();
+        var errors = new List<string>();
+
+        if (_plugins.UseServer)
+        {
+            results.AddRange(_serverPlugins
+                .Where(p => term.Length == 0 || new[] { p.Id, p.Title, p.Description }
+                    .Any(text => text?.Contains(term, StringComparison.OrdinalIgnoreCase) == true))
+                .Select(p => PluginListingItem.FromServer(p, InstalledVersionOf(p.Id))));
+        }
+
+        if (_plugins.Feeds.Feeds.Count > 0)
+        {
+            var found = await _plugins.SearchAsync(term);
+
+            errors.AddRange(found.Errors);
+
+            results.AddRange(found.Packages
+                .Where(p => !results.Any(r => r.Id.Equals(p.Id, StringComparison.OrdinalIgnoreCase)))
+                .Select(p => PluginListingItem.FromFeed(p, InstalledVersionOf(p.Id))));
+        }
+
+        return new PluginSearchFindings(results, errors);
     }
 
     [RelayCommand]
@@ -428,6 +452,9 @@ public partial class PluginsViewModel : ViewModelBase
 
 /// <summary>A newer version of an installed plugin: on the server, or on the feed it came from.</summary>
 public sealed record PluginUpdateOffer(string Version, LauncherPluginPackage? Server, PluginUpdate? Feed);
+
+/// <summary>What one plugin search found: the listings, and why any registry could not be searched.</summary>
+public sealed record PluginSearchFindings(IReadOnlyList<PluginListingItem> Results, IReadOnlyList<string> Errors);
 
 public sealed class InstalledPluginItem
 {

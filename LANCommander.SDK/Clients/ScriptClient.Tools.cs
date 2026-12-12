@@ -135,7 +135,7 @@ public partial class ScriptClient
         {
             if (Path.Exists(path))
             {
-                using (var op = logger.BeginOperation("Executing install detection script"))
+                using (var op = logger.BeginOperation("Executing install script for tool {ToolName}", toolManifest?.Name))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.Install);
 

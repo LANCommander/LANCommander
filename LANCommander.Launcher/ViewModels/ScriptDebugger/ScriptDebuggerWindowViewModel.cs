@@ -951,7 +951,8 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             return;
         }
 
-        Variables.Show(await _controller.GetFrameVariablesAsync(frame.Info.Index));
+        if (!await Variables.ShowFrameAsync(frame.Info.Index))
+            return;
 
         if (frame.Info.ScriptName is not null
             && ScriptPath.AreSame(frame.Info.ScriptName, RunningDocument?.RunningPath)

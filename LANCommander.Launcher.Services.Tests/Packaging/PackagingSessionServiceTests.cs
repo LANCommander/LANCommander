@@ -412,6 +412,45 @@ public class PackagingSessionServiceTests
         session.State.ShouldBe(PackagingSessionState.Failed);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AStartThatFails_DoesNotBlockTheNextOne(bool cancelled)
+    {
+        // A worker that will not start, a handshake that times out, or a start the caller gave up
+        // on. The session used to stay in Starting, and every later start was refused as "already
+        // running" until the wizard was reopened.
+        var (session, factory) = Build();
+
+        factory.StartFailure = cancelled
+            ? new OperationCanceledException()
+            : new IOException("The packaging worker did not answer.");
+
+        await Should.ThrowAsync<Exception>(() => session.StartAsync(Options()));
+
+        session.State.ShouldBe(PackagingSessionState.Failed);
+
+        await session.StartAsync(Options());
+
+        session.State.ShouldBe(PackagingSessionState.Monitoring);
+        factory.Created.SelectMany(w => w.SentOfType<LaunchInstallerCommand>()).ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task ResettingARunningSession_IsRefused_AndKeepsWhatWasCaptured()
+    {
+        var (session, factory) = Build();
+
+        await session.StartAsync(Options());
+
+        factory.Worker(ProcessArchitecture.X64).Report(Batch(@"C:\Games\Example\game.exe"));
+
+        Should.Throw<InvalidOperationException>(() => session.Reset());
+
+        session.State.ShouldBe(PackagingSessionState.Monitoring);
+        session.Snapshot().Files.ShouldNotBeEmpty();
+    }
+
     [Fact]
     public async Task ResetClearsEverything()
     {

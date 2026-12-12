@@ -133,6 +133,26 @@ public class PackagingSessionService : IPackagingSessionService
         CancellationToken cancellationToken,
         IReadOnlyList<int>? terminateFirst = null)
     {
+        try
+        {
+            await LaunchAsync(elevated, cancellationToken, terminateFirst);
+        }
+        catch
+        {
+            await TearDownWorkersAsync();
+            await StopCounterPublisherAsync();
+
+            State = PackagingSessionState.Failed;
+
+            throw;
+        }
+    }
+
+    private async Task LaunchAsync(
+        bool elevated,
+        CancellationToken cancellationToken,
+        IReadOnlyList<int>? terminateFirst)
+    {
         State = PackagingSessionState.Starting;
 
         await StopCounterPublisherAsync();
@@ -147,8 +167,6 @@ public class PackagingSessionService : IPackagingSessionService
 
         if (workers.Count == 0)
         {
-            State = PackagingSessionState.Failed;
-
             throw new InvalidOperationException("No packaging workers could be started.");
         }
 
@@ -568,11 +586,16 @@ public class PackagingSessionService : IPackagingSessionService
 
             State = PackagingSessionState.Stopping;
 
-            await TearDownWorkersAsync();
+            try
+            {
+                await TearDownWorkersAsync();
 
-            await StopCounterPublisherAsync();
-
-            State = PackagingSessionState.Stopped;
+                await StopCounterPublisherAsync();
+            }
+            finally
+            {
+                State = PackagingSessionState.Stopped;
+            }
 
             CountersChanged?.Invoke(this, BuildCounters());
         }
@@ -669,7 +692,28 @@ public class PackagingSessionService : IPackagingSessionService
         State = State,
     };
 
+    /// <summary>
+    /// Forgets everything captured. Callers stop the session first; resetting one that is still running would
+    /// leave its workers injecting into a session that claims to be idle.
+    /// </summary>
     public void Reset()
+    {
+        _lifecycleLock.Wait();
+
+        try
+        {
+            if (State is PackagingSessionState.Starting or PackagingSessionState.Monitoring or PackagingSessionState.Stopping)
+                throw new InvalidOperationException("Stop the packaging session before resetting it.");
+
+            ResetStores();
+        }
+        finally
+        {
+            _lifecycleLock.Release();
+        }
+    }
+
+    private void ResetStores()
     {
         _files.Clear();
         _registry.Clear();

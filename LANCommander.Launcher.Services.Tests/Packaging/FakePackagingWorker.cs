@@ -82,10 +82,19 @@ public sealed class FakePackagingWorkerFactory : IPackagingWorkerFactory
     /// <summary>When set, the next call returns no workers at all.</summary>
     public bool FailToStart { get; set; }
 
+    /// <summary>When set, the next call throws this instead of starting anything.</summary>
+    public Exception? StartFailure { get; set; }
+
     public Task<IReadOnlyList<IPackagingWorkerChannel>> StartWorkersAsync(
         Guid sessionId, bool elevated, CancellationToken cancellationToken)
     {
         ElevationRequests.Add(elevated);
+
+        if (StartFailure is { } failure)
+        {
+            StartFailure = null;
+            return Task.FromException<IReadOnlyList<IPackagingWorkerChannel>>(failure);
+        }
 
         if (FailToStart)
             return Task.FromResult<IReadOnlyList<IPackagingWorkerChannel>>([]);

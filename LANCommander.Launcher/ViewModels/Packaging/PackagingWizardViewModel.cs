@@ -143,9 +143,9 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
 
         foreach (var step in Steps)
         {
-            step.Reset();
-
             step.CanGoNext = true;
+
+            step.Reset();
         }
 
         CurrentStep = Steps[0];
@@ -180,8 +180,6 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
 
             await CurrentStep.OnEnterAsync();
 
-            RefreshNavigation();
-
             ErrorMessage = null;
         }
         catch (Exception ex)
@@ -192,6 +190,8 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
         }
         finally
         {
+            RefreshNavigation();
+
             IsBusy = false;
         }
     }
@@ -218,16 +218,24 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
             if (previous == null)
                 return;
 
+            await CurrentStep.OnLeaveBackAsync();
+
             CurrentStep = previous;
 
             await CurrentStep.OnEnterAsync();
 
-            RefreshNavigation();
-
             ErrorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error going back in the packaging wizard");
+
+            ErrorMessage = ex.Message;
         }
         finally
         {
+            RefreshNavigation();
+
             IsBusy = false;
         }
     }
@@ -236,6 +244,9 @@ public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
     /// Re-evaluates the derived navigation state. Which steps apply can change as the package
     /// is filled in, so these cannot be computed once.
     /// </summary>
+    /// <summary>A step's own state changed what Back may do (e.g. a build started or finished).</summary>
+    internal void OnStepNavigationChanged() => OnPropertyChanged(nameof(CanGoBack));
+
     private void RefreshNavigation()
     {
         // Before the notification below: raising it re-materializes ApplicableSteps and rebuilds

@@ -317,6 +317,18 @@ public partial class PostInstallStepViewModel : CaptureStepViewModel
         Package.PostInstallFiles = [.. _postInstallPaths];
         Package.AdditionalInstallers = [.. AdditionalInstallers];
     }
+
+    /// <summary>
+    /// Stops a capture in progress (which rescans on its own) and keeps what this step has, but skips the
+    /// extra rescan Next makes: it only feeds the file step, and Next will make it anyway.
+    /// </summary>
+    public override async Task OnLeaveBackAsync()
+    {
+        await base.OnLeaveAsync();
+
+        Package.PostInstallFiles = [.. _postInstallPaths];
+        Package.AdditionalInstallers = [.. AdditionalInstallers];
+    }
 }
 
 /// <summary>

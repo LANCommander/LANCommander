@@ -91,7 +91,15 @@ public partial class OutputStepViewModel : PackagingStepViewModel
 
     partial void OnPublishToServerChanged(bool value) => OnPropertyChanged(nameof(CanBuild));
 
-    partial void OnIsBuildingChanged(bool value) => OnPropertyChanged(nameof(CanBuild));
+    partial void OnIsBuildingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanBuild));
+
+        Wizard.OnStepNavigationChanged();
+    }
+
+    /// <summary>Not while a build is writing the package the earlier steps describe.</summary>
+    public override bool CanGoBack => !IsBuilding;
 
     public override void Reset()
     {

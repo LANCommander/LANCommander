@@ -150,6 +150,8 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel, IDi
         ElevationMessage = null;
         IsMonitoring = false;
 
+        CanGoNext = CaptureIsOptional;
+
         FileCount = 0;
         RegistryCount = 0;
         ProcessCount = 0;

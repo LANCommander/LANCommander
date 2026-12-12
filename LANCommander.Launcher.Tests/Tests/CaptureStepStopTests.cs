@@ -107,6 +107,29 @@ public sealed class CaptureStepStopTests : IDisposable
         Assert.False(monitor.IsMonitoring);
     }
 
+    [AvaloniaTheory]
+    [InlineData(1, "Could not stop the capture after the installer exited: snapshot failed")]
+    [InlineData(2, "Could not finish the capture: snapshot failed")]
+    public async Task A_Failure_AfterTheInstallerExits_IsReported_NotThrown(int failingSnapshot, string reported)
+    {
+        using var wizard = new PackagingWizardViewModel(_services);
+        var monitor = wizard.Steps.OfType<MonitorStepViewModel>().Single();
+
+        await monitor.SetInstallerAsync(_installer);
+
+        _session.FinishStopping();
+        _session.FailingSnapshot = failingSnapshot;
+
+        _session.RaiseInstallerExited();
+
+        // An exception escaping the posted async void handler surfaces here.
+        Dispatcher.UIThread.RunJobs();
+        await Task.Delay(50);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains(reported, monitor.Log);
+    }
+
     private static T Unused<T>() where T : class => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
 
     private sealed class SlowStoppingSession : UnsupportedPackagingSessionService, IPackagingSessionService
@@ -115,6 +138,14 @@ public sealed class CaptureStepStopTests : IDisposable
         private EventHandler? _installerExited;
 
         public int StopCalls { get; private set; }
+
+        /// <summary>Which call to Snapshot throws, counting from 1; 0 for none.</summary>
+        public int FailingSnapshot { get; set; }
+
+        private int _snapshots;
+
+        PackagingSessionSnapshot IPackagingSessionService.Snapshot() =>
+            ++_snapshots == FailingSnapshot ? throw new InvalidOperationException("snapshot failed") : new PackagingSessionSnapshot();
 
         public void FinishStopping() => _stopped.TrySetResult();
 

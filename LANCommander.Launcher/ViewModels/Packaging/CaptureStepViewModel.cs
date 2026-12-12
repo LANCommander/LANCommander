@@ -317,17 +317,26 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel, IDi
             CanGoNext = true;
         }
 
-        var snapshot = CapturePackageState();
+        try
+        {
+            var snapshot = CapturePackageState();
 
-        // The counters above already show what was captured; restating it here only added a
-        // line that looked stale.
-        Status = CaptureFinishedStatus;
+            Status = CaptureFinishedStatus;
 
-        Append($"Captured {snapshot.Files.Count} file(s) and {snapshot.Registry.Count} registry change(s).");
+            Append($"Captured {snapshot.Files.Count} file(s) and {snapshot.Registry.Count} registry change(s).");
 
-        LogCaptureSummary(snapshot);
+            LogCaptureSummary(snapshot);
 
-        await OnCaptureStoppedAsync(snapshot);
+            await OnCaptureStoppedAsync(snapshot);
+        }
+        catch (Exception ex)
+        {
+            Status = $"Could not finish the capture: {ex.Message}";
+
+            Append(Status);
+
+            Logger.LogError(ex, "Could not finish the packaging capture");
+        }
     }
 
     /// <summary>
@@ -432,21 +441,31 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel, IDi
 
         Dispatcher.UIThread.Post(async void () =>
         {
-            if (!IsMonitoring)
-                return;
-
-            Append("The installer exited.");
-
-            var stillRunning = ProcessesForThisRun(Session.Snapshot()).Count(p => !p.HasExited);
-
-            if (stillRunning > 0)
+            // async void: anything escaping here would take the launcher down.
+            try
             {
-                Append($"{stillRunning} related process(es) still running; continuing to monitor.");
+                if (!IsMonitoring)
+                    return;
 
-                return;
+                Append("The installer exited.");
+
+                var stillRunning = ProcessesForThisRun(Session.Snapshot()).Count(p => !p.HasExited);
+
+                if (stillRunning > 0)
+                {
+                    Append($"{stillRunning} related process(es) still running; continuing to monitor.");
+
+                    return;
+                }
+
+                await StopAsync();
             }
+            catch (Exception ex)
+            {
+                Append($"Could not stop the capture after the installer exited: {ex.Message}");
 
-            await StopAsync();
+                Logger.LogError(ex, "Could not stop the packaging capture after the installer exited");
+            }
         }, DispatcherPriority.Background);
     }
 

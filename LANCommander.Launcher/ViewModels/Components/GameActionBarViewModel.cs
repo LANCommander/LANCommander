@@ -2271,6 +2271,45 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
     }
 
+    [RelayCommand]
+    private async Task CreateDesktopShortcutAsync()
+    {
+        if (GameId == Guid.Empty)
+            return;
+
+        try
+        {
+            string? iconPath = null;
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var mediaService = scope.ServiceProvider.GetRequiredService<MediaService>();
+
+                var icon = await mediaService.FirstOrDefaultAsync(m => m.GameId == GameId && m.Type == MediaType.Icon);
+
+                if (icon != null && mediaService.FileExists(icon))
+                    iconPath = mediaService.GetImagePath(icon);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not find the icon for game {GameId}'s desktop shortcut", GameId);
+            }
+
+            var gameId = GameId;
+            var title = Title;
+
+            var path = await Task.Run(() => Services.Protocol.DesktopShortcut.Create(gameId, title, iconPath, _logger));
+
+            _logger.LogInformation("Created desktop shortcut for game {GameId} at {Path}", gameId, path);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to create desktop shortcut for game {GameId}", GameId);
+            await Views.AlertOverlay.ShowAsync("Failed to Create Shortcut", ex.Message);
+        }
+    }
+
     private void LoadManuals(Game game)
     {
         Manuals.Clear();

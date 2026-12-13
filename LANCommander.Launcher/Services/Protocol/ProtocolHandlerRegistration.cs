@@ -56,7 +56,7 @@ public static class ProtocolHandlerRegistration
     /// What starts this launcher: an AppImage is mounted at a new temporary path each run, so its
     /// handler must name the image itself, and a launcher run through <c>dotnet</c> needs its assembly.
     /// </summary>
-    private static (string Executable, string? Assembly)? GetLaunchCommand()
+    internal static (string Executable, string? Assembly)? GetLaunchCommand()
     {
         var appImage = Environment.GetEnvironmentVariable("APPIMAGE");
 

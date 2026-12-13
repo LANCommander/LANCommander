@@ -52,9 +52,9 @@ public static class DesktopShortcut
             var command = ProtocolHandlerRegistration.GetLaunchCommand()
                 ?? throw new InvalidOperationException("Could not determine the launcher's path.");
 
-            var exec = string.Join(' ', new[] { command.Executable, command.Assembly, url }
-                .Where(a => a != null)
-                .Select(a => ProtocolHandlerRegistration.QuoteDesktopExecArgument(a!)));
+            var exec = string.Join(' ', ProtocolHandlerRegistration.GetLaunchArguments(command, AppPaths.GetConfigDirectory())
+                .Append(url)
+                .Select(ProtocolHandlerRegistration.QuoteDesktopExecArgument));
 
             var icon = TryWriteIcon(gameId, iconImagePath, ".png", logger) ?? "lancommander";
 

@@ -22,15 +22,24 @@ namespace LANCommander.Launcher.Services;
 /// </summary>
 public class SingleInstanceService : IDisposable
 {
-    private const string DefaultPipeName = "lancommander-launcher";
     private const string MutexName = "lancommander-launcher-singleton";
+    private const string LockFileName = "launcher.lock";
+
+    /// <summary>
+    /// The pipe a second launcher hands its request to. On Unix it is a socket under the shared temp
+    /// directory, so it carries the user's name to keep two users' launchers apart.
+    /// </summary>
+    internal static readonly string DefaultPipeName = OperatingSystem.IsWindows()
+        ? "lancommander-launcher"
+        : $"lancommander-launcher-{Environment.UserName}";
     private const string OpenUrlPrefix = "open-url:";
 
     /// <summary>Messages kept while the launcher starts. Past this the oldest are dropped.</summary>
     internal const int MaxHeld = 10;
 
-    // Held for the lifetime of the process to mark this as the owning instance.
     private static Mutex? _instanceMutex;
+
+    private static FileStream? _instanceLockFile;
 
     private readonly string _pipeName;
     private readonly object _gate = new();
@@ -77,8 +86,65 @@ public class SingleInstanceService : IDisposable
     /// </summary>
     public static bool TryAcquireInstanceLock()
     {
-        _instanceMutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
-        return createdNew;
+        if (OperatingSystem.IsWindows())
+        {
+            _instanceMutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
+            return createdNew;
+        }
+
+        string path;
+
+        try
+        {
+            path = GetLockFilePath();
+        }
+        catch
+        {
+            // Nowhere to put the lock; better two launchers than none
+            return true;
+        }
+
+        return TryAcquireLockFile(path, out _instanceLockFile);
+    }
+
+    /// <summary>
+    /// Where the lock file lives: the user's runtime directory when the desktop provides one, otherwise
+    /// the user's application data. Neither depends on the directory the launcher was started from.
+    /// </summary>
+    internal static string GetLockFilePath()
+    {
+        var runtimeDirectory = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
+
+        var directory = !string.IsNullOrWhiteSpace(runtimeDirectory) && Directory.Exists(runtimeDirectory)
+            ? Path.Combine(runtimeDirectory, "lancommander")
+            : SDK.AppPaths.GetAppDataPath();
+
+        Directory.CreateDirectory(directory);
+
+        return Path.Combine(directory, LockFileName);
+    }
+
+    /// <summary>
+    /// Opens <paramref name="path"/> for exclusive use. On Unix .NET takes an advisory <c>flock</c> for
+    /// <see cref="FileShare.None"/>, which the system drops when the process exits, however it exits.
+    /// </summary>
+    internal static bool TryAcquireLockFile(string path, out FileStream? lockFile)
+    {
+        try
+        {
+            lockFile = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            return true;
+        }
+        catch (IOException)
+        {
+            lockFile = null;
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            lockFile = null;
+            return true;
+        }
     }
 
     /// <summary>
@@ -99,6 +165,9 @@ public class SingleInstanceService : IDisposable
     /// </summary>
     public static void ReleaseInstanceLock()
     {
+        _instanceLockFile?.Dispose();
+        _instanceLockFile = null;
+
         if (_instanceMutex == null)
             return;
 

@@ -69,4 +69,28 @@ public class SingleInstanceServiceTests
             await Task.Delay(10);
         }
     }
+
+    [Fact]
+    public void Only_one_launcher_holds_the_lock_file_until_it_lets_go()
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"lancommander-test-{Guid.NewGuid():N}.lock");
+
+        try
+        {
+            Assert.True(SingleInstanceService.TryAcquireLockFile(path, out var first));
+
+            // A second launcher, started from a link or a desktop entry, finds it taken
+            Assert.False(SingleInstanceService.TryAcquireLockFile(path, out var second));
+            Assert.Null(second);
+
+            first!.Dispose();
+
+            Assert.True(SingleInstanceService.TryAcquireLockFile(path, out var third));
+            third!.Dispose();
+        }
+        finally
+        {
+            System.IO.File.Delete(path);
+        }
+    }
 }

@@ -82,6 +82,8 @@ class Program
             return;
         }
 
+        ApplyDataDirectoryOverride(args);
+
         // The system starts the launcher with the link as an argument when a lancommander:// link is
         // opened (macOS instead sends the running app an open-URL event; see App)
         var protocolUrl = args.FirstOrDefault(ProtocolRequest.IsProtocolUrl);

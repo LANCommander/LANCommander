@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using LANCommander.SDK;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 
@@ -78,6 +80,28 @@ public static class ProtocolHandlerRegistration
         return (processPath, null);
     }
 
+    /// <summary>
+    /// The command line that starts this launcher on its current data directory, before the link. The
+    /// system starts link handlers and desktop shortcuts from a working directory of its choosing, which
+    /// would otherwise resolve a different data directory and open an empty profile.
+    /// </summary>
+    internal static string[] GetLaunchArguments((string Executable, string? Assembly) command, string dataDirectory)
+    {
+        var arguments = new List<string> { command.Executable };
+
+        if (command.Assembly != null)
+            arguments.Add(command.Assembly);
+
+        arguments.Add(DataDirectoryArgument);
+
+        // A trailing separator would escape the closing quote on a Windows command line
+        arguments.Add(Path.TrimEndingDirectorySeparator(dataDirectory));
+
+        return arguments.ToArray();
+    }
+
+    internal const string DataDirectoryArgument = "--DataDirectory";
+
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static void RegisterWindows((string Executable, string? Assembly) command)
     {
@@ -88,13 +112,12 @@ public static class ProtocolHandlerRegistration
         using (var icon = key.CreateSubKey("DefaultIcon"))
             icon.SetValue("", $"\"{command.Executable}\",0");
 
-        var commandLine = command.Assembly == null
-            ? $"\"{command.Executable}\" \"%1\""
-            : $"\"{command.Executable}\" \"{command.Assembly}\" \"%1\"";
-
         using var open = key.CreateSubKey(@"shell\open\command");
-        open.SetValue("", commandLine);
+        open.SetValue("", BuildWindowsCommandLine(GetLaunchArguments(command, AppPaths.GetConfigDirectory())));
     }
+
+    internal static string BuildWindowsCommandLine(IEnumerable<string> arguments) =>
+        string.Join(' ', arguments.Select(a => $"\"{a}\"")) + " \"%1\"";
 
     private static void RegisterLinux((string Executable, string? Assembly) command, ILogger logger)
     {
@@ -106,9 +129,8 @@ public static class ProtocolHandlerRegistration
         var applications = Path.Combine(dataHome, "applications");
         var path = Path.Combine(applications, LinuxDesktopFileName);
 
-        var exec = string.Join(' ', new[] { command.Executable, command.Assembly }
-            .Where(a => a != null)
-            .Select(a => QuoteDesktopExecArgument(a!)));
+        var exec = string.Join(' ', GetLaunchArguments(command, AppPaths.GetConfigDirectory())
+            .Select(QuoteDesktopExecArgument));
 
         var entry = BuildLinuxDesktopEntry(exec);
 

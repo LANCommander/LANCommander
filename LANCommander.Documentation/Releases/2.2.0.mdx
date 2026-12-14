@@ -8,6 +8,10 @@ import ContributorGrid from '@site/src/components/ContributorGrid';
 
 # LANCommander 2.2.0 Release Notes
 
+:::tip Latest Version
+This page covers the full LANCommander 2.2 series. The latest patch is **2.2.2** — see [Patch Updates](#patch-updates) below for what's changed since the initial release.
+:::
+
 We're back with another milestone release of LANCommander. v2.2.0 improves almost every part of the platform and adds a flexible plugin framework, opening up endless possibilities for customization and extension. The launcher _and_ server have gotten a visual update with a fresh coat of paint that aims to unify the design of both interfaces. Games have been reworked to allow for better versioning, self-updating has been rebuilt from the ground up, and there's so many more changes that we might as well get right into it.
 
 ## Breaking Changes
@@ -469,9 +473,198 @@ Fixed release dates from PCGamingWiki being parsed in local time rather than UTC
 - Removed: Standalone Packager application
 - Removed: AutoUpdater project
 
+## Patch Updates
+
+### 2.2.1
+<details>
+<summary>View 2.2.1 patch notes</summary>
+
+#### Server
+
+##### Import Sources
+The import dialog has been refactored to have a switch at the top for selecting the source of the import: **Upload** for an `.lcx` file from your computer, or **Local File** for one already on the server. Plugins can register additional sources with an `IImportSourceExtension`, such as a store library whose games can be imported directly. See [Extension Points](/Plugins/Extension%20Points#import-sources) for details.
+
+##### Settings
+The **Save** button in **Settings** has been moved to the header on all pages for consistency.
+
+#### Launcher
+
+##### Update Available Fix
+Fixed an issue where a game said an update was available after the game was freshly installed or had already updated. Games imported by an older launcher are refreshed on the next library sync, so they pick up the information the update check needs.
+
+#### Changelog
+
+**Launcher**
+- Fixed: Games showing an update as available when already on the latest version
+
+**Server**
+- Added: Import source switcher in the import dialog
+- Added: `IImportSourceExtension` for plugin import sources
+- Changed: **Save** button moved to the header on all **Settings** pages
+- Fixed: Archive upload dialog fields can be changed while uploading
+
+<ReleaseDownloads release="v2.2.1" />
+
+</details>
+
+### 2.2.2
+<details>
+<summary>View 2.2.2 patch notes</summary>
+
+This patch release fixes a lot of issues that could be considered "UI jank" in the launcher. Everything is outlined in the notes below, but it consists of _many_ small fixes that should lead to a better overall experience.
+
+#### Server
+
+##### Scripts Endpoint Fix
+The scripts endpoint served the scripts for every version of a game. It now returns only the scripts for the requested version. ([#499](https://github.com/LANCommander/LANCommander/issues/499))
+
+#### Launcher
+
+##### Desktop Shortcuts
+The **Play** button menu has a new option that creates a desktop shortcut for the game. ([#502](https://github.com/LANCommander/LANCommander/issues/502))
+
+##### Single Instance
+Only one copy of the launcher can run at a time. Starting it again, or opening a `lancommander://` link while it's still loading, now hands off to the copy that's already running. ([#503](https://github.com/LANCommander/LANCommander/issues/503))
+
+##### Full Manifest Sync
+A sync now pulls the game's whole manifest and its scripts from the server, including redistributable and tool manifests and scripts. Game options set in the launcher are persisted. Games that were older and may not have been updated since the v2.2.0 update should now be synced correctly.
+
+##### Connection and Offline Mode
+The launcher's connection handling has been reworked and fixed:
+- When connection to the server drops, the launcher automatically switches to offline mode. When the server is back, the laucher will reconnect.
+- If the server is down when the launcher starts, it will switch to offline mode and you will automatically sign in when the server comes back online.
+- Turning on offline mode now actually disconnects from the server and chat.
+- Switching to another server now correctly invalidates the old login token.
+- Signing in and out no longer leaves earlier sessions or connections running in the background.
+
+##### Game Session Tracking
+The **Play** button should now stay disabled during the whole lifetime of a game session. This includes any post-exit tasks such as uploading saves and executing **After Stop** scripts. A game cannot be uninstalled while it is installing, running, updating, verifying, or uploading a save. A minor fix to ensure that file verification and repairs only run with one game at a time.
+
+##### Install Queue Reliability
+Cancelled or failed installs no longer stall the queue, and every installation failure is now reported with a notification.
+
+##### Startup Recovery
+If startup fails, the splash screen now shows the error and a **Retry** button that continues from the failed step, instead of hanging.
+
+#### Changelog
+
+**Server**
+- Added: Tables can reload without showing the progress indicator
+- Added: GitHub issue templates for feature requests and plugin API enhancements
+- Fixed: Scripts endpoint serving the scripts for every version of a game ([#499](https://github.com/LANCommander/LANCommander/issues/499))
+
+**Launcher**
+- Added: Create a desktop shortcut from the **Play** button menu ([#502](https://github.com/LANCommander/LANCommander/issues/502))
+- Added: Only one copy of the launcher can run at a time; later launches and protocol links are handed to the running launcher ([#503](https://github.com/LANCommander/LANCommander/issues/503))
+- Added: **Retry** button on the splash screen when startup fails
+- Added: Stopping a file repair
+- Added: Redistributable updates shown on library tiles
+- Added: Automatic offline mode when the server connection drops, with automatic reconnect when the server returns
+- Added: Starting offline when the server is down, then signing in once it's back
+- Changed: Sync pulls the whole game manifest and scripts, including redistributable and tool manifests and scripts
+- Changed: The **Play** button waits for the whole game session to end, including save uploads and **After Stop** scripts
+- Changed: File checks and repairs run one at a time per game, and not while the game is running, installing or uninstalling
+- Changed: The server's update check decides whether a game has an update
+- Changed: Protocol links open one at a time in the order they arrived; at most the latest 10 links wait for sign-in
+- Changed: The network scan only runs while the server picker is open
+- Changed: Install script runs are logged along with their source type
+- Changed: Removed the unused `ImportManagerService` and offline-mode code
+- Fixed: The app scheme got the wrong data directory
+- Fixed: Games on an older version never syncing their manifest and scripts after that version was edited
+- Fixed: Installed state checked against the user's library instead of the local database
+- Fixed: Cancelling an install blocking the queue
+- Fixed: A failed redistributable stalling the queue or leaving its item stuck on "Downloading"
+- Fixed: Redistributables, tools and addons installing after their game failed or was removed
+- Fixed: Some install failures not showing the install-failed notification or red taskbar
+- Fixed: Taskbar state not clearing
+- Fixed: A game being queued twice while it's being moved or finishing up
+- Fixed: A second install starting while a redistributable is still verifying
+- Fixed: Install progress updates crashing an install when the queue changes
+- Fixed: Finished downloads flipping back to "downloading" and footer counts falling out of sync
+- Fixed: Failed or cancelled install batches lingering in the queue
+- Fixed: One broken install-event subscriber stopping the others or failing the install
+- Fixed: The **Play** button's running state and the action bar's visibility state
+- Fixed: **Play** staying enabled while the action selector is open
+- Fixed: A game looking stopped while one of its tools is still running; **Stop** now stops every run of the game
+- Fixed: Right-click **Play** offered for running games, and **Play Without Updating** stopping a running game
+- Fixed: Games being uninstalled while installing, running, updating, verifying or saving
+- Fixed: Redistributable updates disappearing from the **Update** button after a refresh
+- Fixed: The game page showing the previous game's details when moving between games quickly
+- Fixed: The game page's media-loading state being cleared by an old game's screenshots or getting stuck after an abandoned load
+- Fixed: Saving the **Manage** dialog undoing an update or rollback that finished while it was open
+- Fixed: Single sign-on and account creation not connecting to the server, so presence and chat needed a restart
+- Fixed: Each sign-in opening extra server connections
+- Fixed: Earlier sign-in sessions running in the background and repeating notifications
+- Fixed: Signing out not always disconnecting from the server and chat, and leaving import, unread, packaging and offline state behind
+- Fixed: Signing out not showing a fresh sign-in form
+- Fixed: Switching servers keeping the old session and sending its login token to the new server
+- Fixed: Offline mode only changing the UI without disconnecting
+- Fixed: The launcher claiming to be online when its live connection failed
+- Fixed: Old connections left open after reconnecting, and a null-reference crash when reconnecting after logging out
+- Fixed: A background token refresh ending forced offline mode
+- Fixed: A server error during the saved-session check sending you to the sign-in screen
+- Fixed: Coming back online not reloading packaging access, libraries setting, chat, profile and required plugins
+- Fixed: A library load failure after sign-in hanging or crashing the launcher
+- Fixed: A false "timed out" error when changing servers or providers during a browser sign-in
+- Fixed: External sign-in buttons staying visible during sign-in
+- Fixed: Presence display while refreshing; presence is cleared when connections drop
+- Fixed: Launcher update failures locking up the launcher
+- Fixed: Update offers from the previous server being checked against the wrong checksum
+- Fixed: Reopening **Settings** replacing "Checking for updates…" with the old status
+- Fixed: Quick navigation landing on the wrong view, Back returning to unseen pages, and a crash on Back followed by a rail click
+- Fixed: Library refresh errors after an install crashing the launcher
+- Fixed: Duplicate library imports when going online or pressing **Refresh**
+- Fixed: Depot reload errors showing leftover sections, and offline mode leaving some sections marked present
+- Fixed: Depot browse pages for an unmatched genre or tag showing every game
+- Fixed: Starting a new chat stopping the open conversation from receiving messages
+- Fixed: A cancelled new chat opening anyway, and failed chats clearing selected participants
+- Fixed: Unread chat badges reappearing or missing messages while counts load
+- Fixed: Chat chime playing during shutdown or going quiet after a failure; avatars downloaded repeatedly
+- Fixed: Desktop notification failures not being logged
+- Fixed: The relay panel sticking on "Connecting", and late events undoing a disconnect or reconnect
+- Fixed: Injector-started games showing a relay panel they can't use
+- Fixed: Packaging wizard allowing the install capture to be skipped on a fresh package
+- Fixed: Packaging wizard step list going stale after a failure
+- Fixed: Packaging builds continuing after leaving the wizard, or reporting into the next package
+- Fixed: Packaging capture stopping more than once, or crashing the launcher on errors after stopping
+- Fixed: A failed or cancelled capture start leaving the session stuck on "starting"
+- Fixed: **Restart as administrator** restarting a capture nobody is watching
+- Fixed: Resetting the baseline or package during a rescan failing the scan
+- Fixed: Script debugger starting a script more than once on repeated F5/F11
+- Fixed: Script debugger **Step Into** breaking on the wrong script
+- Fixed: Script debugger showing stale variables, and failed variable reads going unhandled
+- Fixed: Script debugger overlapping refreshes overwriting the script list
+- Fixed: Stopping a script waiting in `Read-Host` not always releasing it
+- Fixed: Script debugger **Commands** pane not returning to the full catalogue after a run
+- Fixed: Discarding the "drafts saved before install" notice deleting unrelated drafts
+- Fixed: `Variables.yml.*.tmp` files left behind when syncing global script variables
+- Fixed: Choosing "only the ones I pick" with nothing picked silently muting speakers or not filtering controllers
+- Fixed: **Edit Profile** overwriting a typed alias while loading, and a stray space marking the alias unsaved
+- Fixed: Plugin searches being dropped or overwritten by an older search
+- Fixed: Two gamepads cancelling each other's stick navigation, and unplugging a pad leaving a key repeating
+- Fixed: `LibraryService` event subscription leak on dispose
+
+<ReleaseDownloads release="v2.2.2" />
+
+</details>
+
 ## Downloads
 
+<ReleaseDownloads release="v2.2.2" />
+
+<details>
+<summary>View 2.2.1 downloads</summary>
+
+<ReleaseDownloads release="v2.2.1" />
+
+</details>
+
+<details>
+<summary>View 2.2.0 downloads</summary>
+
 <ReleaseDownloads release="v2.2.0" />
+
+</details>
 
 ## Contributors
 

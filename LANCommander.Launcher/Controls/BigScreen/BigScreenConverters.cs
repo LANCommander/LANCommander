@@ -1,4 +1,5 @@
 using System;
+using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
@@ -44,4 +45,24 @@ public static class BigScreenConverters
 
     /// <summary>Green once resolved, amber while open.</summary>
     public static readonly IValueConverter IssueColor = new FuncValueConverter<bool, Color?>(resolved => resolved ? Color.Parse("#49AA19") : Color.Parse("#D89614"));
+
+    /// <summary>
+    /// A focus ring's corners, from the element's corners and the ring's margin: a ring standing off the
+    /// element by its halo rounds by the element's radius plus that halo, so the two stay concentric. An
+    /// inset ring (margin 0) takes the element's own corners.
+    /// </summary>
+    public static readonly IMultiValueConverter RingRadius = new FuncMultiValueConverter<object?, CornerRadius>(values =>
+    {
+        using var e = values.GetEnumerator();
+        var radius = e.MoveNext() && e.Current is CornerRadius r ? r : default;
+        var margin = e.MoveNext() && e.Current is Thickness m ? m : default;
+
+        return new CornerRadius(
+            Grow(radius.TopLeft, -Math.Min(margin.Left, margin.Top)),
+            Grow(radius.TopRight, -Math.Min(margin.Right, margin.Top)),
+            Grow(radius.BottomRight, -Math.Min(margin.Right, margin.Bottom)),
+            Grow(radius.BottomLeft, -Math.Min(margin.Left, margin.Bottom)));
+
+        static double Grow(double corner, double halo) => Math.Max(0, corner + Math.Max(0, halo));
+    });
 }

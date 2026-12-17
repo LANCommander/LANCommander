@@ -186,6 +186,8 @@ public partial class BigScreenShellView : UserControl
         if (e.Source is Visual source && !ReferenceEquals(source, _topLevel) && !this.IsVisualAncestorOf(source))
             return;
 
+        ShowPressed(e.Button);
+
         if (_viewModel.HandleButton(e.Button))
         {
             e.Handled = true;
@@ -275,8 +277,43 @@ public partial class BigScreenShellView : UserControl
             _ => null,
         };
 
-        if (button is { } b && _viewModel.HandleButton(b))
+        if (button is not { } b)
+            return;
+
+        if (e.KeyDeviceType != KeyDeviceType.Gamepad)
+            ShowPressed(b);
+
+        if (_viewModel.HandleButton(b))
             e.Handled = true;
+    }
+
+    // Long enough to see on a TV with input lag, short enough not to linger after the action
+    private static readonly TimeSpan PressedFlash = TimeSpan.FromMilliseconds(120);
+
+    /// <summary>
+    /// A pad's presses arrive as a single event, with no button-up to show pressed between, so a press
+    /// shows for a moment instead: the hint for that button inverts its glyph, and A presses the focused
+    /// control the way a click would. Only fills change, so nothing moves.
+    /// </summary>
+    private void ShowPressed(GamepadButton button)
+    {
+        if (_viewModel == null)
+            return;
+
+        foreach (var hint in _viewModel.Hints.Concat(_viewModel.RightHints))
+        {
+            if (hint.Button != button && hint.PairedButton != button)
+                continue;
+
+            hint.IsPressed = true;
+            DispatcherTimer.RunOnce(() => hint.IsPressed = false, PressedFlash);
+        }
+
+        if (button == GamepadButton.South && _topLevel?.FocusManager?.GetFocusedElement() is Button { Classes: var classes } && classes.Contains("Bs"))
+        {
+            classes.Set("Pressed", true);
+            DispatcherTimer.RunOnce(() => classes.Set("Pressed", false), PressedFlash);
+        }
     }
 
     private void OnGotFocus(object? sender, GotFocusEventArgs e)

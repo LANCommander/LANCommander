@@ -28,6 +28,13 @@ public partial class ButtonHint : ObservableObject
     private string _label;
 
     /// <summary>
+    /// True for a moment after the hint's button goes down on a pad, so its glyph inverts the way a tap
+    /// on it does. The shell sets and clears it (see BigScreenShellView).
+    /// </summary>
+    [ObservableProperty]
+    private bool _isPressed;
+
+    /// <summary>
     /// What the button runs. Null for a hint that only explains a press the focused control already
     /// handles itself (A on a button, B in a list).
     /// </summary>

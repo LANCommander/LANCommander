@@ -19,10 +19,6 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
-        <Style Selector="Button.BsHeroCard /template/ Border#PART_Ring">
-            <Setter Property="Margin" Value="-6" />
-            <Setter Property="BorderThickness" Value="3" />
-        </Style>
     </UserControl.Styles>
 
     <Panel>
@@ -127,7 +123,7 @@
                                         CommandParameter="{Binding}">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                        <TextBlock Classes="BsMono" Text="{Binding Count}" IsVisible="{Binding HasCount}"
+                                        <TextBlock Classes="BsMono BsChipCount" Text="{Binding Count}" IsVisible="{Binding HasCount}"
                                                    FontSize="{DynamicResource BsNoteFont}" Foreground="#8C8C8C" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>

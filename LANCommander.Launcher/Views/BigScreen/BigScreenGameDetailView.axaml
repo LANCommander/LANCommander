@@ -17,19 +17,16 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
-        <Style Selector="Button.BsMedia /template/ Border#PART_Ring">
-            <Setter Property="Margin" Value="-6" />
-            <Setter Property="BorderThickness" Value="3" />
-        </Style>
-        <!-- The description as a focus target: no fill, a ring clear of the text -->
         <Style Selector="Button.BsText">
             <Setter Property="Padding" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
         </Style>
+        <Style Selector="Button.BsText /template/ Border#PART_Overlay">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <Style Selector="Button.BsText /template/ Border#PART_Ring">
             <Setter Property="Margin" Value="-16,-12" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="BorderThickness" Value="3" />
         </Style>
         <Style Selector="Button.BsTagChip">
             <Setter Property="Height" Value="48" />
@@ -216,8 +213,8 @@
                                     <TextBlock Classes="BsKicker" Text="{Localize BigScreen.Game.Tabs.MediaKicker}" />
                                     <TextBlock Classes="BsNote" Text="{Binding MediaSummary}" />
                                 </StackPanel>
-                                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="-12,-12,-12,0">
-                                <ItemsControl Classes="BsCarousel" ItemsSource="{Binding Detail.MediaItems}" ClipToBounds="False" Padding="12">
+                                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="{DynamicResource BsOuterRoomPullback}">
+                                <ItemsControl Classes="BsCarousel" ItemsSource="{Binding Detail.MediaItems}" ClipToBounds="False" Padding="{DynamicResource BsOuterRoom}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <StackPanel Orientation="Horizontal" Spacing="18" />

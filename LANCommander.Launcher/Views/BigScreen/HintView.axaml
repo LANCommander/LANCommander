@@ -5,7 +5,7 @@
              x:Class="LANCommander.Launcher.Views.BigScreen.HintView"
              x:DataType="bsvm:ButtonHint">
     <!-- One hint: the button's glyph (or a pair, as LB RB) and what it does. A mouse can click it. -->
-    <Button Classes="Bs BsHint" Command="{Binding ClickCommand}">
+    <Button Classes="Bs BsHint" Classes.Pressed="{Binding IsPressed}" Command="{Binding ClickCommand}">
         <StackPanel Orientation="Horizontal" Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <bs:ButtonGlyph Button="{Binding Button}" />

@@ -15,7 +15,7 @@
     </UserControl.Styles>
 
     <bs:DesignScale x:Name="Scale" DesignWidth="{Binding DesignWidth}">
-        <Grid x:Name="Root" RowDefinitions="Auto,*,Auto">
+        <Grid x:Name="Root" RowDefinitions="Auto,*,Auto" Classes.Handheld="{Binding IsHandheld}">
 
             <!-- Everything under the quick settings panel. Disabled while the panel is open so the
                  D-pad can't wander out of it. -->
@@ -35,9 +35,9 @@
                               Width="30" Height="30" Margin="0,0,24,0"
                               Color="#D9D9D9" VerticalAlignment="Center" />
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{DynamicResource BsTabGap}" VerticalAlignment="Center">
                             <!-- The bumpers move between these tabs, so their glyphs sit either side -->
-                            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowTabs}">
+                            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource BsTabGap}" IsVisible="{Binding ShowTabs}">
                                 <bs:ButtonGlyph Button="LeftShoulder" Margin="0,0,6,0" />
                                 <Button Classes="Bs BsTab" Classes.Selected="{Binding IsLibraryTab}"
                                         Command="{Binding ShowLibraryCommand}"
@@ -110,7 +110,7 @@
                     Background="#141414"
                     BorderBrush="#1AFFFFFF"
                     BorderThickness="0,1,0,0">
-                <Grid Margin="{DynamicResource BsSafePadding}" ColumnDefinitions="Auto,*,Auto,Auto">
+                <Grid Margin="{DynamicResource BsHintBarPadding}" ColumnDefinitions="Auto,*,Auto,Auto">
                     <ItemsControl Grid.Column="0" ItemsSource="{Binding Hints}" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -124,8 +124,9 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock Grid.Column="2" Text="{Binding Caption}" Margin="24,0"
+                    <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Caption}" Margin="12,0"
                                FontSize="{DynamicResource BsHintFont}" Foreground="#8C8C8C"
+                               HorizontalAlignment="Right"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
 
                     <ItemsControl Grid.Column="3" ItemsSource="{Binding RightHints}" VerticalAlignment="Center">

@@ -23,6 +23,9 @@ public partial class ScriptClient
         
         var gameManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
         var redistributableManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Redistributable>(installDirectory, redistributableId);
+        // Redistributables keep to this host\'s scripts: under WINE, Windows installers such as DirectX and
+        // the Visual C++ runtimes are ones Proton already has. The scripts that do run see the game\'s prefix.
+        var wine = await GetWineEnvironmentAsync(installDirectory, gameManifest);
         
         var path = ScriptHelper.GetScriptFilePath(installDirectory, redistributableId, Enums.ScriptType.DetectInstall);
 
@@ -39,6 +42,7 @@ public partial class ScriptClient
                 using (var op = logger.BeginOperation("Executing install detection script"))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.DetectInstall);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", gameManifest);
@@ -125,6 +129,9 @@ public partial class ScriptClient
 
         var gameManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
         var redistributableManifest = await ManifestHelper.ReadAsync<Redistributable>(installDirectory, redistributableId);
+        // Redistributables keep to this host\'s scripts: under WINE, Windows installers such as DirectX and
+        // the Visual C++ runtimes are ones Proton already has. The scripts that do run see the game\'s prefix.
+        var wine = await GetWineEnvironmentAsync(installDirectory, gameManifest);
 
         var path = ScriptHelper.GetScriptFilePath(installDirectory, redistributableId, Enums.ScriptType.Install);
 
@@ -141,6 +148,7 @@ public partial class ScriptClient
                 using (var op = logger.BeginOperation("Executing install detection script"))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.Install);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", gameManifest);
@@ -206,6 +214,9 @@ public partial class ScriptClient
 
         var gameManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
         var redistributableManifest = await ManifestHelper.ReadAsync<Redistributable>(installDirectory, redistributableId);
+        // Redistributables keep to this host\'s scripts: under WINE, Windows installers such as DirectX and
+        // the Visual C++ runtimes are ones Proton already has. The scripts that do run see the game\'s prefix.
+        var wine = await GetWineEnvironmentAsync(installDirectory, gameManifest);
 
         var path = ScriptHelper.GetScriptFilePath(installDirectory, redistributableId, Enums.ScriptType.Uninstall);
 
@@ -222,6 +233,7 @@ public partial class ScriptClient
                 using (var op = logger.BeginOperation("Executing uninstall script"))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.Uninstall);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", gameManifest);
@@ -289,6 +301,9 @@ public partial class ScriptClient
         {
             var gameManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
             var redistributableManifest = await ManifestHelper.ReadAsync<Redistributable>(installDirectory, redistributableId);
+            // Redistributables keep to this host\'s scripts: under WINE, Windows installers such as DirectX and
+            // the Visual C++ runtimes are ones Proton already has. The scripts that do run see the game\'s prefix.
+            var wine = await GetWineEnvironmentAsync(installDirectory, gameManifest);
             
             var path = ScriptHelper.GetScriptFilePath(installDirectory, redistributableId, Enums.ScriptType.BeforeStart);
 
@@ -303,6 +318,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.BeforeStart);
+                    script.UseWineEnvironment(wine);
                     var playerAlias = await GameClient.GetPlayerAliasAsync(installDirectory, gameId);
 
                     script.AddVariable("InstallDirectory", installDirectory);
@@ -377,6 +393,9 @@ public partial class ScriptClient
         {
             var gameManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
             var redistributableManifest = await ManifestHelper.ReadAsync<Redistributable>(installDirectory, redistributableId);
+            // Redistributables keep to this host\'s scripts: under WINE, Windows installers such as DirectX and
+            // the Visual C++ runtimes are ones Proton already has. The scripts that do run see the game\'s prefix.
+            var wine = await GetWineEnvironmentAsync(installDirectory, gameManifest);
             
             var path = ScriptHelper.GetScriptFilePath(installDirectory, redistributableId, Enums.ScriptType.AfterStop);
 
@@ -391,6 +410,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.AfterStop);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", gameManifest);
@@ -465,6 +485,9 @@ public partial class ScriptClient
         {
             var gameManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
             var redistributableManifest = await ManifestHelper.ReadAsync<Redistributable>(installDirectory, redistributableId);
+            // Redistributables keep to this host\'s scripts: under WINE, Windows installers such as DirectX and
+            // the Visual C++ runtimes are ones Proton already has. The scripts that do run see the game\'s prefix.
+            var wine = await GetWineEnvironmentAsync(installDirectory, gameManifest);
             
             var path = ScriptHelper.GetScriptFilePath(installDirectory, redistributableId, Enums.ScriptType.NameChange);
 
@@ -489,6 +512,8 @@ public partial class ScriptClient
                     logger?.LogTrace("New Name: {NewName}", newName);
                     
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.NameChange);
+                    
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", gameManifest);
@@ -563,6 +588,9 @@ public partial class ScriptClient
         {
             var gameManifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
             var redistributableManifest = await ManifestHelper.ReadAsync<Redistributable>(installDirectory, redistributableId);
+            // Redistributables keep to this host\'s scripts: under WINE, Windows installers such as DirectX and
+            // the Visual C++ runtimes are ones Proton already has. The scripts that do run see the game\'s prefix.
+            var wine = await GetWineEnvironmentAsync(installDirectory, gameManifest);
 
             var path = ScriptHelper.GetScriptFilePath(installDirectory, redistributableId, Enums.ScriptType.RunWrapper);
 
@@ -577,6 +605,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.RunWrapper);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", gameManifest);

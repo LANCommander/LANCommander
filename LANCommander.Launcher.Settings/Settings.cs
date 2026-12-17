@@ -10,5 +10,6 @@
         public PluginSettings Plugins { get; set; } = new();
         public WindowSettings Window { get; set; } = new();
         public BigScreenSettings BigScreen { get; set; } = new();
+        public ProtonSettings Proton { get; set; } = new();
     }
 }

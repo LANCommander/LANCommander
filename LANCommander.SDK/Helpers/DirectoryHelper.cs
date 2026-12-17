@@ -9,14 +9,19 @@ namespace LANCommander.SDK.Helpers
 {
     public static class DirectoryHelper
     {
+        /// <summary>
+        /// Deletes the empty directories in and including <paramref name="directory"/>. Links to
+        /// directories are neither followed nor deleted: a WINE prefix links its drive Z: to /.
+        /// </summary>
         public static void DeleteEmptyDirectories(string directory)
         {
-            if (!String.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
+            if (!String.IsNullOrWhiteSpace(directory) && Directory.Exists(directory) && !IsLink(directory))
             {
                 try
                 {
                     foreach (var dir in Directory.EnumerateDirectories(directory))
-                        DeleteEmptyDirectories(dir);
+                        if (!IsLink(dir))
+                            DeleteEmptyDirectories(dir);
 
                     var entries = Directory.EnumerateFileSystemEntries(directory);
 
@@ -33,6 +38,124 @@ namespace LANCommander.SDK.Helpers
             }
         }
         
+        /// <summary>Whether the path is a symbolic link, to a file or a directory.</summary>
+        public static bool IsLink(string path)
+        {
+            try
+            {
+                return new FileInfo(path).LinkTarget != null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// The files under <paramref name="root"/>, through its subdirectories but never through a link to
+        /// a directory, as SearchOption.AllDirectories would: a WINE prefix links its drive Z: to /, and
+        /// itself to itself. Links to files are listed.
+        /// </summary>
+        /// <param name="skipDirectoryNames">
+        /// Names of subdirectories to leave out, e.g. the WINE prefix a game keeps in its install
+        /// directory. <paramref name="root"/> itself is walked whatever its name.
+        /// </param>
+        public static IEnumerable<string> EnumerateFilesWithoutFollowingLinks(string root, IReadOnlyCollection<string> skipDirectoryNames = null)
+        {
+            var (_, files, links) = GetTreeWithoutFollowingLinks(root, skipDirectoryNames);
+
+            return files.Select(f => f.FullName)
+                .Concat(links.OfType<FileInfo>().Select(l => l.FullName));
+        }
+
+        /// <summary>
+        /// Everything under <paramref name="root"/>, without following links to directories: its real
+        /// subdirectories, its files that aren't links, and its links, to files and directories alike.
+        /// </summary>
+        public static (List<string> Directories, List<FileInfo> Files, List<FileSystemInfo> Links) GetTreeWithoutFollowingLinks(string root, IReadOnlyCollection<string> skipDirectoryNames = null)
+        {
+            var directories = new List<string>();
+            var files = new List<FileInfo>();
+            var links = new List<FileSystemInfo>();
+
+            if (String.IsNullOrWhiteSpace(root) || !Directory.Exists(root))
+                return (directories, files, links);
+
+            var options = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true, RecurseSubdirectories = false };
+            var pending = new Stack<DirectoryInfo>();
+
+            pending.Push(new DirectoryInfo(root));
+
+            while (pending.Count > 0)
+            {
+                var directory = pending.Pop();
+
+                IEnumerable<FileSystemInfo> entries;
+
+                try
+                {
+                    entries = directory.EnumerateFileSystemInfos("*", options).ToList();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    continue;
+                }
+
+                foreach (var entry in entries)
+                {
+                    if (entry.LinkTarget != null)
+                    {
+                        links.Add(entry);
+                    }
+                    else if (entry is DirectoryInfo subdirectory)
+                    {
+                        if (skipDirectoryNames != null && skipDirectoryNames.Contains(subdirectory.Name))
+                            continue;
+
+                        directories.Add(subdirectory.FullName);
+                        pending.Push(subdirectory);
+                    }
+                    else if (entry is FileInfo file)
+                    {
+                        files.Add(file);
+                    }
+                }
+            }
+
+            return (directories, files, links);
+        }
+
+        /// <summary>
+        /// Recreates a link from under <paramref name="oldRoot"/> at the same place under
+        /// <paramref name="newRoot"/>. A link to somewhere under the old root points under the new one.
+        /// Where links can't be made, e.g. on Windows without the privilege, a link to a file is copied as
+        /// that file.
+        /// </summary>
+        public static void CopyLink(FileSystemInfo link, string oldRoot, string newRoot)
+        {
+            var oldPrefix = Path.GetFullPath(oldRoot).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            var destination = Path.Combine(newRoot, Path.GetRelativePath(oldRoot, link.FullName));
+            var target = link.LinkTarget;
+
+            if (Path.IsPathRooted(target) && Path.GetFullPath(target).StartsWith(oldPrefix, StringComparison.Ordinal))
+                target = Path.Combine(newRoot, Path.GetRelativePath(oldRoot, target));
+
+            Directory.CreateDirectory(Path.GetDirectoryName(destination));
+
+            try
+            {
+                if (link is DirectoryInfo)
+                    Directory.CreateSymbolicLink(destination, target);
+                else
+                    File.CreateSymbolicLink(destination, target);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (link is FileInfo && File.Exists(link.FullName))
+                    File.Copy(link.FullName, destination, overwrite: true);
+            }
+        }
+
         public static int DeletePartialExtraction(string destination, IEnumerable<string> createdFiles, bool removeDestinationIfEmpty = false)
         {
             if (String.IsNullOrWhiteSpace(destination) || createdFiles == null)

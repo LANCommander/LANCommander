@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LANCommander.SDK.Compatibility;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Models;
 using YamlDotNet.Serialization;
@@ -32,6 +33,100 @@ namespace LANCommander.SDK.Helpers
     /// </summary>
     public static class CompatibilityResolver
     {
+        /// <summary>
+        /// Identifies the launcher's own Proton runtime among a game's shims. It is no redistributable, so
+        /// no redistributable has this ID.
+        /// </summary>
+        public static readonly Guid WineShimId = new("6f1c2a8e-4b1d-4e0a-9c55-2d6b8f0e7a31");
+
+        /// <summary>The shim for the launcher's own Proton runtime, which bridges Windows actions.</summary>
+        public static ShimInfo CreateWineShim() => new()
+        {
+            RedistributableId = WineShimId,
+            Name = "Proton",
+            Label = "Proton",
+            GuestPlatforms = RuntimePlatform.Windows,
+            HasCommandTemplate = true,
+        };
+
+        /// <summary>Whether this is the launcher's own Proton runtime rather than a redistributable.</summary>
+        public static bool IsWineShim(ShimInfo shim) => shim?.RedistributableId == WineShimId;
+
+        /// <summary>
+        /// The platforms an action runs on. An action with none declared runs everywhere, except one that
+        /// starts a Windows executable, which only runs on Windows: games set up before actions had
+        /// platforms would otherwise be started as-is on other systems.
+        /// </summary>
+        public static RuntimePlatform GetEffectivePlatforms(RuntimePlatform platforms, string path)
+        {
+            if (platforms != RuntimePlatform.None || String.IsNullOrWhiteSpace(path))
+                return platforms;
+
+            var trimmed = path.Trim().Trim('"');
+
+            foreach (var extension in WindowsExecutableExtensions)
+            {
+                if (trimmed.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+                    return RuntimePlatform.Windows;
+            }
+
+            return platforms;
+        }
+
+        /// <inheritdoc cref="GetEffectivePlatforms(RuntimePlatform, string)"/>
+        public static RuntimePlatform GetEffectivePlatforms(Models.Manifest.Action action)
+            => action == null ? RuntimePlatform.None : GetEffectivePlatforms(action.Platforms, action.Path);
+
+        /// <summary>
+        /// The platforms an action runs on, as far as choosing how to run it goes: with the launcher's own
+        /// Proton runtime among the shims, an untagged Windows executable is a Windows action for it to
+        /// bridge; without it, untagged actions keep running everywhere, as they always have.
+        /// </summary>
+        public static RuntimePlatform GetPlatforms(Models.Manifest.Action action, IReadOnlyList<ShimInfo> shims)
+        {
+            if (action == null)
+                return RuntimePlatform.None;
+
+            return shims != null && shims.Any(IsWineShim) ? GetEffectivePlatforms(action) : action.Platforms;
+        }
+
+        private static readonly string[] WindowsExecutableExtensions = [".exe", ".bat", ".cmd", ".com", ".msi", ".lnk"];
+
+        /// <summary>
+        /// Parses the shim redistributables attached to a game manifest, led by the launcher's own Proton
+        /// runtime when <paramref name="wine"/> is given, so it bridges Windows actions before any
+        /// redistributable does.
+        /// </summary>
+        public static IReadOnlyList<ShimInfo> GetShims(Models.Manifest.Game manifest, WineEnvironment wine)
+        {
+            var shims = GetShims(manifest);
+
+            if (wine == null)
+                return shims;
+
+            return new[] { CreateWineShim() }.Concat(shims).ToList();
+        }
+
+        /// <summary>
+        /// Whether the game plays through WINE: its play actions only run on this host by being bridged,
+        /// and the launcher's own Proton runtime bridges them. Its saves and scripts then belong to its
+        /// WINE prefix, as Windows ones.
+        /// </summary>
+        public static bool IsBridgedThroughWine(Models.Manifest.Game manifest, IReadOnlyList<ShimInfo> shims)
+        {
+            if (manifest?.Actions == null || shims == null || !shims.Any(IsWineShim))
+                return false;
+
+            var playActions = manifest.Actions
+                .Where(a => a.Type is ActionType.Primary or ActionType.Secondary)
+                .ToList();
+
+            if (playActions.Count == 0 || playActions.Any(a => IsNativelyRunnable(GetEffectivePlatforms(a))))
+                return false;
+
+            return playActions.Any(a => IsWineShim(GetBridge(GetEffectivePlatforms(a), shims)));
+        }
+
         /// <summary>
         /// Parses the shim redistributables (those with a non-empty option schema) attached to a game manifest.
         /// </summary>

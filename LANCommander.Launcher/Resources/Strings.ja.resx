@@ -3869,4 +3869,202 @@
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>対応コントローラーのジャイロによる入力を有効にします。</value>
   </data>
+  <data name="Settings.Sections.Proton.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Settings.Sections.Proton.Description" xml:space="preserve">
+    <value>umu-launcher から起動する Proton で、Linux 上で Windows ゲームをプレイします。</value>
+  </data>
+  <data name="Settings.Proton.LinuxOnly" xml:space="preserve">
+    <value>Linux のみ</value>
+  </data>
+  <data name="Game.Manage.Tabs.Proton" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Enabled.Label" xml:space="preserve">
+    <value>Proton を有効にする</value>
+  </data>
+  <data name="Proton.Enabled.Description" xml:space="preserve">
+    <value>Windows の実行ファイルを Proton で実行します。</value>
+  </data>
+  <data name="Proton.Umu.Label" xml:space="preserve">
+    <value>umu-launcher</value>
+  </data>
+  <data name="Proton.Umu.Description" xml:space="preserve">
+    <value>ゲームを WINE プレフィックス内で Proton を使って起動します。python3 が必要です。</value>
+  </data>
+  <data name="Proton.Umu.Found" xml:space="preserve">
+    <value>{0} を使用中</value>
+  </data>
+  <data name="Proton.Umu.FoundVersion" xml:space="preserve">
+    <value>{0} を使用中 ({1})</value>
+  </data>
+  <data name="Proton.Umu.NotFound" xml:space="preserve">
+    <value>見つかりません。ここでダウンロードするか、ディストリビューションから umu-launcher をインストールするか、下で umu-run の場所を指定してください。</value>
+  </data>
+  <data name="Proton.Umu.Download" xml:space="preserve">
+    <value>最新版をダウンロード</value>
+  </data>
+  <data name="Proton.Umu.Path.Label" xml:space="preserve">
+    <value>umu-run の場所</value>
+  </data>
+  <data name="Proton.Umu.Path.Watermark" xml:space="preserve">
+    <value>自動で検出</value>
+  </data>
+  <data name="Proton.Builds.Label" xml:space="preserve">
+    <value>Proton ビルド</value>
+  </data>
+  <data name="Proton.Builds.Description" xml:space="preserve">
+    <value>ランチャーがダウンロードしたビルドと、Steam 用にインストールされたビルドです。</value>
+  </data>
+  <data name="Proton.Builds.None" xml:space="preserve">
+    <value>Proton ビルドが見つかりません。ゲームの起動時に UMU-Proton が自動的にインストールされます。</value>
+  </data>
+  <data name="Proton.Builds.DownloadGe" xml:space="preserve">
+    <value>最新の GE-Proton をダウンロード</value>
+  </data>
+  <data name="Proton.Builds.Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Proton.Builds.Source.Launcher" xml:space="preserve">
+    <value>ダウンロード済み</value>
+  </data>
+  <data name="Proton.Builds.Source.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Proton.Builds.Source.System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Proton.Downloading" xml:space="preserve">
+    <value>ダウンロード中… {0:P0}</value>
+  </data>
+  <data name="Proton.DownloadFailed" xml:space="preserve">
+    <value>ダウンロードに失敗しました: {0}</value>
+  </data>
+  <data name="Proton.Version.Label" xml:space="preserve">
+    <value>既定の Proton ビルド</value>
+  </data>
+  <data name="Proton.Version.Description" xml:space="preserve">
+    <value>ゲームが既定で使用する Proton ビルドです。</value>
+  </data>
+  <data name="Proton.Version.Automatic" xml:space="preserve">
+    <value>自動 (最新の UMU-Proton)</value>
+  </data>
+  <data name="Proton.Version.LatestGe" xml:space="preserve">
+    <value>最新の GE-Proton (umu がダウンロード)</value>
+  </data>
+  <data name="Proton.Version.LauncherDefault" xml:space="preserve">
+    <value>ランチャーの既定 ({0})</value>
+  </data>
+  <data name="Proton.Prefix.Label" xml:space="preserve">
+    <value>共有 WINE プレフィックス</value>
+  </data>
+  <data name="Proton.Prefix.Description" xml:space="preserve">
+    <value>すべてのゲームが既定で使用するプレフィックスの場所です。個別のプレフィックスはゲームの管理ダイアログで設定できます。</value>
+  </data>
+  <data name="Proton.Environment.Label" xml:space="preserve">
+    <value>環境変数</value>
+  </data>
+  <data name="Proton.Environment.Description" xml:space="preserve">
+    <value>環境変数を 1 行に 1 つずつ定義します。形式: NAME=value</value>
+  </data>
+  <data name="Proton.Tools.Label" xml:space="preserve">
+    <value>プレフィックスツール</value>
+  </data>
+  <data name="Proton.Tools.Prefix" xml:space="preserve">
+    <value>プレフィックス: {0}</value>
+  </data>
+  <data name="Proton.Tools.Winecfg" xml:space="preserve">
+    <value>WINE の設定</value>
+  </data>
+  <data name="Proton.Tools.Winetricks" xml:space="preserve">
+    <value>winetricks を実行</value>
+  </data>
+  <data name="Proton.Tools.WinetricksWatermark" xml:space="preserve">
+    <value>verb (例: vcrun2019 d3dx9)。空欄なら winetricks を開きます</value>
+  </data>
+  <data name="Proton.Tools.Kill" xml:space="preserve">
+    <value>すべて停止</value>
+  </data>
+  <data name="Proton.Tools.Delete" xml:space="preserve">
+    <value>プレフィックスを削除</value>
+  </data>
+  <data name="Proton.Tools.OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Proton.Tools.Running" xml:space="preserve">
+    <value>{0} を実行中…</value>
+  </data>
+  <data name="Proton.Tools.Finished" xml:space="preserve">
+    <value>{0} が完了しました</value>
+  </data>
+  <data name="Proton.Tools.Failed" xml:space="preserve">
+    <value>{0} に失敗しました: {1}</value>
+  </data>
+  <data name="Proton.Tools.Killed" xml:space="preserve">
+    <value>{0} 個のプロセスを停止しました</value>
+  </data>
+  <data name="Proton.Tools.Deleted" xml:space="preserve">
+    <value>プレフィックスを削除しました。次回ゲームを起動するときに再作成されます。</value>
+  </data>
+  <data name="Proton.Tools.InUse" xml:space="preserve">
+    <value>プレフィックス内でまだ何かが実行中です。先に停止してください。</value>
+  </data>
+  <data name="Proton.Tools.NoUmu" xml:space="preserve">
+    <value>umu-launcher が見つかりません。設定 › Proton で設定してください。</value>
+  </data>
+  <data name="Proton.Game.Enabled.Label" xml:space="preserve">
+    <value>Proton を有効にする</value>
+  </data>
+  <data name="Proton.Game.Enabled.Description" xml:space="preserve">
+    <value>ゲームの実行ファイルを Proton で実行します。</value>
+  </data>
+  <data name="Proton.Game.Prefix.Label" xml:space="preserve">
+    <value>WINE プレフィックス</value>
+  </data>
+  <data name="Proton.Game.Prefix.Shared" xml:space="preserve">
+    <value>共有プレフィックス</value>
+  </data>
+  <data name="Proton.Game.Prefix.Game" xml:space="preserve">
+    <value>ゲームのインストール先</value>
+  </data>
+  <data name="Proton.Game.Prefix.Custom" xml:space="preserve">
+    <value>カスタムの場所</value>
+  </data>
+  <data name="Proton.Game.Prefix.SharedHint" xml:space="preserve">
+    <value>ランチャーのインストール先にある共有プレフィックスを使用します。</value>
+  </data>
+  <data name="Proton.Game.Version.Label" xml:space="preserve">
+    <value>Proton ビルド</value>
+  </data>
+  <data name="Proton.Game.Environment.Description" xml:space="preserve">
+    <value>環境変数を 1 行に 1 つずつ定義します。形式: NAME=value</value>
+  </data>
+  <data name="Proton.Game.Saved" xml:space="preserve">
+    <value>Proton の設定を保存しました</value>
+  </data>
+  <data name="Proton.Game.LauncherDisabled" xml:space="preserve">
+    <value>ランチャーの設定で Proton が無効になっています。ゲームごとのオプションを使うには有効にしてください。</value>
+  </data>
+  <data name="Proton.Queue.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Queue.DownloadUmu" xml:space="preserve">
+    <value>umu-launcher をダウンロード</value>
+  </data>
+  <data name="Proton.Queue.DownloadRuntime" xml:space="preserve">
+    <value>Proton と Steam Runtime をダウンロード</value>
+  </data>
+  <data name="Proton.Queue.CreatePrefix" xml:space="preserve">
+    <value>WINE プレフィックスを作成</value>
+  </data>
+  <data name="Proton.Launch.SettingUp" xml:space="preserve">
+    <value>Proton を準備しています。進行状況はダウンロードで確認できます。</value>
+  </data>
+  <data name="Proton.Launch.SetupFailed" xml:space="preserve">
+    <value>このゲーム用に Proton を準備できませんでした。詳しくはダウンロードを確認するか、ランチャーの設定で Proton を構成してください。</value>
+  </data>
+  <data name="Proton.Game.Prefix.GameHint" xml:space="preserve">
+    <value>ゲームのインストール先の .proton フォルダーに保存されます。</value>
+  </data>
 </root>

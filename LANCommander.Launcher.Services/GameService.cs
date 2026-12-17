@@ -255,6 +255,25 @@ namespace LANCommander.Launcher.Services
                         }
                     }
 
+                    // The game's own WINE prefix sits with its files. An addon installed into its base
+                    // game's directory shares the base game's, which stays
+                    if (game.Type == GameType.MainGame || game.InstallTo != GameInstallLocation.BaseGameDirectory)
+                    {
+                        try
+                        {
+                            var protonRuntime = serviceProvider.GetService<Compatibility.ProtonRuntimeService>();
+
+                            protonRuntime?.DeleteGamePrefix(game.InstallDirectory);
+
+                            if (Directory.Exists(game.InstallDirectory))
+                                DirectoryHelper.DeleteEmptyDirectories(game.InstallDirectory);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger?.LogWarning(ex, "Could not delete the WINE prefix of {GameTitle} ({GameId})", game.Title, game.Id);
+                        }
+                    }
+
                     ClearGameState(game);
                     await UpdateAsync(game);
 

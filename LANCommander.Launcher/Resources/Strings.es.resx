@@ -3869,4 +3869,202 @@
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>Activa la entrada con el giroscopio de los mandos compatibles.</value>
   </data>
+  <data name="Settings.Sections.Proton.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Settings.Sections.Proton.Description" xml:space="preserve">
+    <value>Juega a juegos de Windows en Linux con Proton, iniciado mediante umu-launcher.</value>
+  </data>
+  <data name="Settings.Proton.LinuxOnly" xml:space="preserve">
+    <value>SOLO LINUX</value>
+  </data>
+  <data name="Game.Manage.Tabs.Proton" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Enabled.Label" xml:space="preserve">
+    <value>Activar Proton</value>
+  </data>
+  <data name="Proton.Enabled.Description" xml:space="preserve">
+    <value>Ejecutar programas de Windows con Proton.</value>
+  </data>
+  <data name="Proton.Umu.Label" xml:space="preserve">
+    <value>umu-launcher</value>
+  </data>
+  <data name="Proton.Umu.Description" xml:space="preserve">
+    <value>Inicia los juegos con Proton en su prefijo de WINE. Requiere python3.</value>
+  </data>
+  <data name="Proton.Umu.Found" xml:space="preserve">
+    <value>Usando {0}</value>
+  </data>
+  <data name="Proton.Umu.FoundVersion" xml:space="preserve">
+    <value>Usando {0} ({1})</value>
+  </data>
+  <data name="Proton.Umu.NotFound" xml:space="preserve">
+    <value>No encontrado. Descárgalo aquí, instala umu-launcher desde tu distribución o indica la ruta de umu-run abajo.</value>
+  </data>
+  <data name="Proton.Umu.Download" xml:space="preserve">
+    <value>Descargar la última versión</value>
+  </data>
+  <data name="Proton.Umu.Path.Label" xml:space="preserve">
+    <value>Ubicación de umu-run</value>
+  </data>
+  <data name="Proton.Umu.Path.Watermark" xml:space="preserve">
+    <value>Se encuentra automáticamente</value>
+  </data>
+  <data name="Proton.Builds.Label" xml:space="preserve">
+    <value>Versiones de Proton</value>
+  </data>
+  <data name="Proton.Builds.Description" xml:space="preserve">
+    <value>Versiones descargadas por el launcher y las instaladas para Steam.</value>
+  </data>
+  <data name="Proton.Builds.None" xml:space="preserve">
+    <value>No se encontraron versiones de Proton. UMU-Proton se instalará automáticamente al iniciar un juego.</value>
+  </data>
+  <data name="Proton.Builds.DownloadGe" xml:space="preserve">
+    <value>Descargar el último GE-Proton</value>
+  </data>
+  <data name="Proton.Builds.Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Proton.Builds.Source.Launcher" xml:space="preserve">
+    <value>Descargada</value>
+  </data>
+  <data name="Proton.Builds.Source.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Proton.Builds.Source.System" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Proton.Downloading" xml:space="preserve">
+    <value>Descargando… {0:P0}</value>
+  </data>
+  <data name="Proton.DownloadFailed" xml:space="preserve">
+    <value>Error en la descarga: {0}</value>
+  </data>
+  <data name="Proton.Version.Label" xml:space="preserve">
+    <value>Versión de Proton predeterminada</value>
+  </data>
+  <data name="Proton.Version.Description" xml:space="preserve">
+    <value>La versión de Proton que usarán los juegos de forma predeterminada.</value>
+  </data>
+  <data name="Proton.Version.Automatic" xml:space="preserve">
+    <value>Automática (último UMU-Proton)</value>
+  </data>
+  <data name="Proton.Version.LatestGe" xml:space="preserve">
+    <value>Último GE-Proton (descargado por umu)</value>
+  </data>
+  <data name="Proton.Version.LauncherDefault" xml:space="preserve">
+    <value>Predeterminada del launcher ({0})</value>
+  </data>
+  <data name="Proton.Prefix.Label" xml:space="preserve">
+    <value>Prefijo de WINE compartido</value>
+  </data>
+  <data name="Proton.Prefix.Description" xml:space="preserve">
+    <value>La ubicación de un prefijo que usan todos los juegos de forma predeterminada. Se pueden configurar prefijos individuales en el diálogo Gestionar del juego.</value>
+  </data>
+  <data name="Proton.Environment.Label" xml:space="preserve">
+    <value>Variables de entorno</value>
+  </data>
+  <data name="Proton.Environment.Description" xml:space="preserve">
+    <value>Define variables de entorno, una por línea. Formato: NOMBRE=valor</value>
+  </data>
+  <data name="Proton.Tools.Label" xml:space="preserve">
+    <value>Herramientas del prefijo</value>
+  </data>
+  <data name="Proton.Tools.Prefix" xml:space="preserve">
+    <value>Prefijo: {0}</value>
+  </data>
+  <data name="Proton.Tools.Winecfg" xml:space="preserve">
+    <value>Configuración de WINE</value>
+  </data>
+  <data name="Proton.Tools.Winetricks" xml:space="preserve">
+    <value>Ejecutar winetricks</value>
+  </data>
+  <data name="Proton.Tools.WinetricksWatermark" xml:space="preserve">
+    <value>Verbos, p. ej. vcrun2019 d3dx9; vacío abre winetricks</value>
+  </data>
+  <data name="Proton.Tools.Kill" xml:space="preserve">
+    <value>Detener todo</value>
+  </data>
+  <data name="Proton.Tools.Delete" xml:space="preserve">
+    <value>Eliminar prefijo</value>
+  </data>
+  <data name="Proton.Tools.OpenFolder" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
+  <data name="Proton.Tools.Running" xml:space="preserve">
+    <value>Ejecutando {0}…</value>
+  </data>
+  <data name="Proton.Tools.Finished" xml:space="preserve">
+    <value>{0} ha terminado</value>
+  </data>
+  <data name="Proton.Tools.Failed" xml:space="preserve">
+    <value>{0} ha fallado: {1}</value>
+  </data>
+  <data name="Proton.Tools.Killed" xml:space="preserve">
+    <value>Se detuvieron {0} procesos</value>
+  </data>
+  <data name="Proton.Tools.Deleted" xml:space="preserve">
+    <value>¡Prefijo eliminado! Se volverá a crear en el próximo inicio de un juego.</value>
+  </data>
+  <data name="Proton.Tools.InUse" xml:space="preserve">
+    <value>Todavía hay algo ejecutándose en el prefijo. Detenlo primero.</value>
+  </data>
+  <data name="Proton.Tools.NoUmu" xml:space="preserve">
+    <value>No se encontró umu-launcher. Configúralo en Ajustes › Proton.</value>
+  </data>
+  <data name="Proton.Game.Enabled.Label" xml:space="preserve">
+    <value>Activar Proton</value>
+  </data>
+  <data name="Proton.Game.Enabled.Description" xml:space="preserve">
+    <value>Ejecuta los programas del juego con Proton.</value>
+  </data>
+  <data name="Proton.Game.Prefix.Label" xml:space="preserve">
+    <value>Prefijo de WINE</value>
+  </data>
+  <data name="Proton.Game.Prefix.Shared" xml:space="preserve">
+    <value>Prefijo compartido</value>
+  </data>
+  <data name="Proton.Game.Prefix.Game" xml:space="preserve">
+    <value>Directorio de instalación del juego</value>
+  </data>
+  <data name="Proton.Game.Prefix.Custom" xml:space="preserve">
+    <value>Ubicación personalizada</value>
+  </data>
+  <data name="Proton.Game.Prefix.SharedHint" xml:space="preserve">
+    <value>Usar el prefijo compartido en el directorio de instalación del launcher.</value>
+  </data>
+  <data name="Proton.Game.Version.Label" xml:space="preserve">
+    <value>Versión de Proton</value>
+  </data>
+  <data name="Proton.Game.Environment.Description" xml:space="preserve">
+    <value>Define variables de entorno, una por línea. Formato: NOMBRE=valor</value>
+  </data>
+  <data name="Proton.Game.Saved" xml:space="preserve">
+    <value>Configuración de Proton guardada</value>
+  </data>
+  <data name="Proton.Game.LauncherDisabled" xml:space="preserve">
+    <value>Proton está desactivado en la configuración del launcher. Actívalo para permitir opciones por juego.</value>
+  </data>
+  <data name="Proton.Queue.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Queue.DownloadUmu" xml:space="preserve">
+    <value>Descargar umu-launcher</value>
+  </data>
+  <data name="Proton.Queue.DownloadRuntime" xml:space="preserve">
+    <value>Descargar Proton y Steam Runtime</value>
+  </data>
+  <data name="Proton.Queue.CreatePrefix" xml:space="preserve">
+    <value>Crear el prefijo de WINE</value>
+  </data>
+  <data name="Proton.Launch.SettingUp" xml:space="preserve">
+    <value>Preparando Proton. Sigue su progreso en Descargas.</value>
+  </data>
+  <data name="Proton.Launch.SetupFailed" xml:space="preserve">
+    <value>No se pudo preparar Proton para este juego. Consulta Descargas para más información o configura Proton en la configuración del launcher.</value>
+  </data>
+  <data name="Proton.Game.Prefix.GameHint" xml:space="preserve">
+    <value>Se guarda en el directorio de instalación del juego, en una carpeta .proton.</value>
+  </data>
 </root>

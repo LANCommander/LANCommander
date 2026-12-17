@@ -1,3 +1,4 @@
+using LANCommander.SDK.Compatibility;
 ﻿using Force.Crc32;
 using LANCommander.SDK.Downloads;
 using LANCommander.SDK.Enums;
@@ -87,7 +88,8 @@ namespace LANCommander.SDK.Services
         ToolClient toolClient,
         IPluginEventBus pluginEventBus,
         IEnumerable<ILobbyProvider> lobbyProviders,
-        PeerToPeerClient peerToPeerClient = null)
+        PeerToPeerClient peerToPeerClient = null,
+        IWineEnvironmentProvider wineEnvironmentProvider = null)
     {
         public delegate void OnArchiveEntryExtractionProgressHandler(object sender, ArchiveEntryExtractionProgressArgs e);
         public event OnArchiveEntryExtractionProgressHandler OnArchiveEntryExtractionProgress;
@@ -304,11 +306,11 @@ namespace LANCommander.SDK.Services
 
             var shims = mainManifest == null
                 ? Array.Empty<ShimInfo>()
-                : CompatibilityResolver.GetShims(mainManifest);
+                : CompatibilityResolver.GetShims(mainManifest, await GetWineEnvironmentAsync(id));
 
             actions = actions
-                .Where(a => CompatibilityResolver.CanRunOnCurrentRuntime(a.Platforms, shims))
-                .OrderByDescending(a => CompatibilityResolver.GetBridge(a.Platforms, shims) == null)
+                .Where(a => CompatibilityResolver.CanRunOnCurrentRuntime(CompatibilityResolver.GetPlatforms(a, shims), shims))
+                .OrderByDescending(a => CompatibilityResolver.GetBridge(CompatibilityResolver.GetPlatforms(a, shims), shims) == null)
                 .ThenBy(a => ActionTypes.Rank(a.Type))
                 .ThenBy(a => a.SortOrder)
                 .ToList();
@@ -381,7 +383,28 @@ namespace LANCommander.SDK.Services
             var manifests = await GetManifestsAsync(installDirectory, id);
             var mainManifest = manifests.FirstOrDefault(m => m.Id == id);
 
-            return CompatibilityResolver.GetShims(mainManifest);
+            return CompatibilityResolver.GetShims(mainManifest, await GetWineEnvironmentAsync(id));
+        }
+
+        /// <summary>
+        /// The WINE environment the game's Windows actions run in on this host, or null when they can't
+        /// run through WINE here.
+        /// </summary>
+        public async Task<WineEnvironment> GetWineEnvironmentAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            if (wineEnvironmentProvider == null)
+                return null;
+
+            try
+            {
+                return await wineEnvironmentProvider.GetEnvironmentAsync(id, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogError(ex, "Could not get the WINE environment for game {GameId}", id);
+
+                return null;
+            }
         }
 
         public async Task<IEnumerable<Game>> GetAddonsAsync(Guid id)
@@ -2369,9 +2392,9 @@ namespace LANCommander.SDK.Services
                 return newInstallDirectory;
             }
 
-            var directories = Directory.GetDirectories(oldInstallDirectory, "*", SearchOption.AllDirectories);
-            var files = Directory.GetFiles(oldInstallDirectory, "*.*", SearchOption.AllDirectories);
-            var fileInfos = files.Select(f => new FileInfo(f));
+            // Links are recreated rather than followed: a WINE prefix in the game's directory links its
+            // drive Z: to /, and itself to itself
+            var (directories, fileInfos, links) = DirectoryHelper.GetTreeWithoutFollowingLinks(oldInstallDirectory);
             var totalSize = fileInfos.Sum(fi => fi.Length);
             long totalPos = 0;
 
@@ -2416,6 +2439,9 @@ namespace LANCommander.SDK.Services
                     }
                 }
             }
+
+            foreach (var link in links)
+                DirectoryHelper.CopyLink(link, oldInstallDirectory, newInstallDirectory);
 
             _installProgress.BytesTransferred = totalSize;
             _installProgress.Progress = 1;
@@ -2875,7 +2901,8 @@ namespace LANCommander.SDK.Services
                 gameArchives.BaseGame.Entries.AddRange(entries);
                 manifests = manifests.Except([baseManifest]).ToList();
 
-                var savePathEntries = baseManifest.SavePaths?.SelectMany(p => saveClient.GetFileSavePathEntries(p, installDirectory)).ToList() ?? [];
+                var baseWine = await saveClient.GetWineEnvironmentAsync(installDirectory, baseManifest);
+                var savePathEntries = baseManifest.SavePaths?.SelectMany(p => saveClient.GetFileSavePathEntries(p, installDirectory, baseWine)).ToList() ?? [];
                 gameArchives.BaseGame.SavePaths = savePathEntries;
             }
 
@@ -2893,7 +2920,8 @@ namespace LANCommander.SDK.Services
                 depArchiveInfo.Manifest = depManifest;
                 depArchiveInfo.Entries.AddRange(depEntries);
 
-                var savePathEntries = depManifest.SavePaths?.SelectMany(p => saveClient.GetFileSavePathEntries(p, installDirectory)).ToList() ?? [];
+                var depWine = await saveClient.GetWineEnvironmentAsync(installDirectory, depManifest);
+                var savePathEntries = depManifest.SavePaths?.SelectMany(p => saveClient.GetFileSavePathEntries(p, installDirectory, depWine)).ToList() ?? [];
                 
                 depArchiveInfo.SavePaths = savePathEntries;
             }
@@ -2928,6 +2956,8 @@ namespace LANCommander.SDK.Services
 
             using (var context = processExecutionContextFactory.Create())
             {
+                context.WineEnvironment = await GetWineEnvironmentAsync(gameId);
+
                 context.AddVariable("ServerAddress", connectionClient.GetServerAddress().ToString());
                 
                 try

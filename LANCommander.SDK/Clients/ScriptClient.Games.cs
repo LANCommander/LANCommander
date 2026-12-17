@@ -22,9 +22,10 @@ public partial class ScriptClient
         try
         {
             var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
+            var wine = await GetWineEnvironmentAsync(installDirectory, manifest);
             var path = ScriptHelper.GetScriptFilePath(installDirectory, gameId, Enums.ScriptType.Install);
 
-            if (File.Exists(path) && !SupportsCurrentRuntime(manifest.Scripts, Enums.ScriptType.Install))
+            if (File.Exists(path) && !Supports(manifest.Scripts, Enums.ScriptType.Install, wine))
             {
                 logger?.LogTrace("Skipping install script; not supported on the current runtime");
                 return result;
@@ -35,6 +36,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.Install);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", manifest);
@@ -98,9 +100,10 @@ public partial class ScriptClient
         try
         {
             var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
+            var wine = await GetWineEnvironmentAsync(installDirectory, manifest);
             var path = ScriptHelper.GetScriptFilePath(installDirectory, gameId, Enums.ScriptType.Uninstall);
 
-            if (File.Exists(path) && !SupportsCurrentRuntime(manifest.Scripts, Enums.ScriptType.Uninstall))
+            if (File.Exists(path) && !Supports(manifest.Scripts, Enums.ScriptType.Uninstall, wine))
             {
                 logger?.LogTrace("Skipping uninstall script; not supported on the current runtime");
                 return result;
@@ -111,6 +114,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.Uninstall);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", manifest);
@@ -174,9 +178,10 @@ public partial class ScriptClient
         try
         {
             var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
+            var wine = await GetWineEnvironmentAsync(installDirectory, manifest);
             var path = ScriptHelper.GetScriptFilePath(installDirectory, gameId, Enums.ScriptType.BeforeStart);
 
-            if (File.Exists(path) && !SupportsCurrentRuntime(manifest.Scripts, Enums.ScriptType.BeforeStart))
+            if (File.Exists(path) && !Supports(manifest.Scripts, Enums.ScriptType.BeforeStart, wine))
             {
                 logger?.LogTrace("Skipping before start script; not supported on the current runtime");
                 return result;
@@ -187,6 +192,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.BeforeStart);
+                    script.UseWineEnvironment(wine);
                     var playerAlias = await GameClient.GetPlayerAliasAsync(installDirectory, gameId);
 
                     script.AddVariable("InstallDirectory", installDirectory);
@@ -253,9 +259,10 @@ public partial class ScriptClient
         try
         {
             var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
+            var wine = await GetWineEnvironmentAsync(installDirectory, manifest);
             var path = ScriptHelper.GetScriptFilePath(installDirectory, gameId, Enums.ScriptType.AfterStop);
 
-            if (File.Exists(path) && !SupportsCurrentRuntime(manifest.Scripts, Enums.ScriptType.AfterStop))
+            if (File.Exists(path) && !Supports(manifest.Scripts, Enums.ScriptType.AfterStop, wine))
             {
                 logger?.LogTrace("Skipping after stop script; not supported on the current runtime");
                 return result;
@@ -266,6 +273,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.AfterStop);
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", manifest);
@@ -332,8 +340,9 @@ public partial class ScriptClient
         {
             var path = ScriptHelper.GetScriptFilePath(installDirectory, gameId, Enums.ScriptType.NameChange);
             var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
+            var wine = await GetWineEnvironmentAsync(installDirectory, manifest);
 
-            if (File.Exists(path) && !SupportsCurrentRuntime(manifest.Scripts, Enums.ScriptType.NameChange))
+            if (File.Exists(path) && !Supports(manifest.Scripts, Enums.ScriptType.NameChange, wine))
             {
                 logger?.LogTrace("Skipping name change script; not supported on the current runtime");
                 return result;
@@ -354,6 +363,8 @@ public partial class ScriptClient
                     logger?.LogTrace("New Name: {NewName}", newName);
 
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.NameChange);
+
+                    script.UseWineEnvironment(wine);
 
                     script.AddVariable("InstallDirectory", installDirectory);
                     script.AddVariable("GameManifest", manifest);
@@ -424,8 +435,9 @@ public partial class ScriptClient
         {
             var path = ScriptHelper.GetScriptFilePath(installDirectory, gameId, Enums.ScriptType.KeyChange);
             var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(installDirectory, gameId);
+            var wine = await GetWineEnvironmentAsync(installDirectory, manifest);
 
-            if (File.Exists(path) && !SupportsCurrentRuntime(manifest.Scripts, Enums.ScriptType.KeyChange))
+            if (File.Exists(path) && !Supports(manifest.Scripts, Enums.ScriptType.KeyChange, wine))
             {
                 logger?.LogTrace("Skipping key change script; not supported on the current runtime");
                 return result;
@@ -436,6 +448,7 @@ public partial class ScriptClient
                 if (File.Exists(path))
                 {
                     var script = powerShellScriptFactory.Create(Enums.ScriptType.KeyChange);
+                    script.UseWineEnvironment(wine);
 
                     logger?.LogTrace("New key is {Key}", key);
 

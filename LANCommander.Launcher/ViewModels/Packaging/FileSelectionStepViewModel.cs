@@ -179,7 +179,8 @@ public partial class FileSelectionStepViewModel : PackagingStepViewModel
 
         try
         {
-            foreach (var path in Directory.EnumerateFiles(installDirectory, "*", SearchOption.AllDirectories))
+            // Not through links, nor into the game's own WINE prefix, which isn't the game's to package
+            foreach (var path in LANCommander.SDK.Helpers.DirectoryHelper.EnumerateFilesWithoutFollowingLinks(installDirectory, LANCommander.SDK.Compatibility.WineEnvironment.NotGameFiles))
             {
                 if (!captured.Contains(path))
                     found.Add(path);

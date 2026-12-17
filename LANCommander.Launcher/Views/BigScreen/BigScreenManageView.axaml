@@ -4,6 +4,7 @@
              xmlns:vm="using:LANCommander.Launcher.ViewModels"
              xmlns:models="using:LANCommander.SDK.Models"
              xmlns:views="using:LANCommander.Launcher.Views.BigScreen"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
              x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenManageView"
              x:DataType="bsvm:BigScreenManageViewModel">
 
@@ -158,6 +159,16 @@
                     </Button>
                 </Grid>
             </Border>
+        </DataTemplate>
+
+        <!-- ══ Proton: the game's WINE prefix and Proton build (Linux). The desktop editor, for now ══ -->
+
+        <DataTemplate DataType="vm:GameProtonSettingsViewModel">
+            <StackPanel Classes="Section">
+                <Border Classes="BsCard" Padding="24">
+                    <components:GameProtonSettingsEditor />
+                </Border>
+            </StackPanel>
         </DataTemplate>
 
         <!-- ══ Compatibility: the game's Interposer settings ══════════════════════════════════════ -->

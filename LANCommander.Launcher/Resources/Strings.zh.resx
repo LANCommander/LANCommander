@@ -3869,4 +3869,202 @@
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>在兼容手柄上启用陀螺仪输入。</value>
   </data>
+  <data name="Settings.Sections.Proton.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Settings.Sections.Proton.Description" xml:space="preserve">
+    <value>通过 umu-launcher 启动的 Proton，在 Linux 上玩 Windows 游戏。</value>
+  </data>
+  <data name="Settings.Proton.LinuxOnly" xml:space="preserve">
+    <value>仅限 LINUX</value>
+  </data>
+  <data name="Game.Manage.Tabs.Proton" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Enabled.Label" xml:space="preserve">
+    <value>启用 Proton</value>
+  </data>
+  <data name="Proton.Enabled.Description" xml:space="preserve">
+    <value>通过 Proton 运行 Windows 可执行文件。</value>
+  </data>
+  <data name="Proton.Umu.Label" xml:space="preserve">
+    <value>umu-launcher</value>
+  </data>
+  <data name="Proton.Umu.Description" xml:space="preserve">
+    <value>在游戏的 WINE 前缀中通过 Proton 启动游戏。需要 python3。</value>
+  </data>
+  <data name="Proton.Umu.Found" xml:space="preserve">
+    <value>正在使用 {0}</value>
+  </data>
+  <data name="Proton.Umu.FoundVersion" xml:space="preserve">
+    <value>正在使用 {0}（{1}）</value>
+  </data>
+  <data name="Proton.Umu.NotFound" xml:space="preserve">
+    <value>未找到。可在此处下载，从你的发行版安装 umu-launcher，或在下方指定 umu-run 的位置。</value>
+  </data>
+  <data name="Proton.Umu.Download" xml:space="preserve">
+    <value>下载最新版</value>
+  </data>
+  <data name="Proton.Umu.Path.Label" xml:space="preserve">
+    <value>umu-run 位置</value>
+  </data>
+  <data name="Proton.Umu.Path.Watermark" xml:space="preserve">
+    <value>自动查找</value>
+  </data>
+  <data name="Proton.Builds.Label" xml:space="preserve">
+    <value>Proton 版本</value>
+  </data>
+  <data name="Proton.Builds.Description" xml:space="preserve">
+    <value>启动器下载的版本，以及为 Steam 安装的版本。</value>
+  </data>
+  <data name="Proton.Builds.None" xml:space="preserve">
+    <value>未找到 Proton 版本。启动游戏时将自动安装 UMU-Proton。</value>
+  </data>
+  <data name="Proton.Builds.DownloadGe" xml:space="preserve">
+    <value>下载最新的 GE-Proton</value>
+  </data>
+  <data name="Proton.Builds.Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Proton.Builds.Source.Launcher" xml:space="preserve">
+    <value>已下载</value>
+  </data>
+  <data name="Proton.Builds.Source.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Proton.Builds.Source.System" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="Proton.Downloading" xml:space="preserve">
+    <value>正在下载… {0:P0}</value>
+  </data>
+  <data name="Proton.DownloadFailed" xml:space="preserve">
+    <value>下载失败：{0}</value>
+  </data>
+  <data name="Proton.Version.Label" xml:space="preserve">
+    <value>默认 Proton 版本</value>
+  </data>
+  <data name="Proton.Version.Description" xml:space="preserve">
+    <value>游戏默认使用的 Proton 版本。</value>
+  </data>
+  <data name="Proton.Version.Automatic" xml:space="preserve">
+    <value>自动（最新的 UMU-Proton）</value>
+  </data>
+  <data name="Proton.Version.LatestGe" xml:space="preserve">
+    <value>最新的 GE-Proton（由 umu 下载）</value>
+  </data>
+  <data name="Proton.Version.LauncherDefault" xml:space="preserve">
+    <value>启动器默认（{0}）</value>
+  </data>
+  <data name="Proton.Prefix.Label" xml:space="preserve">
+    <value>共享 WINE 前缀</value>
+  </data>
+  <data name="Proton.Prefix.Description" xml:space="preserve">
+    <value>所有游戏默认使用的前缀位置。可以在游戏的管理对话框中设置单独的前缀。</value>
+  </data>
+  <data name="Proton.Environment.Label" xml:space="preserve">
+    <value>环境变量</value>
+  </data>
+  <data name="Proton.Environment.Description" xml:space="preserve">
+    <value>定义环境变量，每行一个。格式：NAME=value</value>
+  </data>
+  <data name="Proton.Tools.Label" xml:space="preserve">
+    <value>前缀工具</value>
+  </data>
+  <data name="Proton.Tools.Prefix" xml:space="preserve">
+    <value>前缀：{0}</value>
+  </data>
+  <data name="Proton.Tools.Winecfg" xml:space="preserve">
+    <value>WINE 配置</value>
+  </data>
+  <data name="Proton.Tools.Winetricks" xml:space="preserve">
+    <value>运行 winetricks</value>
+  </data>
+  <data name="Proton.Tools.WinetricksWatermark" xml:space="preserve">
+    <value>动词，例如 vcrun2019 d3dx9；留空则打开 winetricks</value>
+  </data>
+  <data name="Proton.Tools.Kill" xml:space="preserve">
+    <value>全部停止</value>
+  </data>
+  <data name="Proton.Tools.Delete" xml:space="preserve">
+    <value>删除前缀</value>
+  </data>
+  <data name="Proton.Tools.OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Proton.Tools.Running" xml:space="preserve">
+    <value>正在运行 {0}…</value>
+  </data>
+  <data name="Proton.Tools.Finished" xml:space="preserve">
+    <value>{0} 已完成</value>
+  </data>
+  <data name="Proton.Tools.Failed" xml:space="preserve">
+    <value>{0} 失败：{1}</value>
+  </data>
+  <data name="Proton.Tools.Killed" xml:space="preserve">
+    <value>已停止 {0} 个进程</value>
+  </data>
+  <data name="Proton.Tools.Deleted" xml:space="preserve">
+    <value>前缀已删除！下次启动游戏时将重新创建。</value>
+  </data>
+  <data name="Proton.Tools.InUse" xml:space="preserve">
+    <value>前缀中仍有程序在运行。请先停止它。</value>
+  </data>
+  <data name="Proton.Tools.NoUmu" xml:space="preserve">
+    <value>未找到 umu-launcher。请在 设置 › Proton 中进行设置。</value>
+  </data>
+  <data name="Proton.Game.Enabled.Label" xml:space="preserve">
+    <value>启用 Proton</value>
+  </data>
+  <data name="Proton.Game.Enabled.Description" xml:space="preserve">
+    <value>通过 Proton 运行游戏的可执行文件。</value>
+  </data>
+  <data name="Proton.Game.Prefix.Label" xml:space="preserve">
+    <value>WINE 前缀</value>
+  </data>
+  <data name="Proton.Game.Prefix.Shared" xml:space="preserve">
+    <value>共享前缀</value>
+  </data>
+  <data name="Proton.Game.Prefix.Game" xml:space="preserve">
+    <value>游戏安装目录</value>
+  </data>
+  <data name="Proton.Game.Prefix.Custom" xml:space="preserve">
+    <value>自定义位置</value>
+  </data>
+  <data name="Proton.Game.Prefix.SharedHint" xml:space="preserve">
+    <value>使用启动器安装目录中的共享前缀。</value>
+  </data>
+  <data name="Proton.Game.Version.Label" xml:space="preserve">
+    <value>Proton 版本</value>
+  </data>
+  <data name="Proton.Game.Environment.Description" xml:space="preserve">
+    <value>定义环境变量，每行一个。格式：NAME=value</value>
+  </data>
+  <data name="Proton.Game.Saved" xml:space="preserve">
+    <value>Proton 设置已保存</value>
+  </data>
+  <data name="Proton.Game.LauncherDisabled" xml:space="preserve">
+    <value>启动器设置中已禁用 Proton。启用后才能使用每个游戏的选项。</value>
+  </data>
+  <data name="Proton.Queue.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Queue.DownloadUmu" xml:space="preserve">
+    <value>下载 umu-launcher</value>
+  </data>
+  <data name="Proton.Queue.DownloadRuntime" xml:space="preserve">
+    <value>下载 Proton 和 Steam Runtime</value>
+  </data>
+  <data name="Proton.Queue.CreatePrefix" xml:space="preserve">
+    <value>创建 WINE 前缀</value>
+  </data>
+  <data name="Proton.Launch.SettingUp" xml:space="preserve">
+    <value>正在准备 Proton。可在“下载”中查看进度。</value>
+  </data>
+  <data name="Proton.Launch.SetupFailed" xml:space="preserve">
+    <value>无法为此游戏准备 Proton。请在“下载”中查看详细信息，或在启动器设置中配置 Proton。</value>
+  </data>
+  <data name="Proton.Game.Prefix.GameHint" xml:space="preserve">
+    <value>存储在游戏安装目录的 .proton 文件夹中。</value>
+  </data>
 </root>

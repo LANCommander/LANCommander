@@ -34,6 +34,12 @@ namespace LANCommander.SDK.PowerShell
         public PowerShellVariableList Variables { get; private set; }
         public Dictionary<string, string> Arguments { get; private set; }
 
+        /// <summary>
+        /// The WINE prefix the script's game plays in, when it plays through WINE; see
+        /// <see cref="UseWineEnvironment"/>.
+        /// </summary>
+        public Compatibility.WineEnvironment WineEnvironment { get; private set; }
+
         /// <summary>The file passed to <see cref="UseFile"/>, or null for inline scripts.</summary>
         public string FilePath { get; private set; }
 
@@ -105,6 +111,25 @@ namespace LANCommander.SDK.PowerShell
 
             if (RequiresAdmin())
                 AsAdmin();
+
+            return this;
+        }
+
+        /// <summary>
+        /// Runs the script for a game that plays through WINE: $env:APPDATA and the other Windows
+        /// variables name folders in the prefix, $WinePrefix and $WineEnvironment describe it, and
+        /// Get-Runtime and the registry cmdlets answer for the Windows game in it. Null leaves the script
+        /// as it is.
+        /// </summary>
+        public PowerShellScript UseWineEnvironment(Compatibility.WineEnvironment environment)
+        {
+            if (environment == null)
+                return this;
+
+            WineEnvironment = environment;
+
+            AddVariable("WineEnvironment", environment);
+            AddVariable("WinePrefix", environment.PrefixPath);
 
             return this;
         }
@@ -237,6 +262,12 @@ namespace LANCommander.SDK.PowerShell
 
         public async Task<T?> ExecuteAsync<T>()
         {
+            await using var wineScope = await Compatibility.WineScriptEnvironmentScope.EnterAsync(WineEnvironment, Logger);
+
+            // The prefix's registry, for HKCU: and HKLM: and the registry cmdlets
+            if (wineScope != null)
+                AddVariable(WineRegistryProvider.SessionVariable, wineScope.Registry);
+
             var attachment = await TryAttachDebuggerAsync();
 
             if (attachment is not null)
@@ -609,7 +640,7 @@ namespace LANCommander.SDK.PowerShell
         {
             try
             {
-                if (IgnoreWow64)
+                if (IgnoreWow64 && OperatingSystem.IsWindows())
                     Wow64DisableWow64FsRedirection(ref _wow64);
             }
             catch (Exception ex)

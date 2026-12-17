@@ -13,6 +13,7 @@ using YamlDotNet.Serialization.NamingConventions;
 using System.Threading;
 using System.Threading.Tasks;
 using LANCommander.SDK.Abstractions;
+using LANCommander.SDK.Compatibility;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Services;
 
@@ -30,6 +31,12 @@ namespace LANCommander.SDK
         /// accepts; see <see cref="IGameProcessStarter"/>. Null starts every game directly.
         /// </summary>
         public IGameProcessStarter GameProcessStarter { get; init; }
+
+        /// <summary>
+        /// The WINE environment the game's Windows actions run in through umu, or null when they can't
+        /// run through WINE on this host.
+        /// </summary>
+        public WineEnvironment WineEnvironment { get; set; }
 
         public event DataReceivedEventHandler? OutputDataReceived;
         public event DataReceivedEventHandler? ErrorDataReceived;
@@ -181,16 +188,16 @@ namespace LANCommander.SDK
         {
             var manifest = await ManifestHelper.ReadAsync<Models.Manifest.Game>(installDirectory, gameId);
 
+            var shims = CompatibilityResolver.GetShims(manifest, WineEnvironment);
+
             if (action == null)
             {
-                var shims = CompatibilityResolver.GetShims(manifest);
-
                 // Prefer a natively runnable primary, then any play action that can run on this runtime
                 // (native or bridged). Config and Join actions don't play the game as it is.
                 action = manifest.Actions?
                     .Where(a => a.Type is ActionType.Primary or ActionType.Secondary)
-                    .Where(a => CompatibilityResolver.CanRunOnCurrentRuntime(a.Platforms, shims))
-                    .OrderByDescending(a => CompatibilityResolver.GetBridge(a.Platforms, shims) == null)
+                    .Where(a => CompatibilityResolver.CanRunOnCurrentRuntime(CompatibilityResolver.GetPlatforms(a, shims), shims))
+                    .OrderByDescending(a => CompatibilityResolver.GetBridge(CompatibilityResolver.GetPlatforms(a, shims), shims) == null)
                     .ThenBy(a => ActionTypes.Rank(a.Type))
                     .ThenBy(a => a.SortOrder)
                     .FirstOrDefault();
@@ -223,7 +230,13 @@ namespace LANCommander.SDK
             if (!String.IsNullOrWhiteSpace(args))
                 Process.StartInfo.Arguments += " " + args;
 
-            ApplyCompatibilityOptions(manifest, action, installDirectory);
+            var runsThroughWine = WineEnvironment != null
+                && CompatibilityResolver.IsWineShim(CompatibilityResolver.GetBridge(CompatibilityResolver.GetPlatforms(action, shims), shims));
+
+            var shimVariables = ApplyCompatibilityOptions(manifest, action, installDirectory, shims);
+
+            if (runsThroughWine)
+                ApplyWineEnvironment(shimVariables);
 
             logger?.LogTrace("Running game executable");
             logger?.LogTrace("Arguments: {Arguments}", Process.StartInfo.Arguments);
@@ -232,7 +245,11 @@ namespace LANCommander.SDK
             logger?.LogTrace("Manifest Path: {ManifestPath}", ManifestHelper.GetPath(installDirectory, gameId));
 
             var launchedAt = DateTime.UtcNow;
-            var started = await StartWithStarterAsync(installDirectory, gameId, manifest, action, cancellationToken);
+
+            // The Interposer injects into Windows processes; under WINE it would only see umu
+            var started = runsThroughWine
+                ? null
+                : await StartWithStarterAsync(installDirectory, gameId, manifest, action, cancellationToken);
 
             try
             {
@@ -243,7 +260,9 @@ namespace LANCommander.SDK
 
                 // The game runs until its last process exits: launchers such as Goldberg's ColdClientLoader
                 // start the real game as a child, and stopping it has to stop that child too
-                using var tree = new ProcessTree(Process, launchedAt, logger);
+                // Through WINE, only the game's own Windows programs: WINE's services and umu's wrappers can
+                // outlive it, and serve other games that share the prefix
+                using var tree = new ProcessTree(Process, launchedAt, logger, runsThroughWine ? WineProcessKind.IsGameProcess : null);
 
                 await tree.WaitForExitAsync(cancellationToken);
             }
@@ -251,6 +270,71 @@ namespace LANCommander.SDK
             {
                 started?.Dispose();
             }
+        }
+
+        /// <summary>
+        /// Rewrites the process to start the game's Windows executable through umu-run in its WINE prefix.
+        /// Variables a compatibility redistributable set for the game win over the prefix's own.
+        /// </summary>
+        private void ApplyWineEnvironment(IReadOnlySet<string> shimVariables)
+        {
+            var startInfo = Process.StartInfo;
+
+            // Never fall back to starting a Windows executable as it is, which on Linux hands it to the
+            // desktop's file opener and looks like a game that quit at once
+            if (!File.Exists(WineEnvironment.UmuRunPath))
+                throw new FileNotFoundException($"umu-run was not found at {WineEnvironment.UmuRunPath}; set up umu-launcher in the launcher's Proton settings", WineEnvironment.UmuRunPath);
+
+            // Windows paths from the action, e.g. {InstallDir}\Bin\Game.exe, as host paths
+            var workingDirectory = WineEnvironment.ToHostPath(startInfo.WorkingDirectory);
+            var executable = WineEnvironment.ToHostPath(startInfo.FileName?.Trim().Trim('"'));
+
+            if (!String.IsNullOrWhiteSpace(executable) && !Path.IsPathRooted(executable))
+                executable = Path.GetFullPath(Path.Combine(workingDirectory, executable));
+
+            // Proton would only print a warning and exit, which looks like a game that quit at once
+            if (!File.Exists(executable))
+                throw new FileNotFoundException($"The game's executable was not found: {executable}", executable);
+
+            startInfo.FileName = WineEnvironment.UmuRunPath;
+            startInfo.Arguments = String.IsNullOrWhiteSpace(startInfo.Arguments)
+                ? QuoteArgument(executable)
+                : $"{QuoteArgument(executable)} {startInfo.Arguments}";
+            startInfo.WorkingDirectory = workingDirectory;
+            startInfo.UseShellExecute = false;
+
+            foreach (var variable in WineEnvironment.GetProcessEnvironment())
+            {
+                if (!shimVariables.Contains(variable.Key) || WineEnvironment.PlayerVariables.Contains(variable.Key))
+                    startInfo.EnvironmentVariables[variable.Key] = variable.Value;
+            }
+
+            // The Interposer beside the game, as a proxy DLL or an ASI plugin, loads only if WINE prefers
+            // the game's copy of that DLL to its own, as Windows does
+            var interposerDlls = WineDllOverrides.GetInterposerDlls(executable);
+
+            if (interposerDlls.Count > 0)
+            {
+                var overrides = startInfo.EnvironmentVariables.ContainsKey(WineDllOverrides.VariableName)
+                    ? startInfo.EnvironmentVariables[WineDllOverrides.VariableName]
+                    : Environment.GetEnvironmentVariable(WineDllOverrides.VariableName);
+
+                startInfo.EnvironmentVariables[WineDllOverrides.VariableName] = WineDllOverrides.AddNative(overrides, interposerDlls);
+
+                logger?.LogInformation("Loading the Interposer through {Dlls} beside the game", String.Join(", ", interposerDlls.Select(d => d + ".dll")));
+            }
+
+            logger?.LogInformation("Running {Executable} through umu in {Environment}", executable, WineEnvironment);
+        }
+
+        private static string QuoteArgument(string argument)
+        {
+            if (String.IsNullOrEmpty(argument))
+                return "\"\"";
+
+            return argument.IndexOfAny([' ', '\t', '"']) < 0
+                ? argument
+                : "\"" + argument.Replace("\"", "\\\"") + "\"";
         }
 
         /// <summary>
@@ -278,19 +362,29 @@ namespace LANCommander.SDK
             }
         }
 
-        private void ApplyCompatibilityOptions(Models.Manifest.Game manifest, Models.Manifest.Action action, string installDirectory)
+        /// <summary>
+        /// Applies the game's compatibility redistributables: their environment variables, and the command
+        /// template of the one that bridges the action. When the launcher's own Proton runtime bridges it,
+        /// no template applies, but a redistributable's variables still do, so a game set up for umu on the
+        /// server keeps its GAMEID, PROTONPATH and the like.
+        /// </summary>
+        /// <returns>The environment variables the redistributables set.</returns>
+        private HashSet<string> ApplyCompatibilityOptions(Models.Manifest.Game manifest, Models.Manifest.Action action, string installDirectory, IReadOnlyList<ShimInfo> shims)
         {
+            var setVariables = new HashSet<string>(StringComparer.Ordinal);
+
             if (manifest.Redistributables == null)
-                return;
+                return setVariables;
 
             var shimRedistributables = manifest.Redistributables
                 .Where(r => !string.IsNullOrWhiteSpace(r.OptionSchema))
                 .ToList();
 
             if (!shimRedistributables.Any())
-                return;
+                return setVariables;
 
-            var shims = CompatibilityResolver.GetShims(manifest);
+            var actionPlatforms = CompatibilityResolver.GetPlatforms(action, shims);
+            var bridgedByWine = CompatibilityResolver.IsWineShim(CompatibilityResolver.GetBridge(actionPlatforms, shims));
 
             // Parse per-action overrides
             Dictionary<Guid, Dictionary<string, string>> actionOverrides = null;
@@ -330,8 +424,14 @@ namespace LANCommander.SDK
                 if (schema == null)
                     continue;
 
+                // A runtime that would have bridged the action, had the launcher's own Proton not done so
+                var supersededByWine = bridgedByWine
+                    && !string.IsNullOrWhiteSpace(schema.CommandTemplate)
+                    && (schema.GuestPlatforms == RuntimePlatform.None || (schema.GuestPlatforms & actionPlatforms) != 0);
+
                 if (!string.IsNullOrWhiteSpace(schema.CommandTemplate)
-                    && !CompatibilityResolver.ShouldWrap(action?.Platforms ?? RuntimePlatform.None, redistributable.Id, shims))
+                    && !supersededByWine
+                    && !CompatibilityResolver.ShouldWrap(actionPlatforms, redistributable.Id, shims))
                 {
                     logger?.LogTrace("Skipping compatibility runtime {Name}; action {Action} runs natively", redistributable.Name, action?.Name);
                     continue;
@@ -404,13 +504,14 @@ namespace LANCommander.SDK
                             // Use the leaf key name as the environment variable name
                             var envVarName = kvp.Key.Contains(".") ? kvp.Key.Substring(kvp.Key.LastIndexOf('.') + 1) : kvp.Key;
                             Process.StartInfo.EnvironmentVariables[envVarName] = ExpandVariables(value, installDirectory);
+                            setVariables.Add(envVarName);
                             logger?.LogTrace("Set environment variable {EnvVar}={Value}", envVarName, value);
                         }
                     }
                 }
 
                 // Apply command template
-                if (!string.IsNullOrWhiteSpace(schema.CommandTemplate))
+                if (!string.IsNullOrWhiteSpace(schema.CommandTemplate) && !supersededByWine)
                 {
                     var originalExe = Process.StartInfo.FileName;
                     var originalArgs = Process.StartInfo.Arguments;
@@ -426,6 +527,8 @@ namespace LANCommander.SDK
                     logger?.LogTrace("Applied compatibility template: {FileName} {Arguments}", Process.StartInfo.FileName, Process.StartInfo.Arguments);
                 }
             }
+
+            return setVariables;
         }
 
         public void Dispose()

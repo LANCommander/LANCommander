@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using LANCommander.SDK.Compatibility;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Extensions;
 using LANCommander.SDK.Helpers;
@@ -24,6 +25,7 @@ public class SavePacker : IDisposable
         OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
     private readonly string _installDirectory;
+    private readonly WineEnvironment _wine;
     private readonly MemoryStream _stream;
     private readonly IWritableArchive<ZipWriterOptions> _archive;
     private readonly List<SDK.Models.Manifest.SavePath> _installDirectorySavePaths = new();
@@ -44,9 +46,15 @@ public class SavePacker : IDisposable
     /// Initialize the save packer, relying on the manifest for paths
     /// </summary>
     /// <param name="installDirectory">Root installation directory of the package, where the .lancommander directory is located.</param>
-    public SavePacker(string installDirectory)
+    /// <param name="wine">
+    /// The WINE prefix the game plays in, if it plays through WINE: its save paths are then found in
+    /// the prefix, and its registry save paths are left to <see cref="AddRegistryExport"/>, as exporting
+    /// them runs WINE.
+    /// </param>
+    public SavePacker(string installDirectory, WineEnvironment wine = null)
     {
         _installDirectory = installDirectory;
+        _wine = wine;
         _stream = new MemoryStream();
         _archive = ZipArchive.CreateArchive();
     }
@@ -86,12 +94,23 @@ public class SavePacker : IDisposable
     {
         ThrowIfPacked();
 
-        if (registryPath.Type != SavePathType.Registry)
+        if (registryPath.Type != SavePathType.Registry || _wine != null)
             return this;
 
         // outsource export
         var exporter = new RegistryExportUtility();
         string regFileContent = exporter.Export(registryPath.Path);
+
+        return AddRegistryExport(regFileContent);
+    }
+
+    /// <summary>Adds the text of a .reg file, as exported from a registry save path.</summary>
+    public SavePacker AddRegistryExport(string regFileContent)
+    {
+        ThrowIfPacked();
+
+        if (String.IsNullOrWhiteSpace(regFileContent))
+            return this;
 
         // write out as UTF8 .reg
         var bytes = Encoding.UTF8.GetBytes(regFileContent);
@@ -206,7 +225,7 @@ public class SavePacker : IDisposable
     /// Gets the name of a file's entry in the archive (under Files/{savePathId}/). Files within the working
     /// directory are stored relative to it, anything else is stored by its deflated full path.
     /// </summary>
-    internal static string GetArchiveEntryName(string localPath, string localWorkingDirectory, string installDirectory)
+    internal static string GetArchiveEntryName(string localPath, string localWorkingDirectory, string installDirectory, WineEnvironment wine = null)
     {
         var relativePath = Path.GetRelativePath(localWorkingDirectory, localPath);
 
@@ -217,7 +236,7 @@ public class SavePacker : IDisposable
             return relativePath.Replace('\\', '/');
 
         return localPath
-            .DeflateEnvironmentVariables(installDirectory)
+            .DeflateEnvironmentVariables(installDirectory, wine)
             .Replace('\\', '/')
             .TrimStart('/');
     }
@@ -227,7 +246,7 @@ public class SavePacker : IDisposable
     /// </summary>
     private string GetLocalPath(string path)
     {
-        var localPath = path.ExpandEnvironmentVariables(_installDirectory);
+        var localPath = path.ExpandEnvironmentVariables(_installDirectory, _wine);
 
         if (Path.DirectorySeparatorChar == '/')
             return localPath.Replace('\\', Path.DirectorySeparatorChar);
@@ -247,18 +266,18 @@ public class SavePacker : IDisposable
             if (IsInstallDirectory(absoluteFullLocalPath))
                 _installDirectorySavePaths.Add(savePath);
 
-            foreach (var file in Directory.GetFiles(absoluteFullLocalPath, "*", SearchOption.AllDirectories))
+            foreach (var file in DirectoryHelper.EnumerateFilesWithoutFollowingLinks(absoluteFullLocalPath, WineEnvironment.NotGameFiles))
             {
                 if (IsMetadataPath(file))
                     continue;
 
-                var archivePath = $"{archiveBaseFolder}{GetArchiveEntryName(file, absoluteLocalWorkingDirectory, _installDirectory)}";
+                var archivePath = $"{archiveBaseFolder}{GetArchiveEntryName(file, absoluteLocalWorkingDirectory, _installDirectory, _wine)}";
                 _archive.AddEntry(archivePath, file);
             }
         }
         else if (File.Exists(absoluteFullLocalPath) && !IsMetadataPath(absoluteFullLocalPath))
         {
-            var archivePath = $"{archiveBaseFolder}{GetArchiveEntryName(absoluteFullLocalPath, absoluteLocalWorkingDirectory, _installDirectory)}";
+            var archivePath = $"{archiveBaseFolder}{GetArchiveEntryName(absoluteFullLocalPath, absoluteLocalWorkingDirectory, _installDirectory, _wine)}";
             _archive.AddEntry(archivePath, absoluteFullLocalPath);
         }
     }
@@ -272,14 +291,14 @@ public class SavePacker : IDisposable
 
         var regex = new Regex(savePath.Path);
 
-        var candidateFiles = Directory
-            .GetFiles(absoluteLocalWorkingDirectory, "*", SearchOption.AllDirectories)
+        var candidateFiles = DirectoryHelper
+            .EnumerateFilesWithoutFollowingLinks(absoluteLocalWorkingDirectory, WineEnvironment.NotGameFiles)
             .Where(f => !IsMetadataPath(f))
             .ToList();
 
         // Patterns match against the path relative to the working directory, using / as the separator
         var matchedFiles = candidateFiles
-            .Where(f => regex.IsMatch(GetArchiveEntryName(f, absoluteLocalWorkingDirectory, _installDirectory)))
+            .Where(f => regex.IsMatch(GetArchiveEntryName(f, absoluteLocalWorkingDirectory, _installDirectory, _wine)))
             .ToList();
 
         // A pattern that matches every file in the install directory (e.g. one that isn't anchored)

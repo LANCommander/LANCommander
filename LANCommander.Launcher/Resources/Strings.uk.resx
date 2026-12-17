@@ -3869,4 +3869,202 @@
   <data name="BigScreen.Settings.Controllers.KeyboardMotionDescription" xml:space="preserve">
     <value>Увімкнути введення за допомогою гіроскопа на сумісних контролерах.</value>
   </data>
+  <data name="Settings.Sections.Proton.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Settings.Sections.Proton.Description" xml:space="preserve">
+    <value>Грайте в ігри для Windows у Linux через Proton, що запускається umu-launcher.</value>
+  </data>
+  <data name="Settings.Proton.LinuxOnly" xml:space="preserve">
+    <value>ЛИШЕ LINUX</value>
+  </data>
+  <data name="Game.Manage.Tabs.Proton" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Enabled.Label" xml:space="preserve">
+    <value>Увімкнути Proton</value>
+  </data>
+  <data name="Proton.Enabled.Description" xml:space="preserve">
+    <value>Запускати програми для Windows через Proton.</value>
+  </data>
+  <data name="Proton.Umu.Label" xml:space="preserve">
+    <value>umu-launcher</value>
+  </data>
+  <data name="Proton.Umu.Description" xml:space="preserve">
+    <value>Запускає ігри через Proton у їхньому префіксі WINE. Потрібен python3.</value>
+  </data>
+  <data name="Proton.Umu.Found" xml:space="preserve">
+    <value>Використовується {0}</value>
+  </data>
+  <data name="Proton.Umu.FoundVersion" xml:space="preserve">
+    <value>Використовується {0} ({1})</value>
+  </data>
+  <data name="Proton.Umu.NotFound" xml:space="preserve">
+    <value>Не знайдено. Завантажте його тут, установіть umu-launcher зі свого дистрибутива або вкажіть розташування umu-run нижче.</value>
+  </data>
+  <data name="Proton.Umu.Download" xml:space="preserve">
+    <value>Завантажити найновішу</value>
+  </data>
+  <data name="Proton.Umu.Path.Label" xml:space="preserve">
+    <value>Розташування umu-run</value>
+  </data>
+  <data name="Proton.Umu.Path.Watermark" xml:space="preserve">
+    <value>Знаходиться автоматично</value>
+  </data>
+  <data name="Proton.Builds.Label" xml:space="preserve">
+    <value>Збірки Proton</value>
+  </data>
+  <data name="Proton.Builds.Description" xml:space="preserve">
+    <value>Збірки, завантажені лаунчером, і ті, що встановлені для Steam.</value>
+  </data>
+  <data name="Proton.Builds.None" xml:space="preserve">
+    <value>Збірок Proton не знайдено. UMU-Proton буде встановлено автоматично під час запуску гри.</value>
+  </data>
+  <data name="Proton.Builds.DownloadGe" xml:space="preserve">
+    <value>Завантажити найновіший GE-Proton</value>
+  </data>
+  <data name="Proton.Builds.Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Proton.Builds.Source.Launcher" xml:space="preserve">
+    <value>Завантажена</value>
+  </data>
+  <data name="Proton.Builds.Source.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Proton.Builds.Source.System" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="Proton.Downloading" xml:space="preserve">
+    <value>Завантаження… {0:P0}</value>
+  </data>
+  <data name="Proton.DownloadFailed" xml:space="preserve">
+    <value>Не вдалося завантажити: {0}</value>
+  </data>
+  <data name="Proton.Version.Label" xml:space="preserve">
+    <value>Типова збірка Proton</value>
+  </data>
+  <data name="Proton.Version.Description" xml:space="preserve">
+    <value>Збірка Proton, яку ігри використовуватимуть типово.</value>
+  </data>
+  <data name="Proton.Version.Automatic" xml:space="preserve">
+    <value>Автоматично (найновіший UMU-Proton)</value>
+  </data>
+  <data name="Proton.Version.LatestGe" xml:space="preserve">
+    <value>Найновіший GE-Proton (завантажує umu)</value>
+  </data>
+  <data name="Proton.Version.LauncherDefault" xml:space="preserve">
+    <value>Типова для лаунчера ({0})</value>
+  </data>
+  <data name="Proton.Prefix.Label" xml:space="preserve">
+    <value>Спільний префікс WINE</value>
+  </data>
+  <data name="Proton.Prefix.Description" xml:space="preserve">
+    <value>Розташування префікса, який типово використовують усі ігри. Окремі префікси можна налаштувати у вікні «Керувати» гри.</value>
+  </data>
+  <data name="Proton.Environment.Label" xml:space="preserve">
+    <value>Змінні середовища</value>
+  </data>
+  <data name="Proton.Environment.Description" xml:space="preserve">
+    <value>Визначте змінні середовища, по одній у рядку. Формат: NAME=value</value>
+  </data>
+  <data name="Proton.Tools.Label" xml:space="preserve">
+    <value>Інструменти префікса</value>
+  </data>
+  <data name="Proton.Tools.Prefix" xml:space="preserve">
+    <value>Префікс: {0}</value>
+  </data>
+  <data name="Proton.Tools.Winecfg" xml:space="preserve">
+    <value>Конфігурація WINE</value>
+  </data>
+  <data name="Proton.Tools.Winetricks" xml:space="preserve">
+    <value>Запустити winetricks</value>
+  </data>
+  <data name="Proton.Tools.WinetricksWatermark" xml:space="preserve">
+    <value>Дієслова, наприклад vcrun2019 d3dx9; порожнє поле відкриває winetricks</value>
+  </data>
+  <data name="Proton.Tools.Kill" xml:space="preserve">
+    <value>Зупинити все</value>
+  </data>
+  <data name="Proton.Tools.Delete" xml:space="preserve">
+    <value>Видалити префікс</value>
+  </data>
+  <data name="Proton.Tools.OpenFolder" xml:space="preserve">
+    <value>Відкрити теку</value>
+  </data>
+  <data name="Proton.Tools.Running" xml:space="preserve">
+    <value>Виконується {0}…</value>
+  </data>
+  <data name="Proton.Tools.Finished" xml:space="preserve">
+    <value>{0} завершено</value>
+  </data>
+  <data name="Proton.Tools.Failed" xml:space="preserve">
+    <value>Помилка {0}: {1}</value>
+  </data>
+  <data name="Proton.Tools.Killed" xml:space="preserve">
+    <value>Зупинено процесів: {0}</value>
+  </data>
+  <data name="Proton.Tools.Deleted" xml:space="preserve">
+    <value>Префікс видалено! Його буде створено знову під час наступного запуску гри.</value>
+  </data>
+  <data name="Proton.Tools.InUse" xml:space="preserve">
+    <value>У префіксі ще щось працює. Спершу зупиніть це.</value>
+  </data>
+  <data name="Proton.Tools.NoUmu" xml:space="preserve">
+    <value>umu-launcher не знайдено. Налаштуйте його в Налаштування › Proton.</value>
+  </data>
+  <data name="Proton.Game.Enabled.Label" xml:space="preserve">
+    <value>Увімкнути Proton</value>
+  </data>
+  <data name="Proton.Game.Enabled.Description" xml:space="preserve">
+    <value>Запускає програми гри через Proton.</value>
+  </data>
+  <data name="Proton.Game.Prefix.Label" xml:space="preserve">
+    <value>Префікс WINE</value>
+  </data>
+  <data name="Proton.Game.Prefix.Shared" xml:space="preserve">
+    <value>Спільний префікс</value>
+  </data>
+  <data name="Proton.Game.Prefix.Game" xml:space="preserve">
+    <value>Каталог установлення гри</value>
+  </data>
+  <data name="Proton.Game.Prefix.Custom" xml:space="preserve">
+    <value>Власне розташування</value>
+  </data>
+  <data name="Proton.Game.Prefix.SharedHint" xml:space="preserve">
+    <value>Використовувати спільний префікс у каталозі встановлення лаунчера.</value>
+  </data>
+  <data name="Proton.Game.Version.Label" xml:space="preserve">
+    <value>Збірка Proton</value>
+  </data>
+  <data name="Proton.Game.Environment.Description" xml:space="preserve">
+    <value>Визначте змінні середовища, по одній у рядку. Формат: NAME=value</value>
+  </data>
+  <data name="Proton.Game.Saved" xml:space="preserve">
+    <value>Налаштування Proton збережено</value>
+  </data>
+  <data name="Proton.Game.LauncherDisabled" xml:space="preserve">
+    <value>Proton вимкнено в налаштуваннях лаунчера. Увімкніть його, щоб дозволити параметри для окремих ігор.</value>
+  </data>
+  <data name="Proton.Queue.Title" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="Proton.Queue.DownloadUmu" xml:space="preserve">
+    <value>Завантажити umu-launcher</value>
+  </data>
+  <data name="Proton.Queue.DownloadRuntime" xml:space="preserve">
+    <value>Завантажити Proton і Steam Runtime</value>
+  </data>
+  <data name="Proton.Queue.CreatePrefix" xml:space="preserve">
+    <value>Створити префікс WINE</value>
+  </data>
+  <data name="Proton.Launch.SettingUp" xml:space="preserve">
+    <value>Підготовка Proton. Стежте за перебігом у розділі «Завантаження».</value>
+  </data>
+  <data name="Proton.Launch.SetupFailed" xml:space="preserve">
+    <value>Не вдалося підготувати Proton для цієї гри. Перегляньте розділ «Завантаження», щоб дізнатися більше, або налаштуйте Proton у налаштуваннях лаунчера.</value>
+  </data>
+  <data name="Proton.Game.Prefix.GameHint" xml:space="preserve">
+    <value>Зберігається в каталозі встановлення гри, у папці .proton.</value>
+  </data>
 </root>

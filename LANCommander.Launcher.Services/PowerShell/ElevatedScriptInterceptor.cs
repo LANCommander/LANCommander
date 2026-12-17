@@ -17,6 +17,11 @@ public class ElevatedScriptInterceptor(
     {
         try
         {
+            // A WINE prefix has no administrator to become, and its scripts need the launcher's own
+            // process, where the prefix's environment is set up
+            if (script.WineEnvironment != null)
+                return false;
+
             if (script.RunAsAdmin && !currentProcessInfo.IsElevated)
             {
                 // These report a result (installed? / did the wrapper launch?) or must be cancellable

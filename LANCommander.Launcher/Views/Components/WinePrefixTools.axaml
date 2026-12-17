@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             x:Class="LANCommander.Launcher.Views.Components.WinePrefixTools"
+             x:DataType="vm:WinePrefixToolsViewModel">
+
+    <!-- Things to do to a WINE prefix: the shared one in Settings, or a game's in Manage -->
+    <StackPanel Spacing="10">
+        <TextBlock Text="{Binding PrefixText}"
+                   Classes="Mono"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   Opacity="0.6"
+                   TextWrapping="Wrap" />
+
+        <WrapPanel Orientation="Horizontal">
+            <Button Classes="Secondary" Margin="0,0,8,8"
+                    Content="{Localize Proton.Tools.Winecfg}"
+                    Command="{Binding OpenWinecfgCommand}" />
+            <Button Classes="Secondary" Margin="0,0,8,8"
+                    Content="{Localize Proton.Tools.OpenFolder}"
+                    Command="{Binding OpenFolderCommand}" />
+            <Button Classes="Secondary" Margin="0,0,8,8"
+                    Content="{Localize Proton.Tools.Kill}"
+                    Command="{Binding KillCommand}" />
+            <Button Classes="Secondary" Margin="0,0,8,8"
+                    Content="{Localize Proton.Tools.Delete}"
+                    Command="{Binding DeleteCommand}" />
+        </WrapPanel>
+
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox Grid.Column="0"
+                     Text="{Binding WinetricksVerbs}"
+                     Watermark="{Localize Proton.Tools.WinetricksWatermark}" />
+            <Button Grid.Column="1" Classes="Secondary"
+                    Margin="8,0,0,0"
+                    Content="{Localize Proton.Tools.Winetricks}"
+                    Command="{Binding RunWinetricksCommand}" />
+        </Grid>
+
+        <TextBlock Text="{Binding Status}"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   Opacity="0.7"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+</UserControl>

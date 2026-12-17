@@ -292,6 +292,10 @@
                                 IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Compatibility}">
                             <TextBlock Text="{Localize Settings.Compatibility.WindowsOnly}" />
                         </Border>
+                        <Border Classes="StatusTag" VerticalAlignment="Center"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Proton}">
+                            <TextBlock Text="{Localize Settings.Proton.LinuxOnly}" />
+                        </Border>
                     </StackPanel>
                     <TextBlock Text="{Binding SelectedSection.Description}"
                                IsVisible="{Binding SelectedSection.HasDescription}"
@@ -561,6 +565,11 @@
 
                         <components:InterposerSettingsRows DataContext="{Binding Interposer}" />
                     </StackPanel>
+
+                    <!-- ══ Proton: Windows games on Linux (Linux only) ══════════ -->
+                    <Panel IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Proton}">
+                        <components:ProtonSettingsSection DataContext="{Binding Proton}" />
+                    </Panel>
 
                     <!-- ══ Plugins ═════════════════════════════════════════════ -->
                     <Border Classes="Card"

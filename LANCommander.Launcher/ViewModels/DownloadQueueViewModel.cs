@@ -116,6 +116,12 @@ public partial class DownloadQueueViewModel : ViewModelBase
         // not through a child scope that would be disposed immediately.
         _installService = _serviceProvider.GetRequiredService<InstallService>();
 
+        _installService.ProtonSetupText = () => (
+            Localize(Strings.Proton.Queue.Title),
+            Localize(Strings.Proton.Queue.DownloadUmu),
+            Localize(Strings.Proton.Queue.DownloadRuntime),
+            Localize(Strings.Proton.Queue.CreatePrefix));
+
         _installService.OnQueueChanged += OnQueueChanged;
         _installService.OnProgress += OnProgress;
         _installService.OnTaskProgressUpdate += OnTaskProgressUpdate;
@@ -843,6 +849,9 @@ public partial class InstallQueueItemViewModel : ViewModelBase
             };
 #pragma warning restore CS0618
         }
+
+        if (item is InstallQueueProtonRuntime)
+            return "Wine";
 
         return item.ItemType switch
         {

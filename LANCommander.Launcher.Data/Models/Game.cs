@@ -71,6 +71,12 @@ namespace LANCommander.Launcher.Data.Models
         /// </summary>
         public string? RedistributableOptions { get; set; }
 
+        /// <summary>
+        /// The player's Proton settings for this game on Linux, as JSON: whether it runs through Proton, its
+        /// WINE prefix and Proton build. Never sent to or from the server. Null uses the launcher's defaults.
+        /// </summary>
+        public string? ProtonOptions { get; set; }
+
         public Guid? BaseGameId { get; set; }
         [ForeignKey(nameof(BaseGameId))]
         public virtual Game? BaseGame { get; set; }

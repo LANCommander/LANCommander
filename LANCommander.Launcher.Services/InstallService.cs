@@ -83,6 +83,93 @@ namespace LANCommander.Launcher.Services
 
         private QueueScope CreateQueueScope() => new(_scopeFactory.CreateScope());
 
+        /// <summary>
+        /// The text of Proton's queue item: its title, then its tasks', downloading umu-launcher, downloading
+        /// Proton and its runtime, and creating the prefix. Set by the UI, which can localize it.
+        /// </summary>
+        public Func<(string Title, string DownloadUmu, string DownloadRuntime, string CreatePrefix)> ProtonSetupText { get; set; } =
+            () => ("Proton", "Download umu-launcher", "Download Proton and the Steam Runtime", "Create the WINE prefix");
+
+        private Compatibility.ProtonRuntimeService? GetProtonRuntime()
+        {
+            if (!Compatibility.ProtonRuntimeService.IsSupported)
+                return null;
+
+            using var scope = _scopeFactory.CreateScope();
+
+            // A singleton, so it outlives the scope
+            return scope.ServiceProvider.GetService<Compatibility.ProtonRuntimeService>();
+        }
+
+        /// <summary>
+        /// Queues setting Proton up for a game that needs it and doesn't have it ready: downloading
+        /// umu-launcher, Proton and the Steam Runtime, and creating the game's prefix. Null when nothing
+        /// needs doing; otherwise the queue item, which may already have been queued for another game.
+        /// </summary>
+        /// <param name="dependsOnId">The game it waits for, as a game's redistributables do; null to run first.</param>
+        private InstallQueueProtonRuntime? QueueProtonSetup(Game localGame, Guid? dependsOnId)
+        {
+            var runtime = GetProtonRuntime();
+
+            if (runtime == null)
+                return null;
+
+            var environment = runtime.CreateEnvironment(localGame.Id, localGame.InstallDirectory, Compatibility.GameProtonOptions.Parse(localGame.ProtonOptions));
+
+            if (environment == null || runtime.IsReady(environment))
+                return null;
+
+            var queued = Queue.OfType<InstallQueueProtonRuntime>()
+                .FirstOrDefault(i => i.Status.ValueIsIn(InstallStatus.Queued, InstallStatus.Starting, InstallStatus.Downloading, InstallStatus.InstallingRedistributables));
+
+            if (queued != null)
+            {
+                // Already setting up that prefix; one for another prefix waits for it to finish
+                if (queued.Environment.PrefixPath == environment.PrefixPath)
+                    return queued;
+            }
+
+            // Only the latest setup stays in the queue's history
+            foreach (var finished in Queue.OfType<InstallQueueProtonRuntime>().Where(i => !i.State && i.Status != InstallStatus.Queued).ToList())
+                Queue.Remove(finished);
+
+            var text = ProtonSetupText();
+            var item = new InstallQueueProtonRuntime(environment, dependsOnId, text.Title, (text.DownloadUmu, text.DownloadRuntime, text.CreatePrefix));
+
+            // A second prefix's setup waits for the first's, which may be fetching the same Proton
+            if (queued != null)
+                item.DependsOnId = queued.Id;
+
+            Logger?.LogInformation("[InstallQueue] Queuing Proton setup for {Title} ({Id}) in prefix {Prefix}", localGame.Title, localGame.Id, environment.PrefixPath);
+
+            Queue.Add(item);
+
+            return item;
+        }
+
+        /// <summary>
+        /// Readies Proton for a Windows game before it starts: when it isn't set up, queues the setup,
+        /// where the player can follow it among the downloads, and waits for it.
+        /// </summary>
+        /// <returns>Whether Proton is ready; false when its setup failed or was canceled.</returns>
+        public async Task<bool> EnsureProtonAsync(Game localGame, CancellationToken cancellationToken = default)
+        {
+            var item = QueueProtonSetup(localGame, dependsOnId: null);
+
+            if (item == null)
+                return true;
+
+            OnQueueChanged?.Invoke();
+
+            if (!Queue.Any(i => i.State))
+            {
+                item.Status = InstallStatus.Starting;
+                _ = Task.Run(() => Next());
+            }
+
+            return await item.Completion.Task.WaitAsync(cancellationToken);
+        }
+
         public InstallService(
             ILogger<InstallService> logger,
             IServiceScopeFactory scopeFactory,
@@ -377,6 +464,22 @@ namespace LANCommander.Launcher.Services
                 Queue.Add(queueItem);
             }
 
+            // A Windows game on Linux plays through Proton, set up after it like one of its redistributables
+            if (Compatibility.ProtonRuntimeService.IsSupported
+                && Compatibility.ProtonRuntimeService.NeedsProton((gameInfo.Actions ?? [])
+                    .Where(a => a.Type is ActionType.Primary or ActionType.Secondary)
+                    .Select(a => (a.Platforms, a.Path))))
+            {
+                try
+                {
+                    QueueProtonSetup(game, dependsOnId: game.Id);
+                }
+                catch (Exception ex)
+                {
+                    Logger?.LogWarning(ex, "[InstallQueue] Add: Could not queue Proton's setup for {GameTitle}", gameInfo.Title);
+                }
+            }
+
             Logger?.LogInformation("[InstallQueue] Add: Queue now has {Count} items: {Items}",
                 Queue.Count,
                 string.Join(", ", Queue.Select(i => $"{i.Title}({i.Status}, depends={i.DependsOnId})")));
@@ -559,6 +662,10 @@ namespace LANCommander.Launcher.Services
 
                     case DownloadQueueRedistributable redistQueueItem:
                         await Next(redistQueueItem);
+                        return;
+
+                    case InstallQueueProtonRuntime protonQueueItem:
+                        await Next(protonQueueItem);
                         return;
                 }
 
@@ -1403,6 +1510,115 @@ namespace LANCommander.Launcher.Services
             }
 
             return true;
+        }
+
+        private async Task Next(InstallQueueProtonRuntime queueItem)
+        {
+            var runtime = GetProtonRuntime();
+
+            queueItem.Status = InstallStatus.Downloading;
+            OnQueueChanged?.Invoke();
+
+            var tasks = new Dictionary<Compatibility.ProtonSetupStep, InstallTaskDefinition>
+            {
+                [Compatibility.ProtonSetupStep.DownloadUmu] = queueItem.DownloadUmuTask,
+                [Compatibility.ProtonSetupStep.DownloadRuntime] = queueItem.DownloadRuntimeTask,
+                [Compatibility.ProtonSetupStep.CreatePrefix] = queueItem.CreatePrefixTask,
+            };
+
+            InstallTaskDefinition? current = null;
+
+            void Report(InstallTaskDefinition task, InstallTaskStatus status, float progress = 0, long bytes = 0, long speed = 0, string? error = null)
+            {
+                OnSdkTaskProgress(new InstallTaskProgress
+                {
+                    QueueItemId = queueItem.Id,
+                    TaskId = task.Id,
+                    TaskType = task.Type,
+                    TaskTitle = task.Title,
+                    TaskStatus = status,
+                    Progress = progress,
+                    BytesTransferred = bytes,
+                    TransferSpeed = speed,
+                    Indeterminate = status == InstallTaskStatus.Running && progress == 0,
+                    ErrorMessage = error,
+                });
+            }
+
+            // Steps arrive in order; each one starting finishes those before it
+            var progress = new SynchronousProgress<Compatibility.ProtonSetupProgress>(update =>
+            {
+                if (!tasks.TryGetValue(update.Step, out var task))
+                    task = null;
+
+                if (task != current)
+                {
+                    foreach (var earlier in queueItem.Tasks.Where(t => t.Order < (task?.Order ?? int.MaxValue) && t.Order >= (current?.Order ?? 0)))
+                        Report(earlier, InstallTaskStatus.Completed, 1);
+
+                    current = task;
+                }
+
+                if (task == null)
+                    return;
+
+                queueItem.Status = update.Step == Compatibility.ProtonSetupStep.CreatePrefix
+                    ? InstallStatus.InstallingRedistributables
+                    : InstallStatus.Downloading;
+                queueItem.TransferSpeed = update.BytesPerSecond;
+
+                Report(task, InstallTaskStatus.Running, (float)(update.Fraction ?? 0), update.BytesTransferred, update.BytesPerSecond);
+            });
+
+            try
+            {
+                if (runtime == null)
+                    throw new InvalidOperationException("Proton is not supported here");
+
+                await runtime.SetUpAsync(queueItem.Environment, progress, queueItem.CancellationToken.Token);
+
+                foreach (var task in queueItem.Tasks)
+                    Report(task, InstallTaskStatus.Completed, 1);
+
+                queueItem.CompletedOn = DateTime.Now;
+                queueItem.Status = InstallStatus.Complete;
+                queueItem.TransferSpeed = 0;
+                queueItem.Completion.TrySetResult(true);
+
+                Logger?.LogInformation("Proton is set up in {Prefix}", queueItem.Environment.PrefixPath);
+            }
+            catch (OperationCanceledException)
+            {
+                Logger?.LogInformation("Proton setup canceled");
+                queueItem.Status = InstallStatus.Canceled;
+                queueItem.Completion.TrySetResult(false);
+            }
+            catch (Exception ex)
+            {
+                Logger?.LogError(ex, "Could not set Proton up in {Prefix}", queueItem.Environment.PrefixPath);
+
+                if (current != null)
+                    Report(current, InstallTaskStatus.Failed, error: ex.Message);
+
+                queueItem.Status = InstallStatus.Failed;
+                queueItem.Completion.TrySetResult(false);
+            }
+
+            OnQueueChanged?.Invoke();
+
+            await Next();
+        }
+
+        /// <summary>Reports on the reporting thread, in order, where <see cref="Progress{T}"/> would post.</summary>
+        private sealed class SynchronousProgress<T>(Action<T> handler) : IProgress<T>
+        {
+            private readonly object _lock = new();
+
+            public void Report(T value)
+            {
+                lock (_lock)
+                    handler(value);
+            }
         }
 
         private async Task InstallRedistributable(DownloadQueueRedistributable currentItem)

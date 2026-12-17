@@ -1,5 +1,6 @@
 using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Clients;
+using LANCommander.SDK.Compatibility;
 using LANCommander.SDK.Factories;
 using LANCommander.SDK.Models;
 using LANCommander.SDK.PeerToPeer;
@@ -27,6 +28,10 @@ public static class IServiceCollectionExtensions
         services.TryAddSingleton<ITokenProvider, TokenProvider>();
         services.TryAddSingleton<INetworkInformationProvider, NetworkInformationProvider>();
         services.TryAddSingleton<IServerAddressProvider, ServerAddressProvider>();
+
+        // Hosts that can run Windows games through WINE replace this
+        services.TryAddSingleton<IWineEnvironmentProvider, NullWineEnvironmentProvider>();
+        services.AddSingleton<WineSessionResolver>();
         
         services.AddSingleton<IRpcSubscriber, RpcSubscriber>();
         services.AddSingleton<RpcClient>();

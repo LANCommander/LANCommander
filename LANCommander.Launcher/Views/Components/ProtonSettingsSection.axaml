@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             x:Class="LANCommander.Launcher.Views.Components.ProtonSettingsSection"
+             x:DataType="vm:ProtonSettingsViewModel">
+
+    <!-- The Proton section of Settings: umu-launcher, Proton builds and the shared prefix. Takes its
+         row styles from the Settings view it sits in. -->
+    <StackPanel Spacing="16">
+
+        <Border Classes="Card">
+            <Border Classes="SettingRow">
+                <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding Enabled}">
+                    <StackPanel>
+                        <TextBlock Classes="SettingLabel" Text="{Localize Proton.Enabled.Label}" />
+                        <TextBlock Classes="SettingCaption" Text="{Localize Proton.Enabled.Description}" />
+                    </StackPanel>
+                </CheckBox>
+            </Border>
+        </Border>
+
+        <!-- umu-launcher: found, downloaded, or pointed at -->
+        <Border Classes="Card">
+            <StackPanel>
+                <Border Classes="SettingRow">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="SettingLabel" Text="{Localize Proton.Umu.Label}" />
+                            <TextBlock Classes="SettingCaption" Text="{Localize Proton.Umu.Description}" />
+                            <TextBlock Classes="SettingStatus" Text="{Binding UmuStatus}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="SettingControl Secondary"
+                                Content="{Localize Proton.Umu.Download}"
+                                Command="{Binding DownloadUmuCommand}" />
+                    </Grid>
+                </Border>
+                <Border Classes="SettingRow">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="SettingLabel" Text="{Localize Proton.Umu.Path.Label}" />
+                        </StackPanel>
+                        <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                               Width="380"
+                                               Mode="File"
+                                               Text="{Binding UmuRunPath, Mode=TwoWay}"
+                                               Watermark="{Localize Proton.Umu.Path.Watermark}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Proton builds on this host -->
+        <Border Classes="Card">
+            <StackPanel>
+                <Border Classes="SettingRow">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="SettingLabel" Text="{Localize Proton.Builds.Label}" />
+                            <TextBlock Classes="SettingCaption" Text="{Localize Proton.Builds.Description}" />
+                            <TextBlock Classes="SettingStatus" Text="{Binding DownloadStatus}" Margin="0,4,0,0"
+                                       IsVisible="{Binding DownloadStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="SettingControl Secondary"
+                                Content="{Localize Proton.Builds.DownloadGe}"
+                                Command="{Binding DownloadGeProtonCommand}" />
+                    </Grid>
+                </Border>
+                <Border Classes="SettingRow" IsVisible="{Binding !HasBuilds}">
+                    <TextBlock Classes="SettingCaption" Text="{Localize Proton.Builds.None}" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Builds}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProtonBuildItem">
+                            <Border Classes="SettingRow" Padding="16,10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Classes="SettingLabel" Text="{Binding Name}" />
+                                        <TextBlock Classes="SettingCaption" Text="{Binding SourceText}" ToolTip.Tip="{Binding Path}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="SettingControl Secondary"
+                                            Content="{Localize Proton.Builds.Delete}"
+                                            IsVisible="{Binding CanDelete}"
+                                            Command="{Binding DeleteCommand}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- What games use unless they choose otherwise -->
+        <Border Classes="Card">
+            <StackPanel>
+                <Border Classes="SettingRow">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="SettingLabel" Text="{Localize Proton.Version.Label}" />
+                            <TextBlock Classes="SettingCaption" Text="{Localize Proton.Version.Description}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Classes="SettingControl"
+                                  ItemsSource="{Binding VersionOptions}"
+                                  SelectedItem="{Binding SelectedVersion}"
+                                  Width="280">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ProtonVersionOption">
+                                    <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                </Border>
+                <Border Classes="SettingRow">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="SettingLabel" Text="{Localize Proton.Prefix.Label}" />
+                            <TextBlock Classes="SettingCaption" Text="{Localize Proton.Prefix.Description}" />
+                        </StackPanel>
+                        <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                               Width="380"
+                                               Mode="Directory"
+                                               Text="{Binding DefaultPrefixPath, Mode=TwoWay}"
+                                               Watermark="{Binding DefaultPrefixWatermark}" />
+                    </Grid>
+                </Border>
+                <Border Classes="SettingRow">
+                    <StackPanel Spacing="8">
+                        <StackPanel>
+                            <TextBlock Classes="SettingLabel" Text="{Localize Proton.Environment.Label}" />
+                            <TextBlock Classes="SettingCaption" Text="{Localize Proton.Environment.Description}" />
+                        </StackPanel>
+                        <TextBox Text="{Binding EnvironmentVariables}"
+                                 AcceptsReturn="True"
+                                 Classes="Mono"
+                                 MinHeight="72"
+                                 TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- The shared prefix -->
+        <Border Classes="Card">
+            <Border Classes="SettingRow">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="SettingLabel" Text="{Localize Proton.Tools.Label}" />
+                    <components:WinePrefixTools DataContext="{Binding Tools}" />
+                </StackPanel>
+            </Border>
+        </Border>
+    </StackPanel>
+</UserControl>

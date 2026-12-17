@@ -1,3 +1,5 @@
+using LANCommander.Launcher.Services.Compatibility;
+using LANCommander.SDK.Compatibility;
 ﻿using LANCommander.Launcher.Data;
 using LANCommander.Launcher.Services.Import;
 using LANCommander.Launcher.Services.Import.Factories;
@@ -67,6 +69,12 @@ namespace LANCommander.Launcher.Services.Extensions
 
             if (OperatingSystem.IsWindows())
                 services.AddSingleton<IGameProcessStarter, InterposerGameProcessStarter>();
+
+            // Windows games run through Proton on Linux. Registered everywhere so settings can bind to it;
+            // it only ever runs a game on Linux.
+            services.AddSingleton<ProtonRuntimeService>();
+            services.AddSingleton<WineEnvironmentProvider>();
+            services.AddSingleton<IWineEnvironmentProvider>(sp => sp.GetRequiredService<WineEnvironmentProvider>());
 
             // Who on the server is playing what, for chat and game details
             services.AddSingleton<PresenceService>();

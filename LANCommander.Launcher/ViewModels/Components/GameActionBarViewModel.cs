@@ -471,6 +471,61 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>
+    /// Readies Proton for an action that runs through it. When it isn't set up yet, its setup joins the
+    /// download queue, where the player can follow it, and the game starts once it finishes. Throws,
+    /// for the player to see, when it fails.
+    /// </summary>
+    private async Task EnsureProtonReadyAsync(SDK.Models.Manifest.Action action, Game localGame, IServiceProvider services)
+    {
+        if (!Services.Compatibility.ProtonRuntimeService.IsSupported)
+            return;
+
+        var gameClient = services.GetRequiredService<GameClient>();
+        var shims = await gameClient.GetShimsAsync(InstallDirectory, GameId);
+        var bridge = CompatibilityResolver.GetBridge(CompatibilityResolver.GetPlatforms(action, shims), shims);
+
+        if (!CompatibilityResolver.IsWineShim(bridge))
+            return;
+
+        // The singleton the download queue shows
+        var installService = _serviceProvider.GetRequiredService<InstallService>();
+
+        StatusMessage = Localize(Strings.Proton.Launch.SettingUp);
+
+        if (!await installService.EnsureProtonAsync(localGame))
+            throw new InvalidOperationException(Localize(Strings.Proton.Launch.SetupFailed));
+
+        StatusMessage = Localize(Strings.Game.Launch.StartingAction, action.Name);
+    }
+
+    /// <summary>
+    /// Whether the installed game only plays on this host by being bridged to Windows: its play
+    /// actions are all for Windows, and so is at least one.
+    /// </summary>
+    private async Task<bool> NeedsWineAsync()
+    {
+        try
+        {
+            var manifest = await ManifestHelper.ReadAsync<SDK.Models.Manifest.Game>(InstallDirectory, GameId);
+
+            var playActions = manifest?.Actions?
+                .Where(a => a.Type is ActionType.Primary or ActionType.Secondary)
+                .Select(CompatibilityResolver.GetEffectivePlatforms)
+                .ToList() ?? [];
+
+            return playActions.Count > 0
+                && playActions.All(p => !CompatibilityResolver.IsNativelyRunnable(p))
+                && playActions.Any(p => p.HasFlag(SDK.Enums.RuntimePlatform.Windows));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not tell whether {GameId} is a Windows game", GameId);
+
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Loads available actions for the current game
     /// </summary>
     private async Task LoadActionsAsync()
@@ -514,7 +569,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                     if (!duplicateNames.Contains(action.Name))
                         return null;
 
-                    var bridge = CompatibilityResolver.GetBridge(action.Platforms, shims);
+                    var bridge = CompatibilityResolver.GetBridge(CompatibilityResolver.GetPlatforms(action, shims), shims);
 
                     return bridge == null ? null : Localize(Strings.Game.Launch.ViaRuntime, action.Name, bridge.Label);
                 }
@@ -522,7 +577,7 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 IEnumerable<SDK.Models.Manifest.Action> Ordered(ActionType type) =>
                     actions
                         .Where(a => a.Type == type)
-                        .OrderByDescending(a => CompatibilityResolver.GetBridge(a.Platforms, shims) == null)
+                        .OrderByDescending(a => CompatibilityResolver.GetBridge(CompatibilityResolver.GetPlatforms(a, shims), shims) == null)
                         .ThenBy(a => a.SortOrder);
 
                 void Fill(ObservableCollection<GameActionViewModel> list, ActionType type)
@@ -1090,6 +1145,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 UpdatePresence(discordClient, localGame);
 
                 // Run the game
+                await EnsureProtonReadyAsync(primaryAction, localGame, scope.ServiceProvider);
+
                 await gameService.Run(localGame, primaryAction);
 
                 StatusMessage = null;
@@ -1189,6 +1246,8 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             _logger.LogInformation("Running action {ActionName} for game {GameId}", action.Name, GameId);
 
             UpdatePresence(discordClient, localGame);
+
+            await EnsureProtonReadyAsync(action, localGame, scope.ServiceProvider);
 
             // Run the game with the specific action
             await gameService.Run(localGame, action);
@@ -1495,6 +1554,46 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
                 };
 
                 manageVm.Sections.Add(compatibilitySection);
+            }
+
+            // ── Proton section (installed Windows games, Linux only) ──────────
+            // The game's WINE prefix and Proton build, over the launcher's
+            if (IsInstalled && Services.Compatibility.ProtonRuntimeService.IsSupported && await NeedsWineAsync())
+            {
+                var protonRuntime = scope.ServiceProvider.GetRequiredService<Services.Compatibility.ProtonRuntimeService>();
+                var launcherSettings = scope.ServiceProvider.GetRequiredService<SettingsProvider<LANCommander.Launcher.Settings.Settings>>().CurrentValue;
+
+                var protonVm = new GameProtonSettingsViewModel(
+                    protonRuntime,
+                    _logger,
+                    GameId,
+                    localGame.InstallDirectory,
+                    Services.Compatibility.GameProtonOptions.Parse(localGame.ProtonOptions),
+                    launcherSettings.Proton);
+
+                var protonSection = new ManageSectionViewModel
+                {
+                    Title = Localize(Strings.Game.Manage.Tabs.Proton),
+                    IconValue = "Wine",
+                    Content = protonVm,
+                    ActionText = Localize(Strings.Common.Actions.Save),
+                };
+
+                protonSection.ActionAsync = async () =>
+                {
+                    localGame.ProtonOptions = protonVm.Collect().Serialize();
+
+                    await gameService.UpdateAsync(localGame);
+
+                    protonVm.Tools.Refresh();
+                    protonSection.Status = Localize(Strings.Proton.Game.Saved);
+                    _logger.LogInformation("Saved Proton settings for {GameId} ({Title})", GameId, Title);
+
+                    // Turning Proton on or off changes which actions can run
+                    _ = LoadActionsAsync();
+                };
+
+                manageVm.Sections.Add(protonSection);
             }
 
             // ── Modify section (installed games only) ───────────────────────────

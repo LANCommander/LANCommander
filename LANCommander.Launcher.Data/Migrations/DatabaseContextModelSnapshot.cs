@@ -295,6 +295,9 @@ namespace LANCommander.Launcher.Data.Migrations
                     b.Property<string>("Options")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ProtonOptions")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("RedistributableOptions")
                         .HasColumnType("TEXT");
 

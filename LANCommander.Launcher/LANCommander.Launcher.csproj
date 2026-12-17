@@ -88,7 +88,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AdditionalFiles Include="Resources\Strings.resx" />
+    <!--<AdditionalFiles Include="Resources\Strings.resx" />-->
     <CompilerVisibleProperty Include="LocalizationMarkupExtension" />
     <ProjectReference Include="..\LANCommander.OnScreenKeyboard\LANCommander.OnScreenKeyboard.csproj" />
     <ProjectReference Include="..\LANCommander.Localization.SourceGenerators\LANCommander.Localization.SourceGenerators.csproj"

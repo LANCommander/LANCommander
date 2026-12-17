@@ -42,16 +42,27 @@ namespace LANCommander.SDK.Helpers
 
         private bool _reportedRootExit;
 
+        // When set, only the processes it picks keep the game running, once one of them has started
+        private readonly Func<int, bool> _isGameProcess;
+        private readonly HashSet<int> _gameProcesses = new();
+
         /// <param name="root">The game's first process, already started. Not disposed by the tree.</param>
         /// <param name="launchedAtUtc">
         /// When the game was started; descendants that started earlier belong to an earlier process
         /// that had the same process ID. Defaults to the first process's start time.
         /// </param>
         /// <param name="logger">Logs which processes keep the game running once its first has exited.</param>
-        public ProcessTree(Process root, DateTime? launchedAtUtc = null, ILogger logger = null)
+        /// <param name="isGameProcess">
+        /// Picks, by process ID, the processes that are the game, as opposed to the runtime it runs in,
+        /// such as WINE's services and the wrappers around them, which can outlive the game or serve other
+        /// games too. Until one has started, the tree runs while its first process does. Null for every
+        /// process to count.
+        /// </param>
+        public ProcessTree(Process root, DateTime? launchedAtUtc = null, ILogger logger = null, Func<int, bool> isGameProcess = null)
         {
             _root = root ?? throw new ArgumentNullException(nameof(root));
             _logger = logger;
+            _isGameProcess = isGameProcess;
             _notBeforeUtc = (launchedAtUtc ?? TryGetStartTimeUtc(root) ?? DateTime.MinValue.AddDays(1)) - StartTolerance;
 
             _members[root.Id] = root;
@@ -79,8 +90,42 @@ namespace LANCommander.SDK.Helpers
             get
             {
                 lock (_lock)
-                    return _members.Values.Any(IsAlive);
+                {
+                    if (_isGameProcess == null)
+                        return _members.Values.Any(IsAlive);
+
+                    foreach (var process in _members.Values)
+                    {
+                        if (!IsAlive(process))
+                            continue;
+
+                        // A process's name can change after it starts, as WINE's loader becomes the .exe
+                        if (_gameProcesses.Contains(process.Id) || IsGameProcess(process))
+                            return true;
+                    }
+
+                    return _gameProcesses.Count == 0 && IsAlive(_root);
+                }
             }
+        }
+
+        private bool IsGameProcess(Process process)
+        {
+            bool isGame;
+
+            try
+            {
+                isGame = _isGameProcess(process.Id);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                isGame = false;
+            }
+
+            if (isGame && _gameProcesses.Add(process.Id))
+                _logger?.LogDebug("Game process {ProcessName} ({ProcessId}) started", SafeName(process), process.Id);
+
+            return isGame;
         }
 
         /// <summary>

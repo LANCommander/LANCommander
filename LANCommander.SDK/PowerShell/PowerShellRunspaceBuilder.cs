@@ -55,6 +55,10 @@ namespace LANCommander.SDK.PowerShell
             // The var: drive the global variables are read from, as $var:Name
             initialSessionState.Providers.Add(new SessionStateProviderEntry(GlobalVariableProvider.ProviderName, typeof(GlobalVariableProvider), null));
 
+            // HKCU: and HKLM: for Windows games' scripts, in their WINE prefix. Windows has its own
+            if (!OperatingSystem.IsWindows())
+                initialSessionState.Providers.Add(new SessionStateProviderEntry(WineRegistryProvider.ProviderName, typeof(WineRegistryProvider), null));
+
             RegisterPluginCmdlets(initialSessionState);
 
             return initialSessionState;

@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             x:Class="LANCommander.Launcher.Views.Components.GameProtonSettingsEditor"
+             x:DataType="vm:GameProtonSettingsViewModel">
+
+    <!-- A game's own Proton settings, over the launcher's, in its Manage dialog on Linux -->
+    <StackPanel Spacing="16">
+
+        <TextBlock Text="{Localize Proton.Game.LauncherDisabled}"
+                   IsVisible="{Binding !IsLauncherEnabled}"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   Foreground="{DynamicResource WarningBrush}"
+                   TextWrapping="Wrap" />
+
+        <StackPanel Spacing="2">
+            <CheckBox IsChecked="{Binding Enabled}"
+                      Content="{Localize Proton.Game.Enabled.Label}" />
+            <TextBlock Text="{Localize Proton.Game.Enabled.Description}"
+                       FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Spacing="12" IsEnabled="{Binding Enabled}">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Localize Proton.Game.Prefix.Label}"
+                           FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" />
+                <ComboBox ItemsSource="{Binding PrefixModes}"
+                          SelectedItem="{Binding SelectedPrefixMode}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GameProtonSettingsViewModel+PrefixModeOption">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <components:PathPicker Mode="Directory"
+                                       IsVisible="{Binding IsCustomPrefix}"
+                                       Text="{Binding CustomPrefixPath, Mode=TwoWay}" />
+                <TextBlock Text="{Localize Proton.Game.Prefix.SharedHint}"
+                           IsVisible="{Binding IsSharedPrefix}"
+                           FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Localize Proton.Game.Prefix.GameHint}"
+                           IsVisible="{Binding IsGamePrefix}"
+                           FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Localize Proton.Game.Version.Label}"
+                           FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" />
+                <ComboBox ItemsSource="{Binding VersionOptions}"
+                          SelectedItem="{Binding SelectedVersion}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProtonVersionOption">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Localize Proton.Environment.Label}"
+                           FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" />
+                <TextBlock Text="{Localize Proton.Game.Environment.Description}"
+                           FontSize="{DynamicResource FontSizeCaption}" Opacity="0.45"
+                           TextWrapping="Wrap" />
+                <TextBox Text="{Binding EnvironmentVariables}"
+                         AcceptsReturn="True"
+                         Classes="Mono"
+                         MinHeight="72"
+                         TextWrapping="NoWrap" />
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="{Localize Proton.Tools.Label}"
+                           FontSize="{DynamicResource FontSizeLabel}" FontWeight="SemiBold" />
+                <components:WinePrefixTools DataContext="{Binding Tools}" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

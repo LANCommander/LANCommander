@@ -102,6 +102,12 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private InterposerSettingsViewModel? _interposer;
 
+    // Proton Settings: Windows games on Linux
+    public bool IsProtonAvailable => Services.Compatibility.ProtonRuntimeService.IsSupported;
+
+    [ObservableProperty]
+    private ProtonSettingsViewModel? _proton;
+
     // Debug Settings
     [ObservableProperty]
     private bool _enableScriptDebugging;
@@ -243,6 +249,10 @@ public partial class SettingsViewModel : ViewModelBase
             Sections.Add(new SettingsSectionItem(SettingsSectionItem.CompatibilityKey, "PuzzlePiece",
                 Localize(Strings.Settings.Compatibility.Heading), Localize(Strings.Settings.Sections.Compatibility.Description)));
 
+        if (IsProtonAvailable)
+            Sections.Add(new SettingsSectionItem(SettingsSectionItem.ProtonKey, "Wine",
+                Localize(Strings.Settings.Sections.Proton.Title), Localize(Strings.Settings.Sections.Proton.Description)));
+
         Sections.Add(new SettingsSectionItem(SettingsSectionItem.PluginsKey, "Package",
             Localize(Strings.Plugins.Title), Localize(Strings.Settings.Sections.Plugins.Description)));
         Sections.Add(new SettingsSectionItem(SettingsSectionItem.UpdatesKey, "ArrowLineUp",
@@ -335,6 +345,15 @@ public partial class SettingsViewModel : ViewModelBase
         if (IsCompatibilityAvailable)
             _ = Interposer.LoadDevicesAsync(scope.ServiceProvider.GetRequiredService<Services.Platform.IDeviceCatalog>());
 
+        // Proton settings
+        if (IsProtonAvailable)
+        {
+            Proton ??= new ProtonSettingsViewModel(
+                _serviceProvider.GetRequiredService<Services.Compatibility.ProtonRuntimeService>(), _logger);
+
+            Proton.Load(settings.Proton);
+        }
+
         // Debug settings
         EnableScriptDebugging = settings.Debug.EnableScriptDebugging;
         LoggingPath = settings.Debug.LoggingPath ?? "Logs";
@@ -403,6 +422,9 @@ public partial class SettingsViewModel : ViewModelBase
                 if (Interposer != null)
                     s.Interposer.Options = Interposer.CollectValues();
 
+                // Proton settings
+                Proton?.Apply(s.Proton);
+
                 // Debug settings
                 s.Debug.EnableScriptDebugging = EnableScriptDebugging;
                 s.Debug.LoggingPath = LoggingPath;
@@ -418,6 +440,8 @@ public partial class SettingsViewModel : ViewModelBase
             if (_serviceProvider.GetService<LANCommander.Launcher.Services.PeerToPeerSeedingService>() is { } seeding)
                 _ = seeding.ApplyAsync();
             
+            Proton?.OnSaved();
+
             SettingsSaved?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
@@ -545,6 +569,7 @@ public partial class SettingsSectionItem : ObservableObject
     public const string InterfaceKey = "Interface";
     public const string NotificationsKey = "Notifications";
     public const string CompatibilityKey = "Compatibility";
+    public const string ProtonKey = "Proton";
     public const string PluginsKey = "Plugins";
     public const string UpdatesKey = "Updates";
     public const string AdvancedKey = "Advanced";

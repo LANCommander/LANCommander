@@ -92,6 +92,107 @@ namespace LANCommander.SDK.Extensions
             return path.TrimEnd(Path.DirectorySeparatorChar);
         }
 
+        /// <summary>
+        /// Expands a path for a game that plays through WINE: Windows variables and special folders name
+        /// folders in its prefix, drive paths name folders in the prefix, and separators are the host's.
+        /// Without an environment, expands for this host.
+        /// </summary>
+        public static string ExpandEnvironmentVariables(this string path, string installDirectory, Compatibility.WineEnvironment wine, bool skipSlashes = false)
+        {
+            if (wine == null)
+                return path.ExpandEnvironmentVariables(installDirectory, skipSlashes);
+
+            if (path == null)
+                return path;
+
+            path = path.Replace("{InstallDir}", installDirectory);
+
+            foreach (var folder in wine.GetSpecialFolders())
+                path = Regex.Replace(path, Regex.Escape($"%{folder.Key}%"), folder.Value.Replace("$", "$$"), RegexOptions.IgnoreCase);
+
+            foreach (var variable in wine.GetWindowsEnvironmentVariables())
+                path = Regex.Replace(path, Regex.Escape($"%{variable.Key}%"), variable.Value.Replace("$", "$$"), RegexOptions.IgnoreCase);
+
+            // Anything left, e.g. %HOME%, is the host's
+            path = Environment.ExpandEnvironmentVariables(path);
+
+            if (skipSlashes)
+                return path;
+
+            return wine.ToHostPath(path).TrimEnd('/');
+        }
+
+        /// <summary>
+        /// The inverse of <see cref="ExpandEnvironmentVariables(string, string, Compatibility.WineEnvironment, bool)"/>:
+        /// puts back the variables a path in a WINE prefix expanded from, the same ones a Windows host would,
+        /// so saves move between Windows and WINE. Without an environment, deflates for this host.
+        /// </summary>
+        public static string DeflateEnvironmentVariables(this string path, string installDirectory, Compatibility.WineEnvironment wine)
+        {
+            if (wine == null)
+                return path.DeflateEnvironmentVariables(installDirectory);
+
+            path = path.Replace(installDirectory.TrimEnd(Path.DirectorySeparatorChar), "{InstallDir}");
+
+            var specialFolders = wine.GetSpecialFolders();
+
+            foreach (var folder in DeflatableSpecialFolders)
+            {
+                if (specialFolders.TryGetValue(folder, out var value))
+                    path = Regex.Replace(path, Regex.Escape(value), $"%{folder}%", RegexOptions.IgnoreCase);
+            }
+
+            var variables = wine.GetWindowsEnvironmentVariables();
+
+            foreach (var variable in DeflatableVariables)
+            {
+                if (variables.TryGetValue(variable, out var value))
+                    path = Regex.Replace(path, Regex.Escape(value), $"%{variable}%", RegexOptions.IgnoreCase);
+            }
+
+            return path;
+        }
+
+        private static readonly SpecialFolder[] DeflatableSpecialFolders =
+        {
+            SpecialFolder.CommonApplicationData,
+            SpecialFolder.CommonDesktopDirectory,
+            SpecialFolder.CommonDocuments,
+            SpecialFolder.CommonMusic,
+            SpecialFolder.CommonPictures,
+            SpecialFolder.CommonPrograms,
+            SpecialFolder.CommonStartMenu,
+            SpecialFolder.CommonStartup,
+            SpecialFolder.CommonVideos,
+            SpecialFolder.Desktop,
+            SpecialFolder.Fonts,
+            SpecialFolder.MyDocuments,
+            SpecialFolder.MyMusic,
+            SpecialFolder.MyPictures,
+            SpecialFolder.MyVideos,
+            SpecialFolder.StartMenu
+        };
+
+        // The variables DeflateEnvironmentVariables puts back on Windows, most specific first. USERNAME is
+        // left out: in a prefix it is steamuser, which would be put back inside paths that merely contain it
+        private static readonly string[] DeflatableVariables =
+        {
+            "TEMP",
+            "TMP",
+            "LOCALAPPDATA",
+            "APPDATA",
+            "USERPROFILE",
+            "PUBLIC",
+            "ProgramData",
+            "CommonProgramFiles(x86)",
+            "CommonProgramFiles",
+            "ProgramFiles(x86)",
+            "ProgramFiles",
+            "SystemRoot",
+            "windir",
+            "SystemDrive"
+        };
+
         public static string DeflateEnvironmentVariables(this string path, string installDirectory)
         {
             path = path.Replace(installDirectory.TrimEnd(Path.DirectorySeparatorChar), "{InstallDir}");

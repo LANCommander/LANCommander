@@ -149,6 +149,11 @@
             <components:InterposerSettingsEditor />
         </DataTemplate>
 
+        <!-- Proton section: the game's WINE prefix and Proton build (Linux) -->
+        <DataTemplate DataType="vm:GameProtonSettingsViewModel">
+            <components:GameProtonSettingsEditor />
+        </DataTemplate>
+
         <!-- Modify section -->
         <DataTemplate DataType="vm:InstallOptionsViewModel">
             <views:InstallOptionsBody />

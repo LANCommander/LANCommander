@@ -22,6 +22,28 @@ namespace LANCommander.SDK.Services
     {
         public bool Debug { get; set; }
 
+        /// <summary>
+        /// Whether the script of <paramref name="type"/> runs for a game: a Windows one runs for a game
+        /// that plays through WINE, else one for this host.
+        /// </summary>
+        private static bool Supports(System.Collections.Generic.IEnumerable<SDK.Models.Manifest.Script> scripts, Enums.ScriptType type, Compatibility.WineEnvironment wine)
+        {
+            var platforms = scripts?.FirstOrDefault(s => s.Type == type)?.Platforms ?? Enums.RuntimePlatform.None;
+
+            return Compatibility.WineSessionResolver.Supports(platforms, wine);
+        }
+
+        /// <summary>The WINE prefix a game's scripts work in, when it plays through WINE.</summary>
+        private async Task<Compatibility.WineEnvironment> GetWineEnvironmentAsync(string installDirectory, SDK.Models.Manifest.Game manifest)
+        {
+            var resolver = serviceProvider.GetService<Compatibility.WineSessionResolver>();
+
+            if (resolver == null || manifest == null)
+                return null;
+
+            return await resolver.ResolveAsync(installDirectory, manifest);
+        }
+
         private static bool SupportsCurrentRuntime(System.Collections.Generic.IEnumerable<SDK.Models.Manifest.Script> scripts, Enums.ScriptType type)
         {
             var platforms = scripts?.FirstOrDefault(s => s.Type == type)?.Platforms ?? Enums.RuntimePlatform.None;

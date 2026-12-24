@@ -110,6 +110,30 @@
     gap: 12px;
 }
 
+// With a description: the control aligns to the label's first line and the description sits under the label
+.lc-choice-described {
+    align-items: flex-start;
+
+    > .rz-chkbox,
+    > .rz-switch {
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+}
+
+.lc-choice-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.lc-choice-description {
+    color: var(--lc-text-tertiary-color);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
 .lc-switch-label,
 .lc-checkbox-label {
     color: var(--rz-text-color);
@@ -474,6 +498,140 @@
 
         &:hover:not(:disabled) {
             background: var(--lc-popover);
+        }
+    }
+}
+
+// RadioGroup: stacked radios with a description under each label, or equal cards side by side
+
+.lc-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lc-radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--rz-text-color);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--lc-accent-text-color);
+        outline-offset: 2px;
+        border-radius: var(--lc-radius-sm);
+    }
+}
+
+.lc-radio-mark {
+    position: relative;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border: 1px solid var(--lc-border-strong-color);
+    border-radius: 50%;
+    background: var(--lc-well);
+
+    .lc-radio:hover:not(:disabled) & {
+        border-color: var(--lc-accent-text-color);
+    }
+}
+
+.lc-radio-selected .lc-radio-mark {
+    border-color: var(--rz-primary);
+    background: var(--rz-primary);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        background: #FFFFFF;
+    }
+}
+
+.lc-radio-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.lc-radio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.lc-radio-description {
+    color: var(--lc-text-tertiary-color);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+// Cards: equal columns on Raised; the chosen one is the accent fill with white text
+.lc-radio-group-cards {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 8px;
+
+    .lc-radio {
+        justify-content: center;
+        min-height: 52px;
+        padding: 8px 10px;
+        border: 1px solid var(--lc-border-color);
+        border-radius: var(--lc-radius-md);
+        background: var(--lc-raised);
+        box-shadow: var(--lc-inset-highlight);
+        text-align: center;
+
+        &:hover:not(:disabled) {
+            border-color: var(--lc-border-strong-color);
+            background: color-mix(in srgb, var(--lc-raised), white 4%);
+        }
+    }
+
+    .lc-radio-text {
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+
+    .lc-radio-label {
+        font-weight: 500;
+    }
+
+    .lc-radio-description {
+        font-size: 11px;
+    }
+
+    .lc-radio-selected,
+    .lc-radio-selected:hover:not(:disabled) {
+        border-color: transparent;
+        background: var(--rz-primary);
+        box-shadow: var(--lc-inset-highlight-solid);
+        color: #FFFFFF;
+
+        .lc-radio-label {
+            font-weight: 600;
+        }
+
+        .lc-radio-description {
+            color: rgba(255, 255, 255, 0.82);
         }
     }
 }

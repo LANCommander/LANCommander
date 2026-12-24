@@ -213,6 +213,29 @@
     background: var(--lc-accent-text-color);
 }
 
+// Tile: the compact boxed figure in a page header
+.lc-statistic-tile {
+    min-width: 148px;
+    padding: 8px 14px;
+    border: 1px solid var(--lc-border-color);
+    border-radius: var(--lc-radius-md);
+    background: var(--lc-raised);
+    box-shadow: var(--lc-inset-highlight);
+
+    .lc-statistic-title {
+        margin-bottom: 4px;
+    }
+
+    .lc-statistic-value {
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .lc-statistic-usage {
+        margin-top: 6px;
+    }
+}
+
 // Image
 
 .lc-image {

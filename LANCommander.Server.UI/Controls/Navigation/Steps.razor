@@ -17,12 +17,15 @@
 
     [Parameter] public bool Small { get; set; }
 
+    /// <summary>One step per line, joined by a vertical connector, e.g. the stages of a running job beside its details.</summary>
+    [Parameter] public bool Vertical { get; set; }
+
     readonly List<Step> _steps = [];
     string? _class;
 
     protected override void OnParametersSet()
     {
-        _class = new ClassBuilder().Add("lc-steps").If(Small, "lc-steps-small").Add(Class).Build();
+        _class = new ClassBuilder().Add("lc-steps").If(Small, "lc-steps-small").If(Vertical, "lc-steps-vertical").Add(Class).Build();
     }
 
     internal int Register(Step step)

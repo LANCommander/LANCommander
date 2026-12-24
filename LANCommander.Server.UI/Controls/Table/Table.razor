@@ -275,7 +275,9 @@
 
     /// <summary>
     /// A mark for a row, rendered as its <c>data-lc-mark</c> attribute so styles can pick it out,
-    /// e.g. "unselectable". (The row's class belongs to the grid.)
+    /// e.g. "unselectable". Two marks are styled everywhere: "danger" tints a failed row red and
+    /// "current" raises the row whose details are open beside the table; give several separated by
+    /// spaces. (The row's class belongs to the grid.)
     /// </summary>
     [Parameter] public Func<TItem, string?>? RowMark { get; set; }
 

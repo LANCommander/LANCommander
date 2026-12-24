@@ -11,6 +11,12 @@
             @Content
         </a>
     }
+    else if (Href != null && Active.HasValue)
+    {
+        <a href="@Href" class="@(Active.Value ? "lc-menu-item-content lc-menu-item-active" : "lc-menu-item-content")" aria-current="@(Active.Value ? "page" : null)" @onclick="ClickAsync">
+            @Content
+        </a>
+    }
     else if (Href != null)
     {
         <NavLink href="@Href" Match="@(Exact ? NavLinkMatch.All : NavLinkMatch.Prefix)" class="lc-menu-item-content" ActiveClass="lc-menu-item-active" @onclick="ClickAsync">
@@ -34,6 +40,12 @@
 
     /// <summary>Highlight only on exactly <see cref="Href"/>, not on pages beneath it.</summary>
     [Parameter] public bool Exact { get; set; }
+
+    /// <summary>
+    /// Highlights the item, or not, whatever the address says, e.g. for a tab whose page answers at
+    /// several routes. Null (the default) matches <see cref="Href"/> against the address.
+    /// </summary>
+    [Parameter] public bool? Active { get; set; }
 
     /// <summary>Opens <see cref="Href"/> in a new tab, e.g. for a link off the site. The item is never highlighted.</summary>
     [Parameter] public bool NewTab { get; set; }
@@ -67,6 +79,9 @@
         {
             if (Href == null)
                 return false;
+
+            if (Active.HasValue)
+                return Active.Value;
 
             var current = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
             var target = "/" + Href.TrimStart('/').TrimEnd('/');

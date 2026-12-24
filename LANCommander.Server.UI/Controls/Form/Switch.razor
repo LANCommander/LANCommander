@@ -1,21 +1,39 @@
 @namespace LANCommander.Server.UI.Controls
 @inherits FormInputBase<bool>
 
-<span class="@BuildClass(Value ? "lc-switch lc-switch-on" : "lc-switch")" style="@Style">
+<span class="@BuildClass((Value ? "lc-switch lc-switch-on" : "lc-switch") + (HasDescription ? " lc-choice-described" : ""))" style="@Style">
     <RadzenSwitch Name="@_id"
                   Value="Value"
                   ValueChanged="@((bool value) => SetValueAsync(value))"
                   Disabled="IsDisabled"
                   Attributes="AdditionalAttributes?.ToDictionary()" />
-    @if (ChildContent != null)
+    @if (ChildContent != null && !HasDescription)
     {
         <label class="lc-switch-label" for="@_id">@ChildContent</label>
+    }
+    else if (HasDescription)
+    {
+        <span class="lc-choice-text">
+            @if (ChildContent != null)
+            {
+                <label class="lc-switch-label" for="@_id">@ChildContent</label>
+            }
+            <span class="lc-choice-description">@if (DescriptionTemplate != null) { @DescriptionTemplate } else { @Description }</span>
+        </span>
     }
 </span>
 
 @code {
     /// <summary>A label beside the switch, for switches outside a FormItem.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>A quieter line under the label saying what the choice does, e.g. "Off: only versions marked published are sent".</summary>
+    [Parameter] public string? Description { get; set; }
+
+    /// <summary>Rich content for the line under the label, e.g. with a link; replaces <see cref="Description"/>.</summary>
+    [Parameter] public RenderFragment? DescriptionTemplate { get; set; }
+
+    bool HasDescription => DescriptionTemplate != null || !string.IsNullOrEmpty(Description);
 
     readonly string _ownId = $"lc-switch-{Guid.NewGuid():N}";
     string _id = "";

@@ -42,7 +42,8 @@
     {
         _class = new ClassBuilder()
             .Add("lc-menu")
-            .Add(Horizontal ? "lc-menu-horizontal" : "lc-menu-vertical")
+            .Add(Horizontal || Variant == MenuVariant.Tabs ? "lc-menu-horizontal" : "lc-menu-vertical")
+            .If(Variant == MenuVariant.Tabs, "lc-menu-tabs")
             .If(!Horizontal && Variant == MenuVariant.Sidebar, "lc-menu-sidebar")
             .If(!Horizontal && Variant == MenuVariant.Section, "lc-menu-section")
             .Add(Class)

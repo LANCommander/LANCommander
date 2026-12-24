@@ -656,3 +656,70 @@
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 }
+
+// SelectionBar: the count and summary at the start, bulk actions at the end. In the flow it is an
+// accent-tinted panel; docked it is a Raised bar pinned to the bottom of the scrolling page.
+
+.lc-selection-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    min-height: 58px;
+    padding: 10px 16px;
+    border: 1px solid color-mix(in srgb, var(--lc-accent-text-color) 30%, transparent);
+    border-radius: var(--lc-radius-lg);
+    background: color-mix(in srgb, var(--rz-primary) 10%, var(--lc-panel-background));
+}
+
+.lc-selection-bar-docked {
+    position: sticky;
+    bottom: 12px;
+    z-index: 2;
+    border-color: var(--lc-border-overlay-color);
+    background: var(--lc-raised);
+    box-shadow: var(--lc-shadow-popover), var(--lc-inset-highlight);
+}
+
+.lc-selection-bar-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+}
+
+.lc-selection-bar-count {
+    color: var(--rz-text-title-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.lc-selection-bar-detail {
+    color: var(--lc-text-tertiary-color);
+    font-family: var(--lc-font-mono);
+    font-size: 12px;
+}
+
+.lc-selection-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-inline-start: auto;
+}
+
+// Row marks with a meaning of their own: "danger" tints a row that failed, "current" raises the row
+// whose details are open beside the table. A mark may hold several words, e.g. "danger current".
+.lc-table-grid tbody tr[data-lc-mark~="danger"] > td {
+    background-color: color-mix(in srgb, var(--rz-danger) 8%, var(--lc-panel-background));
+}
+
+.lc-table-grid tbody tr[data-lc-mark~="current"] > td {
+    background-color: var(--lc-raised);
+}
+
+.lc-table-grid tbody tr[data-lc-mark~="current"] > td:first-child {
+    box-shadow: inset var(--lc-selection-rail) 0 0 var(--lc-selection-rail-color);
+}

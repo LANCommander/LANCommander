@@ -54,13 +54,19 @@
     /// <summary>Draws a 4px bar under the value filled to this percentage (0 to 100), e.g. storage used.</summary>
     [Parameter] public double? Usage { get; set; }
 
+    /// <summary>
+    /// A compact boxed figure for a page header or toolbar ("THROUGHPUT 112 MB/s"): a bordered Raised
+    /// tile with the kicker over a 14px mono value.
+    /// </summary>
+    [Parameter] public bool Tile { get; set; }
+
     string? _class;
     string? _deltaClass;
     double _usage;
 
     protected override void OnParametersSet()
     {
-        _class = new ClassBuilder().Add("lc-statistic").Add(Class).Build();
+        _class = new ClassBuilder().Add("lc-statistic").If(Tile, "lc-statistic-tile").Add(Class).Build();
 
         var status = StatusResolver.Resolve(success: Success, warning: Warning, danger: Danger);
 

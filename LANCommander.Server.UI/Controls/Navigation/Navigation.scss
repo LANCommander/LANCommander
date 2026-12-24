@@ -442,3 +442,108 @@
 .lc-breadcrumb-item-mono {
     font-family: var(--lc-font-mono);
 }
+
+// Tabs menu: a page's routed tabs over a hairline. 14/500 secondary text; the open tab is title text
+// with a 2px accent underline that sits on the hairline. Counts are a small accent-tinted pill.
+.lc-menu-tabs {
+    border-bottom: 1px solid var(--lc-border-subtle-color);
+
+    > .lc-menu-list {
+        gap: 22px;
+    }
+
+    .lc-menu-item-content {
+        position: relative;
+        gap: 7px;
+        height: 36px;
+        padding: 0;
+        border-radius: 0;
+        color: var(--rz-text-secondary-color);
+        font-size: 14px;
+        font-weight: 500;
+
+        &:hover {
+            background: transparent;
+            color: var(--rz-text-title-color);
+        }
+    }
+
+    .lc-menu-item-text {
+        flex: none;
+    }
+
+    .lc-menu-item-active {
+        background: transparent;
+        box-shadow: none;
+        color: var(--rz-text-title-color);
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset-inline: 0;
+            bottom: -1px;
+            height: 2px;
+            border-radius: 1px;
+            background: var(--lc-selection-rail-color);
+        }
+
+        &:hover {
+            background: transparent;
+        }
+    }
+
+    .lc-menu-item-extra {
+        margin-inline-start: 0;
+    }
+
+    .lc-menu-item-count {
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        justify-content: center;
+        border: 1px solid color-mix(in srgb, var(--lc-accent-text-color) 38%, transparent);
+        border-radius: 999px;
+        background: var(--rz-primary-lighter);
+        color: var(--lc-accent-text-color);
+        font-size: 11px;
+        line-height: 1;
+    }
+}
+
+// Vertical steps: one per line, the connector a 1px line from marker to marker
+.lc-steps-vertical {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    row-gap: 0;
+
+    .lc-step {
+        position: relative;
+        align-items: flex-start;
+        gap: 10px;
+        padding-bottom: 12px;
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+
+        &:not(:last-child)::after {
+            position: absolute;
+            top: 24px;
+            bottom: 2px;
+            inset-inline-start: 10.5px;
+            width: 1px;
+            height: auto;
+            margin: 0;
+        }
+    }
+
+    .lc-step-text {
+        padding-top: 3px;
+    }
+
+    .lc-step-title {
+        font-size: 13px;
+        white-space: normal;
+    }
+}

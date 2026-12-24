@@ -1,0 +1,74 @@
+@namespace LANCommander.Server.UI.Controls
+@typeparam TValue
+@inherits ControlBase
+
+@* One choice from a few, each with an optional line under its label: a stacked list of radios, or side-by-side cards *@
+<div @attributes="AdditionalAttributes" class="@_class" style="@Style" role="radiogroup" aria-disabled="@(Disabled ? "true" : null)">
+    @foreach (var item in Items)
+    {
+        var selected = EqualityComparer<TValue>.Default.Equals(item.Value, Value);
+
+        <button type="button"
+                role="radio"
+                aria-checked="@(selected ? "true" : "false")"
+                class="@(selected ? "lc-radio lc-radio-selected" : "lc-radio")"
+                disabled="@(Disabled || item.Disabled)"
+                @onclick="() => SelectAsync(item.Value)">
+            @if (!Cards)
+            {
+                <span class="lc-radio-mark" aria-hidden="true"></span>
+            }
+            <span class="lc-radio-text">
+                <span class="lc-radio-label">
+                    @if (item.Icon != IconType.None)
+                    {
+                        <Icon Type="item.Icon" />
+                    }
+                    @item.Label
+                </span>
+                @if (!string.IsNullOrEmpty(item.Description))
+                {
+                    <span class="lc-radio-description">@item.Description</span>
+                }
+            </span>
+        </button>
+    }
+</div>
+
+@code {
+    /// <summary>The choices; each item's <see cref="SelectItem{TValue}.Description"/> is the line under its label.</summary>
+    [Parameter, EditorRequired] public IEnumerable<SelectItem<TValue>> Items { get; set; } = [];
+
+    [Parameter] public TValue? Value { get; set; }
+
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+
+    /// <summary>
+    /// The choices as equal cards side by side, label over description and centred, the chosen one
+    /// filled in the accent ("Both ways / push and pull"). Without it they stack with a radio mark.
+    /// </summary>
+    [Parameter] public bool Cards { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    string? _class;
+
+    protected override void OnParametersSet()
+    {
+        _class = new ClassBuilder()
+            .Add("lc-radio-group")
+            .If(Cards, "lc-radio-group-cards")
+            .Add(Class)
+            .Build();
+    }
+
+    async Task SelectAsync(TValue value)
+    {
+        if (Disabled)
+            return;
+
+        Value = value;
+
+        await ValueChanged.InvokeAsync(value);
+    }
+}

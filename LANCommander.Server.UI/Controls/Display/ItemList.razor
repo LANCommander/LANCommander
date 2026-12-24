@@ -1,0 +1,39 @@
+@namespace LANCommander.Server.UI.Controls
+@inherits ControlBase
+
+@* A plain list of rows edge to edge, e.g. inside a panel card: recent events, things to fix, numbered instructions *@
+@if (Numbered)
+{
+    <ol @attributes="AdditionalAttributes" class="@_class" style="@Style">
+        <CascadingValue Value="this" IsFixed>@ChildContent</CascadingValue>
+    </ol>
+}
+else
+{
+    <ul @attributes="AdditionalAttributes" class="@_class" style="@Style">
+        <CascadingValue Value="this" IsFixed>@ChildContent</CascadingValue>
+    </ul>
+}
+
+@code {
+    /// <summary>The <see cref="ListItem"/> rows.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Each row starts with its position in a small circle, for steps someone follows in order.</summary>
+    [Parameter] public bool Numbered { get; set; }
+
+    /// <summary>A hairline between rows, and padding so the rows sit edge to edge in an unpadded panel.</summary>
+    [Parameter] public bool Divided { get; set; }
+
+    string? _class;
+
+    protected override void OnParametersSet()
+    {
+        _class = new ClassBuilder()
+            .Add("lc-item-list")
+            .If(Numbered, "lc-item-list-numbered")
+            .If(Divided, "lc-item-list-divided")
+            .Add(Class)
+            .Build();
+    }
+}

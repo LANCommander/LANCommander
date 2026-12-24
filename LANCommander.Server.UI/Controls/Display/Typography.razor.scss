@@ -22,3 +22,15 @@
     white-space: nowrap;
     vertical-align: bottom;
 }
+
+.lc-typography-mono { font-family: var(--lc-font-mono); }
+
+.lc-typography-kicker {
+    display: block;
+    color: var(--lc-text-tertiary-color);
+    font-size: var(--lc-kicker-size);
+    font-weight: 600;
+    letter-spacing: var(--lc-kicker-tracking);
+    line-height: 1.2;
+    text-transform: uppercase;
+}

@@ -1,0 +1,70 @@
+@namespace LANCommander.Server.UI.Controls
+@inherits ControlBase
+
+@* What is selected and what can be done with it: "3 selected · 17.7 GB · 3 versions", then the bulk actions *@
+@if (Count > 0)
+{
+    <div @attributes="AdditionalAttributes" class="@_class" style="@Style" role="region" aria-label="@AriaLabel">
+        <div class="lc-selection-bar-summary">
+            <span class="lc-selection-bar-count">@CountText</span>
+            @if (SummaryTemplate != null)
+            {
+                <span class="lc-selection-bar-detail">@SummaryTemplate</span>
+            }
+            else if (!string.IsNullOrEmpty(Summary))
+            {
+                <span class="lc-selection-bar-detail">@Summary</span>
+            }
+        </div>
+        <div class="lc-selection-bar-actions">
+            @ChildContent
+            @if (OnClear.HasDelegate)
+            {
+                <Button Small OnClick="OnClear">@ClearText</Button>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>How many items are selected. The bar shows nothing at zero.</summary>
+    [Parameter] public int Count { get; set; }
+
+    /// <summary>What the selection adds up to, in mono after the count, e.g. "17.7 GB · 3 versions".</summary>
+    [Parameter] public string? Summary { get; set; }
+
+    /// <summary>Rich summary content; replaces <see cref="Summary"/>.</summary>
+    [Parameter] public RenderFragment? SummaryTemplate { get; set; }
+
+    /// <summary>The bulk actions, at the end of the bar.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Adds a button that clears the selection, after the actions.</summary>
+    [Parameter] public EventCallback OnClear { get; set; }
+
+    [Parameter] public string ClearText { get; set; } = "Clear";
+
+    /// <summary>
+    /// Pins the bar to the bottom of the scrolling page, for a long table whose actions should stay in
+    /// reach. Without it the bar sits in the flow as an accent-tinted panel, e.g. under a short table.
+    /// </summary>
+    [Parameter] public bool Docked { get; set; }
+
+    /// <summary>Formats the count; defaults to "N selected".</summary>
+    [Parameter] public Func<int, string>? CountFormat { get; set; }
+
+    string? _class;
+
+    string CountText => CountFormat?.Invoke(Count) ?? $"{Count:N0} selected";
+
+    string AriaLabel => CountText;
+
+    protected override void OnParametersSet()
+    {
+        _class = new ClassBuilder()
+            .Add("lc-selection-bar")
+            .If(Docked, "lc-selection-bar-docked")
+            .Add(Class)
+            .Build();
+    }
+}

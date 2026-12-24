@@ -1,0 +1,66 @@
+@namespace LANCommander.Server.UI.Controls
+@inherits ControlBase
+
+<li @attributes="AdditionalAttributes" class="@_class" style="@Style">
+    @if (List?.Numbered == true)
+    {
+        <span class="lc-list-item-number" aria-hidden="true"></span>
+    }
+    @if (Icon != IconType.None)
+    {
+        <span class="lc-list-item-icon"><Icon Type="Icon" /></span>
+    }
+    else if (Prefix != null)
+    {
+        <span class="lc-list-item-prefix">@Prefix</span>
+    }
+    <span class="lc-list-item-body">
+        <span class="lc-list-item-content">@ChildContent</span>
+        @if (DescriptionTemplate != null || !string.IsNullOrEmpty(Description))
+        {
+            <span class="lc-list-item-description">
+                @if (DescriptionTemplate != null)
+                {
+                    @DescriptionTemplate
+                }
+                else
+                {
+                    @Description
+                }
+            </span>
+        }
+    </span>
+    @if (Extra != null)
+    {
+        <span class="lc-list-item-extra">@Extra</span>
+    }
+</li>
+
+@code {
+    /// <summary>The row's main text.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>A quieter line under the main text.</summary>
+    [Parameter] public string? Description { get; set; }
+
+    /// <summary>Rich content for the line under the main text; replaces <see cref="Description"/>.</summary>
+    [Parameter] public RenderFragment? DescriptionTemplate { get; set; }
+
+    /// <summary>An icon in a small bordered square at the start of the row.</summary>
+    [Parameter] public IconType Icon { get; set; }
+
+    /// <summary>Anything else at the start of the row, e.g. a status tag or an avatar. Ignored with <see cref="Icon"/>.</summary>
+    [Parameter] public RenderFragment? Prefix { get; set; }
+
+    /// <summary>At the end of the row, e.g. a time or a size in mono, or an action.</summary>
+    [Parameter] public RenderFragment? Extra { get; set; }
+
+    [CascadingParameter] ItemList? List { get; set; }
+
+    string? _class;
+
+    protected override void OnParametersSet()
+    {
+        _class = new ClassBuilder().Add("lc-list-item").Add(Class).Build();
+    }
+}

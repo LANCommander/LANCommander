@@ -1,0 +1,40 @@
+@namespace LANCommander.Server.UI.Controls
+@inherits ControlBase
+
+<div @attributes="AdditionalAttributes" class="@_class" style="@Style">
+    <dt class="lc-description-label">
+        @if (LabelTemplate != null)
+        {
+            @LabelTemplate
+        }
+        else
+        {
+            @Label
+        }
+    </dt>
+    <dd class="lc-description-value">@ChildContent</dd>
+</div>
+
+@code {
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>Rich label content; replaces <see cref="Label"/>.</summary>
+    [Parameter] public RenderFragment? LabelTemplate { get; set; }
+
+    /// <summary>The value, shown at the end of the row.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Sets the value in mono, for identifiers, figures and dates that should line up.</summary>
+    [Parameter] public bool Mono { get; set; }
+
+    string? _class;
+
+    protected override void OnParametersSet()
+    {
+        _class = new ClassBuilder()
+            .Add("lc-description-item")
+            .If(Mono, "lc-description-item-mono")
+            .Add(Class)
+            .Build();
+    }
+}

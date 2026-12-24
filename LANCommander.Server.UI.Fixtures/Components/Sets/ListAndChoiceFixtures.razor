@@ -1,0 +1,183 @@
+@implements IComponentFixtureSet
+
+@* Lists, choices, selection and the variants added alongside them *@
+@code {
+    // Hrefs pointing at a fixture page are "active" while that fixture is shown
+    const string Here = "/_fixtures/Menu.Tabs";
+
+    static readonly SelectItem<string>[] Directions =
+    [
+        new("both", "Both ways", Description: "push and pull"),
+        new("push", "Push only", Description: "we send"),
+        new("pull", "Pull only", Description: "we receive"),
+    ];
+
+    static readonly SelectItem<string>[] Triggers =
+    [
+        new("published", "When a version is published", Description: "A job is queued the moment a matching game gets a new published version."),
+        new("schedule", "On a schedule", Description: "Nightly, weekly, or a time you pick."),
+        new("manual", "Only when asked", Description: "The rule sits still until someone presses Run now."),
+        new("never", "Never", Disabled: true),
+    ];
+
+    public IEnumerable<ComponentFixture> Fixtures =>
+    [
+        new("Typography.Labels", "Mono figures without a background, and a section kicker",
+            @<Flex Vertical Gap="Gap.Small">
+                <Typography Kicker>Also in this job</Typography>
+                <Typography Mono>338.4 · 4.70 GB</Typography>
+                <Typography Mono Secondary Small>2 h ago</Typography>
+            </Flex>)
+        {
+            Width = 280,
+            Covers = [typeof(Typography)],
+        },
+        new("Tag.Muted", "A muted tag for something absent, beside the status caps tags it sits among",
+            @<Flex Gap="Gap.Small" Align="Align.Center" Wrap>
+                <Tag Caps Small Success>In sync</Tag>
+                <Tag Caps Small Primary>Newer here</Tag>
+                <Tag Caps Small Warning>Newer there</Tag>
+                <Tag Caps Small Muted>Missing</Tag>
+                <Tag Caps Small Danger>Failed</Tag>
+                <Tag Muted>Not applicable</Tag>
+            </Flex>)
+        {
+            Width = 480,
+            Covers = [typeof(Tag)],
+        },
+        new("Menu.Tabs", "A page's routed tabs: the open one underlined, one with a count",
+            @<Menu Variant="MenuVariant.Tabs">
+                <MenuItem Href="/Games">Games</MenuItem>
+                <MenuItem Href="/Rules">Rules</MenuItem>
+                <MenuItem Href="@Here" Exact>Servers</MenuItem>
+                <MenuItem Href="/Queue" Count="4">Queue</MenuItem>
+            </Menu>)
+        {
+            Width = 420,
+            Covers = [typeof(Menu), typeof(MenuItem)],
+        },
+        new("Steps.Vertical", "Stages of a running job, one per line, on the second",
+            @<Steps Current="1" Vertical>
+                <Step Title="Export on this server" />
+                <Step Title="Transfer the archive" Description="2.31 of 6.10 GB" />
+                <Step Title="Import on Garage" />
+                <Step Title="Verify and publish" />
+            </Steps>)
+        {
+            Width = 280,
+            Covers = [typeof(Steps), typeof(Step)],
+        },
+        new("Statistic.Boxed", "Compact boxed figures for a page header",
+            @<Flex Gap="Gap.Small">
+                <Statistic Tile Title="Throughput" Value="112 MB/s" />
+                <Statistic Tile Title="Left to move" Value="21.4 GB" />
+            </Flex>)
+        {
+            Width = 360,
+            Covers = [typeof(Statistic)],
+        },
+        new("Choice.Descriptions", "Checkboxes and switches with a line under the label, one with a link",
+            @<Flex Vertical Gap="Gap.Medium">
+                <Checkbox Value="true" Description="Push and pull">Garage</Checkbox>
+                <Checkbox Value="false" Description="Unreachable since Tuesday">Basement</Checkbox>
+                <Switch Value="true" Description="Expansions and mods that name a matching game as their base">Send add-ons</Switch>
+                <Switch Value="false">
+                    <ChildContent>Send what the games need</ChildContent>
+                    <DescriptionTemplate><a href="#">8 redistributables and tools</a> for this rule.</DescriptionTemplate>
+                </Switch>
+            </Flex>)
+        {
+            Width = 380,
+            Covers = [typeof(Checkbox), typeof(Switch)],
+        },
+        new("RadioGroup.List", "Stacked radios with a description under each, one chosen and one disabled",
+            @<RadioGroup TValue="string" Items="Triggers" Value="@("published")" />)
+        {
+            Width = 380,
+            Covers = [typeof(RadioGroup<>)],
+        },
+        new("RadioGroup.Cards", "The choices as cards side by side, the first chosen",
+            @<RadioGroup TValue="string" Cards Items="Directions" Value="@("both")" />)
+        {
+            Width = 420,
+            Covers = [typeof(RadioGroup<>)],
+        },
+        new("DescriptionList.Default", "Label and value pairs, plain and divided, with mono values and a link",
+            @<Flex Vertical Gap="Gap.Large">
+                <DescriptionList>
+                    <DescriptionItem Label="Our token on Garage" Mono>lcp_8f3a…</DescriptionItem>
+                    <DescriptionItem Label="Scopes" Mono>plugin:Sync</DescriptionItem>
+                    <DescriptionItem Label="Expires">8 Feb 2027 · in 54 days</DescriptionItem>
+                </DescriptionList>
+                <DescriptionList Divided>
+                    <DescriptionItem Label="Rules pointed here"><a href="#">LAN Night, Shooters</a></DescriptionItem>
+                    <DescriptionItem Label="Games set to auto-update" Mono>64</DescriptionItem>
+                    <DescriptionItem Label="Send add-ons and dependencies">Yes, with every sync</DescriptionItem>
+                </DescriptionList>
+            </Flex>)
+        {
+            Width = 320,
+            Covers = [typeof(DescriptionList), typeof(DescriptionItem)],
+        },
+        new("ItemList.Variants", "Rows with a tag prefix and a time, icon rows with descriptions, and numbered steps",
+            @<Flex Vertical Gap="Gap.Large">
+                <ItemList>
+                    <ListItem>
+                        <Prefix><Tag Caps Small Success>Done</Tag></Prefix>
+                        <Extra>2 h ago</Extra>
+                        <ChildContent>Pushed 338.4 to Basement</ChildContent>
+                    </ListItem>
+                    <ListItem>
+                        <Prefix><Tag Caps Small Danger>Failed</Tag></Prefix>
+                        <Extra>6 days ago</Extra>
+                        <ChildContent>Push to Annex — token expired</ChildContent>
+                    </ListItem>
+                </ItemList>
+                <Card Panel Title="What is missing right now">
+                    <ItemList Divided>
+                        <ListItem Icon="IconType.DownloadSimple" Description="244 of its games need them">
+                            <Extra>1.9 GB</Extra>
+                            <ChildContent>Basement is short 3 redistributables</ChildContent>
+                        </ListItem>
+                        <ListItem Icon="IconType.DownloadSimple">
+                            <Extra>8.1 MB</Extra>
+                            <ChildContent>The Lobby Helper has never left this server.</ChildContent>
+                        </ListItem>
+                    </ItemList>
+                </Card>
+                <ItemList Numbered>
+                    <ListItem>Sync › Servers, then Pair a server, then paste.</ListItem>
+                    <ListItem>They pick a direction. Theirs and yours have to agree.</ListItem>
+                    <ListItem>The row here turns from <Tag Caps Small Warning>Waiting</Tag> to <Tag Caps Small Success>Online</Tag>.</ListItem>
+                </ItemList>
+            </Flex>)
+        {
+            Width = 420,
+            Covers = [typeof(ItemList), typeof(ListItem)],
+        },
+        new("SecretValue.Default", "A token shown once, with a second copy action",
+            @<SecretValue Value="lcp_41dd9c2e7b5a4f108d63ae0192fc77b4" Description="close this and it cannot be read again" CopyText="Copy token">
+                <Button Small Block>Copy with address</Button>
+            </SecretValue>)
+        {
+            Width = 400,
+            Covers = [typeof(SecretValue)],
+        },
+        new("SelectionBar.Variants", "The bar in the flow with a clear button, and docked with icon actions",
+            @<Flex Vertical Gap="Gap.Medium">
+                <SelectionBar Count="2" Summary="327.1 MB · both missing on Basement only" OnClear="() => { }">
+                    <Button Primary Small Icon="IconType.ArrowUp" aria-label="Push" />
+                </SelectionBar>
+                <SelectionBar Count="3" Docked Summary="17.7 GB · 3 versions · 2 redistributables">
+                    <Checkbox Value="true">Include what they depend on</Checkbox>
+                    <Button Small Icon="IconType.ArrowDown" aria-label="Pull" />
+                    <Button Primary Small Icon="IconType.ArrowUp" aria-label="Push" />
+                </SelectionBar>
+                <SelectionBar Count="0" Summary="Not shown" />
+            </Flex>)
+        {
+            Width = 720,
+            Covers = [typeof(SelectionBar)],
+        },
+    ];
+}

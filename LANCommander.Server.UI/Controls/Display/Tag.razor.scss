@@ -167,3 +167,13 @@
         filter: brightness(1.2);
     }
 }
+
+// Muted: absent or not applicable. Transparent, a stronger hairline than neutral and disabled text,
+// so it reads lighter than every status tag beside it. Repeated per shape to outrank their neutral rules.
+.lc-tag.lc-tag-muted,
+.lc-tag.lc-tag-chip.lc-tag-muted,
+.lc-tag.lc-tag-caps.lc-tag-muted {
+    --lc-tag-background: transparent;
+    --lc-tag-border: var(--lc-border-strong-color);
+    --lc-tag-text-color: var(--lc-text-disabled-color);
+}

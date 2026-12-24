@@ -1,0 +1,26 @@
+@namespace LANCommander.Server.UI.Controls
+@inherits ControlBase
+
+@* Label and value pairs, one per row with the value at the end, e.g. a record's details in a side panel *@
+<dl @attributes="AdditionalAttributes" class="@_class" style="@Style">
+    @ChildContent
+</dl>
+
+@code {
+    /// <summary>The <see cref="DescriptionItem"/> rows.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>A hairline between rows.</summary>
+    [Parameter] public bool Divided { get; set; }
+
+    string? _class;
+
+    protected override void OnParametersSet()
+    {
+        _class = new ClassBuilder()
+            .Add("lc-description-list")
+            .If(Divided, "lc-description-list-divided")
+            .Add(Class)
+            .Build();
+    }
+}

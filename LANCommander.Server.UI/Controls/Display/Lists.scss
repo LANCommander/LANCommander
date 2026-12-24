@@ -1,0 +1,152 @@
+// DescriptionList and ItemList
+
+// DescriptionList: label at the start in secondary text, value at the end in body text
+.lc-description-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+.lc-description-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+}
+
+.lc-description-label {
+    flex-shrink: 0;
+    color: var(--rz-text-secondary-color);
+    font-size: 12px;
+}
+
+.lc-description-value {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--rz-text-color);
+    font-size: 12px;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lc-description-item-mono .lc-description-value {
+    font-family: var(--lc-font-mono);
+}
+
+.lc-description-list-divided {
+    gap: 0;
+
+    .lc-description-item {
+        padding: 9px 0;
+
+        &:not(:last-child) {
+            border-bottom: 1px solid var(--lc-divider-row-color);
+        }
+    }
+}
+
+// ItemList: rows of a prefix, text with an optional description, and an extra at the end
+.lc-item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: lc-item-list;
+}
+
+.lc-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    counter-increment: lc-item-list;
+}
+
+.lc-list-item-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.lc-list-item-content {
+    color: var(--rz-text-color);
+}
+
+.lc-list-item-description {
+    color: var(--lc-text-tertiary-color);
+    font-size: 12px;
+}
+
+.lc-list-item-prefix {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: 19px;
+}
+
+.lc-list-item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--lc-border-color);
+    border-radius: var(--lc-radius-md);
+    background: var(--lc-raised);
+    color: var(--rz-text-secondary-color);
+    font-size: 14px;
+}
+
+.lc-list-item-extra {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+    color: var(--lc-text-tertiary-color);
+    font-family: var(--lc-font-mono);
+    font-size: 12px;
+}
+
+.lc-list-item-number {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border: 1px solid var(--lc-border-strong-color);
+    border-radius: 50%;
+    color: var(--rz-text-secondary-color);
+    font-family: var(--lc-font-mono);
+    font-size: 10px;
+
+    &::before {
+        content: counter(lc-item-list);
+    }
+}
+
+// Divided: hairlines between rows, padded to sit edge to edge in an unpadded panel
+.lc-item-list-divided {
+    gap: 0;
+
+    .lc-list-item {
+        padding: 10px 14px;
+
+        &:not(:last-child) {
+            border-bottom: 1px solid var(--lc-divider-row-color);
+        }
+    }
+}

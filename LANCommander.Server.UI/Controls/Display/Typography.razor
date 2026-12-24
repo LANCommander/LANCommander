@@ -26,6 +26,12 @@ else
     /// <summary>Monospaced, for paths, keys and other literal values.</summary>
     [Parameter] public bool Code { get; set; }
 
+    /// <summary>In the mono face without a background, for figures, versions and sizes that should line up.</summary>
+    [Parameter] public bool Mono { get; set; }
+
+    /// <summary>A section label: 11px uppercase, tracked and tertiary, as above a group of fields or a list ("ALSO IN THIS JOB").</summary>
+    [Parameter] public bool Kicker { get; set; }
+
     /// <summary>Cut off with an ellipsis instead of wrapping.</summary>
     [Parameter] public bool Ellipsis { get; set; }
 
@@ -48,6 +54,8 @@ else
             .If(Italic, "lc-typography-italic")
             .If(Small, "lc-typography-small")
             .If(Code, "lc-typography-code")
+            .If(Mono, "lc-typography-mono")
+            .If(Kicker, "lc-typography-kicker")
             .If(Ellipsis, "lc-typography-ellipsis")
             .If(status != Status.None, $"lc-typography-{status.ClassSuffix()}")
             .Add(Class)

@@ -63,6 +63,13 @@
     /// <summary>A custom colour (any CSS colour) for user-defined tags. Overrides the status flags.</summary>
     [Parameter] public string? Color { get; set; }
 
+    /// <summary>
+    /// Something absent or not applicable ("Missing", "Not on Annex"): no fill, a hairline edge and
+    /// disabled text, so it recedes beside the coloured tags in the same column. Ignored with a
+    /// status flag or <see cref="Color"/>.
+    /// </summary>
+    [Parameter] public bool Muted { get; set; }
+
     string? _class;
     string? _style;
 
@@ -74,6 +81,7 @@
             .Add("lc-tag")
             .If(Color == null && status != Status.None, $"lc-tag-{status.ClassSuffix()}")
             .If(Color != null, "lc-tag-custom")
+            .If(Muted && Color == null && status == Status.None, "lc-tag-muted")
             .If(Chip, "lc-tag-chip")
             .If(Caps, "lc-tag-caps")
             .If(Caps && Small, "lc-tag-caps-small")

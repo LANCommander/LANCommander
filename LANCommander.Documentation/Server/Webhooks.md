@@ -232,8 +232,9 @@ deliveries on their next attempt.
 
 Secrets are encrypted with ASP.NET Core Data Protection. Preserve the server
 identity's Data Protection key ring as well as the database when backing up or
-moving the server. If a configured secret cannot be decrypted, delivery fails
-with "Signing key unavailable" rather than being sent unsigned.
+moving the server. In a container the key ring is in `DataProtection-Keys` in the
+data directory (`/app/Data`). If a configured secret cannot be decrypted,
+delivery fails with "Signing key unavailable" rather than being sent unsigned.
 
 ## Architecture and plugins
 

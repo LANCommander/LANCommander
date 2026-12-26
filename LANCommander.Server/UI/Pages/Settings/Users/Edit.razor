@@ -59,7 +59,7 @@
             {
                 foreach (var customField in User.CustomFields)
                 {
-                    <FormItem>
+                    <FormItem @key="customField">
                         <Flex Gap="Gap.Medium" Align="Align.Center">
                             <TextInput @bind-Value="customField.Name" Placeholder="Name" MaxLength="64" Style="flex: 1" />
                             <TextInput @bind-Value="customField.Value" Placeholder="Value" MaxLength="1024" Style="flex: 1" />

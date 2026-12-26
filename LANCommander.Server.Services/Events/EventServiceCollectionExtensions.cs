@@ -1,5 +1,8 @@
+using LANCommander.SDK;
 using LANCommander.SDK.Events;
+using LANCommander.SDK.Helpers;
 using LANCommander.Server.Plugins.Messaging;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Rebus.Config;
@@ -13,7 +16,12 @@ public static class EventServiceCollectionExtensions
 
     public static IServiceCollection AddServerEvents(this IServiceCollection services)
     {
-        services.AddDataProtection();
+        var dataProtection = services.AddDataProtection();
+        // By default the keys are in the home directory, which is lost when a container is
+        // re-created. The data directory is on a volume.
+        if (EnvironmentHelper.IsRunningInContainer())
+            dataProtection.PersistKeysToFileSystem(new DirectoryInfo(AppPaths.GetConfigPath("DataProtection-Keys")));
+
         services.AddScoped<IServerEventPublisher, ServerEventPublisher>();
         services.AddScoped<WebhookService>();
         services.AddHttpClient(WebhookDeliveryHandler.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)

@@ -8,6 +8,7 @@ using System.Management.Automation.Runspaces;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using LANCommander.SDK.Abstractions;
+using LANCommander.SDK.Compatibility;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Factories;
 using LANCommander.SDK.Helpers;
@@ -157,6 +158,12 @@ namespace LANCommander.SDK.PowerShell
                 runspace.SessionStateProxy.SetVariable(variable.Name, variable.Value);
             }
 
+            // A Windows game's script sees the drives of its WINE prefix (C:, Z: ...), so Windows paths it
+            // builds or reads from the prefix's registry name the same files on the host as in the game.
+            if (!OperatingSystem.IsWindows()
+                && variables.FirstOrDefault(v => v.Name == "WineEnvironment")?.Value is WineEnvironment wine)
+                MapWineDrives(runspace, wine);
+
             runspace.SessionStateProxy.SetVariable("Logo", logo);
             runspace.SessionStateProxy.SetVariable("ScriptType", type);
             runspace.SessionStateProxy.SetVariable("WorkingDirectory", workingDirectory);
@@ -194,6 +201,59 @@ namespace LANCommander.SDK.PowerShell
         /// <c>var:</c> drive, where scripts read them as <c>$var:Name</c>. Their values are not logged:
         /// they are often keys shared across scripts.
         /// </summary>
+        /// <summary>
+        /// Gives the runspace a drive for each drive of a WINE prefix: C: is the prefix's drive_c, and
+        /// every other letter in its dosdevices is the host directory it links to (Z: is /). A Windows
+        /// path such as C:\users\steamuser\Saved Games, which scripts read from the prefix's registry
+        /// or build themselves, then names the file the game sees. A prefix that doesn't exist yet
+        /// (before the game's first launch) gets only Z:, mapped to /.
+        /// </summary>
+        public void MapWineDrives(Runspace runspace, WineEnvironment environment)
+        {
+            var drives = new SortedDictionary<char, string>();
+
+            var dosDevices = Path.Combine(environment.PrefixPath, "dosdevices");
+
+            if (Directory.Exists(dosDevices))
+            {
+                foreach (var entry in Directory.EnumerateFileSystemEntries(dosDevices))
+                {
+                    // Drive links are "c:", "z:"; "d::" and the like are raw devices, com1/lpt1 ports.
+                    var name = Path.GetFileName(entry);
+
+                    if (name.Length != 2 || name[1] != ':' || !Char.IsLetter(name[0]) || !Directory.Exists(entry))
+                        continue;
+
+                    var target = new DirectoryInfo(entry).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? entry;
+
+                    drives[Char.ToUpperInvariant(name[0])] = Path.GetFullPath(target);
+                }
+            }
+
+            if (!drives.ContainsKey('C') && Directory.Exists(environment.DriveC))
+                drives['C'] = Path.GetFullPath(environment.DriveC);
+
+            drives.TryAdd('Z', "/");
+
+            var fileSystem = runspace.SessionStateProxy.Provider.GetOne("FileSystem");
+
+            foreach (var (letter, root) in drives)
+            {
+                try
+                {
+                    runspace.SessionStateProxy.Drive.New(
+                        new PSDriveInfo(letter.ToString(), fileSystem, root, $"WINE prefix drive {letter}:", null), "global");
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogWarning(ex, "Could not map WINE drive {Drive}: to {Root}", letter, root);
+                    continue;
+                }
+
+                _logger?.LogDebug("Mapped WINE drive {Drive}: to {Root}", letter, root);
+            }
+        }
+
         public void SetGlobalVariables(Runspace runspace)
         {
             List<SDK.Models.GlobalVariable> globals;

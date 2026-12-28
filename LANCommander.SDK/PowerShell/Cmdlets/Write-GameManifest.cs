@@ -6,7 +6,7 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 {
     [Cmdlet(VerbsCommunications.Write, "GameManifest")]
     [OutputType(typeof(string))]
-    public class WriteGameManifestCmdlet : Cmdlet
+    public class WriteGameManifestCmdlet : PSCmdlet
     {
         [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true, HelpMessage = "The directory path where the game manifest file should be written.")]
         public string Path { get; set; }
@@ -16,6 +16,8 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 
         protected override void ProcessRecord()
         {
+            Path = CmdletPathHelper.ToFileSystemPath(this, Path);
+
             var destination = ManifestHelper.Write(Manifest, Path);
 
             WriteObject(destination);

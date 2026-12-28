@@ -5,7 +5,7 @@ using System.Management.Automation;
 namespace LANCommander.SDK.PowerShell.Cmdlets
 {
     [Cmdlet(VerbsData.Edit, "PatchBinary")]
-    public class EditPatchBinaryCmdlet : Cmdlet
+    public class EditPatchBinaryCmdlet : PSCmdlet
     {
         [Parameter(Mandatory = true, Position = 0, HelpMessage = "The byte offset within the file where the data should be written.")]
         public long Offset { get; set; }
@@ -19,6 +19,8 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 
         protected override void ProcessRecord()
         {
+            FilePath = CmdletPathHelper.ToFileSystemPath(this, FilePath);
+
             using (var writer = File.OpenWrite(FilePath))
             {
                 writer.Seek(Offset, SeekOrigin.Begin);

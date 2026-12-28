@@ -16,7 +16,7 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
     /// </summary>
     [Cmdlet(VerbsData.Update, "GameOptions", DefaultParameterSetName = SingleParameterSet)]
     [OutputType(typeof(void))]
-    public class UpdateGameOptionsCmdlet : Cmdlet
+    public class UpdateGameOptionsCmdlet : PSCmdlet
     {
         private const string SingleParameterSet = "Single";
         private const string BulkParameterSet = "Bulk";
@@ -40,6 +40,8 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 
         protected override void ProcessRecord()
         {
+            Path = CmdletPathHelper.ToFileSystemPath(this, Path);
+
             var manifest = ManifestHelper.Read<SDK.Models.Manifest.Game>(Path, Id);
 
             if (manifest == null)

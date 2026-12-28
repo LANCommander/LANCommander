@@ -11,7 +11,7 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 {
     [Cmdlet(VerbsCommon.Get, "RedistributableOptions")]
     [OutputType(typeof(PSObject))]
-    public class GetRedistributableOptionsCmdlet : Cmdlet
+    public class GetRedistributableOptionsCmdlet : PSCmdlet
     {
         [Parameter(Mandatory = true, Position = 0, HelpMessage = "The install directory path where the game manifest is located.")]
         public string Path { get; set; }
@@ -24,6 +24,8 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 
         protected override void ProcessRecord()
         {
+            Path = CmdletPathHelper.ToFileSystemPath(this, Path);
+
             var manifest = ManifestHelper.Read<SDK.Models.Manifest.Game>(Path, Id);
 
             if (manifest == null)

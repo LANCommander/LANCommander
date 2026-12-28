@@ -13,7 +13,7 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
     /// </summary>
     [Cmdlet(VerbsData.Update, "IniValue")]
     [OutputType(typeof(string))]
-    public class UpdateIniValueCmdlet : Cmdlet
+    public class UpdateIniValueCmdlet : PSCmdlet
     {
         /// <summary>
         /// Gets or sets the section in the INI file that contains the key to be updated.
@@ -175,6 +175,8 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
         /// </summary>
         protected override void ProcessRecord()
         {
+            FilePath = CmdletPathHelper.ToFileSystemPath(this, FilePath);
+
             if (!File.Exists(FilePath))
                 return;
 

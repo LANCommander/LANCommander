@@ -6,7 +6,7 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 
     [Cmdlet(VerbsCommunications.Write, "ReplaceContentInFile")]
     [OutputType(typeof(string))]
-    public class ReplaceContentInFileCmdlet : Cmdlet
+    public class ReplaceContentInFileCmdlet : PSCmdlet
     {
         [Parameter(Mandatory = true, Position = 0, HelpMessage = "The regular expression pattern to search for in the file content.")]
         public string Pattern { get; set; }
@@ -20,6 +20,8 @@ namespace LANCommander.SDK.PowerShell.Cmdlets
 
         protected override void ProcessRecord()
         {
+            FilePath = CmdletPathHelper.ToFileSystemPath(this, FilePath);
+
             var result = TextFileHelper.ReplaceAll(FilePath, Pattern, Substitution);
             
             WriteObject(result);

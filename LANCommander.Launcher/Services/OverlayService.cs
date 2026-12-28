@@ -66,6 +66,7 @@ public sealed class OverlayService : IDisposable
     private readonly ConcurrentDictionary<int, OverlayInstance> _instances = new();
     // One child-process watcher per launched game, keyed by GameId.
     private readonly ConcurrentDictionary<Guid, GameWatch> _watches = new();
+    private readonly IDisposable _launchPreparingSubscription;
     private readonly IDisposable _launchInjectingSubscription;
     private readonly IDisposable _launchedSubscription;
     private readonly IDisposable _exitedSubscription;
@@ -87,6 +88,7 @@ public sealed class OverlayService : IDisposable
         _logger = logger;
         _notificationService = notificationService;
 
+        _launchPreparingSubscription = _eventBus.Subscribe<GameLaunchPreparingEvent>(OnGameLaunchPreparingAsync);
         _launchInjectingSubscription = _eventBus.Subscribe<GameLaunchInjectingEvent>(OnGameLaunchInjectingAsync);
         _launchedSubscription = _eventBus.Subscribe<GameLaunchedEvent>(OnGameLaunchedAsync);
         _exitedSubscription = _eventBus.Subscribe<GameAfterExitEvent>(OnGameAfterExitAsync);
@@ -96,6 +98,32 @@ public sealed class OverlayService : IDisposable
     private LauncherSettings.OverlaySettings Settings => _settingsProvider.CurrentValue.Overlay;
 
     // ── Game lifecycle ───────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Linux: the overlay can't be injected into a running process, so the payload is preloaded
+    /// instead. This adds it to the game's start environment (LD_PRELOAD for both bitnesses plus the
+    /// overlay's Vulkan layer, which covers DXVK/VKD3D under Proton). The environment survives umu /
+    /// Proton, so the payload lands in whichever process of the game's tree renders; the child watch
+    /// started by <see cref="OnGameLaunchedAsync"/> then finds and attaches to it.
+    /// </summary>
+    private Task OnGameLaunchPreparingAsync(GameLaunchPreparingEvent evt, CancellationToken cancellationToken)
+    {
+        if (!OperatingSystem.IsLinux() || !IsEnabledForGame(evt.GameId))
+            return Task.CompletedTask;
+
+        try
+        {
+            if (!AvaloniaGameOverlay.ConfigureLaunchEnvironment(evt.Environment, msg => _logger.LogDebug("overlay: {Message}", msg)))
+                _logger.LogWarning("Game overlay payload not found; game {GameId} will run without the overlay", evt.GameId);
+        }
+        catch (Exception ex)
+        {
+            // Never let overlay failures affect the game itself.
+            _logger.LogWarning(ex, "Failed to prepare the overlay for game {GameId}", evt.GameId);
+        }
+
+        return Task.CompletedTask;
+    }
 
     /// <summary>
     /// Injects the overlay into a game the SDK created suspended, before it runs a single instruction.
@@ -153,9 +181,10 @@ public sealed class OverlayService : IDisposable
 
     private async Task OnGameLaunchedAsync(GameLaunchedEvent evt, CancellationToken cancellationToken)
     {
-        // The overlay attaches via DLL injection, which is Windows/x64 only here, requires a running
-        // Avalonia UI thread, and is opt-in (anti-cheat safety).
-        if (!OperatingSystem.IsWindows() || Application.Current is null || !IsEnabledForGame(evt.GameId))
+        // The overlay attaches by DLL injection on Windows and to the payload preloaded by
+        // OnGameLaunchPreparingAsync on Linux. It requires a running Avalonia UI thread, and is opt-in
+        // (anti-cheat safety).
+        if (!(OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) || Application.Current is null || !IsEnabledForGame(evt.GameId))
             return;
 
         if (OverlaySuppressedForBitness(evt.ProcessId))
@@ -182,9 +211,13 @@ public sealed class OverlayService : IDisposable
         {
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                // Attach to the launched process directly, then watch its process tree so a
+                // Windows: attach to the launched process directly, then watch its process tree so a
                 // loader that spawns the real game (or any rendering child) also gets an overlay.
-                AttachOverlay(evt.GameId, evt.ProcessId, gameTitle);
+                // Linux: the launched process is often a wrapper (umu-run, a script) and the renderer a
+                // Wine process several levels down, so attach only to processes the watch finds with a
+                // live preloaded payload - the launched process itself included, for a native game.
+                if (OperatingSystem.IsWindows())
+                    AttachOverlay(evt.GameId, evt.ProcessId, gameTitle);
                 StartChildWatch(evt.GameId, evt.ProcessId, gameTitle);
             });
         }
@@ -312,9 +345,11 @@ public sealed class OverlayService : IDisposable
             RootPid = rootPid,
             GameTitle = gameTitle,
         };
-        // The root is attached directly by the caller; don't let the scan retry it.
         watch.Family.Add(rootPid);
-        watch.Attempted.Add(rootPid);
+        // On Windows the root is attached directly by the caller; don't let the scan retry it. On
+        // Linux it is not, so the scan considers it like any other member of the tree.
+        if (OperatingSystem.IsWindows())
+            watch.Attempted.Add(rootPid);
 
         var timer = new DispatcherTimer { Interval = ChildScanInterval };
         timer.Tick += (_, _) => ScanChildren(watch);
@@ -353,7 +388,7 @@ public sealed class OverlayService : IDisposable
 
             foreach (var pid in watch.Family)
             {
-                if (!watch.Attempted.Contains(pid) && HasMainWindow(pid))
+                if (!watch.Attempted.Contains(pid) && IsRenderingProcess(pid))
                 {
                     watch.Attempted.Add(pid);
                     _logger.LogDebug("Attaching overlay to child process {Pid} of game {GameId}", pid, watch.GameId);
@@ -366,6 +401,14 @@ public sealed class OverlayService : IDisposable
             _logger.LogDebug(ex, "Child-process scan failed for game {GameId}", watch.GameId);
         }
     }
+
+    /// <summary>
+    /// Whether a process of the game's tree is worth attaching to. Windows: it has a main window.
+    /// Linux: its preloaded payload has gone live, which happens once it presents frames, so
+    /// wrappers, Wine helpers and loaders that never render are skipped without a futile attach.
+    /// </summary>
+    private static bool IsRenderingProcess(int pid)
+        => OperatingSystem.IsWindows() ? HasMainWindow(pid) : AvaloniaGameOverlay.HasPreloadedPayload(pid);
 
     private static bool HasMainWindow(int pid)
     {
@@ -828,6 +871,7 @@ public sealed class OverlayService : IDisposable
 
     public void Dispose()
     {
+        _launchPreparingSubscription.Dispose();
         _launchInjectingSubscription.Dispose();
         _launchedSubscription.Dispose();
         _exitedSubscription.Dispose();
@@ -869,7 +913,10 @@ public sealed class OverlayService : IDisposable
         public HashSet<int> Attempted { get; } = new();
     }
 
-    /// <summary>Reads process → parent-process relationships from a single Toolhelp snapshot.</summary>
+    /// <summary>
+    /// Reads process → parent-process relationships: from a single Toolhelp snapshot on Windows, from
+    /// /proc on Linux.
+    /// </summary>
     private static class ProcessTree
     {
         private const uint TH32CS_SNAPPROCESS = 0x00000002;
@@ -877,6 +924,9 @@ public sealed class OverlayService : IDisposable
 
         public static IReadOnlyList<(int Pid, int ParentPid)> GetParentMap()
         {
+            if (OperatingSystem.IsLinux())
+                return GetParentMapLinux();
+
             var result = new List<(int, int)>();
 
             IntPtr snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -897,6 +947,40 @@ public sealed class OverlayService : IDisposable
             finally
             {
                 CloseHandle(snapshot);
+            }
+
+            return result;
+        }
+
+        private static IReadOnlyList<(int Pid, int ParentPid)> GetParentMapLinux()
+        {
+            var result = new List<(int, int)>();
+
+            foreach (var dir in Directory.EnumerateDirectories("/proc"))
+            {
+                if (!int.TryParse(Path.GetFileName(dir), out int pid))
+                    continue;
+
+                try
+                {
+                    // "pid (comm) state ppid ...": comm may itself contain spaces or parentheses, so
+                    // the fields are read after its last ')'.
+                    string stat = File.ReadAllText(Path.Combine(dir, "stat"));
+                    int close = stat.LastIndexOf(')');
+                    if (close < 0)
+                        continue;
+
+                    string[] fields = stat[(close + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    if (fields.Length > 1 && int.TryParse(fields[1], out int parentPid))
+                        result.Add((pid, parentPid));
+                }
+                catch (IOException)
+                {
+                    // Exited between listing and reading
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
             }
 
             return result;

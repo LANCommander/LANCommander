@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace LANCommander.SDK.Plugins.Events;
 
@@ -19,6 +20,17 @@ public sealed record GameUninstalledEvent(Guid GameId);
 
 /// <summary>Raised immediately before a game's executable is launched.</summary>
 public sealed record GameBeforeLaunchEvent(Guid GameId, string InstallDirectory, string? Action);
+
+/// <summary>
+/// Raised just before a game's process is started, once its command line and compatibility
+/// environment (e.g. umu/Proton) are final. Handlers may add or change variables in
+/// <paramref name="Environment"/>, a copy of the environment the game will start with; the
+/// launch waits for all handlers (subject to a timeout) and then applies their changes. This is
+/// how an overlay that is preloaded rather than injected (Linux: <c>LD_PRELOAD</c> and a Vulkan
+/// layer) gets into a game, including one started through a wrapper such as umu, whose
+/// environment reaches the rendering process several processes down.
+/// </summary>
+public sealed record GameLaunchPreparingEvent(Guid GameId, string InstallDirectory, IDictionary<string, string?> Environment);
 
 /// <summary>
 /// Raised while a freshly created game process is still suspended, before it runs a

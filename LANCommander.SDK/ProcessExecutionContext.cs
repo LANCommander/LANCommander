@@ -233,6 +233,8 @@ namespace LANCommander.SDK
 
             ApplyCompatibilityOptions(manifest, action, installDirectory);
 
+            await PublishPreparingAsync(gameId, installDirectory, cancellationToken);
+
             logger?.LogTrace("Running game executable");
             logger?.LogTrace("Arguments: {Arguments}", Process.StartInfo.Arguments);
             logger?.LogTrace("File Name: {FileName}", Process.StartInfo.FileName);
@@ -443,6 +445,117 @@ namespace LANCommander.SDK
         }
 
         private static readonly TimeSpan InjectingTimeout = TimeSpan.FromSeconds(15);
+
+        // Publishes GameLaunchPreparingEvent so listeners can add to the game's start environment (the
+        // overlay on Linux preloads its payload this way). Handlers work on a copy, which is applied only
+        // if they all finish within the timeout: a slow handler can then never be changing the
+        // environment while the process starts. Bounded and isolated like the injecting event, so a
+        // disabled, slow or failing listener never stops the game from launching; this never throws.
+        private async Task PublishPreparingAsync(Guid gameId, string installDirectory, CancellationToken cancellationToken)
+        {
+            if (PluginEventBus == null || Process == null)
+                return;
+
+            // Don't touch StartInfo.Environment unless something changes: on Windows, a process whose
+            // environment was accessed can't be started with UseShellExecute. Everything that customizes
+            // the environment also turns UseShellExecute off, so while it is on, the start environment is
+            // exactly the launcher's own.
+            // Variable names are case-insensitive on Windows, as ProcessStartInfo.Environment treats them
+            var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+            var original = new Dictionary<string, string?>(comparer);
+
+            if (Process.StartInfo.UseShellExecute)
+            {
+                foreach (System.Collections.DictionaryEntry entry in Environment.GetEnvironmentVariables())
+                    original[(string)entry.Key] = (string?)entry.Value;
+            }
+            else
+            {
+                foreach (var kvp in Process.StartInfo.Environment)
+                    original[kvp.Key] = kvp.Value;
+            }
+
+            var environment = new Dictionary<string, string?>(original, comparer);
+
+            try
+            {
+                var preparingTask = PluginEventBus.PublishAsync(new GameLaunchPreparingEvent(gameId, installDirectory, environment), cancellationToken);
+                var timeoutTask = Task.Delay(PreparingTimeout, cancellationToken);
+
+                if (await Task.WhenAny(preparingTask, timeoutTask) != preparingTask)
+                {
+                    logger?.LogWarning("GameLaunchPreparingEvent handlers did not complete within the timeout; launching without their changes");
+                    return;
+                }
+
+                await preparingTask; // observe handler exceptions
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "GameLaunchPreparingEvent handling failed; launching without its changes");
+                return;
+            }
+
+            var set = environment
+                .Where(kvp => !original.TryGetValue(kvp.Key, out var before) || before != kvp.Value)
+                .ToList();
+            var removed = original.Keys.Where(k => !environment.ContainsKey(k)).ToList();
+
+            if (set.Count == 0 && removed.Count == 0)
+                return;
+
+            // A custom environment only applies to a process started without the shell. Dropping the
+            // shell is only safe for a file the OS can execute directly: for anything else (a Windows
+            // .exe on Linux, a document) the shell picks the program that opens it, and starting it
+            // directly would fail. Without the shell the working directory isn't searched either, so
+            // the file is resolved to a full path first.
+            if (Process.StartInfo.UseShellExecute)
+            {
+                if (!TryResolveDirectExecutable(out var executable))
+                {
+                    logger?.LogDebug("Launch environment changes skipped: {FileName} is started through the shell, which wouldn't pass them on",
+                        Process.StartInfo.FileName);
+                    return;
+                }
+
+                Process.StartInfo.FileName = executable;
+                Process.StartInfo.UseShellExecute = false;
+            }
+
+            foreach (var kvp in set)
+            {
+                Process.StartInfo.Environment[kvp.Key] = kvp.Value;
+                logger?.LogTrace("Launch environment set {EnvVar}={Value}", kvp.Key, kvp.Value);
+            }
+
+            foreach (var key in removed)
+            {
+                Process.StartInfo.Environment.Remove(key);
+                logger?.LogTrace("Launch environment removed {EnvVar}", key);
+            }
+        }
+
+        // The file a shell-executed start would run directly (rather than open with another program):
+        // an executable file, given absolutely or relative to the working directory.
+        private bool TryResolveDirectExecutable(out string path)
+        {
+            var fileName = Process.StartInfo.FileName;
+            path = Path.IsPathRooted(fileName) || string.IsNullOrEmpty(Process.StartInfo.WorkingDirectory)
+                ? fileName
+                : Path.Combine(Process.StartInfo.WorkingDirectory, fileName);
+
+            if (!File.Exists(path))
+                return false;
+
+            if (OperatingSystem.IsWindows())
+                return Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase)
+                    || Path.GetExtension(path).Equals(".com", StringComparison.OrdinalIgnoreCase);
+
+            const UnixFileMode anyExecute = UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+            return (File.GetUnixFileMode(path) & anyExecute) != 0;
+        }
+
+        private static readonly TimeSpan PreparingTimeout = TimeSpan.FromSeconds(10);
 
         /// <summary>
         /// Lets <see cref="GameProcessStarter"/> start the game. Null when there is none, it declines,

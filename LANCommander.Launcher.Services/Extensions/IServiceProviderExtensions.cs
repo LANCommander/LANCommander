@@ -17,6 +17,10 @@ namespace LANCommander.Launcher.Services.Extensions
         public static IServiceProvider InitializeLANCommander(this IServiceProvider serviceProvider)
         {
             var settingsProvider = serviceProvider.GetService<SettingsProvider<Settings.Settings>>();
+
+            if (settingsProvider.CurrentValue.Authentication.Profiles is not { Count: > 0 } &&
+                settingsProvider.CurrentValue.Authentication.Token != null)
+                settingsProvider.Update(s => s.Authentication.ActivateProfile(s.Authentication.Token));
             
             var connectionStringBuilder = new DbConnectionStringBuilder();
                 

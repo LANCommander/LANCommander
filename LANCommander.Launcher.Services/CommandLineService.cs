@@ -333,11 +333,7 @@ namespace LANCommander.Launcher.Services
 
                 var token = await authenticationClient.AuthenticateAsync(options.Username, options.Password, connectionClient.GetServerAddress());
                 
-                settingsProvider.Update(s =>
-                {
-                    s.Authentication.Token = token;
-                    s.Authentication.ServerAddress = connectionClient.GetServerAddress();
-                });
+                await authenticationService.Login(connectionClient.GetServerAddress(), token);
 
                 Logger.LogInformation("Logged in!");
             }

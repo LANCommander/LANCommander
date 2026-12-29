@@ -15,6 +15,7 @@ public class TokenProvider(ISettingsProvider settingsProvider) : ITokenProvider
         {
             s.Authentication.Token = token;
             s.Authentication.OfflineModeEnabled = false;
+            s.Authentication.SyncProfileToken(token);
         });
     }
 

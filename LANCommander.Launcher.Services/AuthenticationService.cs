@@ -82,10 +82,7 @@ public class AuthenticationService(
 
                 TemporarilyOffline = false;
 
-                settingsProvider.Update(s =>
-                {
-                    s.Authentication.ServerAddress = serverAddress;
-                });
+                ActivateProfile(serverAddress, token);
 
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var profileService = scope.ServiceProvider.GetRequiredService<ProfileService>();
@@ -100,6 +97,50 @@ public class AuthenticationService(
             logger.LogError(ex, "Error while logging in");
             throw;
         }
+    }
+
+    /// <summary>
+    /// Signs back into a profile using the session stored for it.
+    /// </summary>
+    /// <exception cref="AuthFailedException">The profile has no stored session; it needs a password.</exception>
+    public async Task Login(Guid profileId)
+    {
+        var profile = settingsProvider.CurrentValue.Authentication.Profiles?.FirstOrDefault(p => p.Id == profileId)
+                      ?? throw new ArgumentException("No profile exists with that ID", nameof(profileId));
+
+        if (String.IsNullOrEmpty(profile.Token?.AccessToken))
+            throw new AuthFailedException("This profile is signed out. Please sign in again.");
+
+        await Login(profile.ServerAddress, profile.Token);
+    }
+
+    /// <summary>
+    /// Every profile on this device, most recently used first.
+    /// </summary>
+    public IReadOnlyList<AuthenticationProfile> GetProfiles()
+        => (settingsProvider.CurrentValue.Authentication.Profiles ?? new())
+            .OrderByDescending(p => p.LastUsedOn)
+            .ToList();
+
+    public AuthenticationProfile? GetActiveProfile() => settingsProvider.CurrentValue.Authentication.GetActiveProfile();
+
+    /// <summary>
+    /// Makes the account behind <paramref name="token"/> the active profile, creating its profile
+    /// the first time it signs in on this device.
+    /// </summary>
+    /// <remarks>
+    /// All profiles share one database. Library and play history are already keyed by user ID, and
+    /// install state belongs to the machine rather than to whoever installed the game.
+    /// </remarks>
+    internal void ActivateProfile(Uri serverAddress, AuthToken token)
+    {
+        settingsProvider.Update(s =>
+        {
+            s.Authentication.ServerAddress = serverAddress;
+
+            if (s.Authentication.ActivateProfile(token) == null)
+                logger.LogWarning("Signed in, but the session doesn't identify the account; profile not saved");
+        });
     }
 
     public async Task Register(string username, string password, string passwordConfirmation)
@@ -121,10 +162,7 @@ public class AuthenticationService(
             // registration failure. Log it instead of reporting it back to the user as one.
             try
             {
-                settingsProvider.Update(s =>
-                {
-                    s.Authentication.ServerAddress = connectionClient.GetServerAddress();
-                });
+                ActivateProfile(connectionClient.GetServerAddress(), tokenProvider.GetToken());
 
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var profileService = scope.ServiceProvider.GetRequiredService<ProfileService>();

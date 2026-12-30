@@ -47,6 +47,7 @@ permissions:
 
 env:
   NUGET_PACKAGES: ${{ github.workspace }}/.nuget/package
+  EnableWindowsTargeting: true
 
 jobs:
   # DLL injection only works between processes of the same bitness. The launcher is the packaging

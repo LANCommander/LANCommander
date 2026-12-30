@@ -48,6 +48,7 @@ permissions:
 env:
   NUGET_PACKAGES: ${{ github.workspace }}/.nuget/package
   EnableWindowsTargeting: true
+  LAUNCHER_TFM: ${{ inputs.build_platform == 'Windows' && 'net10.0-windows10.0.19041.0' || 'net10.0' }}
 
 jobs:
   # DLL injection only works between processes of the same bitness. The launcher is the packaging
@@ -144,6 +145,7 @@ jobs:
 
         dotnet publish "./LANCommander.Launcher/LANCommander.Launcher.csproj" \
           -c "${{ inputs.build_configuration }}" \
+          -f "${{ env.LAUNCHER_TFM }}" \
           --self-contained \
           --runtime "${{ inputs.build_runtime }}" \
           -p:Version="$SEMVER" \
@@ -164,7 +166,7 @@ jobs:
       uses: actions/download-artifact@v4
       with:
         name: packaging-workers-${{ inputs.build_runtime }}
-        path: LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish/Data/Libraries/Packaging
+        path: LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish/Data/Libraries/Packaging
 
     # The Interposer's binaries arrive with the launcher publish itself: the package's build targets
     # put them under Data/Libraries/Interposer/, as InterposerNativeOutputPath in the launcher's
@@ -176,7 +178,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        LIBRARIES="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish/Data/Libraries"
+        LIBRARIES="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish/Data/Libraries"
 
         for ARCH in x64 x86; do
           test -f "$LIBRARIES/Interposer/$ARCH/LANCommander.Interposer.dll"
@@ -193,7 +195,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        PUBLISH_DIR="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish"
+        PUBLISH_DIR="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish"
         VLC_DIR="$PUBLISH_DIR/libvlc/${{ inputs.build_runtime }}"
         mkdir -p "$VLC_DIR"
 
@@ -271,7 +273,7 @@ jobs:
     - name: Bundle and Clean
       shell: pwsh
       run: |
-        $BasePath = "LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish"
+        $BasePath = "LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish"
 
         # Remove unnecessary files
         $PathsToRemove = @(
@@ -298,7 +300,7 @@ jobs:
         BUNDLE_ID="app.lancommander.launcher"
         ICON_SRC="LANCommander.Launcher/Assets/icon.icns"
 
-        PUBLISH_DIR="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish"
+        PUBLISH_DIR="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish"
         APP_DIR="${EXECUTABLE}.app"
 
         # Lay out the bundle skeleton.
@@ -360,7 +362,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        PUBLISH_DIR="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish"
+        PUBLISH_DIR="LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish"
         APP_NAME="LANCommander.Launcher"
         APPDIR="AppDir"
 
@@ -437,7 +439,7 @@ jobs:
       shell: pwsh
       run: |
         $compress = @{
-          Path = "LANCommander.Launcher/bin/${{ inputs.build_configuration }}/net10.0/${{ inputs.build_runtime }}/publish/*"
+          Path = "LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish/*"
           DestinationPath = "LANCommander.Launcher-${{ inputs.build_platform }}-${{ inputs.build_arch }}-v${{ inputs.version_tag }}.zip"
           CompressionLevel = "Fastest"
         }

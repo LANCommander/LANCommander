@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using LANCommander.Launcher.Settings.Enums;
 using LANCommander.Launcher.ViewModels;
 
@@ -21,6 +22,29 @@ public static class ShellFixtures
             shell.Profile.AvatarPath = FixtureArt.Avatar("Pat");
             shell.Profile.HasAvatar = true;
         }),
+
+        new("Shell.AccountMenu", "The account menu, grouped: who is signed in where, and signing out pauses their downloads", context =>
+        {
+            // Before the shell exists, so it picks up the signed-in profile
+            FixtureProfiles.Seed(context, FixtureProfiles.AlexOnHq);
+
+            return context.ShellWindow(Library(context), shell =>
+            {
+                shell.Profile.Alias = "Alex Mercer";
+                shell.Profile.PresenceVisibility = SDK.Enums.PresenceVisibility.Visible;
+                shell.CanPackageGames = true;
+                shell.DownloadQueue.HasPendingItems = true;
+                shell.DownloadQueue.ActiveCount = 3;
+            });
+        })
+        {
+            Prepare = (_, window) =>
+            {
+                var account = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "AccountButton");
+
+                account.Flyout!.ShowAt(account);
+            },
+        },
 
         OverLibrary("Shell.Badges", "Downloads waiting and unread chat messages", shell =>
         {

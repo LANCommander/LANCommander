@@ -363,6 +363,7 @@ public partial class ShellViewModel : ViewModelBase
         PackagingWizardViewModel = new PackagingWizardViewModel(_serviceProvider);
 
         SettingsViewModel.SettingsSaved += OnSettingsSaved;
+        RefreshActiveProfile();
 
         var authenticationService = _serviceProvider.GetRequiredService<AuthenticationService>();
 
@@ -678,6 +679,39 @@ public partial class ShellViewModel : ViewModelBase
         LibraryViewModel.IsOfflineMode         = true;
         foreach (var detail in LibraryGameDetails)
             detail.IsOfflineMode = true;
+    }
+
+    /// <summary>The profile signed in, for the account button and its menu.</summary>
+    [ObservableProperty]
+    private LoginProfileViewModel? _activeProfile;
+
+    /// <summary>The profile menu's switch row: clicking anywhere on it flips the relay.</summary>
+    [RelayCommand]
+    private void ToggleNetworkRelay() => IsNetworkRelayEnabled = !IsNetworkRelayEnabled;
+
+    private void RefreshActiveProfile()
+    {
+        var profile = _serviceProvider.GetRequiredService<AuthenticationService>().GetActiveProfile();
+
+        ActiveProfile = profile == null ? null : new LoginProfileViewModel(profile, isLastUsed: true);
+    }
+
+
+    /// <summary>
+    /// Back to the sign-in screen. A profile that stays signed in keeps its session for next time.
+    /// Its downloads pause until it signs back in, so the next profile doesn't install them for it.
+    /// </summary>
+    [RelayCommand]
+    private async Task SwitchProfileAsync()
+    {
+        var authentication = _serviceProvider.GetRequiredService<AuthenticationService>();
+
+        if (authentication.GetActiveProfile() is { } profile)
+            await _serviceProvider.GetRequiredService<InstallService>().PauseAsync(profile.Id);
+
+        await authentication.SwitchProfileAsync();
+
+        LogoutRequested?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]

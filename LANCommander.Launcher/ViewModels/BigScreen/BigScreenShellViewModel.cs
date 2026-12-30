@@ -128,6 +128,31 @@ public partial class BigScreenShellViewModel : ViewModelBase
 
     public bool CanGoBack => _history.Count > 0;
 
+    private BigScreenSignInViewModel? _signIn;
+
+    /// <summary>Whether the page showing, or one under it, is signing in rather than the library.</summary>
+    public bool IsSigningIn => _signIn != null && (ReferenceEquals(CurrentPage, _signIn) || IsInHistory(_signIn));
+
+    /// <summary>The profiles to sign in with, in place of the tabs until someone has.</summary>
+    public void ShowSignIn(LoginViewModel login)
+    {
+        if (_signIn?.Login != login)
+        {
+            _signIn?.Dispose();
+            _signIn = new BigScreenSignInViewModel(this, login);
+        }
+
+        if (!IsSigningIn)
+            ShowRoot(_signIn);
+    }
+
+    /// <summary>Signed in: on to the library, or the depot when the server has libraries turned off.</summary>
+    public void ShowHome()
+    {
+        WatchDownloads();
+        ShowRoot(Desktop.AreUserLibrariesEnabled ? Library : Depot);
+    }
+
     /// <summary>Opens the shell on the library, or the depot when the server has libraries turned off.</summary>
     public void Start()
     {

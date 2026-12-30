@@ -26,6 +26,7 @@ public static class AuthApiEndpoints
         group.MapPost("/Refresh", RefreshAsync);
         group.MapPost("/Register", RegisterAsync);
         group.MapGet("/AuthenticationProviders", GetAuthenticationProvidersAsync);
+        group.MapGet("/SignInMethod", GetSignInMethodAsync);
         group.MapGet("/Token/{code:guid}", RedeemTokenAsync);
     }
 
@@ -180,6 +181,17 @@ public static class AuthApiEndpoints
             .ToList();
 
         return TypedResults.Ok(providers);
+    }
+
+    /// <summary>
+    /// How an account signs in, for the launcher's username step: the providers it's linked to, or a
+    /// password. Unknown names answer a password, so this doesn't reveal who has an account.
+    /// </summary>
+    internal static async Task<IResult> GetSignInMethodAsync(
+        [FromServices] AuthenticationService authenticationService,
+        string userName = "")
+    {
+        return TypedResults.Ok(await authenticationService.GetSignInMethodAsync(userName));
     }
 
     internal static async Task<IResult> RedeemTokenAsync(

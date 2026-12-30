@@ -1248,6 +1248,43 @@
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
   </Style>
+  <!-- The profile menu: the design's 300px card, every row the same 32px whatever it holds -->
+  <Style Selector="MenuFlyoutPresenter.AccountMenu">
+    <Setter Property="Width" Value="300" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter.AccountMenu MenuItem:not(.AccountHeader)">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+  <!-- A small switch inside a menu row; the row's click flips it -->
+  <Style Selector="Border.MenuSwitch">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="#595959" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="16,0,0,0" />
+  </Style>
+  <!-- A submenu's chevron reserves its column in every row (a shared size group); the switch
+       reaches into it so it ends at the menu's right edge, under the chevron -->
+  <Style Selector="Border.MenuSwitch.BesideChevron">
+    <Setter Property="Margin" Value="16,0,-44,0" />
+  </Style>
+  <Style Selector="Border.MenuSwitch.On">
+    <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+  </Style>
+  <Style Selector="Border.MenuSwitch > Ellipse">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="Fill" Value="White" />
+    <Setter Property="Margin" Value="2,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Border.MenuSwitch.On > Ellipse">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+  </Style>
+
   <!-- A destructive row is the only one that takes a colour -->
   <Style Selector="MenuItem.Destructive">
     <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />

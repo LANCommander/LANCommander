@@ -70,13 +70,14 @@ public class AuthenticationRecoveryTests
     }
 
     [AvaloniaFact]
-    public async Task Missing_saved_server_shows_server_selection_without_a_connection_attempt()
+    public async Task Missing_saved_server_opens_adding_a_profile_without_a_connection_attempt()
     {
         await using var fixture = new RecoveryFixture(hasServer: false);
 
         await fixture.ViewModel.InitializeAsync();
 
-        Assert.Same(fixture.ViewModel.ServerSelectionViewModel, fixture.ViewModel.CurrentView);
+        Assert.Same(fixture.ViewModel.LoginViewModel, fixture.ViewModel.CurrentView);
+        Assert.True(fixture.ViewModel.LoginViewModel.IsAddingProfile);
         Assert.Equal(0, fixture.Connection.PingAttempts);
         Assert.Equal(0, fixture.Connection.DiscoveryAttempts);
     }
@@ -114,7 +115,8 @@ public class AuthenticationRecoveryTests
         Assert.True(login.HasError);
         Assert.Equal("Your session has expired. Please sign in again.", login.StatusMessage);
         Assert.Equal(string.Empty, login.Password);
-        Assert.True(login.ShowProviderButtons);
+        // The server only has its provider, so the form offers that button rather than a username
+        Assert.True(login.ShowProviderOnly || login.ShowProviderStep);
         Assert.False(login.AutoRedirectToProvider);
         Assert.True(fixture.Connection.Disconnected);
     }
@@ -195,7 +197,7 @@ public class AuthenticationRecoveryTests
 
         public async ValueTask DisposeAsync()
         {
-            ViewModel.ServerSelectionViewModel.Dispose();
+            ViewModel.LoginViewModel.Dispose();
             await _services.DisposeAsync();
             _session.Dispose();
             _httpClient.Dispose();

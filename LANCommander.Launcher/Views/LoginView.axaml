@@ -2,217 +2,701 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             xmlns:vm="using:LANCommander.Launcher.ViewModels"
             xmlns:sdk="using:LANCommander.SDK.Models"
-            xmlns:svg="using:Avalonia.Svg.Skia"
             xmlns:converters="using:LANCommander.Launcher.Converters"
+            xmlns:svg="using:Avalonia.Svg.Skia"
             x:Class="LANCommander.Launcher.Views.LoginView"
             x:DataType="vm:LoginViewModel">
 
+    <UserControl.Styles>
+        <!-- A saved profile, or "Add profile": a 64px row that lights up when chosen -->
+        <Style Selector="Button.ProfileRow">
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Padding" Value="12,0,14,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.ProfileRow /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.ProfileRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#0FFFFFFF" />
+        </Style>
+        <Style Selector="Button.ProfileRow.Selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#24FFFFFF" />
+        </Style>
+        <Style Selector="Button.ProfileRow TextBlock.Name">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#D9D9D9" />
+        </Style>
+        <Style Selector="Button.ProfileRow.Selected TextBlock.Name">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.ProfileRow TextBlock.Detail">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#BFBFBF" />
+        </Style>
+        <Style Selector="Button.ProfileRow.Selected TextBlock.Detail">
+            <Setter Property="Foreground" Value="#D9D9D9" />
+        </Style>
+
+        <!-- One server in the add-profile list -->
+        <Style Selector="Button.ServerRow">
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="#12FFFFFF" />
+        </Style>
+        <Style Selector="Button.ServerRow /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#12FFFFFF" />
+        </Style>
+        <Style Selector="Button.ServerRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#0FFFFFFF" />
+        </Style>
+        <Style Selector="Button.ServerRow.Selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1FFFFFFF" />
+        </Style>
+
+        <!-- Radio dot: a filled ring when chosen -->
+        <Style Selector="Border.Radio">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#52FFFFFF" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.Radio.Checked">
+            <Setter Property="BorderThickness" Value="5" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillBrush}" />
+            <Setter Property="Background" Value="White" />
+        </Style>
+
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="#D9D9D9" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+
+        <!-- The form's inputs: taller, and darker than the picture behind them -->
+        <Style Selector="TextBox.Field">
+            <Setter Property="Height" Value="46" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
+            <Setter Property="BorderBrush" Value="#47FFFFFF" />
+        </Style>
+        <!-- One style per state: the theme's :pointerover and :focus-within wells outrank a plain one -->
+        <Style Selector="TextBox.Field /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#A6000000" />
+        </Style>
+        <Style Selector="TextBox.Field:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#A6000000" />
+        </Style>
+        <Style Selector="TextBox.Field:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#A6000000" />
+        </Style>
+
+        <!-- The typed-in server sits in its list row, so it draws no well of its own -->
+        <Style Selector="TextBox.Bare /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBox.Bare:pointerover /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBox.Bare:focus /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBox.Bare:focus-within /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!-- External providers: secondary to the form's own button -->
+        <Style Selector="Button.Provider">
+            <Setter Property="Background" Value="#1AFFFFFF" />
+            <Setter Property="BorderBrush" Value="#33FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.Provider:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#29FFFFFF" />
+            <Setter Property="BorderBrush" Value="#47FFFFFF" />
+        </Style>
+
+        <Style Selector="Button.Submit">
+            <Setter Property="Height" Value="46" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
+        </Style>
+
+        <!-- Text links: Register on HQ, Sign out -->
+        <Style Selector="Button.Link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Foreground" Value="#8CC5FF" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="Button.Link /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.Link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#B5DAFF" />
+        </Style>
+
+        <!-- The form column: a little wider when it has a server list to show -->
+        <Style Selector="StackPanel#Form">
+            <Setter Property="Width" Value="400" />
+        </Style>
+        <Style Selector="StackPanel#Form.Wide">
+            <Setter Property="Width" Value="480" />
+        </Style>
+
+        <Style Selector="TextBlock.Title">
+            <Setter Property="FontSize" Value="44" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-1.3" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- A password the server turned down: the field goes red until it's typed again -->
+        <Style Selector="TextBox.Field.Error /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#E86A6A" />
+        </Style>
+        <Style Selector="TextBox.Field.Error:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#E86A6A" />
+        </Style>
+        <Style Selector="TextBox.Field.Error:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#E86A6A" />
+        </Style>
+
+        <!-- Second choice under the form's own button: Try again, Open the browser again -->
+        <Style Selector="Button.Outline">
+            <Setter Property="Background" Value="#66000000" />
+            <Setter Property="BorderBrush" Value="#47FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.Outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1FFFFFFF" />
+            <Setter Property="BorderBrush" Value="#66FFFFFF" />
+        </Style>
+
+        <!-- Cancel: a plain word under the outlined button -->
+        <Style Selector="Button.Plain">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.Plain /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.Plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#14FFFFFF" />
+        </Style>
+
+        <!-- Server name, address, and status or Change, under the title -->
+        <Style Selector="StackPanel.Meta > TextBlock.ServerName">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#D9D9D9" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.Meta Run.Host">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#BFBFBF" />
+            <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+        </Style>
+        <Style Selector="StackPanel.Meta > Border.Divider">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="Background" Value="#2EFFFFFF" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
     <Grid>
-        <!-- Background image (set from code-behind) -->
+        <!-- One of the stock pictures, kept until sign-in finishes (set from code-behind) -->
         <Image x:Name="BackgroundImage" Stretch="UniformToFill" />
 
-        <!-- Dark overlay for readability -->
-        <Border Background="#AA000000" />
+        <!-- Dark under the text, light where nothing sits, so more of the picture shows -->
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Offset="0" Color="#CC000000" />
+                    <GradientStop Offset="0.58" Color="#CC000000" />
+                    <GradientStop Offset="0.88" Color="#38000000" />
+                    <GradientStop Offset="1" Color="#38000000" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Border Height="150" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#B8000000" />
+                    <GradientStop Offset="0.4" Color="#99000000" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
 
-        <!-- Login panel -->
-        <Border Padding="40" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <StackPanel Spacing="20" Width="400" VerticalAlignment="Center">
-                <svg:Svg Path="/Assets/logo.svg"
-                         Width="350"
-                         HorizontalAlignment="Center" />
-                
-                <Grid x:Name="ServerAddress">
-                    <Grid.Styles>
-                        <!-- When NOT hovered -->
-                        <Style Selector="Grid#ServerAddress Border#TextView">
-                            <Setter Property="Opacity" Value="1"/>
-                        </Style>
+        <Grid ColumnDefinitions="Auto,*">
+            <!-- Saved profiles: choosing one only changes the form beside it -->
+            <Border Grid.Column="0"
+                    Width="330"
+                    Background="#59000000"
+                    BorderBrush="#1FFFFFFF"
+                    BorderThickness="0,0,1,0"
+                    Padding="12,72,12,12"
+                    IsVisible="{Binding HasProfiles}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Localize Authentication.Profiles.Heading}"
+                                   Margin="12,0,12,10"
+                                   FontSize="{DynamicResource FontSizeKicker}"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="0.9"
+                                   Foreground="#BFBFBF" />
 
-                        <Style Selector="Grid#ServerAddress Border#ButtonView">
-                            <Setter Property="Opacity" Value="0"/>
-                        </Style>
-
-                        <!-- When hovered -->
-                        <Style Selector="Grid#ServerAddress:pointerover Border#TextView">
-                            <Setter Property="Opacity" Value="0"/>
-                        </Style>
-
-                        <Style Selector="Grid#ServerAddress:pointerover Border#ButtonView">
-                            <Setter Property="Opacity" Value="1"/>
-                        </Style>
-                    </Grid.Styles>
-
-                    <!-- Text -->
-                    <Border x:Name="TextView">
-                        <Border.Transitions>
-                            <Transitions>
-                                <DoubleTransition Property="Opacity" Duration="0:0:0.1"/>
-                            </Transitions>
-                        </Border.Transitions>
-                        
-                        <TextBlock Text="{Binding ServerAddress}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                    </Border>
-
-                    <!-- Button -->
-                    <Border x:Name="ButtonView">
-                        <Border.Transitions>
-                            <Transitions>
-                                <DoubleTransition Property="Opacity" Duration="0:0:0.1"/>
-                            </Transitions>
-                        </Border.Transitions>
-                        
-                        <Button Content="{Localize Authentication.Login.ChangeServer}"
-                                Classes="Glass"
-                                Command="{Binding ChangeServerCommand}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center" />
-                    </Border>
-                </Grid>
-
-                <StackPanel Spacing="8" IsVisible="{Binding ShowCredentialFields}">
-                    <TextBlock Text="{Localize Authentication.Login.Username.Label}" FontWeight="SemiBold" Foreground="White" />
-                    <TextBox x:Name="UsernameTextBox"
-                             Watermark="{Localize Authentication.Login.Username.Placeholder}"
-                             Classes="Glass"
-                             Text="{Binding Username}"
-                             IsEnabled="{Binding !IsLoading}">
-                        <TextBox.KeyBindings>
-                            <KeyBinding Gesture="Return" Command="{Binding LoginCommand}" />
-                        </TextBox.KeyBindings>
-                    </TextBox>
-                </StackPanel>
-
-                <StackPanel Spacing="8" IsVisible="{Binding ShowCredentialFields}">
-                    <TextBlock Text="{Localize Authentication.Login.Password.Label}" FontWeight="SemiBold" Foreground="White" />
-                    <TextBox Watermark="{Localize Authentication.Login.Password.Placeholder}"
-                             Classes="Glass"
-                             PasswordChar="•"
-                             Text="{Binding Password}"
-                             IsEnabled="{Binding !IsLoading}">
-                        <TextBox.KeyBindings>
-                            <KeyBinding Gesture="Return" Command="{Binding LoginCommand}" />
-                        </TextBox.KeyBindings>
-                    </TextBox>
-                </StackPanel>
-
-                <StackPanel Spacing="8" IsVisible="{Binding ShowPasswordConfirmation}">
-                    <TextBlock Text="{Localize Authentication.Register.ConfirmPassword.Label}" FontWeight="SemiBold" Foreground="White" />
-                    <TextBox Watermark="{Localize Authentication.Register.ConfirmPassword.Placeholder}"
-                             Classes="Glass"
-                             PasswordChar="•"
-                             Text="{Binding PasswordConfirmation}"
-                             IsEnabled="{Binding !IsLoading}">
-                        <TextBox.KeyBindings>
-                            <KeyBinding Gesture="Return" Command="{Binding RegisterCommand}" />
-                        </TextBox.KeyBindings>
-                    </TextBox>
-                </StackPanel>
-
-                <TextBlock IsVisible="{Binding ShowPasswordRequirements}"
-                           Text="{Binding PasswordRequirements}"
-                           Foreground="White"
-                           Opacity="0.75"
-                           FontSize="{DynamicResource FontSizeCaption}"
-                           TextWrapping="Wrap" />
-
-                <Panel IsVisible="{Binding ShowPrimaryButtons}">
-                    <Button Command="{Binding LoginCommand}"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Center"
-                            Classes="Primary Large"
-                            IsVisible="{Binding !IsRegistering}">
-                        <Panel>
-                            <TextBlock Text="{Localize Authentication.Login.SignIn}" />
-                        </Panel>
-                    </Button>
-
-                    <Button Command="{Binding RegisterCommand}"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Center"
-                            Classes="Primary Large"
-                            IsVisible="{Binding IsRegistering}">
-                        <Panel>
-                            <TextBlock Text="{Localize Authentication.Register.Submit}" />
-                        </Panel>
-                    </Button>
-                </Panel>
-
-                <StackPanel HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding IsLoading}">
-                    <ProgressBar IsIndeterminate="True"
-                                 Width="200"
-                                 Height="4" />
-                    <TextBlock Text="{Binding StatusMessage}"
-                               Foreground="White"
-                               Opacity="0.75"
-                               FontSize="{DynamicResource FontSizeCaption}"
-                               HorizontalAlignment="Center" />
-                </StackPanel>
-
-                <TextBlock IsVisible="{Binding HasError}"
-                           Text="{Binding StatusMessage}"
-                           Foreground="#FF6B6B"
-                           FontSize="{DynamicResource FontSizeCaption}"
-                           TextWrapping="Wrap"
-                           HorizontalAlignment="Center" />
-
-                <Button Command="{Binding ToggleModeCommand}"
-                        HorizontalAlignment="Center"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Cursor="Hand"
-                        IsVisible="{Binding ShowRegisterToggle}"
-                        IsEnabled="{Binding !IsLoading}">
-                    <Panel>
-                        <TextBlock Text="{Localize Authentication.Login.RegisterInstead}"
-                                   Foreground="White"
-                                   Opacity="0.75"
-                                   FontSize="{DynamicResource FontSizeCaption}"
-                                   TextDecorations="Underline"
-                                   IsVisible="{Binding !IsRegistering}" />
-                        <TextBlock Text="{Localize Authentication.Register.SignInInstead}"
-                                   Foreground="White"
-                                   Opacity="0.75"
-                                   FontSize="{DynamicResource FontSizeCaption}"
-                                   TextDecorations="Underline"
-                                   IsVisible="{Binding IsRegistering}" />
-                    </Panel>
-                </Button>
-
-                <StackPanel IsVisible="{Binding !IsRegistering}" Spacing="12">
-                    <StackPanel IsVisible="{Binding ShowProviderButtons}" Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto,*" Margin="0,4" IsVisible="{Binding ShowProviderSeparator}">
-                            <Separator Grid.Column="0" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Localize Authentication.Login.Or}" Foreground="White" Opacity="0.5" Margin="12,0" FontSize="{DynamicResource FontSizeCaption}" />
-                            <Separator Grid.Column="2" VerticalAlignment="Center" />
-                        </Grid>
-
-                        <ItemsControl ItemsSource="{Binding AuthenticationProviders}">
+                        <ItemsControl ItemsSource="{Binding Profiles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="sdk:AuthenticationProvider">
-                                    <Button Command="{Binding $parent[ItemsControl].((vm:LoginViewModel)DataContext).LoginWithProviderCommand}"
-                                            CommandParameter="{Binding}"
-                                            HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Center"
-                                            Classes="Glass Large"
-                                            Margin="0,0,0,4"
-                                            IsEnabled="{Binding $parent[ItemsControl].((vm:LoginViewModel)DataContext).IsLoading, Converter={x:Static BoolConverters.Not}}">
-                                        <TextBlock>
-                                            <TextBlock.Text>
-                                                <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
-                                                    <Binding Source="{Localize Authentication.Login.SignInWithProvider}" />
-                                                    <Binding Path="Name" />
-                                                </MultiBinding>
-                                            </TextBlock.Text>
-                                        </TextBlock>
+                                <DataTemplate x:DataType="vm:LoginProfileViewModel">
+                                    <Button Classes="ProfileRow"
+                                            Classes.Selected="{Binding IsSelected}"
+                                            Command="{Binding $parent[ItemsControl].((vm:LoginViewModel)DataContext).SelectProfileCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Panel>
+                                            <!-- Accent tick on the chosen profile -->
+                                            <Border Width="2" Margin="-12,14,0,14" HorizontalAlignment="Left" CornerRadius="1"
+                                                    Background="{DynamicResource AccentTextBrush}"
+                                                    IsVisible="{Binding IsSelected}" />
+                                            <Grid ColumnDefinitions="Auto,14,*,Auto">
+                                                <Border Width="40" Height="40" CornerRadius="{DynamicResource RadiusLarge}"
+                                                        Background="{Binding AvatarBrush}">
+                                                    <TextBlock Text="{Binding Initials}" FontSize="14" FontWeight="SemiBold" Foreground="White"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
+                                                    <TextBlock Classes="Name" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Classes="Detail" Text="{Binding ServerName}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="3" Text="{Binding Note}" FontSize="12" Foreground="#BFBFBF"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Panel>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <Button Classes="ProfileRow"
+                                Classes.Selected="{Binding IsAddingProfile}"
+                                Command="{Binding AddProfileCommand}">
+                            <Panel>
+                                <Border Width="2" Margin="-12,14,0,14" HorizontalAlignment="Left" CornerRadius="1"
+                                        Background="{DynamicResource AccentTextBrush}"
+                                        IsVisible="{Binding IsAddingProfile}" />
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <Panel Width="40" Height="40">
+                                        <Rectangle RadiusX="6" RadiusY="6" Stroke="#47FFFFFF" StrokeThickness="1" StrokeDashArray="3,2" />
+                                        <Icon Type="Regular" Value="Plus" Width="18" Height="18" Color="#D9D9D9" />
+                                    </Panel>
+                                    <TextBlock Classes="Name" Text="{Localize Authentication.Profiles.Add}" FontWeight="Medium"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Panel>
+                        </Button>
                     </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- The one form: the logo, who, then the one thing still needed to sign in -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="Form" Classes.Wide="{Binding IsWideForm}" Margin="80,72,40,40" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <svg:Svg Path="/Assets/logo.svg" Width="345" HorizontalAlignment="Left" Margin="0,0,0,54" />
+
+                    <!-- Who: a saved profile, or a new one past its username -->
+                    <StackPanel IsVisible="{Binding IsIdentityKnown}">
+                        <TextBlock Classes="Title" Text="{Binding IdentityTitle}" />
+
+                        <StackPanel Classes="Meta" Orientation="Horizontal" Spacing="12" Margin="0,12,0,0">
+                            <!-- One line of text, so the name and the mono address share a baseline -->
+                            <TextBlock Classes="ServerName">
+                                <Run Text="{Binding CurrentServerName}" /><InlineUIContainer><Border Width="12" /></InlineUIContainer><Run Classes="Host" Text="{Binding DisplayServerHost}" />
+                            </TextBlock>
+
+                            <Border Classes="Divider" IsVisible="{Binding SelectedProfile.IsOnline, FallbackValue=False}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                        IsVisible="{Binding SelectedProfile.IsOnline, FallbackValue=False}">
+                                <Ellipse Width="8" Height="8" Fill="#52C41A" VerticalAlignment="Center" />
+                                <TextBlock Text="{Localize Authentication.Profiles.Online}" FontSize="15" Foreground="#BFBFBF" />
+                            </StackPanel>
+
+                            <Border Classes="Divider" IsVisible="{Binding ShowPlayOffline}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                        IsVisible="{Binding ShowPlayOffline}">
+                                <Ellipse Width="8" Height="8" Fill="#F5A524" VerticalAlignment="Center" />
+                                <TextBlock Text="{Localize Authentication.Profiles.CantReach}" FontSize="15" Foreground="#F5A524" />
+                            </StackPanel>
+
+                            <Border Classes="Divider" IsVisible="{Binding ShowChange}" />
+                            <Button Classes="Link" VerticalAlignment="Center" FontSize="15"
+                                    Command="{Binding ChangeIdentityCommand}"
+                                    Content="{Localize Authentication.Profiles.Change}"
+                                    IsVisible="{Binding ShowChange}"
+                                    IsEnabled="{Binding !IsLoading}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Classes="Title" Text="{Localize Authentication.Profiles.Add}" IsVisible="{Binding ShowAddTitle}" />
+
+                    <StackPanel IsVisible="{Binding ShowRegisterStep}">
+                        <TextBlock Classes="Title" Text="{Localize Authentication.Profiles.Register}" />
+                        <TextBlock Margin="0,12,0,0" FontSize="14" Foreground="#BFBFBF"
+                                   FontFamily="{DynamicResource MonoFontFamily}"
+                                   Text="{Binding CurrentServerHost}" />
+                    </StackPanel>
+
+                    <!-- Waiting on the provider's page in the browser -->
+                    <StackPanel Margin="0,40,0,0" IsVisible="{Binding ShowWaiting}">
+                        <Grid ColumnDefinitions="Auto,16,*">
+                            <ProgressBar Classes="Ring" IsIndeterminate="{Binding ShowWaiting}" Width="28" Height="28"
+                                         VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource AccentTextBrush}" />
+                            <TextBlock Grid.Column="2" Text="{Binding WaitingTitle}" FontSize="17" FontWeight="SemiBold"
+                                       Foreground="White" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Margin="0,14,0,0" Text="{Localize Authentication.Profiles.WaitingHint}"
+                                   FontSize="14" Foreground="#BFBFBF" TextWrapping="Wrap" />
+                        <Button Classes="Outline Submit" Margin="0,24,0,0" Command="{Binding OpenBrowserAgainCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Localize Authentication.Profiles.OpenBrowserAgain}" VerticalAlignment="Center" />
+                                <Icon Type="Regular" Value="ArrowSquareOut" Width="14" Height="14" Color="#D9D9D9" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="Plain" Margin="0,12,0,0" Command="{Binding CancelProviderSignInCommand}"
+                                Content="{Localize Common.Actions.Cancel}" />
+                    </StackPanel>
+
+                    <!-- Unreachable: the games installed here still open, signed in or not -->
+                    <StackPanel Margin="0,32,0,0" IsVisible="{Binding ShowPlayOffline}">
+                        <TextBlock Text="{Localize Authentication.Profiles.OfflineAvailable}" FontSize="15" Foreground="#D9D9D9" TextWrapping="Wrap" LineHeight="22" />
+                        <Button Classes="Primary Submit" Margin="0,20,0,0"
+                                Command="{Binding PlayOfflineCommand}"
+                                Content="{Localize Authentication.Profiles.PlayOffline}" />
+                        <Button Classes="Outline Submit" Margin="0,10,0,0"
+                                Command="{Binding TryAgainCommand}"
+                                Content="{Localize Authentication.Profiles.TryAgain}"
+                                IsEnabled="{Binding !IsLoading}" />
+                    </StackPanel>
+
+                    <!-- Stayed signed in: straight back in -->
+                    <StackPanel Margin="0,32,0,0" Spacing="12" IsVisible="{Binding ShowContinue}">
+                        <Button Classes="Primary Submit"
+                                Command="{Binding ContinueCommand}"
+                                Content="{Localize Authentication.Profiles.Continue}"
+                                IsVisible="{Binding !IsLoading}" />
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="32">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Icon Type="Regular" Value="CheckCircle" Width="16" Height="16" Color="#BFBFBF" />
+                                <TextBlock Text="{Localize Authentication.Profiles.SignedIn}" FontSize="14" Foreground="#BFBFBF" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="Link" VerticalAlignment="Center"
+                                    Command="{Binding ForgetSessionCommand}"
+                                    Content="{Localize Authentication.Profiles.SignOut}"
+                                    IsEnabled="{Binding !IsLoading}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Signs in with a provider: one button per linked provider -->
+                    <StackPanel Margin="0,32,0,0" IsVisible="{Binding ShowProviderStep}">
+                        <ItemsControl ItemsSource="{Binding MethodProviders}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="10" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="sdk:AuthenticationProvider">
+                                    <Button Classes="Primary Submit"
+                                            Command="{Binding $parent[ItemsControl].((vm:LoginViewModel)DataContext).LoginWithProviderCommand}"
+                                            CommandParameter="{Binding}"
+                                            IsEnabled="{Binding !$parent[ItemsControl].((vm:LoginViewModel)DataContext).IsLoading}">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <TextBlock VerticalAlignment="Center">
+                                                <TextBlock.Text>
+                                                    <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                                                        <Binding Source="{Localize Authentication.Login.SignInWithProvider}" />
+                                                        <Binding Path="Name" />
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                            <Icon Type="Regular" Value="ArrowSquareOut" Width="14" Height="14" Color="White" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <CheckBox Margin="0,8,0,0" MinHeight="44" FontSize="14" Foreground="#D9D9D9"
+                                  Content="{Localize Authentication.Profiles.StaySignedIn}"
+                                  IsChecked="{Binding StaySignedIn}" />
+                        <Button Classes="Link" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                Command="{Binding UsePasswordCommand}"
+                                Content="{Localize Authentication.Profiles.UsePassword}"
+                                IsVisible="{Binding ShowUsePasswordInstead}"
+                                IsEnabled="{Binding !IsLoading}" />
+                    </StackPanel>
+
+                    <!-- Signs in with a password -->
+                    <StackPanel Margin="0,32,0,0" IsVisible="{Binding ShowProfilePassword}">
+                        <TextBlock Classes="FieldLabel" Text="{Localize Authentication.Login.Password.Label}" />
+                        <Panel>
+                            <TextBox x:Name="ProfilePasswordTextBox"
+                                     Classes="Field"
+                                     Classes.Error="{Binding ShowPasswordError}"
+                                     Padding="14,0,52,0"
+                                     PasswordChar="•"
+                                     RevealPassword="{Binding IsPasswordRevealed}"
+                                     Text="{Binding Password}"
+                                     IsEnabled="{Binding !IsLoading}">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Gesture="Return" Command="{Binding LoginCommand}" />
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                            <Button Classes="Text" Width="38" Height="38" Margin="0,0,4,0" Padding="0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                    Command="{Binding TogglePasswordRevealCommand}"
+                                    ToolTip.Tip="{Localize Authentication.Profiles.ShowPassword}">
+                                <Panel>
+                                    <Icon Type="Regular" Value="Eye" Width="18" Height="18" Color="#A6A6A6"
+                                          IsVisible="{Binding !IsPasswordRevealed}" />
+                                    <Icon Type="Regular" Value="EyeSlash" Width="18" Height="18" Color="#A6A6A6"
+                                          IsVisible="{Binding IsPasswordRevealed}" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <DockPanel Margin="0,10,0,0" IsVisible="{Binding ShowPasswordError}">
+                            <Icon DockPanel.Dock="Left" Type="Regular" Value="WarningCircle" Width="16" Height="16"
+                                  Color="#FF7875" Margin="0,1,10,0" VerticalAlignment="Top" />
+                            <TextBlock Text="{Binding StatusMessage}" FontSize="14" Foreground="#FF7875" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <Button Classes="Primary Submit" Margin="0,12,0,0"
+                                Command="{Binding LoginCommand}"
+                                Content="{Localize Authentication.Login.SignIn}"
+                                IsVisible="{Binding !IsLoading}" />
+                        <CheckBox Margin="0,8,0,0" MinHeight="44" FontSize="14" Foreground="#D9D9D9"
+                                  Content="{Localize Authentication.Profiles.StaySignedIn}"
+                                  IsChecked="{Binding StaySignedIn}" />
+                    </StackPanel>
+
+                    <!-- A new profile's first step: which server, and who -->
+                    <StackPanel IsVisible="{Binding ShowUsernameStep}">
+                        <TextBlock Classes="FieldLabel" Margin="0,30,0,8" Text="{Localize Authentication.Profiles.Server}" />
+                        <Border CornerRadius="{DynamicResource RadiusLarge}" Background="#8C000000"
+                                BorderBrush="#33FFFFFF" BorderThickness="1" ClipToBounds="True">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Servers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LoginServerOption">
+                                            <Button Classes="ServerRow"
+                                                    Classes.Selected="{Binding IsSelected}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:LoginViewModel)DataContext).SelectServerCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="Auto,12,*,Auto">
+                                                    <Border Classes="Radio" Classes.Checked="{Binding IsSelected}" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                               Foreground="#D9D9D9" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding DisplayAddress}" FontSize="12" Foreground="#BFBFBF"
+                                                               IsVisible="{Binding HasName}"
+                                                               FontFamily="{DynamicResource MonoFontFamily}" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Anything not listed, typed in -->
+                                <Grid ColumnDefinitions="Auto,12,*" Height="48" Margin="14,0"
+                                      Background="Transparent"
+                                      PointerPressed="OtherServer_PointerPressed">
+                                    <Border Classes="Radio" Classes.Checked="{Binding IsOtherServerSelected}" />
+                                    <TextBox x:Name="OtherServerTextBox"
+                                             Grid.Column="2"
+                                             Classes="Bare"
+                                             Height="36"
+                                             Padding="0"
+                                             BorderThickness="0"
+                                             Background="Transparent"
+                                             FontSize="13"
+                                             FontFamily="{DynamicResource MonoFontFamily}"
+                                             VerticalContentAlignment="Center"
+                                             Watermark="{Localize Authentication.Profiles.OtherAddress}"
+                                             Text="{Binding OtherServerAddress}"
+                                             GotFocus="OtherServerTextBox_GotFocus"
+                                             IsEnabled="{Binding !IsLoading}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Who: the server answers with how they sign in -->
+                        <StackPanel Margin="0,22,0,0" IsVisible="{Binding ShowUsernameField}">
+                            <TextBlock Classes="FieldLabel" Text="{Localize Authentication.Login.Username.Label}" />
+                            <TextBox x:Name="UsernameTextBox"
+                                     Classes="Field"
+                                     Text="{Binding Username}"
+                                     IsEnabled="{Binding !IsLoading}">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Gesture="Return" Command="{Binding ChooseMethodCommand}" />
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                            <Button Classes="Primary Submit" Margin="0,12,0,0"
+                                    Command="{Binding ChooseMethodCommand}"
+                                    Content="{Localize Authentication.Profiles.Continue}"
+                                    IsVisible="{Binding !IsLoading}" />
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,20,0,0" IsVisible="{Binding ShowRegisterLink}">
+                                <TextBlock Text="{Binding NewToServerLabel}" FontSize="14" Foreground="#D9D9D9" VerticalAlignment="Center" />
+                                <Button Classes="Link" VerticalAlignment="Center"
+                                        Command="{Binding ToggleModeCommand}"
+                                        Content="{Localize Authentication.Profiles.Register}"
+                                        IsEnabled="{Binding !IsLoading}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- No passwords on this server: nobody needs a username -->
+                        <StackPanel Margin="0,24,0,0" IsVisible="{Binding ShowProviderOnly}">
+                            <TextBlock Text="{Binding ProviderOnlyText}" FontSize="15" Foreground="#D9D9D9" TextWrapping="Wrap" />
+                            <ItemsControl Margin="0,16,0,0" ItemsSource="{Binding AuthenticationProviders}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="10" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="sdk:AuthenticationProvider">
+                                        <Button Classes="Primary Submit"
+                                                Command="{Binding $parent[ItemsControl].((vm:LoginViewModel)DataContext).LoginWithProviderCommand}"
+                                                CommandParameter="{Binding}"
+                                                IsEnabled="{Binding !$parent[ItemsControl].((vm:LoginViewModel)DataContext).IsLoading}">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <TextBlock VerticalAlignment="Center">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{x:Static converters:StringFormatConverter.Instance}">
+                                                            <Binding Source="{Localize Authentication.Login.SignInWithProvider}" />
+                                                            <Binding Path="Name" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                                <Icon Type="Regular" Value="ArrowSquareOut" Width="14" Height="14" Color="White" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <CheckBox Margin="0,8,0,0" MinHeight="44" FontSize="14" Foreground="#D9D9D9"
+                                      Content="{Localize Authentication.Profiles.StaySignedIn}"
+                                      IsChecked="{Binding StaySignedIn}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Registering a new account on the chosen server -->
+                    <StackPanel Margin="0,32,0,0" IsVisible="{Binding ShowRegisterStep}">
+                        <TextBlock Classes="FieldLabel" Text="{Localize Authentication.Login.Username.Label}" />
+                        <TextBox x:Name="RegisterUsernameTextBox"
+                                 Classes="Field"
+                                 Text="{Binding Username}"
+                                 IsEnabled="{Binding !IsLoading}">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Return" Command="{Binding RegisterCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                        <Grid ColumnDefinitions="*,12,*" Margin="0,22,0,0">
+                            <StackPanel>
+                                <TextBlock Classes="FieldLabel" Text="{Localize Authentication.Login.Password.Label}" />
+                                <TextBox Classes="Field"
+                                         PasswordChar="•"
+                                         Text="{Binding Password}"
+                                         IsEnabled="{Binding !IsLoading}">
+                                    <TextBox.KeyBindings>
+                                        <KeyBinding Gesture="Return" Command="{Binding RegisterCommand}" />
+                                    </TextBox.KeyBindings>
+                                </TextBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Classes="FieldLabel" Text="{Localize Authentication.Register.ConfirmPassword.Label}" />
+                                <TextBox Classes="Field"
+                                         PasswordChar="•"
+                                         Text="{Binding PasswordConfirmation}"
+                                         IsEnabled="{Binding !IsLoading}">
+                                    <TextBox.KeyBindings>
+                                        <KeyBinding Gesture="Return" Command="{Binding RegisterCommand}" />
+                                    </TextBox.KeyBindings>
+                                </TextBox>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Margin="0,10,0,0"
+                                   IsVisible="{Binding ShowPasswordRequirements}"
+                                   Text="{Binding PasswordRequirements}"
+                                   Foreground="#BFBFBF"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   TextWrapping="Wrap" />
+                        <Button Classes="Primary Submit" Margin="0,20,0,0"
+                                Command="{Binding RegisterCommand}"
+                                Content="{Localize Authentication.Profiles.RegisterAndSignIn}"
+                                IsVisible="{Binding !IsLoading}" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,20,0,0">
+                            <TextBlock Text="{Localize Authentication.Profiles.HaveAccount}" FontSize="14" Foreground="#D9D9D9" VerticalAlignment="Center" />
+                            <Button Classes="Link" VerticalAlignment="Center"
+                                    Command="{Binding ToggleModeCommand}"
+                                    Content="{Localize Authentication.Login.SignIn}"
+                                    IsEnabled="{Binding !IsLoading}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Shared: progress, and errors that aren't about a password -->
+                    <StackPanel HorizontalAlignment="Left" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
+                        <ProgressBar IsIndeterminate="{Binding IsLoading}" Width="200" Height="4" HorizontalAlignment="Left" />
+                        <TextBlock Text="{Binding StatusMessage}" Foreground="#BFBFBF" FontSize="{DynamicResource FontSizeCaption}" />
+                    </StackPanel>
+
+                    <TextBlock Margin="0,12,0,0"
+                               IsVisible="{Binding ShowFormError}"
+                               Text="{Binding StatusMessage}"
+                               Foreground="#FF6B6B"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
                 </StackPanel>
-            </StackPanel>
-        </Border>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

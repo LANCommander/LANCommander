@@ -1,14 +1,12 @@
 #if DEBUG
 using System;
 using System.Collections.Generic;
-using System.Net;
-using LANCommander.Launcher.Models;
 using LANCommander.Launcher.ViewModels;
 using LANCommander.SDK.Models;
 
 namespace LANCommander.Launcher.Fixtures.Sets;
 
-/// <summary>What the launcher shows before the shell: splash, server selection and login.</summary>
+/// <summary>What the launcher shows before the shell: splash and signing in.</summary>
 public static class StartupFixtures
 {
     public static IReadOnlyList<ViewFixture> All { get; } =
@@ -34,83 +32,149 @@ public static class StartupFixtures
             Height = 1080,
         },
 
-        ServerSelection("Startup.ServerSelection", "Choosing a server, none found on the network", servers =>
-            servers.ServerAddress = string.Empty),
+        // First launch: nobody has signed in, so there are no profiles and the form adds one
+        Login("Startup.Login", "Adding the first profile: which server, and who", _ => { }),
 
-        ServerSelection("Startup.ServerSelection.Discovered", "Choosing a server from those found on the network", servers =>
-        {
-            servers.ServerAddress = string.Empty;
-            servers.DiscoveredServers.Add(Server("Basement LAN", "http://192.168.1.20:1337", "2.2.0"));
-            servers.DiscoveredServers.Add(Server("LAN Party 2026", "http://192.168.1.50:1337", "2.2.0"));
-            servers.DiscoveredServers.Add(Server("LANCommander", "http://10.0.0.8:1337", "2.1.4"));
-        }),
-
-        ServerSelection("Startup.ServerSelection.Error", "A server address that couldn't be reached", servers =>
-        {
-            servers.ServerAddress = "http://192.168.1.99:1337";
-            servers.HasError = true;
-            servers.StatusMessage = "Connection failed: No LANCommander server responded at 192.168.1.99:1337.";
-        }),
-
-        Login("Startup.Login", "Signing in", _ => { }),
-
-        Login("Startup.Login.Filled", "Signing in, with credentials entered", login =>
+        Login("Startup.Login.Filled", "Adding the first profile, with the username entered", login =>
         {
             login.Username = "pat";
-            login.Password = "hunter22";
         }),
 
-        Login("Startup.Login.Error", "A failed sign-in", login =>
+        Login("Startup.Login.Error", "The server couldn't be asked how the account signs in", login =>
         {
             login.Username = "pat";
             login.HasError = true;
-            login.StatusMessage = "Login failed: Invalid username or password.";
+            login.StatusMessage = "Connection failed: The server didn't answer.";
         }),
 
-        Login("Startup.Login.Register", "Creating an account", login =>
+        Login("Startup.Login.Register", "Creating an account while adding a profile", login =>
         {
             login.IsRegistering = true;
             login.Username = "newplayer";
             login.PasswordRequirements = "At least 8 characters, with a number and a symbol.";
         }),
 
-        Login("Startup.Login.Providers", "Signing in with a password or an external provider", login =>
+        Login("Startup.Login.StepPassword", "Past the username: the account signs in with a password", login =>
         {
-            login.AuthenticationProviders.Add(new AuthenticationProvider { Name = "Authentik", Slug = "authentik" });
-            login.AuthenticationProviders.Add(new AuthenticationProvider { Name = "Discord", Slug = "discord" });
+            login.Username = "sam";
+            login.IsChoosingMethod = true;
         }),
 
-        Login("Startup.Login.ProvidersOnly", "A server that only allows external providers", login =>
+        Login("Startup.Login.StepLinked", "Past the username: the account is linked to Discord", login =>
+        {
+            login.AuthenticationProviders.Add(Discord);
+            login.Username = "sam";
+            login.MethodProviders.Add(Discord);
+            login.IsChoosingMethod = true;
+        }),
+
+        Login("Startup.Login.ProvidersOnly", "A server without passwords: no username, only its provider", login =>
         {
             login.AllowPassword = false;
             login.AuthenticationProviders.Add(new AuthenticationProvider { Name = "Authentik", Slug = "authentik" });
-            login.AuthenticationProviders.Add(new AuthenticationProvider { Name = "Discord", Slug = "discord" });
+        }),
+
+        Login("Startup.Login.Discovered", "Adding the first profile, choosing from servers found on the network", login =>
+        {
+            login.Servers.Clear();
+            login.Servers.Add(new LoginServerOption("Basement LAN", FixtureProfiles.Basement));
+            login.Servers.Add(new LoginServerOption("LAN Party 2026", new Uri("http://192.168.1.50:1337/")));
+            login.Servers.Add(new LoginServerOption("Den", FixtureProfiles.Den));
+            ChooseServer(login, login.Servers[0]);
+        }),
+
+        Login("Startup.Login.OtherAddress", "Adding a profile on a server typed in, which couldn't be reached", login =>
+        {
+            ChooseServer(login, null);
+            login.OtherServerAddress = "192.168.1.99:1337";
+            login.Username = "pat";
+            login.HasError = true;
+            login.StatusMessage = "Connection failed: No LANCommander server responded at 192.168.1.99:1337.";
+        }),
+
+        // Profiles saved on this device
+        Profiles("Startup.Profiles", "Choosing a saved profile: only its password is left to type", _ => { }),
+
+        Profiles("Startup.Profiles.AddProfile", "Adding a profile beside the saved ones", login =>
+        {
+            login.Servers.Add(new LoginServerOption("Den", FixtureProfiles.Den));
+            login.ShowAddProfile();
+        }),
+
+        Profiles("Startup.Profiles.SignedIn", "A saved profile that stayed signed in, which goes straight back in", _ => { },
+            FixtureProfiles.AlexOnHq),
+
+        Profiles("Startup.Profiles.Unreachable", "A saved profile whose server can't be reached, playing offline instead",
+            login => login.ShowProfile(login.Profiles[3]),
+            FixtureProfiles.AlexOnWinterLan),
+
+        Profiles("Startup.Profiles.UnreachableSignedOut", "A signed-out profile whose server can't be reached still plays offline",
+            login => login.ShowProfile(login.Profiles[3])),
+
+        Profiles("Startup.Profiles.Error", "A password the server turned down, under its field", login =>
+        {
+            login.HasError = true;
+            login.StatusMessage = "HQ didn't accept that password. Try again.";
+        }),
+
+        Profiles("Startup.Profiles.Linked", "A saved profile that signs in with Discord, or a password instead", login =>
+        {
+            login.AuthenticationProviders.Add(Discord);
+            login.ShowProfile(login.Profiles[1]);
+        }),
+
+        Profiles("Startup.Profiles.Waiting", "Waiting on Discord's sign-in page in the browser", login =>
+        {
+            login.AuthenticationProviders.Add(Discord);
+            login.ShowProfile(login.Profiles[1]);
+            login.WaitingProvider = Discord;
+            login.IsWaitingForBrowser = true;
         }),
     ];
 
-    private static DiscoveredServer Server(string name, string address, string version)
+    private static readonly AuthenticationProvider Discord = new() { Name = "Discord", Slug = "discord" };
+
+    /// <summary>Chooses a server in the add-profile list without connecting to it.</summary>
+    private static void ChooseServer(LoginViewModel login, LoginServerOption? server)
     {
-        var uri = new Uri(address);
+        foreach (var option in login.Servers)
+            option.IsSelected = option == server;
 
-        return new DiscoveredServer(
-            new BeaconMessage { Name = name, Address = address, Version = version },
-            new IPEndPoint(IPAddress.Parse(uri.Host), uri.Port));
+        login.SelectedServer = server;
+        login.IsOtherServerSelected = server == null;
+        login.ServerAddress = server?.Address ?? login.OtherServerAddress;
     }
-
-    private static ViewFixture ServerSelection(string name, string description, Action<ServerSelectionViewModel> configure) =>
-        new(name, description, context =>
-        {
-            var servers = context.Main.ServerSelectionViewModel;
-
-            configure(servers);
-
-            return context.MainWindow(servers);
-        });
 
     private static ViewFixture Login(string name, string description, Action<LoginViewModel> configure) =>
         new(name, description, context =>
         {
             var login = context.Main.LoginViewModel;
+
+            login.LoadProfiles();
+            configure(login);
+
+            return context.MainWindow(login);
+        });
+
+    /// <summary>
+    /// The sign-in screen with the design's four profiles saved. Winter LAN's server doesn't answer;
+    /// the others do.
+    /// </summary>
+    private static ViewFixture Profiles(string name, string description, Action<LoginViewModel> configure, params Guid[] signedIn) =>
+        new(name, description, context =>
+        {
+            FixtureProfiles.Seed(context, signedIn);
+
+            var login = context.Main.LoginViewModel;
+
+            login.LoadProfiles();
+
+            foreach (var profile in login.Profiles)
+                profile.ServerStatus = profile.Id == FixtureProfiles.AlexOnWinterLan
+                    ? ProfileServerStatus.Unreachable
+                    : ProfileServerStatus.Online;
+
+            login.InstalledGameCount = 12;
 
             configure(login);
 

@@ -1,0 +1,309 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LANCommander.Launcher.ViewModels"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             xmlns:svg="using:Avalonia.Svg.Skia"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenSignInView"
+             x:DataType="bsvm:BigScreenSignInViewModel">
+
+    <!-- Signing in on a big screen. On a TV the profile in focus is the hero and the profiles are tiles
+         under it; a handheld lists them down the side, as the desktop does. The picture behind stays
+         the same until someone has signed in. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Initials">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- A profile's tile, on a TV -->
+        <Style Selector="Button.ProfileTile">
+            <Setter Property="Width" Value="200" />
+            <Setter Property="Height" Value="200" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.ProfileTile /template/ Border#PART_Ring">
+            <Setter Property="Margin" Value="{DynamicResource BsRingOuterMargin}" />
+        </Style>
+
+        <!-- A profile's row, on a handheld -->
+        <Style Selector="Button.ProfileRow">
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.ProfileRow.Selected">
+            <Setter Property="Background" Value="#14FFFFFF" />
+        </Style>
+        <Style Selector="Button.ProfileRow /template/ Border#PART_Ring">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+
+        <!-- The handheld's password well: a pointer target that opens the keyboard -->
+        <Style Selector="Button.Field">
+            <Setter Property="Height" Value="56" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="#A6000000" />
+            <Setter Property="BorderBrush" Value="#24FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!-- ── The picture, darkened under the text ── -->
+        <Image x:Name="BackgroundImage" Stretch="UniformToFill" />
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Color="#CC000000" Offset="0" />
+                    <GradientStop Color="#80000000" Offset="0.45" />
+                    <GradientStop Color="#33000000" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#B3000000" Offset="0" />
+                    <GradientStop Color="#00000000" Offset="0.16" />
+                    <GradientStop Color="#00000000" Offset="0.5" />
+                    <GradientStop Color="#CC000000" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- ═══ TV ═══ -->
+        <Grid RowDefinitions="*,Auto" Margin="64,0,64,48" IsVisible="{Binding Shell.IsTelevision}">
+
+            <svg:Svg Grid.Row="0" Path="/Assets/logo.svg" Width="454" Margin="0,84,0,0"
+                     HorizontalAlignment="Left" VerticalAlignment="Top" />
+
+            <!-- The profile in focus -->
+            <StackPanel Grid.Row="0" VerticalAlignment="Top" Margin="0,236,0,0" Spacing="20"
+                        IsVisible="{Binding HasSelected}">
+                <TextBlock Text="{Binding Selected.DisplayName}" FontSize="96" FontWeight="Bold" LetterSpacing="-2"
+                           Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
+
+                <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,-8,0,0">
+                    <!-- One line of text, so the name and the mono address share a baseline -->
+                    <TextBlock FontSize="24" Foreground="#D9D9D9" VerticalAlignment="Center">
+                        <Run Text="{Binding Selected.ServerName}" /><InlineUIContainer><Border Width="18" /></InlineUIContainer><Run FontFamily="{DynamicResource MonoFontFamily}" FontSize="22" Text="{Binding Selected.ServerHost}" />
+                    </TextBlock>
+                    <Border Width="1" Height="22" Background="#40FFFFFF" VerticalAlignment="Center"
+                            IsVisible="{Binding Selected.HasKnownStatus}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding Selected.IsOnline}">
+                        <Ellipse Width="8" Height="8" Fill="#52C41A" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Authentication.Profiles.Online}" FontSize="24" Foreground="#D9D9D9" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding Selected.IsUnreachable}">
+                        <Ellipse Width="8" Height="8" Fill="#F5A524" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Authentication.Profiles.CantReach}" FontSize="24" Foreground="#F5A524" />
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Text="{Binding Message}" FontSize="22" Foreground="#D9D9D9" MaxWidth="900"
+                           HorizontalAlignment="Left" TextWrapping="Wrap"
+                           Classes.Error="{Binding Login.HasError}"
+                           IsVisible="{Binding HasMessage}">
+                    <TextBlock.Styles>
+                        <Style Selector="TextBlock.Error">
+                            <Setter Property="Foreground" Value="#FF7875" />
+                        </Style>
+                    </TextBlock.Styles>
+                </TextBlock>
+
+                <!-- A and Y work from the tiles; these are for a pointer, so focus stays on them -->
+                <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,10,0,0">
+                    <Button Classes="Bs BsHero" Focusable="False"
+                            Command="{Binding ActivateCommand}" CommandParameter="{x:Null}"
+                            IsVisible="{Binding HasPrimary}">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <bs:ButtonGlyph Button="South" />
+                            <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="Bs BsHero Secondary" Focusable="False"
+                            Command="{Binding TryAgainCommand}"
+                            IsVisible="{Binding HasTryAgain}">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <bs:ButtonGlyph Button="North" />
+                            <TextBlock Text="{Localize Authentication.Profiles.TryAgain}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <ProgressBar IsIndeterminate="{Binding Login.IsLoading}" Width="320" HorizontalAlignment="Left" Margin="0,10,0,0"
+                             IsVisible="{Binding Login.IsLoading}" />
+            </StackPanel>
+
+            <!-- The profiles on this device -->
+            <StackPanel Grid.Row="1" Spacing="22">
+                <TextBlock Classes="BsKicker" Text="{Binding ProfilesHeading}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="36">
+                    <!-- Padded out so the focus ring, outside the tile, isn't clipped by the list -->
+                    <ItemsControl x:Name="Tiles" ItemsSource="{Binding Profiles}" Margin="-12,-12,-12,-12" Padding="12" ClipToBounds="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="36" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LoginProfileViewModel">
+                                <StackPanel Width="200" Spacing="4">
+                                    <Button Classes="Bs ProfileTile" Background="{Binding AvatarBrush}"
+                                            Command="{Binding $parent[UserControl].((bsvm:BigScreenSignInViewModel)DataContext).ActivateCommand}"
+                                            CommandParameter="{Binding}"
+                                            GotFocus="Profile_GotFocus">
+                                        <TextBlock Classes="Initials" Text="{Binding Initials}" FontSize="64" />
+                                    </Button>
+                                    <TextBlock Text="{Binding DisplayName}" Margin="0,18,0,0" FontSize="22" FontWeight="SemiBold"
+                                               Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding ServerName}" FontSize="18" Foreground="#D9D9D9" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Localize Authentication.Profiles.Unreachable}" FontSize="18" Foreground="#D9D9D9"
+                                               IsVisible="{Binding IsUnreachable}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Add profile -->
+                    <StackPanel Width="200" Spacing="4">
+                        <Button x:Name="AddTile" Classes="Bs ProfileTile" Background="#59000000" Command="{Binding AddProfileCommand}">
+                            <Panel>
+                                <Rectangle Stroke="#59FFFFFF" StrokeThickness="1" StrokeDashArray="3,3" />
+                                <Icon Type="Regular" Value="Plus" Width="40" Height="40" Color="#D9D9D9"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Panel>
+                        </Button>
+                        <TextBlock Text="{Localize Authentication.Profiles.Add}" Margin="0,18,0,0" FontSize="22" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- ═══ Handheld ═══ -->
+        <Grid ColumnDefinitions="380,*" IsVisible="{Binding Shell.IsHandheld}">
+            <Border Grid.Column="0" Margin="0,56,0,0" Background="#59000000" BorderBrush="#1FFFFFFF" BorderThickness="0,1,1,0">
+                <StackPanel Margin="16,26,16,16" Spacing="6">
+                    <TextBlock Classes="BsKicker" Text="{Binding ProfilesHeading}" Margin="12,0,0,10" />
+
+                    <ItemsControl x:Name="Rows" ItemsSource="{Binding Profiles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="16" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LoginProfileViewModel">
+                                <Button Classes="Bs ProfileRow" Classes.Selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].((bsvm:BigScreenSignInViewModel)DataContext).ActivateCommand}"
+                                        CommandParameter="{Binding}"
+                                        GotFocus="Profile_GotFocus">
+                                    <Grid ColumnDefinitions="48,14,*,Auto">
+                                        <Border Grid.Column="0" Width="48" Height="48" CornerRadius="4" Background="{Binding AvatarBrush}">
+                                            <TextBlock Classes="Initials" Text="{Binding Initials}" FontSize="17" />
+                                        </Border>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="17" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding ServerName}" FontSize="14" Foreground="#BFBFBF" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="{Binding Note}" FontSize="13" Foreground="#BFBFBF" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Classes="Bs ProfileRow" Margin="0,10,0,0" Command="{Binding AddProfileCommand}">
+                        <Grid ColumnDefinitions="48,14,*">
+                            <Panel Width="48" Height="48">
+                                <Rectangle Stroke="#59FFFFFF" StrokeThickness="1" StrokeDashArray="3,3" RadiusX="4" RadiusY="4" />
+                                <Icon Type="Regular" Value="Plus" Width="18" Height="18" Color="#D9D9D9"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Panel>
+                            <TextBlock Grid.Column="2" Text="{Localize Authentication.Profiles.Add}" FontSize="17" FontWeight="SemiBold"
+                                       Foreground="#FFFFFF" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- The profile in focus -->
+            <StackPanel Grid.Column="1" Width="420" Margin="64,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Spacing="12" IsVisible="{Binding HasSelected}">
+                <svg:Svg Path="/Assets/logo.svg" Width="345" HorizontalAlignment="Left" />
+
+                <TextBlock Text="{Binding Selected.DisplayName}" Margin="0,36,0,0" FontSize="40" FontWeight="Bold" LetterSpacing="-0.8"
+                           Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
+
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock FontSize="16" Foreground="#D9D9D9" VerticalAlignment="Center">
+                        <Run Text="{Binding Selected.ServerName}" /><InlineUIContainer><Border Width="12" /></InlineUIContainer><Run FontFamily="{DynamicResource MonoFontFamily}" FontSize="15" Text="{Binding Selected.ServerHost}" />
+                    </TextBlock>
+                    <Border Width="1" Height="16" Background="#40FFFFFF" VerticalAlignment="Center"
+                            IsVisible="{Binding Selected.HasKnownStatus}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" IsVisible="{Binding Selected.IsOnline}">
+                        <Ellipse Width="7" Height="7" Fill="#52C41A" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Authentication.Profiles.Online}" FontSize="16" Foreground="#D9D9D9" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" IsVisible="{Binding Selected.IsUnreachable}">
+                        <Ellipse Width="7" Height="7" Fill="#F5A524" VerticalAlignment="Center" />
+                        <TextBlock Text="{Localize Authentication.Profiles.CantReach}" FontSize="16" Foreground="#F5A524" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- The password is typed on the keyboard's page; this well opens it for a pointer -->
+                <StackPanel Spacing="8" Margin="0,24,0,0" IsVisible="{Binding Login.ShowProfilePassword}">
+                    <TextBlock Text="{Localize Authentication.Login.Password.Label}" FontSize="15" Foreground="#D9D9D9" />
+                    <Button Classes="Bs Field" Focusable="False" Command="{Binding ActivateCommand}" CommandParameter="{x:Null}">
+                        <Icon Type="Regular" Value="Eye" Width="18" Height="18" Color="#A6A6A6" HorizontalAlignment="Right" />
+                    </Button>
+                </StackPanel>
+
+                <Button Classes="Bs BsHero" Height="56" Margin="0,4,0,0" HorizontalAlignment="Stretch" Focusable="False"
+                        Command="{Binding ActivateCommand}" CommandParameter="{x:Null}"
+                        IsVisible="{Binding HasPrimary}">
+                    <Panel>
+                        <TextBlock Text="{Localize Authentication.Login.SignIn}" FontSize="19" IsVisible="{Binding Login.ShowProfilePassword}" />
+                        <TextBlock Text="{Binding PrimaryLabel}" FontSize="19" IsVisible="{Binding !Login.ShowProfilePassword}" />
+                    </Panel>
+                </Button>
+
+                <Button Classes="Bs BsHero Secondary" Height="56" HorizontalAlignment="Stretch" Focusable="False"
+                        Command="{Binding TryAgainCommand}"
+                        IsVisible="{Binding HasTryAgain}">
+                    <TextBlock Text="{Localize Authentication.Profiles.TryAgain}" FontSize="19" />
+                </Button>
+
+                <ProgressBar IsIndeterminate="{Binding Login.IsLoading}" HorizontalAlignment="Stretch" IsVisible="{Binding Login.IsLoading}" />
+
+                <CheckBox Margin="0,6,0,0" Focusable="False" IsChecked="{Binding Login.StaySignedIn}"
+                          IsVisible="{Binding Login.ShowProfilePassword}">
+                    <TextBlock Text="{Localize Authentication.Profiles.StaySignedIn}" FontSize="16" Foreground="#D9D9D9" />
+                </CheckBox>
+
+                <TextBlock Text="{Binding Message}" FontSize="16" Foreground="#D9D9D9" TextWrapping="Wrap"
+                           Classes.Error="{Binding Login.HasError}"
+                           IsVisible="{Binding HasMessage}">
+                    <TextBlock.Styles>
+                        <Style Selector="TextBlock.Error">
+                            <Setter Property="Foreground" Value="#FF7875" />
+                        </Style>
+                    </TextBlock.Styles>
+                </TextBlock>
+            </StackPanel>
+        </Grid>
+    </Panel>
+</UserControl>

@@ -4067,4 +4067,154 @@
   <data name="Proton.Game.Prefix.GameHint" xml:space="preserve">
     <value>Salvato nella cartella di installazione del gioco, in una cartella .proton.</value>
   </data>
+  <data name="Authentication.Profiles.Heading" xml:space="preserve">
+    <value>PROFILI SU QUESTO DISPOSITIVO</value>
+  </data>
+  <data name="Authentication.Profiles.LastUsed" xml:space="preserve">
+    <value>Ultimo usato</value>
+  </data>
+  <data name="Authentication.Profiles.Unreachable" xml:space="preserve">
+    <value>Non raggiungibile</value>
+  </data>
+  <data name="Authentication.Profiles.Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Authentication.Profiles.Add" xml:space="preserve">
+    <value>Aggiungi profilo</value>
+  </data>
+  <data name="Authentication.Profiles.AddSubtitle" xml:space="preserve">
+    <value>Un account su un server.</value>
+  </data>
+  <data name="Authentication.Profiles.Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Authentication.Profiles.OtherAddress" xml:space="preserve">
+    <value>Altro indirizzo, host:porta</value>
+  </data>
+  <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
+    <value>Accedi a {0}</value>
+  </data>
+  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
+    <value>Resta connesso</value>
+  </data>
+  <data name="Authentication.Profiles.Continue" xml:space="preserve">
+    <value>Continua</value>
+  </data>
+  <data name="Authentication.Profiles.SignedIn" xml:space="preserve">
+    <value>Accesso effettuato su questo dispositivo</value>
+  </data>
+  <data name="Authentication.Profiles.SignOut" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Authentication.Profiles.PlayOffline" xml:space="preserve">
+    <value>Gioca offline</value>
+  </data>
+  <data name="Authentication.Profiles.PlayOfflineHint" xml:space="preserve">
+    <value>Apre solo i giochi installati.</value>
+  </data>
+  <data name="Authentication.Profiles.UnreachableSignedOut" xml:space="preserve">
+    <value>{0} non è raggiungibile. Accedi quando torna disponibile.</value>
+  </data>
+  <data name="Authentication.Profiles.ShowPassword" xml:space="preserve">
+    <value>Mostra password</value>
+  </data>
+  <data name="Authentication.Profiles.HidePassword" xml:space="preserve">
+    <value>Nascondi password</value>
+  </data>
+  <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
+    <value>Esci o cambia profilo</value>
+  </data>
+  <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
+    <value>PROFILI SU QUESTO DISPOSITIVO</value>
+  </data>
+  <data name="BigScreen.SignIn.EnterPassword" xml:space="preserve">
+    <value>Inserisci password</value>
+  </data>
+  <data name="BigScreen.SignIn.PasswordFor" xml:space="preserve">
+    <value>Password di {0}</value>
+  </data>
+  <data name="BigScreen.SignIn.UsernameOn" xml:space="preserve">
+    <value>Nome utente su {0}</value>
+  </data>
+  <data name="Authentication.Profiles.Change" xml:space="preserve">
+    <value>Cambia</value>
+  </data>
+  <data name="Authentication.Profiles.CantReach" xml:space="preserve">
+    <value>Server non raggiungibile</value>
+  </data>
+  <data name="Authentication.Profiles.TryAgain" xml:space="preserve">
+    <value>Riprova</value>
+  </data>
+  <data name="Authentication.Profiles.UsePassword" xml:space="preserve">
+    <value>Usa invece una password</value>
+  </data>
+  <data name="Authentication.Profiles.Waiting" xml:space="preserve">
+    <value>Completa l'accesso con {0} nel browser</value>
+  </data>
+  <data name="Authentication.Profiles.WaitingHint" xml:space="preserve">
+    <value>Al termine arriverai direttamente alla tua libreria. La richiesta scade dopo 5 minuti.</value>
+  </data>
+  <data name="Authentication.Profiles.OpenBrowserAgain" xml:space="preserve">
+    <value>Riapri il browser</value>
+  </data>
+  <data name="Authentication.Profiles.WrongPassword" xml:space="preserve">
+    <value>{0} non ha accettato questa password. Riprova.</value>
+  </data>
+  <data name="Authentication.Profiles.NoUsernameNeeded" xml:space="preserve">
+    <value>{0} usa account {1}. Nessun nome utente necessario.</value>
+  </data>
+  <data name="Authentication.Profiles.NewTo" xml:space="preserve">
+    <value>Nuovo su {0}?</value>
+  </data>
+  <data name="Authentication.Profiles.Register" xml:space="preserve">
+    <value>Registrati</value>
+  </data>
+  <data name="Authentication.Profiles.RegisterAndSignIn" xml:space="preserve">
+    <value>Registrati e accedi</value>
+  </data>
+  <data name="Authentication.Profiles.HaveAccount" xml:space="preserve">
+    <value>Hai già un account?</value>
+  </data>
+  <data name="Shell.Menu.Settings" xml:space="preserve">
+    <value>Impostazioni</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Sharing" xml:space="preserve">
+    <value>Condiviso</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.SharingGame" xml:space="preserve">
+    <value>Solo il gioco</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Hidden" xml:space="preserve">
+    <value>Nascosto</value>
+  </data>
+  <data name="BigScreen.SignIn.SignsInWith" xml:space="preserve">
+    <value>Questo account accede con {0}.</value>
+  </data>
+  <data name="BigScreen.SignIn.UsePassword" xml:space="preserve">
+    <value>Usa una password</value>
+  </data>
+  <data name="Authentication.Profiles.MissingUsername" xml:space="preserve">
+    <value>Inserisci il tuo nome utente</value>
+  </data>
+  <data name="Downloads.Status.Paused" xml:space="preserve">
+    <value>In pausa</value>
+  </data>
+  <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
+    <value>Il server non è raggiungibile, ma puoi comunque accedere ai giochi installati in modalità offline.</value>
+  </data>
+  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
+    <value>Resta connesso su questo dispositivo</value>
+  </data>
+  <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
+    <value>Apri il browser su questo dispositivo</value>
+  </data>
+  <data name="BigScreen.SignIn.OfflineGames.One" xml:space="preserve">
+    <value>Puoi ancora giocare al {0} gioco installato su questo dispositivo.</value>
+  </data>
+  <data name="BigScreen.SignIn.OfflineGames.Other" xml:space="preserve">
+    <value>Puoi ancora giocare ai {0} giochi installati su questo dispositivo.</value>
+  </data>
+  <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
+    <value>Completa l'accesso con {0} nel browser di questo dispositivo. La richiesta scade dopo 5 minuti.</value>
+  </data>
 </root>

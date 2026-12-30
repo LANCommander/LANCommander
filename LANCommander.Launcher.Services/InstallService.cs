@@ -612,6 +612,91 @@ namespace LANCommander.Launcher.Services
             Logger?.LogTrace("Canceling install queue item {QueueItem}", queueItem.Title);
         }
 
+        // Items whose work was stopped by a pause rather than a cancel: they go back to waiting
+        private readonly HashSet<Guid> _interruptedByPause = new();
+
+        // Items held for the profile that was signed in when they were paused, by item id
+        private readonly Dictionary<Guid, Guid> _heldFor = new();
+
+        /// <summary>Whether <paramref name="item"/> is held for a profile that signed out.</summary>
+        public bool IsHeld(IInstallQueueItem item) => _heldFor.ContainsKey(item.Id);
+
+        /// <summary>Installs held for profiles that signed out.</summary>
+        public int HeldCount => Queue.Count(IsHeld);
+
+        /// <summary>Installs waiting or under way, which a pause would hold.</summary>
+        public int PendingCount => Queue.Count(i => !IsHeld(i) && (i.State || i.Status == InstallStatus.Queued));
+
+        /// <summary>
+        /// Holds every install waiting or under way for <paramref name="profileId"/>, which is signing out,
+        /// until <see cref="ResumeAsync"/> for the same profile. The download under way stops and goes back
+        /// to waiting, so it starts over then. Installs another profile queues meanwhile run as usual.
+        /// Setting Proton up isn't stopped, as games already waiting on it would fail.
+        /// </summary>
+        public async Task PauseAsync(Guid profileId)
+        {
+            var pending = Queue.Where(i => !IsHeld(i) && (i.State || i.Status == InstallStatus.Queued)).ToList();
+
+            foreach (var item in pending)
+            {
+                _heldFor[item.Id] = profileId;
+
+                if (item.State && item is not InstallQueueProtonRuntime)
+                {
+                    Logger?.LogInformation("[InstallQueue] Pausing {Title} ({Id})", item.Title, item.Id);
+
+                    _interruptedByPause.Add(item.Id);
+                    await item.CancellationToken.CancelAsync();
+                }
+            }
+
+            if (pending.Count > 0)
+                OnQueueChanged?.Invoke();
+        }
+
+        /// <summary>Lets the installs held for <paramref name="profileId"/> run again, starting with what the pause stopped.</summary>
+        public async Task ResumeAsync(Guid profileId)
+        {
+            var released = _heldFor.Where(h => h.Value == profileId).Select(h => h.Key).ToList();
+
+            if (released.Count == 0)
+                return;
+
+            foreach (var id in released)
+                _heldFor.Remove(id);
+
+            OnQueueChanged?.Invoke();
+
+            // Another profile's install may be running; the queue moves on to these after it
+            if (!Queue.Any(i => i.State))
+                await Next();
+        }
+
+        /// <summary>
+        /// Called where an item's cancel is handled: when the cancel was a pause, the item goes back to
+        /// waiting, at the head of its kind, with a token it can run on again. True when it was a pause.
+        /// </summary>
+        internal bool RequeueIfPaused(IInstallQueueItem item)
+        {
+            if (!_interruptedByPause.Remove(item.Id))
+                return false;
+
+            Logger?.LogInformation("[InstallQueue] {Title} ({Id}) paused, waiting to start over", item.Title, item.Id);
+
+            item.CancellationToken = new CancellationTokenSource();
+            item.Status = InstallStatus.Queued;
+            item.Progress = 0;
+            item.BytesDownloaded = 0;
+            item.TransferSpeed = 0;
+
+            if (!Queue.Contains(item))
+                Queue.Insert(0, item);
+
+            OnQueueChanged?.Invoke();
+
+            return true;
+        }
+
         public async Task Next()
         {
             // Every finished item passes through here, so announce any game whose redistributables just settled
@@ -621,7 +706,8 @@ namespace LANCommander.Launcher.Services
                 Queue.Count,
                 string.Join(", ", Queue.Select(i => $"{i.Title}({i.Status}, type={i.ItemType}, depends={i.DependsOnId})")));
 
-            var pendingItems = Queue.Where(i => i.Status.ValueIsIn(InstallStatus.Queued, InstallStatus.Starting)).ToList();
+            // Held installs wait for their profile to sign back in
+            var pendingItems = Queue.Where(i => i.Status.ValueIsIn(InstallStatus.Queued, InstallStatus.Starting) && !IsHeld(i)).ToList();
 
             Logger?.LogInformation("[InstallQueue] Next: Found {Count} pending items", pendingItems.Count);
 
@@ -1057,6 +1143,10 @@ namespace LANCommander.Launcher.Services
 
                     UpdateGameState(currentItem, localGame, result.InstallDirectory);
                 }
+                catch (Exception) when (RequeueIfPaused(currentItem))
+                {
+                    return false;
+                }
                 catch (InstallCanceledException ex)
                 {
                     Logger?.LogError("Install canceled, removing from queue");
@@ -1225,6 +1315,10 @@ namespace LANCommander.Launcher.Services
                     // Update the queue item version to match
                     currentItem.Version = localGame.InstalledVersion;
                 }
+                catch (Exception) when (RequeueIfPaused(currentItem))
+                {
+                    return;
+                }
                 catch (InstallCanceledException)
                 {
                     Logger?.LogError("Update canceled, removing from queue");
@@ -1384,6 +1478,10 @@ namespace LANCommander.Launcher.Services
 
                     await scope.Games.UpdateAsync(localGame);
                 }
+                catch (Exception) when (RequeueIfPaused(currentItem))
+                {
+                    return;
+                }
                 catch (InstallCanceledException)
                 {
                     Logger?.LogError("Version switch canceled, removing from queue");
@@ -1447,6 +1545,10 @@ namespace LANCommander.Launcher.Services
                     var result = await _toolClient.ExecuteInstallPlanItemAsync(planItem, currentItem.CancellationToken.Token);
 
                     toolInstallDirectory = result.InstallDirectory;
+                }
+                catch (Exception) when (RequeueIfPaused(currentItem))
+                {
+                    return false;
                 }
                 catch (InstallCanceledException ex)
                 {
@@ -1640,6 +1742,10 @@ namespace LANCommander.Launcher.Services
 
                 await _gameClient.ExecuteInstallPlanItemAsync(planItem, currentItem.CancellationToken.Token);
             }
+            catch (Exception) when (RequeueIfPaused(currentItem))
+            {
+                return;
+            }
             catch (InstallCanceledException)
             {
                 Logger?.LogError("Redistributable install canceled");
@@ -1716,6 +1822,10 @@ namespace LANCommander.Launcher.Services
 
                 // Refresh manifest and scripts on disk
                 await _redistributableClient.RefreshManifestAndScriptsAsync(currentItem.InstallDirectory, currentItem.Redistributable);
+            }
+            catch (Exception) when (RequeueIfPaused(currentItem))
+            {
+                return;
             }
             catch (InstallCanceledException)
             {

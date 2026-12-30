@@ -393,6 +393,7 @@ public partial class DownloadQueueViewModel : ViewModelBase
             if (existing != null)
             {
                 // Update in place — preserves IsExpanded
+                existing.IsPaused = _installService.IsHeld(source);
                 existing.UpdateFrom(source);
 
                 // Ensure correct position
@@ -403,7 +404,8 @@ public partial class DownloadQueueViewModel : ViewModelBase
             }
             else
             {
-                var vm = new InstallQueueItemViewModel(source);
+                var vm = new InstallQueueItemViewModel(source) { IsPaused = _installService.IsHeld(source) };
+                vm.UpdateFrom(source);
 
                 if (i < QueueItems.Count)
                     QueueItems.Insert(i, vm);
@@ -431,7 +433,7 @@ public partial class DownloadQueueViewModel : ViewModelBase
         HasFailedItems = QueueItems.Any(i => i.Status == InstallStatus.Failed);
         HasFinishedItems = HasCompletedItems || HasFailedItems;
         HasItems = QueueItems.Any();
-        ActiveCount = QueueItems.Count(i => i.IsActive || i.Status == InstallStatus.Queued);
+        ActiveCount = QueueItems.Count(i => !i.IsPaused && (i.IsActive || i.Status == InstallStatus.Queued));
         HasPendingItems = ActiveCount > 0;
 
         var previousItemId = CurrentItem?.Id;
@@ -866,6 +868,12 @@ public partial class InstallQueueItemViewModel : ViewModelBase
     /// Updates mutable state from the service model without recreating the VM.
     /// Preserves IsExpanded and Tasks collection identity.
     /// </summary>
+    /// <summary>
+    /// Held for the profile that queued it, which signed out; it carries on when that profile signs
+    /// back in.
+    /// </summary>
+    public bool IsPaused { get; set; }
+
     public void UpdateFrom(IInstallQueueItem item)
     {
         Title = item.Title;
@@ -925,10 +933,12 @@ public partial class InstallQueueItemViewModel : ViewModelBase
         }
         else if (Status == InstallStatus.Queued)
         {
-            ProgressText = Localize(Strings.Downloads.Status.Queued);
+            var label = Localize(IsPaused ? Strings.Downloads.Status.Paused : Strings.Downloads.Status.Queued);
+
+            ProgressText = label;
             SpeedText = string.Empty;
             PercentText = string.Empty;
-            StatusText = Localize(Strings.Downloads.Status.Queued);
+            StatusText = label;
         }
         else
         {

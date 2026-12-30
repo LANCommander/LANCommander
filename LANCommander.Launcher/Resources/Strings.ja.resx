@@ -4067,4 +4067,154 @@
   <data name="Proton.Game.Prefix.GameHint" xml:space="preserve">
     <value>ゲームのインストール先の .proton フォルダーに保存されます。</value>
   </data>
+  <data name="Authentication.Profiles.Heading" xml:space="preserve">
+    <value>このデバイスのプロフィール</value>
+  </data>
+  <data name="Authentication.Profiles.LastUsed" xml:space="preserve">
+    <value>前回使用</value>
+  </data>
+  <data name="Authentication.Profiles.Unreachable" xml:space="preserve">
+    <value>接続できません</value>
+  </data>
+  <data name="Authentication.Profiles.Online" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="Authentication.Profiles.Add" xml:space="preserve">
+    <value>プロフィールを追加</value>
+  </data>
+  <data name="Authentication.Profiles.AddSubtitle" xml:space="preserve">
+    <value>1つのサーバーに1つのアカウント。</value>
+  </data>
+  <data name="Authentication.Profiles.Server" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="Authentication.Profiles.OtherAddress" xml:space="preserve">
+    <value>他のアドレス (ホスト:ポート)</value>
+  </data>
+  <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
+    <value>{0} にサインイン</value>
+  </data>
+  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
+    <value>サインインしたままにする</value>
+  </data>
+  <data name="Authentication.Profiles.Continue" xml:space="preserve">
+    <value>続ける</value>
+  </data>
+  <data name="Authentication.Profiles.SignedIn" xml:space="preserve">
+    <value>このデバイスでサインイン済み</value>
+  </data>
+  <data name="Authentication.Profiles.SignOut" xml:space="preserve">
+    <value>サインアウト</value>
+  </data>
+  <data name="Authentication.Profiles.PlayOffline" xml:space="preserve">
+    <value>オフラインでプレイ</value>
+  </data>
+  <data name="Authentication.Profiles.PlayOfflineHint" xml:space="preserve">
+    <value>インストール済みのゲームのみ開きます。</value>
+  </data>
+  <data name="Authentication.Profiles.UnreachableSignedOut" xml:space="preserve">
+    <value>{0} に接続できません。復旧したらサインインしてください。</value>
+  </data>
+  <data name="Authentication.Profiles.ShowPassword" xml:space="preserve">
+    <value>パスワードを表示</value>
+  </data>
+  <data name="Authentication.Profiles.HidePassword" xml:space="preserve">
+    <value>パスワードを隠す</value>
+  </data>
+  <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
+    <value>サインアウトまたはプロフィールを切り替え</value>
+  </data>
+  <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
+    <value>このデバイスのプロフィール</value>
+  </data>
+  <data name="BigScreen.SignIn.EnterPassword" xml:space="preserve">
+    <value>パスワードを入力</value>
+  </data>
+  <data name="BigScreen.SignIn.PasswordFor" xml:space="preserve">
+    <value>{0} のパスワード</value>
+  </data>
+  <data name="BigScreen.SignIn.UsernameOn" xml:space="preserve">
+    <value>{0} のユーザー名</value>
+  </data>
+  <data name="Authentication.Profiles.Change" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="Authentication.Profiles.CantReach" xml:space="preserve">
+    <value>サーバーに接続できません</value>
+  </data>
+  <data name="Authentication.Profiles.TryAgain" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="Authentication.Profiles.UsePassword" xml:space="preserve">
+    <value>代わりにパスワードを使う</value>
+  </data>
+  <data name="Authentication.Profiles.Waiting" xml:space="preserve">
+    <value>ブラウザーで {0} のサインインを完了してください</value>
+  </data>
+  <data name="Authentication.Profiles.WaitingHint" xml:space="preserve">
+    <value>完了するとライブラリに直接移動します。リクエストは 5 分で期限切れになります。</value>
+  </data>
+  <data name="Authentication.Profiles.OpenBrowserAgain" xml:space="preserve">
+    <value>ブラウザーをもう一度開く</value>
+  </data>
+  <data name="Authentication.Profiles.WrongPassword" xml:space="preserve">
+    <value>{0} はそのパスワードを受け付けませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="Authentication.Profiles.NoUsernameNeeded" xml:space="preserve">
+    <value>{0} は {1} アカウントを使用します。ユーザー名は不要です。</value>
+  </data>
+  <data name="Authentication.Profiles.NewTo" xml:space="preserve">
+    <value>{0} は初めてですか？</value>
+  </data>
+  <data name="Authentication.Profiles.Register" xml:space="preserve">
+    <value>登録</value>
+  </data>
+  <data name="Authentication.Profiles.RegisterAndSignIn" xml:space="preserve">
+    <value>登録してサインイン</value>
+  </data>
+  <data name="Authentication.Profiles.HaveAccount" xml:space="preserve">
+    <value>アカウントをお持ちですか？</value>
+  </data>
+  <data name="Shell.Menu.Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Sharing" xml:space="preserve">
+    <value>共有中</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.SharingGame" xml:space="preserve">
+    <value>ゲームのみ</value>
+  </data>
+  <data name="Shell.Menu.ActivityStatus.Hidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="BigScreen.SignIn.SignsInWith" xml:space="preserve">
+    <value>このアカウントは {0} でサインインします。</value>
+  </data>
+  <data name="BigScreen.SignIn.UsePassword" xml:space="preserve">
+    <value>パスワードを使う</value>
+  </data>
+  <data name="Authentication.Profiles.MissingUsername" xml:space="preserve">
+    <value>ユーザー名を入力してください</value>
+  </data>
+  <data name="Downloads.Status.Paused" xml:space="preserve">
+    <value>一時停止中</value>
+  </data>
+  <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
+    <value>サーバーに接続できませんが、オフラインモードでインストール済みのゲームを引き続き利用できます。</value>
+  </data>
+  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
+    <value>このデバイスでサインインしたままにする</value>
+  </data>
+  <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
+    <value>このデバイスでブラウザーを開く</value>
+  </data>
+  <data name="BigScreen.SignIn.OfflineGames.One" xml:space="preserve">
+    <value>このデバイスにインストールされた {0} 本のゲームは引き続きプレイできます。</value>
+  </data>
+  <data name="BigScreen.SignIn.OfflineGames.Other" xml:space="preserve">
+    <value>このデバイスにインストールされた {0} 本のゲームは引き続きプレイできます。</value>
+  </data>
+  <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
+    <value>このデバイスのブラウザーで {0} のサインインを完了してください。リクエストは 5 分で期限切れになります。</value>
+  </data>
 </root>

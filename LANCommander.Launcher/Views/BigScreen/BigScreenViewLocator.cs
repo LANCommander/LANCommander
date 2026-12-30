@@ -24,6 +24,9 @@ public sealed class BigScreenViewLocator(Func<bool> isHandheld) : IDataTemplate
         BigScreenQuickSettingsViewModel => new BigScreenQuickSettingsView(),
         BigScreenManageViewModel => new BigScreenManageView(),
         BigScreenPickerViewModel => new BigScreenPickerView(),
+        BigScreenSignInViewModel => new BigScreenSignInView(),
+        BigScreenPasswordViewModel => new BigScreenPasswordView(),
+        BigScreenProviderViewModel => new BigScreenProviderView(),
         _ => new TextBlock { Text = param?.GetType().Name },
     };
 

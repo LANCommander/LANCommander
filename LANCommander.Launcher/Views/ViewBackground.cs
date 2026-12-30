@@ -6,7 +6,7 @@ using Avalonia.Platform;
 namespace LANCommander.Launcher.Views;
 
 /// <summary>
-/// Picks a random full-screen background for the Login, Splash and ServerSelection
+/// Picks a random full-screen background for the Login and Splash
 /// views. Visual-regression tests disable the random pick via <see cref="Enabled"/>
 /// so the rendered output (and therefore the committed baseline) stays deterministic.
 /// </summary>
@@ -34,15 +34,29 @@ internal static class ViewBackground
     /// </summary>
     public static string? Override { get; set; }
 
-    public static void Apply(Image target)
+    private static string? _kept;
+
+    public static void Apply(Image target) => Show(target, Override ?? Pick());
+
+    /// <summary>
+    /// Shows the same picture every time until <see cref="Release"/>, so the sign-in screen doesn't
+    /// change pictures between choosing a profile and typing its password.
+    /// </summary>
+    public static void ApplyKept(Image target) => Show(target, Override ?? (_kept ??= Pick()));
+
+    /// <summary>Lets the next sign-in pick a new picture.</summary>
+    public static void Release() => _kept = null;
+
+    private static string Pick() => Backgrounds[Random.Shared.Next(Backgrounds.Length)];
+
+    private static void Show(Image target, string asset)
     {
         if (!Enabled)
             return;
 
         try
         {
-            var uri = new Uri(Override ?? Backgrounds[Random.Shared.Next(Backgrounds.Length)]);
-            target.Source = new Bitmap(AssetLoader.Open(uri));
+            target.Source = new Bitmap(AssetLoader.Open(new Uri(asset)));
         }
         catch { /* silently ignore missing assets */ }
     }

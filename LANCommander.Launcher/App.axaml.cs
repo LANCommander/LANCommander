@@ -559,7 +559,6 @@ public partial class App : Application
 
         // App-level shell hosted in MainWindow's ContentControl
         registry.Register<SplashViewModel>(() => new SplashView());
-        registry.Register<ServerSelectionViewModel>(() => new ServerSelectionView());
         registry.Register<LoginViewModel>(() => new LoginView());
         registry.Register<ShellViewModel>(() => new ShellView());
         registry.Register<LANCommander.Launcher.ViewModels.BigScreen.BigScreenShellViewModel>(() => new LANCommander.Launcher.Views.BigScreen.BigScreenShellView());

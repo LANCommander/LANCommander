@@ -237,6 +237,27 @@ public class AuthenticationClient(
             .GetAsync<IEnumerable<AuthenticationProvider>>();
     }
     
+    /// <summary>
+    /// How <paramref name="username"/> signs in on the server: a password, or the providers the account
+    /// is linked to. A server too old to say, or one that can't be reached, means a password.
+    /// </summary>
+    public async Task<SignInMethod> GetSignInMethodAsync(string username)
+    {
+        try
+        {
+            var method = await apiRequestFactory
+                .Create()
+                .UseRoute($"/api/Auth/SignInMethod?userName={Uri.EscapeDataString(username?.Trim() ?? string.Empty)}")
+                .GetAsync<SignInMethod>();
+
+            return method ?? SignInMethod.Password;
+        }
+        catch
+        {
+            return SignInMethod.Password;
+        }
+    }
+
     public async Task<bool> GetRegistrationAllowedAsync()
     {
         try

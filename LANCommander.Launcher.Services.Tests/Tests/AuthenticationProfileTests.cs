@@ -157,6 +157,25 @@ public class AuthenticationProfileTests
     }
 
     [Fact]
+    public void A_signed_out_profile_can_still_play_offline_as_itself()
+    {
+        var alexId = Guid.NewGuid();
+
+        _subject.ActivateProfile(Basement, Token(alexId, "alexm"));
+        var alex = _subject.GetActiveProfile()!;
+        _tokens.SetToken(null!);
+
+        _subject.ActivateProfile(Hq, Token(Guid.NewGuid(), "jordan"));
+
+        // Unreachable server, no session: who it is comes from the profile
+        _subject.ActivateStoredProfile(alex.Id);
+
+        _subject.GetActiveProfile()!.Id.ShouldBe(alex.Id);
+        _subject.GetUserId().ShouldBe(alexId);
+        _subject.GetCurrentUserName().ShouldBe("alexm");
+    }
+
+    [Fact]
     public async Task Profiles_sharing_the_database_each_see_only_their_own_library()
     {
         var alexId = Guid.NewGuid();

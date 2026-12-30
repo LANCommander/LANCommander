@@ -37,10 +37,19 @@ public partial class ProfileViewModel : ViewModelBase
     /// offline, or a server older than presence. The profile menu offers the choice only once known.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPresenceVisibility), nameof(SharesEverything), nameof(SharesGameOnly), nameof(SharesNothing))]
+    [NotifyPropertyChangedFor(nameof(HasPresenceVisibility), nameof(SharesEverything), nameof(SharesGameOnly), nameof(SharesNothing), nameof(PresenceVisibilityLabel))]
     private PresenceVisibility? _presenceVisibility;
 
     public bool HasPresenceVisibility => PresenceVisibility.HasValue;
+
+    /// <summary>The choice in a word, beside "Activity status" in the profile menu.</summary>
+    public string PresenceVisibilityLabel => PresenceVisibility switch
+    {
+        SDK.Enums.PresenceVisibility.Visible => Localize(Strings.Shell.Menu.ActivityStatus.Sharing),
+        SDK.Enums.PresenceVisibility.GameOnly => Localize(Strings.Shell.Menu.ActivityStatus.SharingGame),
+        SDK.Enums.PresenceVisibility.Hidden => Localize(Strings.Shell.Menu.ActivityStatus.Hidden),
+        _ => string.Empty,
+    };
 
     // Bound two-way to radio menu items: the one picked sets the visibility, the others are ignored
     public bool SharesEverything

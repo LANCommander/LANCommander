@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
+             xmlns:bs="using:LANCommander.Launcher.Controls.BigScreen"
+             xmlns:svg="using:Avalonia.Svg.Skia"
+             x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenProviderView"
+             x:DataType="bsvm:BigScreenProviderViewModel">
+
+    <!-- An account that signs in with a provider: who and where on the left, the browser sign-in on the
+         right. Over the same picture as the profiles. -->
+
+    <UserControl.Styles>
+        <Style Selector="svg|Svg.Logo">
+            <Setter Property="Width" Value="454" />
+        </Style>
+        <Style Selector=".Handheld svg|Svg.Logo">
+            <Setter Property="Width" Value="280" />
+        </Style>
+        <Style Selector="StackPanel.Who">
+            <Setter Property="Width" Value="640" />
+            <Setter Property="Margin" Value="0,0,96,0" />
+        </Style>
+        <Style Selector=".Handheld StackPanel.Who">
+            <Setter Property="Width" Value="420" />
+            <Setter Property="Margin" Value="0,0,40,0" />
+        </Style>
+        <Style Selector="TextBlock.Name">
+            <Setter Property="FontSize" Value="72" />
+            <Setter Property="LetterSpacing" Value="-1.6" />
+        </Style>
+        <Style Selector=".Handheld TextBlock.Name">
+            <Setter Property="FontSize" Value="36" />
+            <Setter Property="LetterSpacing" Value="-0.6" />
+        </Style>
+        <Style Selector="TextBlock.Meta">
+            <Setter Property="FontSize" Value="24" />
+        </Style>
+        <Style Selector=".Handheld TextBlock.Meta">
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="Border.Panel">
+            <Setter Property="Padding" Value="56" />
+        </Style>
+        <Style Selector=".Handheld Border.Panel">
+            <Setter Property="Padding" Value="28" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Image x:Name="BackgroundImage" Stretch="UniformToFill" />
+        <Border Background="#99000000" />
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#99000000" Offset="0" />
+                    <GradientStop Color="#00000000" Offset="0.16" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <DockPanel Margin="{DynamicResource BsSafePadding}">
+            <Border DockPanel.Dock="Top" Height="{DynamicResource BsStripHeight}" />
+            <svg:Svg DockPanel.Dock="Top" Classes="Logo" Path="/Assets/logo.svg" HorizontalAlignment="Left" />
+
+            <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center" Margin="0,0,0,24">
+
+                <!-- Who's signing in, where, and with what -->
+                <StackPanel Grid.Column="0" Classes="Who" VerticalAlignment="Center">
+                    <TextBlock Classes="Name" Text="{Binding Title}" FontWeight="Bold" Foreground="#FFFFFF"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <!-- One line of text, so the name and the mono address share a baseline -->
+                    <TextBlock Classes="Meta" Margin="0,14,0,0" Foreground="#D9D9D9">
+                        <Run Text="{Binding Login.CurrentServerName}" /><InlineUIContainer><Border Width="16" /></InlineUIContainer><Run FontFamily="{DynamicResource MonoFontFamily}" Text="{Binding Login.DisplayServerHost}" />
+                    </TextBlock>
+
+                    <TextBlock Classes="Meta" Margin="0,40,0,0" Text="{Binding Description}" Foreground="#D9D9D9" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- The browser sign-in: open it, then wait for it -->
+                <Border Grid.Column="1" Classes="Panel" CornerRadius="8" Background="#A6000000"
+                        BorderBrush="#24FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                    <StackPanel Spacing="24">
+                        <Button Classes="Bs BsHero" HorizontalAlignment="Left" Focusable="False"
+                                Command="{Binding OpenBrowserCommand}"
+                                IsVisible="{Binding !Login.IsWaitingForBrowser}"
+                                IsEnabled="{Binding !Login.IsLoading}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <bs:ButtonGlyph Button="South" />
+                                <TextBlock Text="{Binding SignInLabel}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Grid ColumnDefinitions="Auto,20,*" IsVisible="{Binding Login.IsWaitingForBrowser}">
+                            <ProgressBar Classes="Ring" IsIndeterminate="{Binding Login.IsWaitingForBrowser}" Width="40" Height="40"
+                                         VerticalAlignment="Top" Foreground="{DynamicResource AccentTextBrush}" />
+                            <TextBlock Grid.Column="2" Classes="Meta" Text="{Binding WaitingText}" Foreground="#FFFFFF" TextWrapping="Wrap" />
+                        </Grid>
+
+                        <ProgressBar IsIndeterminate="{Binding Login.IsLoading}" HorizontalAlignment="Stretch"
+                                     IsVisible="{Binding Login.IsLoading}" />
+
+                        <TextBlock Classes="Meta" Text="{Binding Login.StatusMessage}" Foreground="#FF7875" TextWrapping="Wrap"
+                                   IsVisible="{Binding Login.HasError}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </DockPanel>
+    </Panel>
+</UserControl>

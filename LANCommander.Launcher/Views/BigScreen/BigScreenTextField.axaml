@@ -3,8 +3,18 @@
              xmlns:bsvm="using:LANCommander.Launcher.ViewModels.BigScreen"
              x:Class="LANCommander.Launcher.Views.BigScreen.BigScreenTextField"
              x:DataType="bsvm:BigScreenKeyboard">
+    <UserControl.Styles>
+        <Style Selector="Border.Well">
+            <Setter Property="BorderBrush" Value="#24FFFFFF" />
+        </Style>
+        <!-- Turned down, as a password the server didn't accept: red until it's typed again -->
+        <Style Selector=":is(UserControl).Error > Border.Well">
+            <Setter Property="BorderBrush" Value="#E86A6A" />
+        </Style>
+    </UserControl.Styles>
+
     <!-- What's been typed, with the caret where LB and RB have put it -->
-    <Border Height="72" CornerRadius="8" Background="#1F1F1F" BorderBrush="#24FFFFFF" BorderThickness="1" Padding="28,0">
+    <Border Classes="Well" Height="72" CornerRadius="8" Background="#1F1F1F" BorderThickness="1" Padding="28,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <TextBlock Text="{Binding TextBeforeCaret}" FontSize="{DynamicResource BsBodyFont}" Foreground="#FFFFFF" VerticalAlignment="Center" />
             <Border Width="3" Height="34" Margin="2,0" Background="#4096FF" CornerRadius="1" VerticalAlignment="Center" />

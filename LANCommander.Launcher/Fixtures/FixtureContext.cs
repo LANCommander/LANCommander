@@ -84,12 +84,12 @@ public sealed class FixtureContext : IDisposable
     {
         _previousServices = App.Services;
         _previousBackground = ViewBackground.Override;
-        _previousScanOnStartup = ServerSelectionViewModel.ScanOnStartup;
+        _previousScanOnStartup = LoginViewModel.DiscoverServers;
         _previousCulture = CultureInfo.CurrentCulture;
         _previousUICulture = CultureInfo.CurrentUICulture;
 
         ViewBackground.Override = Background;
-        ServerSelectionViewModel.ScanOnStartup = false;
+        LoginViewModel.DiscoverServers = false;
         InstallOptionsViewModel.FreeSpaceOverride = FreeSpaceFor;
         GameSaveItemViewModel.Now = () => Now;
 
@@ -132,7 +132,7 @@ public sealed class FixtureContext : IDisposable
     {
         App.Services = _previousServices;
         ViewBackground.Override = _previousBackground;
-        ServerSelectionViewModel.ScanOnStartup = _previousScanOnStartup;
+        LoginViewModel.DiscoverServers = _previousScanOnStartup;
         InstallOptionsViewModel.FreeSpaceOverride = null;
         GameSaveItemViewModel.Now = () => DateTime.Now;
         CultureInfo.CurrentCulture = _previousCulture;

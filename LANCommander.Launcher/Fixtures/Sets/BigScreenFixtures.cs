@@ -12,6 +12,7 @@ using LANCommander.Launcher.ViewModels;
 using LANCommander.Launcher.ViewModels.BigScreen;
 using LANCommander.Launcher.ViewModels.Components;
 using LANCommander.Launcher.Views;
+using AuthenticationProvider = LANCommander.SDK.Models.AuthenticationProvider;
 
 namespace LANCommander.Launcher.Fixtures.Sets;
 
@@ -163,7 +164,117 @@ public static class BigScreenFixtures
                 return Library(shell, FixtureGames.UnrealTournament2004);
             },
             cleanup: () => ButtonGlyph.DefaultFamily = null),
+
+        // ── Signing in ──────────────────────────────────────────────────────────────────────────────
+        SignIn("BigScreen.Tv.SignIn", "TV sign-in: the profile in focus as the hero, the profiles on this device as tiles",
+            BigScreenLayout.Television, (_, _) => { }),
+        SignIn("BigScreen.Tv.SignIn.Password", "TV sign-in: a saved profile's password on the on-screen keyboard",
+            BigScreenLayout.Television, (shell, signIn) =>
+            {
+                var password = new BigScreenPasswordViewModel(shell, signIn);
+                password.Keyboard.Text = "hunter";
+                shell.NavigateTo(password);
+            }),
+        SignIn("BigScreen.Tv.SignIn.SignedIn", "TV sign-in: a profile that stayed signed in, which A takes straight back in",
+            BigScreenLayout.Television, (_, _) => { }, FixtureProfiles.AlexOnHq),
+        SignIn("BigScreen.Tv.SignIn.Unreachable", "TV sign-in: a profile whose server can't be reached, playing offline or trying again",
+            BigScreenLayout.Television, (_, signIn) => signIn.Login.ShowProfile(signIn.Login.Profiles[3])),
+        SignIn("BigScreen.Tv.SignIn.Error", "TV sign-in: a password the server turned down, beside its label",
+            BigScreenLayout.Television, (shell, signIn) =>
+            {
+                var password = new BigScreenPasswordViewModel(shell, signIn)
+                {
+                    Error = "HQ didn't accept that password. Try again.",
+                };
+                shell.NavigateTo(password);
+            }),
+        SignIn("BigScreen.Tv.SignIn.Provider", "TV sign-in: an account that signs in with Discord, in the browser on this device",
+            BigScreenLayout.Television, (shell, signIn) =>
+            {
+                ShowLinkedProfile(signIn.Login);
+                shell.NavigateTo(new BigScreenProviderViewModel(shell, signIn));
+            }),
+        SignIn("BigScreen.Tv.SignIn.Provider.Waiting", "TV sign-in: waiting on Discord's page in the browser on this device",
+            BigScreenLayout.Television, (shell, signIn) =>
+            {
+                ShowLinkedProfile(signIn.Login);
+                shell.NavigateTo(new BigScreenProviderViewModel(shell, signIn));
+                signIn.Login.WaitingProvider = signIn.Login.MethodProviders[0];
+                signIn.Login.IsWaitingForBrowser = true;
+            }),
+        SignIn("BigScreen.Handheld.SignIn", "Handheld sign-in: the profiles down the side, the one in focus beside them",
+            BigScreenLayout.Handheld, (_, _) => { }),
+        SignIn("BigScreen.Handheld.SignIn.Password", "Handheld sign-in: the password on the on-screen keyboard, a wrong one just tried",
+            BigScreenLayout.Handheld, (shell, signIn) =>
+            {
+                var password = new BigScreenPasswordViewModel(shell, signIn)
+                {
+                    Error = "Login failed: Invalid username or password.",
+                };
+                shell.NavigateTo(password);
+            }),
     ];
+
+    /// <summary>alexm on Basement LAN, whose account signs in with Discord.</summary>
+    private static void ShowLinkedProfile(LoginViewModel login)
+    {
+        login.AuthenticationProviders.Add(new AuthenticationProvider { Name = "Discord", Slug = "discord" });
+        login.ShowProfile(login.Profiles[1]);
+    }
+
+    /// <summary>
+    /// Big screen sign-in with the design's four profiles saved; Winter LAN's server doesn't answer.
+    /// <paramref name="configure"/> runs once the sign-in page is showing.
+    /// </summary>
+    private static ViewFixture SignIn(string name, string description, BigScreenLayout layout,
+        Action<BigScreenShellViewModel, BigScreenSignInViewModel> configure, params Guid[] signedIn) =>
+        new ViewFixture(name, description, context =>
+        {
+            FixtureProfiles.Seed(context, signedIn);
+
+            var main = context.Main;
+            SetUpStatus(main, layout);
+
+            var bigScreen = main.BigScreen;
+            bigScreen.Layout = layout;
+            bigScreen.System.RefreshForFixture();
+
+            var login = main.LoginViewModel;
+            login.LoadProfiles();
+
+            foreach (var profile in login.Profiles)
+                profile.ServerStatus = profile.Id == FixtureProfiles.AlexOnWinterLan
+                    ? ProfileServerStatus.Unreachable
+                    : ProfileServerStatus.Online;
+
+            login.InstalledGameCount = 12;
+
+            // Signing in shows the big screen shell's sign-in page
+            main.CurrentView = login;
+
+            configure(bigScreen, (BigScreenSignInViewModel)bigScreen.CurrentPage!);
+
+            return new MainWindow { DataContext = main };
+        })
+        {
+            Width = layout == BigScreenLayout.Handheld ? HandheldWidth : TvWidth,
+            Height = layout == BigScreenLayout.Handheld ? HandheldHeight : TvHeight,
+            Prepare = (_, window) => window.WindowState = WindowState.Normal,
+        };
+
+    /// <summary>Big screen mode, its clock stopped at the boards' time and a battery on a handheld.</summary>
+    private static void SetUpStatus(MainWindowViewModel main, BigScreenLayout layout)
+    {
+        // Sets the mode without starting the status bar's clock
+        main.SetBigScreenMode();
+
+        main.StatusBar.Time = "21:04";
+        main.StatusBar.HasBattery = layout == BigScreenLayout.Handheld;
+        main.StatusBar.BatteryPercent = 78;
+        main.StatusBar.BatteryTimeRemaining = new TimeSpan(2, 40, 0);
+        main.StatusBar.IsVolumeSupported = true;
+        main.StatusBar.Volume = 64;
+    }
 
     // ── Building the shell ──────────────────────────────────────────────────────────────────────────
 
@@ -178,16 +289,7 @@ public static class BigScreenFixtures
         new(name, description, context =>
         {
             var main = context.Main;
-
-            // Sets the mode without starting the status bar's clock
-            main.SetBigScreenMode();
-
-            main.StatusBar.Time = "21:04";
-            main.StatusBar.HasBattery = layout == BigScreenLayout.Handheld;
-            main.StatusBar.BatteryPercent = 78;
-            main.StatusBar.BatteryTimeRemaining = new TimeSpan(2, 40, 0);
-            main.StatusBar.IsVolumeSupported = true;
-            main.StatusBar.Volume = 64;
+            SetUpStatus(main, layout);
 
             var shell = context.Shell;
             var bigScreen = main.BigScreen;

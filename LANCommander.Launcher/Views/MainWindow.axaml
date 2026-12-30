@@ -114,22 +114,57 @@
                     <Icon Type="Regular" Value="ArrowCircleUp" Width="18" Height="18" Foreground="{DynamicResource AccentTextBrush}" />
                 </Button>
 
-                <Button Classes="Primary"
+                <Button x:Name="AccountButton"
+                        Classes="Primary"
                         Padding="8,4">
                     <Button.Flyout>
-                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="AccountMenu">
+                            <!-- Who is signed in, and where: the one login this window has -->
+                            <MenuItem Classes="AccountHeader" Focusable="False" IsHitTestVisible="False"
+                                      IsVisible="{Binding ShellViewModel.ActiveProfile, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <MenuItem.Header>
+                                    <!-- Pulled left into the icon column, so the avatar lines up with the icons below -->
+                                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="-28,3,0,5">
+                                        <Border Width="40" Height="40" CornerRadius="4"
+                                                Background="{Binding ShellViewModel.ActiveProfile.AvatarBrush, FallbackValue={x:Null}}">
+                                            <TextBlock Text="{Binding ShellViewModel.ActiveProfile.Initials, FallbackValue=''}"
+                                                       FontSize="14" FontWeight="SemiBold" Foreground="White"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center" Spacing="3">
+                                            <TextBlock Text="{Binding ShellViewModel.ActiveProfile.DisplayName, FallbackValue=''}"
+                                                       FontSize="15" FontWeight="SemiBold" Foreground="White" />
+                                            <!-- One line of text, so the name and the mono address share a baseline -->
+                                            <TextBlock FontSize="12" Foreground="#BFBFBF">
+                                                <Run Text="{Binding ShellViewModel.ActiveProfile.ServerName, FallbackValue=''}" /><Run Text=" · " /><Run FontFamily="{DynamicResource MonoFontFamily}" Text="{Binding ShellViewModel.ActiveProfile.ServerHost, FallbackValue=''}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </MenuItem.Header>
+                            </MenuItem>
+                            <Separator IsVisible="{Binding ShellViewModel.ActiveProfile, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <!-- The account: grouped as the design has it. Items come and go with what
+                                 the server offers; a group's separator goes with its last item. -->
                             <!-- Alias and avatar are kept on the server -->
                             <MenuItem Header="{Localize Shell.Menu.EditProfile}"
                                       Command="{Binding ShellViewModel.ShowEditProfileCommand}"
-                                      IsVisible="{Binding !ShellViewModel.IsOfflineMode}" />
-                            <!-- Only shown to accounts that may create games on the server, and
-                                 only where packaging can actually run. -->
-                            <MenuItem Header="{Localize Shell.Menu.PackageGame}"
-                                      Command="{Binding ShellViewModel.ShowPackagingCommand}"
-                                      IsVisible="{Binding ShellViewModel.CanPackageGames}" />
+                                      IsVisible="{Binding !ShellViewModel.IsOfflineMode}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="User" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
                             <!-- What other players see in chat and game details while this one plays -->
-                            <MenuItem Header="{Localize Shell.Menu.ActivityStatus.Heading}"
-                                      IsVisible="{Binding ShellViewModel.Profile.HasPresenceVisibility}">
+                            <MenuItem IsVisible="{Binding ShellViewModel.Profile.HasPresenceVisibility}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="Eye" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                                <MenuItem.Header>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Localize Shell.Menu.ActivityStatus.Heading}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Margin="16,0,0,0" Text="{Binding ShellViewModel.Profile.PresenceVisibilityLabel}"
+                                                   FontSize="12" Foreground="#A6A6A6" VerticalAlignment="Center" />
+                                    </Grid>
+                                </MenuItem.Header>
                                 <MenuItem Header="{Localize Shell.Menu.ActivityStatus.ShareEverything}"
                                           ToggleType="Radio" GroupName="PresenceVisibility"
                                           IsChecked="{Binding ShellViewModel.Profile.SharesEverything, Mode=TwoWay}" />
@@ -142,38 +177,103 @@
                             </MenuItem>
                             <!-- Launcher-wide: whether LAN games join the server's network relay.
                                  Also connects or disconnects games already running on it. -->
-                            <MenuItem Header="{Localize Shell.Menu.NetworkRelay}"
-                                      ToggleType="CheckBox"
-                                      IsChecked="{Binding ShellViewModel.IsNetworkRelayEnabled, Mode=TwoWay}"
-                                      IsVisible="{Binding ShellViewModel.IsNetworkRelayAvailable}" />
-                            <MenuItem Header="{Localize Settings.Title}"
-                                      Command="{Binding ShellViewModel.ShowSettingsCommand}" />
+                            <MenuItem StaysOpenOnClick="True"
+                                      Command="{Binding ShellViewModel.ToggleNetworkRelayCommand}"
+                                      IsVisible="{Binding ShellViewModel.IsNetworkRelayAvailable}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="TreeStructure" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                                <MenuItem.Header>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Localize Shell.Menu.NetworkRelay}" VerticalAlignment="Center" />
+                                        <!-- The row is the switch: drawn small, at the right edge, as the design has it -->
+                                        <Border Grid.Column="1" Classes="MenuSwitch" Classes.On="{Binding ShellViewModel.IsNetworkRelayEnabled}"
+                                                Classes.BesideChevron="{Binding ShellViewModel.Profile.HasPresenceVisibility}">
+                                            <Ellipse />
+                                        </Border>
+                                    </Grid>
+                                </MenuItem.Header>
+                            </MenuItem>
+                            <Separator IsVisible="{Binding !ShellViewModel.IsOfflineMode}" />
+
+                            <!-- Only shown to accounts that may create games on the server, and
+                                 only where packaging can actually run. -->
+                            <MenuItem Header="{Localize Shell.Menu.PackageGame}"
+                                      Command="{Binding ShellViewModel.ShowPackagingCommand}"
+                                      IsVisible="{Binding ShellViewModel.CanPackageGames}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="Cube" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{Localize Shell.Menu.Settings}"
+                                      Command="{Binding ShellViewModel.ShowSettingsCommand}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="SlidersHorizontal" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+
                             <MenuItem Header="{Localize Shell.Menu.BigScreenMode}"
                                       Command="{Binding EnterBigScreenModeCommand}"
-                                      IsVisible="{Binding IsNotBigScreenMode}" />
+                                      IsVisible="{Binding IsNotBigScreenMode}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="Monitor" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="{Localize Shell.Menu.ExitBigScreenMode}"
                                       Command="{Binding ExitBigScreenModeCommand}"
-                                      IsVisible="{Binding IsBigScreenMode}" />
+                                      IsVisible="{Binding IsBigScreenMode}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="Monitor" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="{Localize Shell.Menu.SwitchToOfflineMode}"
                                       Command="{Binding ShellViewModel.GoOfflineCommand}"
-                                      IsVisible="{Binding !ShellViewModel.IsOfflineMode}" />
+                                      IsVisible="{Binding !ShellViewModel.IsOfflineMode}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="WifiSlash" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="{Localize Shell.Menu.GoOnline}"
                                       Command="{Binding ShellViewModel.TryGoOnlineCommand}"
-                                      IsVisible="{Binding ShellViewModel.CanGoOnline}" />
-                            <MenuItem Header="{Localize Shell.Menu.Logout}"
-                                      Command="{Binding ShellViewModel.LogoutCommand}" />
+                                      IsVisible="{Binding ShellViewModel.CanGoOnline}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="WifiHigh" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+
+                            <!-- Signing out and switching are one action: back to the profiles -->
+                            <MenuItem Command="{Binding ShellViewModel.SwitchProfileCommand}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="SignOut" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                                <MenuItem.Header>
+                                    <TextBlock Text="{Localize Shell.Menu.SwitchProfile}" />
+                                </MenuItem.Header>
+                            </MenuItem>
                             <MenuItem Header="{Localize Shell.Menu.Exit}"
-                                      Command="{Binding ExitLauncherCommand}" />
+                                      Command="{Binding ExitLauncherCommand}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="Power" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
                         </MenuFlyout>
                     </Button.Flyout>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <!-- Avatar: 2px rounded rectangle, with User icon fallback -->
                         <Panel Width="22" Height="22">
-                            <!-- Fallback: shown when no avatar is available -->
+                            <!-- Fallback: the profile's initials, else a person -->
                             <Border CornerRadius="2"
-                                    Background="{DynamicResource AccentFillBrush}"
+                                    Background="#3D000000"
                                     IsVisible="{Binding !ShellViewModel.Profile.HasAvatar}">
-                                <Icon Type="Regular" Value="User" Width="13" Height="13" Color="White" />
+                                <Panel>
+                                    <Icon Type="Regular" Value="User" Width="13" Height="13" Color="White"
+                                          IsVisible="{Binding ShellViewModel.ActiveProfile, Converter={x:Static ObjectConverters.IsNull}}" />
+                                    <TextBlock Text="{Binding ShellViewModel.ActiveProfile.Initials, FallbackValue=''}"
+                                               FontSize="10" FontWeight="SemiBold" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Panel>
                             </Border>
                             <!-- Avatar image: 2px rounded rectangle (not a circle) -->
                             <Border CornerRadius="2"
@@ -187,7 +287,9 @@
                         <TextBlock Text="{Binding ShellViewModel.Profile.Alias}"
                                    VerticalAlignment="Center"
                                    Foreground="White"
+                                   FontWeight="SemiBold"
                                    FontSize="{DynamicResource FontSizeLabel}" />
+                        <Icon Type="Regular" Value="CaretDown" Width="12" Height="12" Color="White" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
 

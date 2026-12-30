@@ -9,6 +9,7 @@ using LANCommander.Launcher.ViewModels.BigScreen;
 using LANCommander.SDK.Providers;
 using LANCommander.SDK.Exceptions;
 using LANCommander.SDK.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -35,12 +36,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>
     /// What the window shows: the big screen shell in place of the desktop one while in big screen
-    /// mode; sign-in and server selection are the same in both.
+    /// mode, signing in on its own pages too. The splash screen lays itself out for big screen mode.
     /// </summary>
     public ViewModelBase DisplayedView => IsBigScreenShellActive ? BigScreen : CurrentView;
 
     /// <summary>Whether the big screen shell is showing, which draws its own top strip in place of the title bar.</summary>
-    public bool IsBigScreenShellActive => IsBigScreenMode && CurrentView is ShellViewModel;
+    public bool IsBigScreenShellActive => IsBigScreenMode && (CurrentView is ShellViewModel || CurrentView == LoginViewModel);
 
     [ObservableProperty]
     private string _title = "LANCommander Launcher";
@@ -66,8 +67,10 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>Status items (battery/volume/time) shown in the title bar in big screen mode.</summary>
     public BigScreenStatusViewModel StatusBar { get; }
 
-    public bool IsLogoVisible => CurrentView != ServerSelectionViewModel && CurrentView != LoginViewModel;
-    public bool ShowTitlebarTint => !IsShellActive || ShellViewModel.IsTitlebarTinted;
+    public bool IsLogoVisible => CurrentView != LoginViewModel;
+
+    // The sign-in screen darkens its own top edge, under its own title
+    public bool ShowTitlebarTint => CurrentView != LoginViewModel && (!IsShellActive || ShellViewModel.IsTitlebarTinted);
 
     public event EventHandler? BigScreenModeChanged;
     public event EventHandler? ExitLauncherRequested;
@@ -101,11 +104,13 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         IsShellActive = value is ShellViewModel;
         OnPropertyChanged(nameof(ShowTitlebarTint));
+        UpdateBigScreenPage();
     }
 
     partial void OnIsBigScreenModeChanged(bool value)
     {
         UpdateSplashLayout();
+        UpdateBigScreenPage();
 
         if (value)
             StatusBar.Start();
@@ -114,7 +119,6 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     public SplashViewModel SplashViewModel { get; }
-    public ServerSelectionViewModel ServerSelectionViewModel { get; }
     public LoginViewModel LoginViewModel { get; }
     public ShellViewModel ShellViewModel { get; }
 
@@ -135,8 +139,9 @@ public partial class MainWindowViewModel : ViewModelBase
             serviceProvider.GetRequiredService<IVolumeService>());
 
         SplashViewModel = new SplashViewModel();
-        ServerSelectionViewModel = new ServerSelectionViewModel(connectionClient, settingsProvider, serviceProvider.GetRequiredService<BeaconClient>());
-        LoginViewModel = new LoginViewModel(connectionClient, authenticationService, serviceProvider.GetRequiredService<AuthenticationClient>(), settingsProvider);
+        LoginViewModel = new LoginViewModel(
+            connectionClient, authenticationService, serviceProvider.GetRequiredService<AuthenticationClient>(),
+            settingsProvider, serviceProvider.GetRequiredService<BeaconClient>());
         ShellViewModel = new ShellViewModel(serviceProvider);
 
         // Propagate shell titlebar tint changes
@@ -147,9 +152,8 @@ public partial class MainWindowViewModel : ViewModelBase
         };
 
         // Wire up navigation events
-        ServerSelectionViewModel.ServerConnected += OnServerConnected;
         LoginViewModel.LoginSucceeded += OnLoginSucceeded;
-        LoginViewModel.ChangeServerRequested += OnChangeServerRequested;
+        LoginViewModel.PlayOfflineRequested += OnPlayOfflineRequested;
         ShellViewModel.LogoutRequested += OnLogoutRequested;
         serviceProvider.GetRequiredService<AuthenticationSession>().SessionExpired += OnSessionExpired;
 
@@ -182,6 +186,21 @@ public partial class MainWindowViewModel : ViewModelBase
         UpdateSplashLayout();
     }
 
+    /// <summary>
+    /// The big screen shell's pages follow the window: its sign-in while signing in, and the library
+    /// once signed in, if it was signing in before.
+    /// </summary>
+    private void UpdateBigScreenPage()
+    {
+        if (!IsBigScreenMode)
+            return;
+
+        if (CurrentView == LoginViewModel)
+            BigScreen.ShowSignIn(LoginViewModel);
+        else if (CurrentView is ShellViewModel && _bigScreen is { IsSigningIn: true })
+            _bigScreen.ShowHome();
+    }
+
     /// <summary>The loading screen follows big screen mode, and its TV or handheld layout.</summary>
     private void UpdateSplashLayout()
     {
@@ -197,109 +216,136 @@ public partial class MainWindowViewModel : ViewModelBase
             StatusBar.Start();
 
         SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.CheckingConnection));
-        
-        // Check if we have a saved server address and valid token
-        var settings = _settingsProvider.CurrentValue;
-        
-        if (settings.Authentication?.ServerAddress != null)
-        {
-            SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.ConnectingToServer));
-            // Probe the saved address before discovery or RPC connection attempts.
-            var serverOnline = await _connectionClient.PingAsync(settings.Authentication.ServerAddress);
 
+        // A profile that didn't ask to stay signed in starts every launch signed out
+        _authenticationService.ForgetSessionsNotKept();
+
+        // The active profile's server, which the shared address may not be if the sign-in screen
+        // was last looking at another profile's
+        var settings = _settingsProvider.CurrentValue;
+        var serverAddress = _authenticationService.GetActiveProfile()?.ServerAddress ?? settings.Authentication?.ServerAddress;
+
+        if (serverAddress == null)
+        {
+            // First launch: nobody has signed in here, so the sign-in screen opens on adding a profile
+            await ShowLoginAsync(serverOnline: false, checkServer: false);
+            return;
+        }
+
+        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.ConnectingToServer));
+        // Probe the saved address before discovery or RPC connection attempts.
+        var serverOnline = await _connectionClient.PingAsync(serverAddress);
+
+        if (serverOnline)
+        {
+            try
+            {
+                await _connectionClient.UpdateServerAddressAsync(serverAddress.ToString());
+            }
+            catch (InvalidAddressException ex)
+            {
+                _logger.LogWarning(ex, "Saved server became unreachable during connection");
+                serverOnline = false;
+            }
+        }
+
+        if (!serverOnline)
+            await _connectionClient.EnableOfflineModeAsync();
+
+        string? signInError = null;
+
+        if (_authenticationService.HasStoredCredentials())
+        {
             if (serverOnline)
             {
                 try
                 {
-                    await _connectionClient.UpdateServerAddressAsync(settings.Authentication.ServerAddress.ToString());
-                }
-                catch (InvalidAddressException ex)
-                {
-                    _logger.LogWarning(ex, "Saved server became unreachable during connection");
-                    serverOnline = false;
-                }
-            }
+                    SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.Authenticating));
+                    // Try to login with stored credentials
+                    await _authenticationService.Login();
 
-            if (!serverOnline)
-                await _connectionClient.EnableOfflineModeAsync();
-            
-            if (_authenticationService.HasStoredCredentials())
-            {
-                if (serverOnline)
-                {
-                    try
+                    if (!_requiresSignIn)
                     {
-                        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.Authenticating));
-                        // Try to login with stored credentials
-                        await _authenticationService.Login();
-                        
+                        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
+                        // Token is valid - go directly to shell in online mode
+                        ShellViewModel.SetOfflineMode(false);
+                        await ShellViewModel.InitializeAsync();
                         if (!_requiresSignIn)
-                        {
-                            SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
-                            // Token is valid - go directly to shell in online mode
-                            ShellViewModel.SetOfflineMode(false);
-                            await ShellViewModel.InitializeAsync();
-                            if (!_requiresSignIn)
-                                CurrentView = ShellViewModel;
-                            return;
-                        }
-                    }
-                    catch (AuthFailedException ex)
-                    {
-                        LoginViewModel.StatusMessage = ex.Message;
-                        LoginViewModel.HasError = true;
-                        _logger.LogWarning(ex, "Stored authentication session is no longer valid");
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Token validation failed");
-                        // Token validation failed - continue to check offline mode
+                            CurrentView = ShellViewModel;
+                        return;
                     }
                 }
-                else
+                catch (AuthFailedException ex)
                 {
-                    // Server offline but we have stored credentials - go to shell in offline mode
-                    _logger.LogInformation("Server unreachable, starting in offline mode with stored credentials");
-                    SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.StartingOffline));
-                    ShellViewModel.SetOfflineMode(true);
-                    await ShellViewModel.InitializeAsync();
-                    CurrentView = ShellViewModel;
-                    return;
+                    signInError = ex.Message;
+                    _logger.LogWarning(ex, "Stored authentication session is no longer valid");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Token validation failed");
+                    // Token validation failed - continue to check offline mode
                 }
             }
-
-            // We have a server but no valid token - go to login
-            // If server is offline and no credentials, user stays on login (can't proceed)
-            LoginViewModel.ServerAddress = settings.Authentication.ServerAddress.ToString();
-            LoginViewModel.IsServerOffline = !serverOnline;
-            
-            if (serverOnline)
-                await LoginViewModel.LoadAuthenticationProvidersAsync();
-
-            CurrentView = LoginViewModel;
-
-            if (serverOnline)
-                await LoginViewModel.TryAutoRedirectToProviderAsync();
-
-            return;
+            else
+            {
+                // Server offline but we have stored credentials - go to shell in offline mode
+                _logger.LogInformation("Server unreachable, starting in offline mode with stored credentials");
+                SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.StartingOffline));
+                ShellViewModel.SetOfflineMode(true);
+                await ShellViewModel.InitializeAsync();
+                CurrentView = ShellViewModel;
+                return;
+            }
         }
-        
-        // No saved server - show server selection
-        CurrentView = ServerSelectionViewModel;
+
+        // We have a server but no valid token - go to login
+        // If server is offline and no credentials, user stays on login (can't proceed)
+        await ShowLoginAsync(serverOnline, checkServer: true, signInError);
     }
 
-    private async void OnServerConnected(object? sender, EventArgs e)
+    /// <summary>
+    /// Opens the sign-in screen on the profile used last, with the server's sign-in options loaded.
+    /// </summary>
+    private async Task ShowLoginAsync(bool serverOnline, bool checkServer, string? error = null)
     {
-        LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
-        LoginViewModel.IsServerOffline = false;
-        await LoginViewModel.LoadAuthenticationProvidersAsync();
+        LoginViewModel.LoadProfiles();
+
+        if (checkServer)
+        {
+            LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? LoginViewModel.ServerAddress;
+            LoginViewModel.IsServerOffline = !serverOnline;
+            if (LoginViewModel.SelectedProfile != null)
+                LoginViewModel.SelectedProfile.ServerStatus = serverOnline ? ProfileServerStatus.Online : ProfileServerStatus.Unreachable;
+        }
+
+        if (error != null)
+        {
+            LoginViewModel.StatusMessage = error;
+            LoginViewModel.HasError = true;
+        }
+
+        if (serverOnline)
+            await LoginViewModel.LoadAuthenticationProvidersAsync();
+
+        await CountInstalledGamesAsync();
+
         CurrentView = LoginViewModel;
-        await LoginViewModel.TryAutoRedirectToProviderAsync();
+
+        // The rest of the screen fills in after it's showing: which servers answer, and what's on the network
+        _ = LoginViewModel.CheckProfileServersAsync();
+
+        if (LoginViewModel.IsAddingProfile && LoginViewModel.DiscoverServers)
+            _ = LoginViewModel.ScanAsync();
+
+        if (serverOnline)
+            await LoginViewModel.TryAutoRedirectToProviderAsync();
     }
 
     private async void OnLoginSucceeded(object? sender, EventArgs e)
     {
         _requiresSignIn = false;
+        await ResumeDownloadsAsync();
+        Views.ViewBackground.Release();
         // Show the splash screen with a loading message while initializing
         SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
         CurrentView = SplashViewModel;
@@ -309,6 +355,58 @@ public partial class MainWindowViewModel : ViewModelBase
         await ShellViewModel.InitializeAsync();
         if (!_requiresSignIn)
             CurrentView = ShellViewModel;
+    }
+
+    private async void OnPlayOfflineRequested(object? sender, EventArgs e)
+    {
+        try
+        {
+            _requiresSignIn = false;
+            await ResumeDownloadsAsync();
+            SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.StartingOffline));
+            CurrentView = SplashViewModel;
+
+            await _connectionClient.EnableOfflineModeAsync();
+
+            ShellViewModel.SetOfflineMode(true);
+            await ShellViewModel.InitializeAsync();
+            CurrentView = ShellViewModel;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not open the library offline");
+            CurrentView = LoginViewModel;
+        }
+    }
+
+    /// <summary>Carries on with the downloads this profile left paused when it signed out.</summary>
+    private async Task ResumeDownloadsAsync()
+    {
+        try
+        {
+            if (_authenticationService.GetActiveProfile() is { } profile)
+                await _serviceProvider.GetRequiredService<InstallService>().ResumeAsync(profile.Id);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not resume the profile's paused downloads");
+        }
+    }
+
+    /// <summary>How many games are installed here, for what the sign-in screen says still works offline.</summary>
+    private async Task CountInstalledGamesAsync()
+    {
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var games = scope.ServiceProvider.GetRequiredService<Launcher.Data.DatabaseContext>().Games!;
+
+            LoginViewModel.InstalledGameCount = await games.CountAsync(g => g.Installed);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not count the installed games");
+        }
     }
 
     private void OnSessionExpired(object? sender, EventArgs e)
@@ -321,9 +419,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 if (!_requiresSignIn)
                     return;
 
-                LoginViewModel.Password = string.Empty;
-                LoginViewModel.PasswordConfirmation = string.Empty;
-                LoginViewModel.IsRegistering = false;
+                LoginViewModel.LoadProfiles();
                 LoginViewModel.IsServerOffline = false;
                 LoginViewModel.ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
                 LoginViewModel.StatusMessage = Localize(Strings.Shell.Startup.SessionExpired);
@@ -340,13 +436,16 @@ public partial class MainWindowViewModel : ViewModelBase
         });
     }
 
-    private void OnChangeServerRequested(object? sender, EventArgs e)
+    private async void OnLogoutRequested(object? sender, EventArgs e)
     {
-        CurrentView = ServerSelectionViewModel;
-    }
-
-    private void OnLogoutRequested(object? sender, EventArgs e)
-    {
-        CurrentView = LoginViewModel;
+        try
+        {
+            await ShowLoginAsync(serverOnline: _connectionClient.GetServerAddress() != null && await _connectionClient.PingAsync(), checkServer: true);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not open the sign-in screen");
+            CurrentView = LoginViewModel;
+        }
     }
 }

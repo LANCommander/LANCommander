@@ -24,6 +24,8 @@ public partial class ShellViewModel
         EditProfileViewModel     = new EditProfileViewModel(_serviceProvider, Profile);
         PackagingWizardViewModel = new PackagingWizardViewModel(_serviceProvider);
         Chat                     = new ChatWindowViewModel(_serviceProvider);
+
+        RefreshActiveProfile();
     }
 }
 #endif

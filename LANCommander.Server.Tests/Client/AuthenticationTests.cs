@@ -90,4 +90,80 @@ public class AuthenticationTests : IClassFixture<ApplicationFixture>
         using var reused = await _fixture.HttpClient.PostAsJsonAsync("/api/Auth/Refresh", token);
         reused.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task SignInMethodIsAPasswordForAnAccountWithoutLinkedLogins()
+    {
+        var user = await AddUserAsync("signin-password");
+
+        var method = await GetSignInMethodAsync(user.UserName);
+
+        method.UsesPassword.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task SignInMethodIsAPasswordForANameNobodyHas()
+    {
+        // The same answer as a password account, so the endpoint can't tell anyone who has an account
+        var method = await GetSignInMethodAsync($"nobody-{Guid.NewGuid():N}");
+
+        method.UsesPassword.ShouldBeTrue();
+        method.Providers.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task SignInMethodNamesTheConfiguredProvidersAnAccountIsLinkedTo()
+    {
+        var user = await AddUserAsync("signin-linked");
+
+        await using (var scope = _fixture.ServiceProvider.CreateAsyncScope())
+        {
+            var factory = scope.ServiceProvider.GetRequiredService<LANCommander.Server.Services.Factories.IdentityContextFactory>();
+            using var identity = await factory.CreateAsync();
+            var stored = await identity.UserManager.FindByNameAsync(user.UserName);
+
+            (await identity.UserManager.AddLoginAsync(stored!, new Microsoft.AspNetCore.Identity.UserLoginInfo("discord", "1234", "Discord"))).Succeeded.ShouldBeTrue();
+            // A link to a provider the server no longer offers can't be used, so it isn't offered
+            (await identity.UserManager.AddLoginAsync(stored!, new Microsoft.AspNetCore.Identity.UserLoginInfo("removed", "5678", "Removed"))).Succeeded.ShouldBeTrue();
+        }
+
+        var settings = _fixture.ServiceProvider.GetRequiredService<SettingsProvider<Server.Settings.Settings>>();
+        var previous = settings.CurrentValue.Server.Authentication.AuthenticationProviders;
+
+        try
+        {
+            settings.Update(s => s.Server.Authentication.AuthenticationProviders =
+                [new Server.Settings.Models.AuthenticationProvider { Name = "Discord", Slug = "discord" }]);
+
+            // Usernames match whatever their case, as signing in does
+            var method = await GetSignInMethodAsync(user.UserName.ToUpperInvariant());
+
+            method.UsesPassword.ShouldBeFalse();
+            method.Providers.ShouldBe(["discord"]);
+        }
+        finally
+        {
+            settings.Update(s => s.Server.Authentication.AuthenticationProviders = previous);
+        }
+    }
+
+    private async Task<LANCommander.Server.Data.Models.User> AddUserAsync(string prefix)
+    {
+        await using var scope = _fixture.ServiceProvider.CreateAsyncScope();
+        var userService = scope.ServiceProvider.GetRequiredService<LANCommander.Server.Services.UserService>();
+
+        return await userService.AddAsync(new LANCommander.Server.Data.Models.User
+        {
+            UserName = $"{prefix}-{Guid.NewGuid():N}",
+            Approved = true,
+        });
+    }
+
+    private async Task<SignInMethod> GetSignInMethodAsync(string userName)
+    {
+        using var response = await _fixture.HttpClient.GetAsync($"/api/Auth/SignInMethod?userName={Uri.EscapeDataString(userName)}");
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadFromJsonAsync<SignInMethod>())!;
+    }
 }

@@ -61,6 +61,26 @@ namespace LANCommander.Server.Services
             return token;
         }
 
+        /// <summary>
+        /// How <paramref name="userName"/> signs in: the configured providers its account is linked to,
+        /// or a password. A name with no account answers a password too, the same as one that has a
+        /// password, so this can't be used to find out who has an account.
+        /// </summary>
+        public async Task<SignInMethod> GetSignInMethodAsync(string userName)
+        {
+            var linked = await userService.GetLoginProvidersAsync(userName?.Trim());
+
+            if (linked.Count == 0)
+                return SignInMethod.Password;
+
+            var providers = settingsProvider.CurrentValue.Server.Authentication.AuthenticationProviders
+                .Select(p => p.Slug)
+                .Where(slug => !String.IsNullOrWhiteSpace(slug) && linked.Contains(slug, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+
+            return new SignInMethod { Providers = providers };
+        }
+
         public async Task<AuthToken> LoginAsync(string userName)
         {
             var user = await userService.GetAsync(userName);

@@ -227,6 +227,23 @@ namespace LANCommander.Server.Services
                 throw new UserRegistrationException(result, "Could not create user");
         }
 
+        /// <summary>The schemes (provider slugs) the user has linked logins for; empty when there's no such user.</summary>
+        public async Task<IList<string>> GetLoginProvidersAsync(string userName)
+        {
+            if (String.IsNullOrWhiteSpace(userName))
+                return [];
+
+            using var identityContext = await _identityContextFactory.CreateAsync();
+            var user = await identityContext.UserManager.FindByNameAsync(userName);
+
+            if (user == null)
+                return [];
+
+            var logins = await identityContext.UserManager.GetLoginsAsync(user);
+
+            return logins.Select(l => l.LoginProvider).ToList();
+        }
+
         public async Task AddToRoleAsync(string userName, string roleName)
         {
             using var identityContext = await _identityContextFactory.CreateAsync();

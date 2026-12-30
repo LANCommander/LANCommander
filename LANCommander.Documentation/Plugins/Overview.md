@@ -48,5 +48,7 @@ The framework is intentionally small and built around a few ideas:
 - **[Getting Started](/Plugins/Getting%20Started)** — build, package, and deploy your first plugin.
 - **[Extension Points](/Plugins/Extension%20Points)** — a tour of everything a plugin can extend, with
   examples.
+- **[Publishing](/Plugins/Publishing)**: package your plugin, write release notes, and get updates to
+  the servers and launchers running it.
 - **[API Reference](/Plugins/API%20Reference)** — the full plugin surface, generated directly from the
   source.

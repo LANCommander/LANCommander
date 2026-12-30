@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>Garder une horloge à l'écran pendant le jeu</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>Créer un raccourci sur le bureau</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>Rien n'est sélectionné, le jeu verra donc tous les périphériques, comme avec Tout afficher.</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>Impossible de terminer la capture : {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>Impossible d'arrêter la capture après la fermeture du programme d'installation : {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>Connexion impossible, démarrage en mode hors ligne...</value>
+  </data>
 </root>

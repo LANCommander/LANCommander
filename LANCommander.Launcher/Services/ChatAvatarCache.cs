@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -14,14 +15,28 @@ namespace LANCommander.Launcher.Services;
 /// notification. Fetched from the server's anonymous <c>/api/Profile/{userName}/Avatar</c> and kept
 /// for a while, so a busy conversation doesn't download the same picture for every message.
 /// </summary>
-public sealed class ChatAvatarCache(ProfileClient profileClient, ILogger<ChatAvatarCache> logger)
+public sealed class ChatAvatarCache
 {
     static readonly TimeSpan MaxAge = TimeSpan.FromHours(1);
 
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
 
-    // One download per user at a time, however many messages arrive at once
-    readonly ConcurrentDictionary<string, Task<string?>> _pending = new(StringComparer.OrdinalIgnoreCase);
+    readonly ILogger<ChatAvatarCache> _logger;
+
+    readonly ConcurrentDictionary<string, Lazy<Task<string?>>> _pending = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Asks the server for a user's avatar. A seam: tests have no server.</summary>
+    internal Func<string, Task<HttpResponseMessage>> Fetch { get; set; }
+
+    /// <summary>Where avatars are kept. A seam, so tests don't touch the user's own cache.</summary>
+    internal string CacheDirectory { get; set; } = Path.Combine(AppPaths.GetConfigDirectory(), "Cache", "Avatars");
+
+    public ChatAvatarCache(ProfileClient profileClient, ILogger<ChatAvatarCache> logger)
+    {
+        _logger = logger;
+
+        Fetch = userName => Http.GetAsync(profileClient.GetAvatarUri(userName));
+    }
 
     /// <returns>The avatar's path, or null when the user has none or it couldn't be fetched</returns>
     public async Task<string?> GetPathAsync(string? userName)
@@ -34,15 +49,16 @@ public sealed class ChatAvatarCache(ProfileClient profileClient, ILogger<ChatAva
         if (cached != null && DateTime.UtcNow - File.GetLastWriteTimeUtc(cached) < MaxAge)
             return cached;
 
-        var download = _pending.GetOrAdd(userName, name => DownloadAsync(name, cached));
+        var download = _pending.GetOrAdd(userName, name => new Lazy<Task<string?>>(() => DownloadAsync(name, cached)));
 
         try
         {
-            return await download;
+            return await download.Value;
         }
         finally
         {
-            _pending.TryRemove(userName, out _);
+            // Only this download: by now another caller may have started the next one
+            _pending.TryRemove(KeyValuePair.Create(userName, download));
         }
     }
 
@@ -50,7 +66,7 @@ public sealed class ChatAvatarCache(ProfileClient profileClient, ILogger<ChatAva
     {
         try
         {
-            using var response = await Http.GetAsync(profileClient.GetAvatarUri(userName));
+            using var response = await Fetch(userName);
 
             // No avatar (404), or one in a format notifications can't show
             if (!response.IsSuccessStatusCode
@@ -77,7 +93,7 @@ public sealed class ChatAvatarCache(ProfileClient profileClient, ILogger<ChatAva
         }
         catch (Exception ex)
         {
-            logger.LogDebug(ex, "Could not fetch the avatar for {UserName}", userName);
+            _logger.LogDebug(ex, "Could not fetch the avatar for {UserName}", userName);
 
             // A stale picture is better than none
             return cached;
@@ -95,7 +111,7 @@ public sealed class ChatAvatarCache(ProfileClient profileClient, ILogger<ChatAva
         _ => null,
     };
 
-    static string? Find(string userName)
+    string? Find(string userName)
     {
         var basePath = BasePath(userName);
 
@@ -108,11 +124,11 @@ public sealed class ChatAvatarCache(ProfileClient profileClient, ILogger<ChatAva
         return null;
     }
 
-    static string BasePath(string userName)
+    string BasePath(string userName)
     {
         foreach (var invalid in Path.GetInvalidFileNameChars())
             userName = userName.Replace(invalid, '_');
 
-        return Path.Combine(AppPaths.GetConfigDirectory(), "Cache", "Avatars", userName);
+        return Path.Combine(CacheDirectory, userName);
     }
 }

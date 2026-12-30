@@ -1018,7 +1018,7 @@ public partial class LoginViewModel : ViewModelBase, IDisposable
 
             OpenBrowser(_browserUrl);
 
-            var token = await PollForTokenAsync(requestId, TimeSpan.FromMinutes(5));
+            var token = await PollForTokenAsync(requestId, ProviderSignInTimeout);
 
             // Cancelled, or replaced by another sign-in: whoever did that owns the form now
             if (attempt != _providerAttempt)
@@ -1066,8 +1066,41 @@ public partial class LoginViewModel : ViewModelBase, IDisposable
             OpenBrowser(_browserUrl);
     }
 
+    internal TimeSpan ProviderSignInTimeout { get; set; } = TimeSpan.FromMinutes(5);
+    internal TimeSpan ProviderPollInterval { get; set; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Stops waiting for a provider sign-in, quietly: the user moved on (changed server, signed out, the
+    /// screen was reset), so there's nothing to report.
+    /// </summary>
     [RelayCommand]
-    private void CancelProviderSignIn() => CancelProviderWait();
+    public void CancelProviderSignIn()
+    {
+        if (!IsWaitingForBrowser)
+            return;
+
+        CancelProviderWait();
+        IsLoading = false;
+        HasError = false;
+        StatusMessage = string.Empty;
+    }
+
+    /// <summary>
+    /// Clears what the last sign-in left on the form (password, the success message, register mode, the
+    /// offline flag) so the screen reads fresh after a sign-out or an expired session.
+    /// </summary>
+    public void ResetForSignIn(string? statusMessage = null, bool isError = false)
+    {
+        CancelProviderSignIn();
+
+        Password = string.Empty;
+        PasswordConfirmation = string.Empty;
+        IsRegistering = false;
+        IsServerOffline = false;
+        ServerAddress = _connectionClient.GetServerAddress()?.ToString() ?? string.Empty;
+        StatusMessage = statusMessage ?? string.Empty;
+        HasError = isError;
+    }
 
     /// <summary>Stops waiting on the browser; the request on the server simply expires.</summary>
     private void CancelProviderWait()
@@ -1093,7 +1126,7 @@ public partial class LoginViewModel : ViewModelBase, IDisposable
                 if (token != null)
                     return token;
 
-                await Task.Delay(2000, cancellation);
+                await Task.Delay(ProviderPollInterval, cancellation);
             }
         }
         catch (OperationCanceledException)
@@ -1104,7 +1137,10 @@ public partial class LoginViewModel : ViewModelBase, IDisposable
         return null;
     }
 
-    private static void OpenBrowser(Uri url)
+    /// <summary>Opens the provider's sign-in page; tests replace it so no browser starts.</summary>
+    internal Action<Uri> OpenBrowser { get; set; } = OpenSystemBrowser;
+
+    private static void OpenSystemBrowser(Uri url)
     {
         var urlString = url.ToString();
 

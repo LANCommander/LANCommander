@@ -11,14 +11,13 @@ using LANCommander.SDK.Services;
 
 namespace LANCommander.Launcher.Services
 {
-    public class LibraryService : BaseDatabaseService<Library>
+    public class LibraryService : BaseDatabaseService<Library>, IDisposable
     {
         private readonly AuthenticationService AuthenticationService;
         private readonly InstallService InstallService;
         private readonly GameService GameService;
         private readonly LibraryClient LibraryClient;
 
-        public Dictionary<Guid, Process> RunningProcesses = new Dictionary<Guid, Process>();
 
         public ObservableCollection<ListItem> Items { get; set; } = new ObservableCollection<ListItem>();
 
@@ -52,6 +51,12 @@ namespace LANCommander.Launcher.Services
             InstallService.OnInstallComplete += InstallService_OnInstallComplete;
             Filter.OnChanged += Filter_OnChanged;
         }
+
+        /// <summary>
+        /// Scoped, but the install queue is a singleton: left subscribed, every scope's service (and its database
+        /// context) would stay alive for the life of the app and be called on each finished install.
+        /// </summary>
+        public void Dispose() => InstallService.OnInstallComplete -= InstallService_OnInstallComplete;
 
         private async Task Filter_OnChanged()
         {
@@ -148,16 +153,22 @@ namespace LANCommander.Launcher.Services
             return Items.Any(i => i.Key == itemId && IsInstalled(i));
         }
 
+        /// <summary>
+        /// Whether the game is installed on this machine. Reads the game's own record rather than the user's
+        /// library: removing a game from the library doesn't uninstall it, and another user may have installed it.
+        /// </summary>
         public async Task<bool> IsInstalledAsync(Guid itemId)
         {
-            using (var op = Logger.BeginDebugOperation("Checking if library item is installed"))
+            using (var op = Logger.BeginDebugOperation("Checking if game is installed"))
             {
-                var items = await GetItemsAsync();
+                op.Enrich("GameId", itemId);
 
-                var installed = items.Any(i => IsInstalled(i));
+                var installed = await Context.Games
+                    .AsNoTracking()
+                    .AnyAsync(g => g.Id == itemId && g.Installed);
 
                 op.Complete();
-                
+
                 return installed;
             }
         }

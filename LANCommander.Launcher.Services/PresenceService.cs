@@ -15,12 +15,36 @@ public sealed class PresenceService : IDisposable
     private readonly PresenceClient _client;
     private readonly ILogger<PresenceService> _logger;
     private readonly ConcurrentDictionary<Guid, UserPresence> _byUser = new();
+    private readonly Func<Task<IReadOnlyList<UserPresence>>> _getAll;
+    private readonly Func<Task<PresenceVisibility?>> _getVisibility;
+
+    /// <summary>Guards the refresh bookkeeping below and the pushes that feed it, so neither is lost to the other.</summary>
+    private readonly object _gate = new();
     private int _refreshGeneration;
 
+    /// <summary>
+    /// While a refresh is fetching: what was pushed since it started (null for ended), and whether this user changed
+    /// their visibility. The fetched snapshot may predate these, so they are laid over it rather than wiped by it.
+    /// </summary>
+    private Dictionary<Guid, UserPresence?>? _pushedDuringRefresh;
+    private bool _visibilitySetDuringRefresh;
+
     public PresenceService(PresenceClient client, ILogger<PresenceService> logger)
+        : this(client, logger, client.GetAsync, client.GetVisibilityAsync)
+    {
+    }
+
+    /// <summary>Lets tests hold a refresh's fetch open; the client's own calls go through the shared hub.</summary>
+    internal PresenceService(
+        PresenceClient client,
+        ILogger<PresenceService> logger,
+        Func<Task<IReadOnlyList<UserPresence>>> getAll,
+        Func<Task<PresenceVisibility?>> getVisibility)
     {
         _client = client;
         _logger = logger;
+        _getAll = getAll;
+        _getVisibility = getVisibility;
 
         _client.PresenceChanged += OnPresenceChanged;
         _client.PresenceEnded += OnPresenceEnded;
@@ -52,21 +76,58 @@ public sealed class PresenceService : IDisposable
     /// <summary>Fetches everyone's presence and this user's visibility again.</summary>
     public async Task RefreshAsync()
     {
-        var generation = Interlocked.Increment(ref _refreshGeneration);
+        int generation;
 
-        var all = await _client.GetAsync();
-        var visibility = await _client.GetVisibilityAsync();
+        lock (_gate)
+        {
+            generation = ++_refreshGeneration;
+            _pushedDuringRefresh = new();
+            _visibilitySetDuringRefresh = false;
+        }
 
-        // A later refresh, or a disconnect, has overtaken this one
-        if (generation != Volatile.Read(ref _refreshGeneration))
-            return;
+        IReadOnlyList<UserPresence> all;
+        PresenceVisibility? visibility;
 
-        _byUser.Clear();
+        try
+        {
+            all = await _getAll();
+            visibility = await _getVisibility();
+        }
+        catch
+        {
+            lock (_gate)
+                if (generation == _refreshGeneration)
+                    _pushedDuringRefresh = null;
 
-        foreach (var presence in all)
-            _byUser[presence.UserId] = presence;
+            throw;
+        }
 
-        SetVisibility(visibility);
+        bool applyVisibility;
+
+        lock (_gate)
+        {
+            if (generation != _refreshGeneration)
+                return;
+
+            _byUser.Clear();
+
+            foreach (var presence in all)
+                _byUser[presence.UserId] = presence;
+
+            foreach (var (userId, pushed) in _pushedDuringRefresh!)
+            {
+                if (pushed == null)
+                    _byUser.TryRemove(userId, out _);
+                else
+                    _byUser[userId] = pushed;
+            }
+
+            applyVisibility = !_visibilitySetDuringRefresh;
+            _pushedDuringRefresh = null;
+        }
+
+        if (applyVisibility)
+            SetVisibility(visibility);
 
         Changed?.Invoke(this, null);
     }
@@ -76,6 +137,10 @@ public sealed class PresenceService : IDisposable
     {
         if (!await _client.SetVisibilityAsync(visibility))
             return false;
+
+        lock (_gate)
+            if (_pushedDuringRefresh != null)
+                _visibilitySetDuringRefresh = true;
 
         SetVisibility(visibility);
 
@@ -93,13 +158,29 @@ public sealed class PresenceService : IDisposable
 
     private void OnPresenceChanged(object? sender, UserPresence presence)
     {
-        _byUser[presence.UserId] = presence;
+        lock (_gate)
+        {
+            _byUser[presence.UserId] = presence;
+            if (_pushedDuringRefresh != null)
+                _pushedDuringRefresh[presence.UserId] = presence;
+        }
+
         Changed?.Invoke(this, presence.UserId);
     }
 
     private void OnPresenceEnded(object? sender, Guid userId)
     {
-        if (_byUser.TryRemove(userId, out _))
+        bool removed;
+
+        lock (_gate)
+        {
+            removed = _byUser.TryRemove(userId, out _);
+
+            if (_pushedDuringRefresh != null)
+                _pushedDuringRefresh[userId] = null;
+        }
+
+        if (removed)
             Changed?.Invoke(this, userId);
     }
 
@@ -110,11 +191,17 @@ public sealed class PresenceService : IDisposable
 
     private void OnDisconnected(object? sender, EventArgs e)
     {
-        Interlocked.Increment(ref _refreshGeneration);
+        lock (_gate)
+        {
+            _refreshGeneration++;
+            _pushedDuringRefresh = null;
 
-        // Nothing pushed while disconnected would arrive, so what's known can only go stale
-        _byUser.Clear();
+            _byUser.Clear();
+        }
+
         Changed?.Invoke(this, null);
+
+        SetVisibility(null);
     }
 
     private async Task RefreshSafelyAsync()

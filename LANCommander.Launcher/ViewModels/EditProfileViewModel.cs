@@ -67,36 +67,85 @@ public partial class EditProfileViewModel : ViewModelBase
         _logger = serviceProvider.GetRequiredService<ILogger<EditProfileViewModel>>();
 
         Profile = profile;
+
+        ReadStoredAlias = ReadStoredAliasAsync;
+        ReadEditingOptions = ReadEditingOptionsAsync;
     }
 
+    private int _loadGeneration;
+
+    /// <summary>The alias stored on this machine. Replaceable so tests can control when it arrives.</summary>
+    internal Func<Task<string?>> ReadStoredAlias { get; set; }
+
+    /// <summary>What the server lets the player change. Replaceable for tests.</summary>
+    internal Func<Task<SDK.Models.ProfileEditingOptions>> ReadEditingOptions { get; set; }
+
+    /// <summary>
+    /// Fills the dialog in. It is already showing, and the alias box can be typed in, while this runs: what
+    /// the player has typed by the time the stored alias arrives is theirs and is kept.
+    /// </summary>
     public async Task LoadAsync()
     {
+        var generation = ++_loadGeneration;
+
         IsLoaded = false;
         StatusMessage = null;
         ErrorMessage = null;
 
-        using var scope = _serviceProvider.CreateScope();
-
-        var profileService = scope.ServiceProvider.GetRequiredService<ProfileService>();
-        var userService = scope.ServiceProvider.GetRequiredService<UserService>();
+        Alias = _savedAlias;
 
         try
         {
-            var user = await userService.GetCurrentUser();
+            var stored = (await ReadStoredAlias())?.Trim() ?? string.Empty;
 
-            _savedAlias = user?.Alias?.Trim() ?? string.Empty;
-            Alias = _savedAlias;
+            if (generation != _loadGeneration)
+                return;
+
+            var typedMeanwhile = IsAliasModified;
+
+            _savedAlias = stored;
+
+            if (typedMeanwhile)
+                OnAliasBaselineChanged();
+            else
+                Alias = stored;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not read the local profile");
         }
 
-        var options = await profileService.GetEditingOptionsAsync();
+        var options = await ReadEditingOptions();
+
+        if (generation != _loadGeneration)
+            return;
 
         CanChangeAlias = options.CanChangeAlias;
         CanChangeAvatar = options.CanChangeAvatar;
         IsLoaded = true;
+    }
+
+    /// <summary>The stored alias changed under an edit: whether it differs, and so whether Save applies, may have too.</summary>
+    private void OnAliasBaselineChanged()
+    {
+        OnPropertyChanged(nameof(IsAliasModified));
+        SaveAliasCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task<string?> ReadStoredAliasAsync()
+    {
+        using var scope = _serviceProvider.CreateScope();
+
+        var user = await scope.ServiceProvider.GetRequiredService<UserService>().GetCurrentUser();
+
+        return user?.Alias;
+    }
+
+    private async Task<SDK.Models.ProfileEditingOptions> ReadEditingOptionsAsync()
+    {
+        using var scope = _serviceProvider.CreateScope();
+
+        return await scope.ServiceProvider.GetRequiredService<ProfileService>().GetEditingOptionsAsync();
     }
 
     private bool CanSaveAlias() => !IsBusy && IsAliasModified;
@@ -108,12 +157,7 @@ public partial class EditProfileViewModel : ViewModelBase
         {
             await profileService.ChangeAlias((Alias ?? string.Empty).Trim());
 
-            // As the server stored it, which is also what Profile now shows
-            using var scope = _serviceProvider.CreateScope();
-
-            var user = await scope.ServiceProvider.GetRequiredService<UserService>().GetCurrentUser();
-
-            _savedAlias = user?.Alias ?? string.Empty;
+            _savedAlias = (await ReadStoredAlias())?.Trim() ?? string.Empty;
             Alias = _savedAlias;
         });
 

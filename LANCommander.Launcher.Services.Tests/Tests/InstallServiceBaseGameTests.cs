@@ -126,6 +126,59 @@ public sealed class InstallServiceBaseGameTests : IDisposable
     }
 
     [Fact]
+    public async Task Adding_to_an_idle_queue_returns_once_queued_not_once_installed()
+    {
+        var subject = CreateSubject(idle: true);
+        var install = new TaskCompletionSource();
+        var runs = 0;
+        subject.RunQueue = () =>
+        {
+            runs++;
+            return install.Task;
+        };
+
+        var add = subject.Add(await FindAsync(HalfLifeId));
+
+        // The install is still going (it could be hours), but the game is queued and the caller can move on
+        (await Task.WhenAny(add, Task.Delay(TimeSpan.FromSeconds(10)))).ShouldBe(add);
+        runs.ShouldBe(1);
+        subject.Queue.ShouldContain(i => i.Id == HalfLifeId && i.Status == InstallStatus.Starting);
+
+        var idle = subject.WhenIdleAsync();
+        idle.IsCompleted.ShouldBeFalse();
+
+        install.SetResult();
+        await idle.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
+    public async Task A_game_added_as_the_queue_finishes_up_is_not_left_waiting()
+    {
+        var subject = CreateSubject(idle: true);
+        var firstRun = new TaskCompletionSource();
+        var runs = 0;
+        subject.RunQueue = () => runs++ == 0 ? firstRun.Task : Task.CompletedTask;
+
+        await subject.Add(await FindAsync(HalfLifeId)).WaitAsync(TimeSpan.FromSeconds(10));
+
+        // The run has finished its last install and is wrapping up (notifications) when another game comes in
+        foreach (var item in subject.Queue)
+            item.Status = InstallStatus.Complete;
+
+        await SetHalfLifeInstalledAsync(true);
+        await subject.Add(await FindAsync(NaturalSelectionId));
+
+        // Only one run at a time...
+        runs.ShouldBe(1);
+
+        firstRun.SetResult();
+        await subject.WhenIdleAsync().WaitAsync(TimeSpan.FromSeconds(10));
+
+        // ...which goes round again for the game that arrived while it finished
+        runs.ShouldBe(2);
+    }
+
+    [Fact]
     public async Task Loading_dependent_games_brings_in_addons_a_fresh_context_has_not_seen()
     {
         await using var context = new DatabaseContext(NullLoggerFactory.Instance, _databaseOptions);
@@ -176,7 +229,7 @@ public sealed class InstallServiceBaseGameTests : IDisposable
         queued[2].Tasks.ShouldAllBe(t => t.TargetId == NaturalSelectionId);
     }
 
-    private InstallService CreateSubject()
+    private InstallService CreateSubject(bool idle = false)
     {
         // Each queue operation resolves its own GameService over its own context
         var services = new ServiceCollection();
@@ -201,7 +254,8 @@ public sealed class InstallServiceBaseGameTests : IDisposable
             redistributableClient, toolClient, null!, eventBus);
 
         // Something else is downloading, so Add only queues and never starts an install
-        subject.Queue.Add(new InstallQueueGame(new Game { Id = Guid.NewGuid(), Title = "Busy" }) { Status = InstallStatus.Downloading });
+        if (!idle)
+            subject.Queue.Add(new InstallQueueGame(new Game { Id = Guid.NewGuid(), Title = "Busy" }) { Status = InstallStatus.Downloading });
 
         return subject;
     }

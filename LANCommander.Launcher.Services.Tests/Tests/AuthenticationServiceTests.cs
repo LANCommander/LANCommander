@@ -149,12 +149,19 @@ public class AuthenticationServiceTests
             tokens.Object, settings, null!, connection.Object, authentication,
             NullLogger<AuthenticationService>.Instance);
 
-        var error = await Should.ThrowAsync<AuthFailedException>(() => subject.Login(serverAddress, token));
-
         if (expired)
+        {
+            var error = await Should.ThrowAsync<AuthFailedException>(() => subject.Login(serverAddress, token));
             error.ErrorCode.ShouldBe(AuthFailedException.AuthenticationErrorCode.TokenExpired);
+        }
         else
+        {
+            // The server failing to answer isn't the server refusing the session: it's not reported as an auth
+            // failure (which would send the user to sign in), and the session is kept for when it answers.
+            var error = await Should.ThrowAsync<Exception>(() => subject.Login(serverAddress, token));
+            error.ShouldNotBeOfType<AuthFailedException>();
             settings.CurrentValue.Authentication.Token.ShouldBe(token);
+        }
     }
 
     private sealed class FailureHandler(HttpStatusCode statusCode) : HttpMessageHandler

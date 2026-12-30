@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>游戏时在屏幕上始终显示时钟</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>创建桌面快捷方式</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>未选择任何项，因此游戏将看到所有设备，与“全部显示”相同。</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>无法完成捕获：{0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>安装程序退出后无法停止捕获：{0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>无法登录，正在以离线模式启动...</value>
+  </data>
 </root>

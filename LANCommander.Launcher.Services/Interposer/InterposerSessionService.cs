@@ -79,6 +79,9 @@ public sealed class InterposerSession
     private RelayState _state;
     private string _virtualAddress = string.Empty;
 
+    // What the launcher last asked of the relay: on (started to join it, or reconnected) or off (disconnected)
+    private bool _wantsRelay;
+
     internal InterposerSession(
         Guid gameId,
         InterposerService interposer,
@@ -93,6 +96,7 @@ public sealed class InterposerSession
         _renewRelay = renewRelay;
         _logger = logger;
         _state = joinsRelay ? RelayState.Connecting : RelayState.Disabled;
+        _wantsRelay = joinsRelay;
 
         interposer.RelayStateChanged += OnRelayStateChanged;
         interposer.RelayPeerJoined += OnRelayPeerJoined;
@@ -116,10 +120,36 @@ public sealed class InterposerSession
         }
     }
 
+    /// <summary>Asks the game's DLL to connect the relay; tests replace it.</summary>
+    internal Func<RelayOptions?, CancellationToken, Task<bool>>? ConnectRelay { get; set; }
+
+    /// <summary>Asks the game's DLL to disconnect the relay; tests replace it.</summary>
+    internal Func<CancellationToken, Task>? DisconnectRelay { get; set; }
+
     /// <summary>Takes the game off the relay until <see cref="ReconnectRelayAsync"/>. It keeps its address.</summary>
     public async Task DisconnectRelayAsync(CancellationToken cancellationToken = default)
     {
-        await _interposer.DisconnectRelayAsync(cancellationToken);
+        bool wanted;
+
+        // From here, what the DLL reports from before the request (connected, a player joining) is out of date
+        lock (_lock)
+        {
+            wanted = _wantsRelay;
+            _wantsRelay = false;
+        }
+
+        try
+        {
+            await (DisconnectRelay ?? _interposer.DisconnectRelayAsync)(cancellationToken);
+        }
+        catch
+        {
+            // The request didn't reach the game, which is still where it was
+            lock (_lock)
+                _wantsRelay = wanted;
+
+            throw;
+        }
 
         // The DLL reports the state too; this is so the change shows without waiting for it
         Apply(RelayState.Disabled, null);
@@ -142,9 +172,51 @@ public sealed class InterposerSession
             }
         }
 
+        RelayState previousState;
+        bool wanted;
+
+        lock (_lock)
+        {
+            previousState = _state;
+            wanted = _wantsRelay;
+            _wantsRelay = true;
+        }
+
         Apply(RelayState.Connecting, null);
 
-        return await _interposer.ConnectRelayAsync(options, cancellationToken);
+        var connected = false;
+
+        try
+        {
+            connected = await (ConnectRelay ?? _interposer.ConnectRelayAsync)(options, cancellationToken);
+
+            if (!connected)
+                _logger.LogWarning("The Interposer in game {GameId} rejected the relay options; the relay stays {State}", GameId, previousState);
+
+            return connected;
+        }
+        finally
+        {
+            // Rejected, or the request never reached the game: the relay hasn't changed, so it isn't connecting
+            if (!connected)
+                Restore(previousState, wanted);
+        }
+    }
+
+    /// <summary>Puts back the state from before a request that changed nothing, unless the DLL has reported since.</summary>
+    private void Restore(RelayState state, bool wantsRelay)
+    {
+        lock (_lock)
+        {
+            _wantsRelay = wantsRelay;
+
+            if (_state != RelayState.Connecting)
+                return;
+
+            _state = state;
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Stops following the game, which has exited.</summary>
@@ -155,11 +227,39 @@ public sealed class InterposerSession
         _interposer.RelayPeerLeft -= OnRelayPeerLeft;
     }
 
-    private void OnRelayStateChanged(object? sender, RelayStateChangedEventArgs e) => Apply(e.State, e.VirtualAddress);
+    private void OnRelayStateChanged(object? sender, RelayStateChangedEventArgs e) => Report(e.State, e.VirtualAddress);
 
-    private void OnRelayPeerJoined(object? sender, RelayPeerEventArgs e) => ApplyPlayer(ToPlayer(e), joined: true);
+    private void OnRelayPeerJoined(object? sender, RelayPeerEventArgs e) => ReportPlayer(ToPlayer(e), joined: true);
 
-    private void OnRelayPeerLeft(object? sender, RelayPeerEventArgs e) => ApplyPlayer(ToPlayer(e), joined: false);
+    private void OnRelayPeerLeft(object? sender, RelayPeerEventArgs e) => ReportPlayer(ToPlayer(e), joined: false);
+
+    /// <summary>
+    /// A state the DLL reported. Events cross a pipe, so one sent before a disconnect or reconnect can arrive after the
+    /// launcher has shown the result: the DLL only reports Disabled when asked to disconnect, so while the relay is
+    /// wanted a Disabled is left over from an earlier disconnect, and while it isn't anything else is from before it.
+    /// </summary>
+    internal void Report(RelayState state, string? virtualAddress)
+    {
+        lock (_lock)
+        {
+            if (_wantsRelay == (state == RelayState.Disabled))
+                return;
+        }
+
+        Apply(state, virtualAddress);
+    }
+
+    /// <summary>A player the DLL reported joining or leaving. Off the relay, a join is from before the disconnect.</summary>
+    internal void ReportPlayer(RelayPlayer player, bool joined)
+    {
+        lock (_lock)
+        {
+            if (joined && !_wantsRelay)
+                return;
+        }
+
+        ApplyPlayer(player, joined);
+    }
 
     // A player whose name did not come through is shown by address
     private static RelayPlayer ToPlayer(RelayPeerEventArgs e) =>

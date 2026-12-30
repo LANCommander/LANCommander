@@ -22,7 +22,7 @@ namespace LANCommander.Launcher.ViewModels.Packaging;
 /// stack for app-level pages, so pushing seven steps onto it would let the titlebar back button
 /// walk the user out of a live capture.
 /// </remarks>
-public partial class PackagingWizardViewModel : ViewModelBase
+public partial class PackagingWizardViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly INavigationService _navigationService;
@@ -52,6 +52,19 @@ public partial class PackagingWizardViewModel : ViewModelBase
     }
 
     public IPackagingSessionService Session { get; }
+
+    /// <summary>
+    /// Between being opened (<see cref="ResetAsync"/>) and navigated away from (<see cref="ShutdownAsync"/>).
+    /// Anything that outlives the page, like a notification, checks this before touching the session.
+    /// </summary>
+    public bool IsOpen { get; private set; }
+
+    /// <summary>Detaches the steps from the packaging session, which outlives the wizard (rebuilt on every sign-in).</summary>
+    public void Dispose()
+    {
+        foreach (var step in Steps.OfType<IDisposable>())
+            step.Dispose();
+    }
 
     public PackageDefinition Package { get; private set; } = new();
 
@@ -121,6 +134,8 @@ public partial class PackagingWizardViewModel : ViewModelBase
     {
         await Session.StopAsync();
 
+        IsOpen = true;
+
         Session.Reset();
 
         Package = new PackageDefinition();
@@ -128,9 +143,9 @@ public partial class PackagingWizardViewModel : ViewModelBase
 
         foreach (var step in Steps)
         {
-            step.Reset();
-
             step.CanGoNext = true;
+
+            step.Reset();
         }
 
         CurrentStep = Steps[0];
@@ -165,8 +180,6 @@ public partial class PackagingWizardViewModel : ViewModelBase
 
             await CurrentStep.OnEnterAsync();
 
-            RefreshNavigation();
-
             ErrorMessage = null;
         }
         catch (Exception ex)
@@ -177,6 +190,8 @@ public partial class PackagingWizardViewModel : ViewModelBase
         }
         finally
         {
+            RefreshNavigation();
+
             IsBusy = false;
         }
     }
@@ -203,16 +218,24 @@ public partial class PackagingWizardViewModel : ViewModelBase
             if (previous == null)
                 return;
 
+            await CurrentStep.OnLeaveBackAsync();
+
             CurrentStep = previous;
 
             await CurrentStep.OnEnterAsync();
 
-            RefreshNavigation();
-
             ErrorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error going back in the packaging wizard");
+
+            ErrorMessage = ex.Message;
         }
         finally
         {
+            RefreshNavigation();
+
             IsBusy = false;
         }
     }
@@ -221,6 +244,9 @@ public partial class PackagingWizardViewModel : ViewModelBase
     /// Re-evaluates the derived navigation state. Which steps apply can change as the package
     /// is filled in, so these cannot be computed once.
     /// </summary>
+    /// <summary>A step's own state changed what Back may do (e.g. a build started or finished).</summary>
+    internal void OnStepNavigationChanged() => OnPropertyChanged(nameof(CanGoBack));
+
     private void RefreshNavigation()
     {
         // Before the notification below: raising it re-materializes ApplicableSteps and rebuilds
@@ -258,11 +284,17 @@ public partial class PackagingWizardViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Stops any capture in progress. Called when the wizard is navigated away from, so a
-    /// forgotten session cannot keep injecting in the background.
+    /// Stops any capture or build in progress. Called when the wizard is navigated away from, so a
+    /// forgotten session cannot keep injecting in the background, and a build nobody is watching cannot
+    /// finish into the next package's output step.
     /// </summary>
     public async Task ShutdownAsync()
     {
+        IsOpen = false;
+
+        foreach (var output in Steps.OfType<OutputStepViewModel>())
+            output.CancelBuild();
+
         try
         {
             await Session.StopAsync();

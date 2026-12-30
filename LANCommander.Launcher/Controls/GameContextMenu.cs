@@ -188,9 +188,9 @@ public static class GameContextMenu
         {
             // Primary action (state-driven)
             Item(Localize(Strings.Common.Actions.Install), vm, "InstallCommand", visiblePath: "IsInstalled", visibleInvert: true, enabledPath: "CanInstall"),
-            Item(Localize(Strings.Common.Actions.Play), vm, "PlayCommand", visiblePath: "IsInstalled"),
+            Item(Localize(Strings.Common.Actions.Play), vm, "PlayCommand", visiblePath: "IsInstalled", enabledPath: "CanPlay"),
             Item(Localize(Strings.Game.Actions.Update), vm, "UpdateGameCommand", visiblePath: "ShowUpdateLabel"),
-            Item(Localize(Strings.Game.Actions.PlayWithoutUpdating), vm, "PlayOrStopCommand", visiblePath: "IsUpdateAvailable"),
+            Item(Localize(Strings.Game.Actions.PlayWithoutUpdating), vm, "PlayCommand", visiblePath: "IsUpdateAvailable", enabledPath: "CanPlay"),
         };
 
         // Dynamic, game-defined secondary actions
@@ -209,13 +209,14 @@ public static class GameContextMenu
 
         items.Add(Separator(vm, "IsInstalled"));
         items.Add(Item(Localize(Strings.Game.Actions.BrowseFiles), vm, "BrowseFilesCommand", visiblePath: "IsInstalled"));
+        items.Add(Item(Localize(Strings.Game.Actions.CreateDesktopShortcut), vm, "CreateDesktopShortcutCommand", visiblePath: "IsInstalled"));
         items.Add(Item(Localize(Strings.Game.Actions.ViewManual), vm, "OpenFirstManualCommand", visiblePath: "HasManuals"));
         items.Add(Item(Localize(Strings.Game.Actions.Manage), vm, "ManageCommand", visiblePath: "CanManage"));
         items.Add(Item(Localize(Strings.Game.Actions.DebugScripts), vm, "OpenScriptDebuggerCommand", visiblePath: "IsScriptDebuggingEnabled"));
         items.Add(Item(Localize(Strings.Game.Actions.ReportIssue), vm, "ReportIssueCommand"));
         items.Add(Separator(vm, "IsInstalled"));
         items.Add(Item(Localize(Strings.Game.Actions.VerifyFiles), vm, "VerifyFilesCommand", visiblePath: "IsInstalled", enabledPath: "IsVerifyingFiles", enabledInvert: true));
-        items.Add(Destructive(Item(Localize(Strings.Game.Actions.Uninstall), vm, "UninstallCommand", visiblePath: "IsInstalled", enabledPath: "IsUninstalling", enabledInvert: true)));
+        items.Add(Destructive(Item(Localize(Strings.Game.Actions.Uninstall), vm, "UninstallCommand", visiblePath: "IsInstalled", enabledPath: "CanUninstall")));
         items.Add(Item(Localize(Strings.Game.Actions.AddToLibrary), vm, "AddToLibraryCommand", visiblePath: "IsInLibrary", visibleInvert: true));
         items.Add(Destructive(Item(Localize(Strings.Game.Actions.RemoveFromLibrary), vm, "RemoveFromLibraryCommand", enabledPath: "IsInLibrary")));
 

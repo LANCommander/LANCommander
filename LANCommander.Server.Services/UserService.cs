@@ -618,6 +618,9 @@ namespace LANCommander.Server.Services
             user.DownloadSpeedKBps = entity.DownloadSpeedKBps;
             user.EnableSaves = entity.EnableSaves;
 
+            if (entity.CustomFields != null)
+                await SyncCustomFieldsAsync(identityContext.DatabaseContext, user.Id, entity.CustomFields);
+
             var result = await identityContext.UserManager.UpdateAsync(user);
 
             await Cache.RemoveByTagAsync($"User/{entity.Id}");
@@ -626,6 +629,61 @@ namespace LANCommander.Server.Services
                 await _pluginEventBus.PublishAsync(new UserApprovedEvent(user.Id, user.UserName));
 
             return user;
+        }
+
+        /// <summary>
+        /// Makes the user's stored custom fields match <paramref name="fields"/>, matched by name so
+        /// rows the UI added (no id yet) can be saved repeatedly without duplicating. Blank names are
+        /// skipped; for repeated names the last one wins.
+        /// </summary>
+        static async Task SyncCustomFieldsAsync(DatabaseContext context, Guid userId, IEnumerable<UserCustomField> fields)
+        {
+            var desired = new Dictionary<string, string>();
+
+            foreach (var field in fields)
+            {
+                var name = field.Name?.Trim();
+
+                if (String.IsNullOrEmpty(name))
+                    continue;
+
+                if (name.Length > 64)
+                    throw new ArgumentException($"Custom field name \"{name}\" must be 64 characters or shorter");
+
+                var value = field.Value ?? "";
+
+                if (value.Length > 1024)
+                    throw new ArgumentException($"Custom field \"{name}\" value must be 1024 characters or shorter");
+
+                desired[name] = value;
+            }
+
+            var existing = await context.Set<UserCustomField>()
+                .Where(cf => cf.UserId == userId)
+                .ToListAsync();
+
+            foreach (var field in existing)
+            {
+                if (desired.Remove(field.Name, out var value))
+                {
+                    if (field.Value != value)
+                        field.Value = value;
+                }
+                else
+                {
+                    context.Remove(field);
+                }
+            }
+
+            foreach (var (name, value) in desired)
+            {
+                context.Add(new UserCustomField
+                {
+                    UserId = userId,
+                    Name = name,
+                    Value = value,
+                });
+            }
         }
 
         public async Task DeleteAsync(User entity)

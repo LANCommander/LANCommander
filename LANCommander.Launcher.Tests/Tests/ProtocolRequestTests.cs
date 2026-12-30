@@ -212,4 +212,31 @@ public class ProtocolRequestTests
     [InlineData("/home/me/$HOME/100%/a\"b", "\"/home/me/\\\\$HOME/100%%/a\\\\\"b\"")]
     public void QuotesDesktopEntryExecArguments(string argument, string expected) =>
         Assert.Equal(expected, ProtocolHandlerRegistration.QuoteDesktopExecArgument(argument));
+
+    [Fact]
+    public void TheHandlerStartsTheLauncherOnItsCurrentDataDirectory()
+    {
+        var arguments = ProtocolHandlerRegistration.GetLaunchArguments(("/opt/lc/LANCommander.Launcher", null), "/home/me/Data/");
+
+        Assert.Equal(["/opt/lc/LANCommander.Launcher", "--DataDirectory", "/home/me/Data"], arguments);
+    }
+
+    [Fact]
+    public void ALauncherRunThroughDotnetKeepsItsAssemblyFirst()
+    {
+        var arguments = ProtocolHandlerRegistration.GetLaunchArguments(("dotnet", "LANCommander.Launcher.dll"), "Data");
+
+        Assert.Equal(["dotnet", "LANCommander.Launcher.dll", "--DataDirectory", "Data"], arguments);
+    }
+
+    [Fact]
+    public void TheWindowsCommandLineQuotesEveryArgumentAndPassesTheLinkLast()
+    {
+        var commandLine = ProtocolHandlerRegistration.BuildWindowsCommandLine(
+            [@"C:\Program Files\LANCommander\LANCommander.Launcher.exe", "--DataDirectory", @"C:\Program Files\LANCommander\Data"]);
+
+        Assert.Equal(
+            "\"C:\\Program Files\\LANCommander\\LANCommander.Launcher.exe\" \"--DataDirectory\" \"C:\\Program Files\\LANCommander\\Data\" \"%1\"",
+            commandLine);
+    }
 }

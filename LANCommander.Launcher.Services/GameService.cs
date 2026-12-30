@@ -29,7 +29,6 @@ namespace LANCommander.Launcher.Services
         IPluginEventBus pluginEventBus,
         IServiceProvider serviceProvider) : BaseDatabaseService<Game>(dbContext, logger)
     {
-        public Dictionary<Guid, Process> RunningProcesses = new Dictionary<Guid, Process>();
 
         /// <summary>
         /// Loads a game's addons into <see cref="Game.DependentGames"/> so their install state can be changed and saved
@@ -200,8 +199,39 @@ namespace LANCommander.Launcher.Services
         public delegate Task OnUninstallHandler(Game game);
         public event OnUninstallHandler OnUninstall;
 
+        /// <summary>
+        /// Changes one thing about a game as it is stored now. Unlike <see cref="BaseDatabaseService{T}.UpdateAsync"/>,
+        /// which writes back every column of the object it is given, this rereads the game first, so changes that landed
+        /// since it was loaded (an update or version switch finishing while a dialog was open) aren't overwritten.
+        /// </summary>
+        /// <returns>The game as stored after the change.</returns>
+        public async Task<Game> PatchAsync(Guid gameId, Action<Game> patch)
+        {
+            var game = await Context.Set<Game>().FirstOrDefaultAsync(g => g.Id == gameId)
+                ?? throw new InvalidOperationException("Game not found in local database");
+
+            // Already tracked by this context, perhaps long ago: take what's stored now
+            await Context.Entry(game).ReloadAsync();
+
+            patch(game);
+
+            if (Context.Database.CurrentTransaction == null)
+                await Context.SaveChangesAsync();
+
+            return game;
+        }
+
+        /// <exception cref="InvalidOperationException">
+        /// The game is being installed, updated or verified, or it is running or still saving its last session.
+        /// </exception>
         public async Task UninstallAsync(Game game)
         {
+            if (serviceProvider.GetService<InstallService>()?.IsWorkingOn(game.Id) == true)
+                throw new InvalidOperationException($"{game.Title} can't be uninstalled while it's being installed, updated or verified.");
+
+            if (PlaySessionTracker.IsActive(game.Id) || gameClient.IsRunning(game.Id))
+                throw new InvalidOperationException($"{game.Title} can't be uninstalled while it's running or still saving its last session.");
+
             using (var operation = Logger.BeginOperation("Uninstalling game {GameTitle} ({GameId})", game.Title, game.Id))
             {
                 try
@@ -291,7 +321,27 @@ namespace LANCommander.Launcher.Services
             }
         }
 
+        /// <summary>
+        /// Plays the game, from before-start scripts until saves are uploaded and the session is recorded.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">A session for this game is already under way, including one
+        /// still closing after the game exited.</exception>
         public async Task Run(Game game, SDK.Models.Manifest.Action action)
+        {
+            if (!PlaySessionTracker.TryBegin(game.Id))
+                throw new InvalidOperationException($"{game.Title} is already running or still saving its last session.");
+
+            try
+            {
+                await RunSessionAsync(game, action);
+            }
+            finally
+            {
+                PlaySessionTracker.End(game.Id);
+            }
+        }
+
+        private async Task RunSessionAsync(Game game, SDK.Models.Manifest.Action action)
         {
             Guid userId;
             string alias = null;

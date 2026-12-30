@@ -52,6 +52,7 @@ public class ChatClientTests
         public event EventHandler? OnDisconnect { add { } remove { } }
         public event EventHandler? OnServerAddressChanged { add { } remove { } }
         public event EventHandler? OnOfflineModeEnabled { add { } remove { } }
+        public event EventHandler? OnConnectionLost { add { } remove { } }
 
         public bool IsConnected() => false;
         public bool IsConfigured() => false;

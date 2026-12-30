@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>Показувати годинник на екрані під час гри</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>Створити ярлик на робочому столі</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>Нічого не вибрано, тож гра бачитиме всі пристрої, як із «Показати все».</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>Не вдалося завершити захоплення: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>Не вдалося зупинити захоплення після завершення інсталятора: {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>Не вдалося увійти, запуск в офлайн-режимі...</value>
+  </data>
 </root>

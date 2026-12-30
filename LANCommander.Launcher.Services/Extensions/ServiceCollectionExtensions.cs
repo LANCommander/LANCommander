@@ -94,7 +94,6 @@ namespace LANCommander.Launcher.Services.Extensions
             services.AddScoped<ScriptDebugWorkspaceService>();
             services.AddScoped<ScriptDebugRunner>();
 
-            services.AddSingleton<ImportManagerService>();
             services.AddScoped<CollectionService>();
             services.AddScoped<CommandLineService>();
             services.AddScoped<CompanyService>();

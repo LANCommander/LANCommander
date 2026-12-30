@@ -118,15 +118,7 @@ public static class TrayIconExtensions
             IsVisible = true,
         };
 
-        void RestoreWindow()
-        {
-            mainWindow.Show();
-            
-            if (mainWindow.WindowState == WindowState.Minimized)
-                mainWindow.WindowState = WindowState.Normal;
-            
-            mainWindow.Activate();
-        }
+        void RestoreWindow() => mainWindow.RestoreFromTray();
 
         var shell = mainViewModel.ShellViewModel;
 

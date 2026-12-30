@@ -175,6 +175,80 @@ public class InterposerDeviceFilterTests
     }
 
     [Fact]
+    public async Task UnpickingEveryKindAndController_SavesShowAll_AndSaysSo()
+    {
+        // The DLL lets every device through when both lists are empty, so storing "on, with nothing"
+        // would claim a filter the game never gets.
+        var vm = await Editor();
+        var filter = Filter<InterposerControllerFilterViewModel>(vm);
+
+        Select(filter);
+
+        Assert.False(filter.NothingPicked);
+
+        foreach (var kind in filter.Kinds)
+            kind.IsSelected = false;
+
+        Assert.True(filter.NothingPicked);
+        Assert.Equal(new Dictionary<string, string?> { ["DirectInput.DeviceFilter.Enabled"] = "false" }, vm.CollectValues());
+
+        filter.Controllers.Single().IsSelected = true;
+
+        Assert.False(filter.NothingPicked);
+        Assert.Equal("true", vm.CollectValues()["DirectInput.DeviceFilter.Enabled"]);
+    }
+
+    [Fact]
+    public async Task PickingNoPlaybackDevice_DoesNotHideEverySpeaker()
+    {
+        var vm = await Editor();
+        var filter = Filter<InterposerAudioFilterViewModel>(vm);
+
+        Select(filter);
+        filter.Output.SelectedMode = filter.Output.Modes.Single(m => m.Mode == AudioDirectionMode.Selected);
+
+        Assert.True(filter.Output.NothingPicked);
+
+        var values = vm.CollectValues();
+
+        Assert.Null(values["AudioDevices.Output"]);
+
+        filter.Output.Devices.First().IsSelected = true;
+
+        Assert.False(filter.Output.NothingPicked);
+        Assert.Equal([Speakers.Id], List(vm.CollectValues(), "AudioDevices.Output"));
+    }
+
+    [Fact]
+    public async Task AStoredEmptyPlaybackList_IsNotSavedBackAsHidingEverySpeaker()
+    {
+        var vm = await Editor(new()
+        {
+            ["AudioDevices.Enabled"] = "true",
+            ["AudioDevices.Output"] = "[]",
+        });
+
+        var filter = Filter<InterposerAudioFilterViewModel>(vm);
+
+        Assert.True(filter.Output.NothingPicked);
+        Assert.Null(vm.CollectValues()["AudioDevices.Output"]);
+    }
+
+    [Fact]
+    public async Task PickingNoRecordingDevice_StillMeansNone()
+    {
+        // Recording devices can be hidden outright ("None of them"), so an empty pick there is kept.
+        var vm = await Editor();
+        var filter = Filter<InterposerAudioFilterViewModel>(vm);
+
+        Select(filter);
+        filter.Input.SelectedMode = filter.Input.Modes.Single(m => m.Mode == AudioDirectionMode.Selected);
+
+        Assert.False(filter.Input.NothingPicked);
+        Assert.Empty(List(vm.CollectValues(), "AudioDevices.Input"));
+    }
+
+    [Fact]
     public async Task PickedAudioDevicesAreStoredByEndpointIdPerDirection()
     {
         var vm = await Editor();

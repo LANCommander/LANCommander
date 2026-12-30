@@ -82,6 +82,8 @@ class Program
             return;
         }
 
+        ApplyDataDirectoryOverride(args);
+
         // The system starts the launcher with the link as an argument when a lancommander:// link is
         // opened (macOS instead sends the running app an open-URL event; see App)
         var protocolUrl = args.FirstOrDefault(ProtocolRequest.IsProtocolUrl);
@@ -109,6 +111,8 @@ class Program
                 : "restore");
             return;
         }
+
+        SingleInstanceService.ListenNow();
 
         // This is the only instance: it opens the link itself once the library is showing
         PendingProtocolUrl = protocolUrl;

@@ -29,7 +29,7 @@ namespace LANCommander.Launcher.ViewModels;
 /// <summary>
 /// ViewModel for the download/install queue panel
 /// </summary>
-public partial class DownloadQueueViewModel : ViewModelBase
+public partial class DownloadQueueViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<DownloadQueueViewModel> _logger;
@@ -138,6 +138,26 @@ public partial class DownloadQueueViewModel : ViewModelBase
 #endif
     }
 
+    /// <summary>
+    /// Stops listening to the install queue. InstallService outlives this view model (it is rebuilt on every
+    /// sign-in), so without this each old copy keeps handling, and re-announcing, every install.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_installService == null)
+            return;
+
+        _installService.OnQueueChanged -= OnQueueChanged;
+        _installService.OnProgress -= OnProgress;
+        _installService.OnTaskProgressUpdate -= OnTaskProgressUpdate;
+        _installService.OnInstallComplete -= OnInstallComplete;
+        _installService.OnToolInstallComplete -= OnToolInstallComplete;
+        _installService.OnInstallQueueComplete -= OnInstallQueueComplete;
+        _installService.OnInstallFail -= OnInstallFail;
+
+        _installService = null;
+    }
+
     private Task OnQueueChanged()
     {
         Dispatcher.UIThread.Post(async () => await RefreshQueueAsync());
@@ -187,6 +207,20 @@ public partial class DownloadQueueViewModel : ViewModelBase
             var entityId = progress.Game?.Id ?? progress.Tool?.Id ?? progress.Redistributable?.Id;
             var item = entityId == null ? null : QueueItems.FirstOrDefault(i => i.Id == entityId);
 
+            if (item != null && !IsUnderwayInQueue(item.Id))
+                item = null;
+
+            var percent = progress.TotalBytes > 0 && !float.IsNaN(progress.Progress) ? progress.Progress : 0f;
+
+            if (item != null)
+            {
+                var status = progress.Status.IsUnderway() ? progress.Status : item.Status;
+
+                item.UpdateProgress(status, percent, progress.TransferSpeed, progress.BytesTransferred, progress.TotalBytes);
+
+                UpdateStateFlags();
+            }
+
             // Progress can arrive out-of-band when nothing is queued (e.g. a game-launch
             // sub-operation). Treat the event as a real install only if it maps to a queue
             // item, or if some item is already actively installing (covers addon/expansion
@@ -199,9 +233,6 @@ public partial class DownloadQueueViewModel : ViewModelBase
             }
 
             _taskbarProgressService.Report(progress);
-
-            // InstallProgress.Progress is NaN until the archive size is known
-            var percent = progress.TotalBytes > 0 && !float.IsNaN(progress.Progress) ? progress.Progress : 0f;
 
             CurrentStatus = GetDisplayName(progress.Status);
             CurrentProgress = percent;
@@ -251,25 +282,14 @@ public partial class DownloadQueueViewModel : ViewModelBase
                 TimeRemainingText = string.Empty;
                 TimeRemainingValue = string.Empty;
             }
-
-            // Update the matching queue item. May be null for a sub-install (e.g. an addon)
-            // whose progress carries the addon rather than the active base queue item; the
-            // footer/taskbar above still reflect it.
-            if (item != null)
-            {
-                item.UpdateProgress(progress.Status, percent, progress.TransferSpeed, progress.BytesTransferred, progress.TotalBytes);
-
-                // Ensure footer visibility and CurrentItem are up-to-date
-                // without waiting for the next OnQueueChanged cycle
-                if (!HasActiveDownload)
-                    HasActiveDownload = true;
-
-                CurrentItem ??= item;
-            }
         });
 
         return Task.CompletedTask;
     }
+
+    /// <summary>Whether the install service has the item installing now (not queued, finished or gone).</summary>
+    private bool IsUnderwayInQueue(Guid id) =>
+        _installService?.QueueSnapshot.LastOrDefault(i => i.Id == id)?.Status.IsUnderway() == true;
 
     private static InstallProgress Snapshot(InstallProgress progress) => new()
     {
@@ -373,10 +393,9 @@ public partial class DownloadQueueViewModel : ViewModelBase
         if (_installService == null || _fixtureActive)
             return;
 
-        // All callers run on the UI dispatcher, so this guard needs no locking.
-        // RefreshQueueCoreAsync awaits media downloads before inserting new items,
-        // so re-entrant refreshes would otherwise race to download the same media
-        // into the same file. Coalesce them: run one at a time, re-run if requested.
+        // All callers run on the UI dispatcher, so this guard needs no locking. New items' media
+        // downloads are awaited at the end, so re-entrant refreshes would otherwise race to download
+        // the same media into the same file. Coalesce them: run one at a time, re-run if requested.
         if (_isRefreshing)
         {
             _refreshRequested = true;
@@ -404,7 +423,8 @@ public partial class DownloadQueueViewModel : ViewModelBase
         if (_installService == null)
             return;
 
-        var sourceIds = _installService.Queue.Select(i => i.Id).ToHashSet();
+        var source = _installService.QueueSnapshot;
+        var sourceIds = source.Select(i => i.Id).ToHashSet();
         var seenIds = new HashSet<Guid>();
         var added = new List<InstallQueueItemViewModel>();
 
@@ -419,16 +439,16 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
         // Add or update items. This must not await: refreshes can be posted back to back, and
         // yielding between the lookup and the insert lets each one add its own VM for the same item.
-        for (int i = 0; i < _installService.Queue.Count; i++)
+        for (int i = 0; i < source.Count; i++)
         {
-            var source = _installService.Queue[i];
-            var existing = QueueItems.FirstOrDefault(vm => vm.Id == source.Id);
+            var sourceItem = source[i];
+            var existing = QueueItems.FirstOrDefault(vm => vm.Id == sourceItem.Id);
 
             if (existing != null)
             {
                 // Update in place — preserves IsExpanded
-                existing.IsPaused = _installService.IsHeld(source);
-                existing.UpdateFrom(source);
+                existing.IsPaused = _installService.IsHeld(sourceItem);
+                existing.UpdateFrom(sourceItem);
 
                 // Ensure correct position
                 var currentIndex = QueueItems.IndexOf(existing);
@@ -438,8 +458,8 @@ public partial class DownloadQueueViewModel : ViewModelBase
             }
             else
             {
-                var vm = new InstallQueueItemViewModel(source) { IsPaused = _installService.IsHeld(source) };
-                vm.UpdateFrom(source);
+                var vm = new InstallQueueItemViewModel(sourceItem) { IsPaused = _installService.IsHeld(sourceItem) };
+                vm.UpdateFrom(sourceItem);
 
                 if (i < QueueItems.Count)
                     QueueItems.Insert(i, vm);
@@ -473,6 +493,9 @@ public partial class DownloadQueueViewModel : ViewModelBase
         var previousItemId = CurrentItem?.Id;
 
         CurrentItem = QueueItems.FirstOrDefault(i => i.IsActive);
+
+        if (!HasActiveDownload && !HasFailedItems)
+            _taskbarProgressService.ClearProgress();
 
         // Don't let the last download's figures linger into the next one. Back-to-back items
         // usually never pass through "no active download" between refreshes, so also reset when
@@ -815,10 +838,7 @@ public partial class InstallQueueItemViewModel : ViewModelBase
             _speedValues.RemoveAt(0);
     }
 
-    public bool IsActive => Status != InstallStatus.Queued &&
-                           Status != InstallStatus.Complete &&
-                           Status != InstallStatus.Failed &&
-                           Status != InstallStatus.Canceled;
+    public bool IsActive => Status.IsUnderway();
 
     public bool IsQueued => Status == InstallStatus.Queued;
     public bool IsCompleted => Status == InstallStatus.Complete;

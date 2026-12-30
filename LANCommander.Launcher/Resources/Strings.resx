@@ -5034,4 +5034,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>Keep a clock on screen while playing</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>Create Desktop Shortcut</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>Nothing is picked, so the game will see every device, as with Show all.</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>Could not finish the capture: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>Could not stop the capture after the installer exited: {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>Could not sign in, starting in offline mode...</value>
+  </data>
 </root>

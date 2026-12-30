@@ -97,6 +97,45 @@ namespace LANCommander.SDK.Helpers
             }
         }
 
+        /// <summary>
+        /// Deletes the script files under <c>&lt;installDirectory&gt;/.lancommander/&lt;id&gt;/</c> whose type is not in
+        /// <paramref name="keepTypes"/>, so a script removed from a game (or absent from the version an install moves
+        /// to) stops running. Returns how many files were deleted.
+        /// </summary>
+        public static int RemoveScriptsExcept(string installDirectory, Guid id, IEnumerable<ScriptType> keepTypes)
+        {
+            if (String.IsNullOrWhiteSpace(installDirectory))
+                return 0;
+
+            var keep = new HashSet<ScriptType>(keepTypes ?? Enumerable.Empty<ScriptType>());
+            var deleted = 0;
+
+            foreach (var entry in ScriptFileNames)
+            {
+                if (keep.Contains(entry.Key))
+                    continue;
+
+                var path = GetScriptFilePath(installDirectory, id, entry.Key);
+
+                try
+                {
+                    if (!File.Exists(path))
+                        continue;
+
+                    File.Delete(path);
+                    deleted++;
+
+                    Logger?.LogTrace("Removed {ScriptType} script at {Path}, which is no longer on the server", entry.Key, path);
+                }
+                catch (Exception ex)
+                {
+                    Logger?.LogError(ex, "Could not remove stale {ScriptType} script at {Path}", entry.Key, path);
+                }
+            }
+
+            return deleted;
+        }
+
         public static string GetScriptContents(Script script)
         {
             if (script == null)

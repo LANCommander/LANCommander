@@ -16,6 +16,28 @@ public partial class MainWindow : Window
     /// <summary>Raised after the window hides to the tray (close intercepted).</summary>
     public event EventHandler? HiddenToTray;
 
+    /// <summary>
+    /// Kept hidden while a launcher update downloads: nothing (tray, second launch, link, notification)
+    /// brings the window back until the update either fails or the launcher exits.
+    /// </summary>
+    public bool IsHeldForUpdate
+    {
+        get => _isHeldForUpdate;
+        set
+        {
+            if (_isHeldForUpdate == value)
+                return;
+
+            _isHeldForUpdate = value;
+            HeldForUpdateChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private bool _isHeldForUpdate;
+
+    /// <summary>Raised when <see cref="IsHeldForUpdate"/> changes.</summary>
+    public event EventHandler? HeldForUpdateChanged;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -127,10 +149,13 @@ public partial class MainWindow : Window
     /// <summary>
     /// Bring the window back to the foreground after it has been hidden to the
     /// tray or minimized. Used by the tray and when a second launcher instance
-    /// asks the running one to surface.
+    /// asks the running one to surface. Does nothing while held for an update.
     /// </summary>
     public void RestoreFromTray()
     {
+        if (IsHeldForUpdate)
+            return;
+
         Show();
 
         if (WindowState == WindowState.Minimized)

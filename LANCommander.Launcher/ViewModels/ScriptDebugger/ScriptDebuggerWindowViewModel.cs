@@ -50,7 +50,11 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
     private volatile ScriptWorkspace? _workspace;
     private volatile IReadOnlySet<Guid> _ownerIds;
     private int _attached;
-    private volatile bool _stepIntoNextRun;
+    /// <summary>
+    /// F11 on an idle window: the script it ran breaks on its first line. Only that script takes it; another
+    /// script of the game that happens to attach first (an install, a redistributable) runs as normal.
+    /// </summary>
+    private StepIntoRequest? _stepIntoRequest;
     private ScriptKey? _runningKey;
     private ScriptType? _runningType;
     private int _stoppedLine;
@@ -63,6 +67,8 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         _logger = services.GetRequiredService<ILogger<ScriptDebuggerWindowViewModel>>();
 
         GameId = gameId;
+        RunScript = RunThroughScriptClientAsync;
+        ReadWorkspace = ReadWorkspaceAsync;
         _ownerIds = new HashSet<Guid> { gameId };
 
         Console = new ConsoleViewModel { Controller = _controller };
@@ -184,6 +190,16 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         _ => State.ToString(),
     };
 
+    /// <summary>
+    /// True from the moment Run asks for a script until that run returns. The session only reports Starting
+    /// once the script thread gets going, so without this a second F5 in between started a second run.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyPropertyChangedFor(nameof(CanRunDirectly))]
+    [NotifyPropertyChangedFor(nameof(CanRun))]
+    private bool _isRunRequested;
+
     /// <summary>The line the debugger is stopped on in the open document, or 0.</summary>
     [ObservableProperty]
     private int _currentLine;
@@ -237,7 +253,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
 
     public bool IsStopped => State is DebugSessionState.Stopped or DebugSessionState.Evaluating;
 
-    public bool IsIdle => State is DebugSessionState.Idle;
+    public bool IsIdle => State is DebugSessionState.Idle && !IsRunRequested;
 
     public bool CanStep => IsStopped;
 
@@ -254,45 +270,72 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
 
     // ---- loading ------------------------------------------------------------------------
 
+    private int _loadGeneration;
+
+    /// <summary>What one load found.</summary>
+    internal sealed record LoadedWorkspace(ScriptWorkspace Workspace, int PendingDraftCount, bool IsAdministrator);
+
+    /// <summary>Reads the workspace. Replaceable so tests can control when a load finishes.</summary>
+    internal Func<Task<LoadedWorkspace>> ReadWorkspace { get; set; }
+
     public async Task LoadAsync()
     {
+        var generation = ++_loadGeneration;
+
         IsLoading = true;
 
         try
         {
-            using var scope = _services.CreateScope();
+            var loaded = await ReadWorkspace();
 
-            var workspaceService = scope.ServiceProvider.GetRequiredService<ScriptDebugWorkspaceService>();
-            var workspace = await workspaceService.LoadAsync(GameId);
+            if (generation != _loadGeneration)
+                return;
 
-            ApplyWorkspace(workspace);
+            ApplyWorkspace(loaded.Workspace);
 
-            PendingDraftCount = workspaceService.GetPendingDrafts(workspace).Count;
-
-            try
-            {
-                var authentication = scope.ServiceProvider.GetService<AuthenticationService>();
-                var connection = scope.ServiceProvider.GetService<IConnectionClient>();
-
-                IsAdministrator = authentication?.CanManageGames() == true
-                    && connection?.IsConnected() == true
-                    && connection.IsOfflineMode() == false;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogDebug(ex, "Could not determine whether the user can manage games");
-                IsAdministrator = false;
-            }
+            PendingDraftCount = loaded.PendingDraftCount;
+            IsAdministrator = loaded.IsAdministrator;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not load scripts for game {GameId}", GameId);
-            WorkspaceMessage = Localize(Strings.Debugger.Scripts.LoadFailed, ex.GetBaseException().Message);
+
+            if (generation == _loadGeneration)
+                WorkspaceMessage = Localize(Strings.Debugger.Scripts.LoadFailed, ex.GetBaseException().Message);
         }
         finally
         {
-            IsLoading = false;
+            if (generation == _loadGeneration)
+                IsLoading = false;
         }
+    }
+
+    private async Task<LoadedWorkspace> ReadWorkspaceAsync()
+    {
+        using var scope = _services.CreateScope();
+
+        var workspaceService = scope.ServiceProvider.GetRequiredService<ScriptDebugWorkspaceService>();
+        var workspace = await workspaceService.LoadAsync(GameId);
+        var pendingDrafts = workspaceService.GetPendingDrafts(workspace).Count;
+
+        bool isAdministrator;
+
+        try
+        {
+            var authentication = scope.ServiceProvider.GetService<AuthenticationService>();
+            var connection = scope.ServiceProvider.GetService<IConnectionClient>();
+
+            isAdministrator = authentication?.CanManageGames() == true
+                && connection?.IsConnected() == true
+                && connection.IsOfflineMode() == false;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Could not determine whether the user can manage games");
+            isAdministrator = false;
+        }
+
+        return new LoadedWorkspace(workspace, pendingDrafts, isAdministrator);
     }
 
     /// <summary>Show a freshly loaded workspace, keeping open documents and the selection.</summary>
@@ -530,6 +573,10 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         StatusText = Localize(Strings.Debugger.Drafts.Applied);
     }
 
+    /// <summary>
+    /// Discards the drafts the notice counts, those of installed scripts. Drafts of addons, redistributables
+    /// and tools that aren't installed are still waiting to be written in when they are, so they stay.
+    /// </summary>
     [RelayCommand]
     private void DiscardPendingDrafts()
     {
@@ -538,7 +585,9 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         if (workspace is null)
             return;
 
-        foreach (var entry in workspace.Scripts)
+        using var scope = _services.CreateScope();
+
+        foreach (var entry in scope.ServiceProvider.GetRequiredService<ScriptDebugWorkspaceService>().GetPendingDrafts(workspace))
             ScriptDrafts.Discard(GameId, entry.Key);
 
         PendingDraftCount = 0;
@@ -632,9 +681,11 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             return;
         }
 
-        _stepIntoNextRun = stepIntoOnStart;
-
+        IsRunRequested = true;
         var entry = document.Entry;
+        var stepInto = stepIntoOnStart ? new StepIntoRequest(entry.Key) : null;
+
+        Volatile.Write(ref _stepIntoRequest, stepInto);
 
         StatusText = Localize(Strings.Debugger.Run.Running, entry.Name);
 
@@ -642,11 +693,7 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
         {
             try
             {
-                using var scope = _services.CreateScope();
-
-                var result = await scope.ServiceProvider
-                    .GetRequiredService<ScriptDebugRunner>()
-                    .RunAsync(entry, GameId, installDirectory);
+                var result = await RunScript(entry, installDirectory);
 
                 Dispatcher.UIThread.Post(() =>
                     Console.AppendLine(ConsoleOutputKind.System, Localize(Strings.Debugger.Output.Returned, entry.Name, result ?? Localize(Strings.Debugger.Output.ReturnedNothing))));
@@ -661,12 +708,32 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             }
             finally
             {
-                _stepIntoNextRun = false;
+                if (stepInto is not null)
+                    Interlocked.CompareExchange(ref _stepIntoRequest, null, stepInto);
+
+                Dispatcher.UIThread.Post(() => IsRunRequested = false);
             }
         });
     }
 
+    /// <summary>Runs one script through ScriptClient. Replaceable so tests can hold a run open.</summary>
+    internal Func<ScriptEntry, string, Task<object?>> RunScript { get; set; }
+
+    private async Task<object?> RunThroughScriptClientAsync(ScriptEntry entry, string installDirectory)
+    {
+        using var scope = _services.CreateScope();
+
+        return await scope.ServiceProvider
+            .GetRequiredService<ScriptDebugRunner>()
+            .RunAsync(entry, GameId, installDirectory);
+    }
+
     // ---- IScriptDebugTarget (script threads) ----------------------------------------------
+
+    private sealed class StepIntoRequest(ScriptKey key)
+    {
+        public ScriptKey Key { get; } = key;
+    }
 
     public ScriptDebugRemoteEndpoint? RemoteEndpoint => _pipeServer?.Endpoint;
 
@@ -766,8 +833,9 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             ? document.Breakpoints.Published
             : [];
 
-        var stepIntoOnStart = _stepIntoNextRun;
-        _stepIntoNextRun = false;
+        var stepInto = Volatile.Read(ref _stepIntoRequest);
+        var stepIntoOnStart = stepInto?.Key == identity.Key
+            && Interlocked.CompareExchange(ref _stepIntoRequest, null, stepInto) == stepInto;
 
         return new ScriptDebugAttachment
         {
@@ -936,7 +1004,8 @@ public sealed partial class ScriptDebuggerWindowViewModel : ViewModelBase, IScri
             return;
         }
 
-        Variables.Show(await _controller.GetFrameVariablesAsync(frame.Info.Index));
+        if (!await Variables.ShowFrameAsync(frame.Info.Index))
+            return;
 
         if (frame.Info.ScriptName is not null
             && ScriptPath.AreSame(frame.Info.ScriptName, RunningDocument?.RunningPath)

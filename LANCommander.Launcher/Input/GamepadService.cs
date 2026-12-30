@@ -70,6 +70,8 @@ public sealed class GamepadService : IControllerService, IDisposable
     private ControllerFamily _promptFamily = ControllerFamily.Xbox;
 
     // The direction being held, from the D-pad or the left stick, and its repeat (poll thread)
+    private int _started;
+
     private GamepadButton? _held;
     private bool _heldFromStick;
     private SDL_JoystickID _heldSource;
@@ -106,6 +108,7 @@ public sealed class GamepadService : IControllerService, IDisposable
         Controllers = new ReadOnlyObservableCollection<ConnectedController>(_controllers);
         _promptStyle = settingsProvider?.CurrentValue.BigScreen.ButtonPrompts ?? ButtonPromptStyle.Automatic;
         _promptFamily = ResolvePromptFamily();
+        Poll = PollLoop;
     }
 
     // -------------------------------------------------------------------------
@@ -219,10 +222,20 @@ public sealed class GamepadService : IControllerService, IDisposable
     // Background poll loop
     // -------------------------------------------------------------------------
 
+    /// <summary>The background loop. A seam for tests, which have no SDL.</summary>
+    internal Action Poll { get; set; }
+
+    /// <summary>
+    /// Starts polling, once: a second poll thread would split SDL's events with the first, share the
+    /// controller list across threads, and outlive <see cref="Stop"/>, which only reaches the newest.
+    /// </summary>
     public void Start()
     {
+        if (Interlocked.Exchange(ref _started, 1) == 1)
+            return;
+
         _cts    = new CancellationTokenSource();
-        _thread = new Thread(PollLoop) { IsBackground = true, Name = "GamepadPollThread" };
+        _thread = new Thread(() => Poll()) { IsBackground = true, Name = "GamepadPollThread" };
         _thread.Start();
     }
 

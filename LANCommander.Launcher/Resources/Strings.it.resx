@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>Mantieni un orologio sullo schermo durante il gioco</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>Crea collegamento sul desktop</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>Non è selezionato nulla, quindi il gioco vedrà tutti i dispositivi, come con Mostra tutto.</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>Impossibile completare l'acquisizione: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>Impossibile interrompere l'acquisizione dopo la chiusura del programma di installazione: {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>Accesso non riuscito, avvio in modalità offline...</value>
+  </data>
 </root>

@@ -73,4 +73,10 @@ public abstract partial class PackagingStepViewModel : ViewModelBase
     /// Called before leaving forward. Persists the step's edits into the shared package.
     /// </summary>
     public virtual Task OnLeaveAsync() => Task.CompletedTask;
+
+    /// <summary>
+    /// Called before going back. Keeps the step's edits the same way leaving forward does; a step whose
+    /// forward hand-off is expensive and only matters to the steps after it can do less.
+    /// </summary>
+    public virtual Task OnLeaveBackAsync() => OnLeaveAsync();
 }

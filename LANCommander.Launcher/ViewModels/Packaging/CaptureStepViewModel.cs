@@ -18,7 +18,7 @@ namespace LANCommander.Launcher.ViewModels.Packaging;
 /// Shared behaviour for any step that runs an executable under instrumentation: the base
 /// installer, and afterwards any patch or mod installer.
 /// </summary>
-public abstract partial class CaptureStepViewModel : PackagingStepViewModel
+public abstract partial class CaptureStepViewModel : PackagingStepViewModel, IDisposable
 {
     // Generous: the capture summary lists every process and the busiest directories, and it is
     // useless if the running log has already pushed it out of the buffer.
@@ -46,6 +46,15 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
     }
 
     protected IPackagingSessionService Session { get; }
+
+    /// <summary>Stops listening to the packaging session, a singleton that outlives the wizard.</summary>
+    public void Dispose()
+    {
+        Session.CountersChanged -= OnCountersChanged;
+        Session.Logged -= OnLogged;
+        Session.InstallerExited -= OnInstallerExited;
+        Session.ElevationRequired -= OnElevationRequired;
+    }
 
     protected ILogger Logger { get; }
 
@@ -141,6 +150,8 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         ElevationMessage = null;
         IsMonitoring = false;
 
+        CanGoNext = CaptureIsOptional;
+
         FileCount = 0;
         RegistryCount = 0;
         ProcessCount = 0;
@@ -213,10 +224,13 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
     /// <summary>
     /// Restarts the capture with elevated workers, after the user consents to UAC.
     /// </summary>
+    private bool CanElevate =>
+        NeedsElevation && Wizard.IsOpen && ReferenceEquals(Wizard.CurrentStep, this) && OwnsCurrentRun;
+
     [RelayCommand]
     protected async Task ElevateAsync()
     {
-        if (!NeedsElevation)
+        if (!CanElevate)
             return;
 
         try
@@ -242,15 +256,45 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
         }
     }
 
+    /// <summary>The stop in progress, if any. Stopping can take up to 30 s.</summary>
+    private Task? _stopping;
+
     /// <summary>
-    /// Ends the capture.
+    /// Ends the capture. The Stop button, the installer exiting and leaving the step can all ask at once
+    /// while a stop is still under way (monitoring only ends once it finishes); they share that one stop
+    /// rather than each stopping the session and summarising the capture again.
     /// </summary>
     [RelayCommand]
-    protected async Task StopAsync()
+    protected Task StopAsync()
     {
-        if (!IsMonitoring)
-            return;
+        if (_stopping is { } stopping)
+            return stopping;
 
+        if (!IsMonitoring)
+            return Task.CompletedTask;
+
+        var stop = StopOnceAsync();
+
+        if (!stop.IsCompleted)
+            _stopping = stop;
+
+        return stop;
+    }
+
+    private async Task StopOnceAsync()
+    {
+        try
+        {
+            await StopCaptureAsync();
+        }
+        finally
+        {
+            _stopping = null;
+        }
+    }
+
+    private async Task StopCaptureAsync()
+    {
         Status = Localize(Strings.Packaging.Capture.Stopping);
 
         try
@@ -278,17 +322,26 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
             CanGoNext = true;
         }
 
-        var snapshot = CapturePackageState();
+        try
+        {
+            var snapshot = CapturePackageState();
 
-        // The counters above already show what was captured; restating it here only added a
-        // line that looked stale.
-        Status = CaptureFinishedStatus;
+            Status = CaptureFinishedStatus;
 
-        Append(Localize(Strings.Packaging.Capture.Log.Captured, snapshot.Files.Count, snapshot.Registry.Count));
+            Append(Localize(Strings.Packaging.Capture.Log.Captured, snapshot.Files.Count, snapshot.Registry.Count));
 
-        LogCaptureSummary(snapshot);
+            LogCaptureSummary(snapshot);
 
-        await OnCaptureStoppedAsync(snapshot);
+            await OnCaptureStoppedAsync(snapshot);
+        }
+        catch (Exception ex)
+        {
+            Status = Localize(Strings.Packaging.Capture.FinishFailed, ex.Message);
+
+            Append(Status);
+
+            Logger.LogError(ex, "Could not finish the packaging capture");
+        }
     }
 
     /// <summary>
@@ -395,21 +448,31 @@ public abstract partial class CaptureStepViewModel : PackagingStepViewModel
 
         Dispatcher.UIThread.Post(async void () =>
         {
-            if (!IsMonitoring)
-                return;
-
-            Append(Localize(Strings.Packaging.Capture.Log.InstallerExited));
-
-            var stillRunning = ProcessesForThisRun(Session.Snapshot()).Count(p => !p.HasExited);
-
-            if (stillRunning > 0)
+            // async void: anything escaping here would take the launcher down.
+            try
             {
-                Append(Localize(Strings.Packaging.Capture.Log.StillRunning, stillRunning));
+                if (!IsMonitoring)
+                    return;
 
-                return;
+                Append(Localize(Strings.Packaging.Capture.Log.InstallerExited));
+
+                var stillRunning = ProcessesForThisRun(Session.Snapshot()).Count(p => !p.HasExited);
+
+                if (stillRunning > 0)
+                {
+                    Append(Localize(Strings.Packaging.Capture.Log.StillRunning, stillRunning));
+
+                    return;
+                }
+
+                await StopAsync();
             }
+            catch (Exception ex)
+            {
+                Append(Localize(Strings.Packaging.Capture.Log.StopAfterExitFailed, ex.Message));
 
-            await StopAsync();
+                Logger.LogError(ex, "Could not stop the packaging capture after the installer exited");
+            }
         }, DispatcherPriority.Background);
     }
 

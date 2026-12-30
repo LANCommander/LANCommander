@@ -242,6 +242,135 @@ public sealed class ScriptDebuggerWindowViewModelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void PressingRunTwice_StartsOneRun_UntilItReturns()
+    {
+        var path = ScriptHelper.GetScriptFilePath(_installDirectory, _gameId, ScriptType.Install);
+
+        using var debugger = new ScriptDebuggerWindowViewModel(_services, _gameId);
+
+        var runs = 0;
+        var finish = new TaskCompletionSource<object?>();
+
+        debugger.RunScript = (_, _) =>
+        {
+            runs++;
+            return finish.Task;
+        };
+
+        debugger.ApplyWorkspace(Workspace(path));
+
+        Assert.True(debugger.CanRun);
+
+        // Back to back, before the script thread has reported anything.
+        debugger.RunCommand.Execute(null);
+        debugger.RunCommand.Execute(null);
+        debugger.StepIntoCommand.Execute(null);
+
+        PumpUntil(() => runs > 0);
+
+        Assert.Equal(1, runs);
+        Assert.False(debugger.CanRun);
+
+        finish.SetResult(0);
+
+        PumpUntil(() => debugger.IsIdle);
+
+        Assert.True(debugger.CanRun);
+
+        debugger.RunCommand.Execute(null);
+
+        PumpUntil(() => runs > 1);
+
+        Assert.Equal(2, runs);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(ScriptType.Install, true)]
+    [InlineData(ScriptType.AfterStop, false)]
+    public void StepInto_BreaksOnlyInTheScriptItRan(ScriptType attaching, bool expected)
+    {
+        var path = ScriptHelper.GetScriptFilePath(_installDirectory, _gameId, ScriptType.Install);
+
+        using var debugger = new ScriptDebuggerWindowViewModel(_services, _gameId);
+
+        var finish = new TaskCompletionSource<object?>();
+        var started = false;
+
+        debugger.RunScript = (_, _) =>
+        {
+            started = true;
+            return finish.Task;
+        };
+
+        debugger.ApplyWorkspace(Workspace(path));
+        debugger.StepIntoCommand.Execute(null);
+
+        PumpUntil(() => started);
+
+        // Whichever of the game's scripts reaches the debugger first.
+        var attachment = debugger.BeginAttach(new ScriptIdentity(
+            new ScriptKey(_gameId, attaching), ScriptOwnerKind.Game, _gameId, _installDirectory, path));
+
+        Assert.NotNull(attachment);
+        Assert.Equal(expected, attachment.StepIntoOnStart);
+
+        finish.SetResult(0);
+
+        PumpUntil(() => !debugger.IsRunRequested);
+    }
+
+    [AvaloniaFact]
+    public async Task OverlappingLoads_ShowTheNewest_AndStayLoadingUntilItEnds()
+    {
+        var path = ScriptHelper.GetScriptFilePath(_installDirectory, _gameId, ScriptType.Install);
+
+        using var debugger = new ScriptDebuggerWindowViewModel(_services, _gameId);
+
+        var older = new TaskCompletionSource<ScriptDebuggerWindowViewModel.LoadedWorkspace>();
+        var newer = new TaskCompletionSource<ScriptDebuggerWindowViewModel.LoadedWorkspace>();
+        var reads = new[] { older, newer };
+        var next = 0;
+
+        debugger.ReadWorkspace = () => reads[next++].Task;
+
+        var first = debugger.LoadAsync();
+        var second = debugger.LoadAsync();
+
+        newer.SetResult(new(Workspace(path, Entry(ScriptType.AfterStop, path)), 0, false));
+        await second;
+
+        Assert.False(debugger.IsLoading);
+        Assert.Equal(2, debugger.Owners[0].Scripts.Count);
+
+        // The older read finishing last must not put back what it saw.
+        older.SetResult(new(Workspace(path), 3, true));
+        await first;
+
+        Assert.Equal(2, debugger.Owners[0].Scripts.Count);
+        Assert.Equal(0, debugger.PendingDraftCount);
+        Assert.False(debugger.IsAdministrator);
+
+        // And the older one ending first must not end the newer one's loading state.
+        older = new();
+        newer = new();
+        reads = [older, newer];
+        next = 0;
+
+        first = debugger.LoadAsync();
+        second = debugger.LoadAsync();
+
+        older.SetResult(new(Workspace(path), 0, false));
+        await first;
+
+        Assert.True(debugger.IsLoading);
+
+        newer.SetResult(new(Workspace(path), 0, false));
+        await second;
+
+        Assert.False(debugger.IsLoading);
+    }
+
     [Fact]
     public void ScriptItems_ShowTheNameAndTheTypeSeparately()
     {

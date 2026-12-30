@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>Mantener un reloj en pantalla mientras juegas</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>Crear acceso directo en el escritorio</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>No hay nada seleccionado, así que el juego verá todos los dispositivos, como con Mostrar todo.</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>No se pudo finalizar la captura: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>No se pudo detener la captura después de que se cerrara el instalador: {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>No se pudo iniciar sesión, iniciando en modo sin conexión...</value>
+  </data>
 </root>

@@ -178,6 +178,7 @@ public class CmdletRegistrationTests
         public event EventHandler? OnDisconnect;
         public event EventHandler? OnServerAddressChanged;
         public event EventHandler? OnOfflineModeEnabled;
+        public event EventHandler? OnConnectionLost { add { } remove { } }
 
         public bool IsConnected() => false;
         public bool IsConfigured() => false;

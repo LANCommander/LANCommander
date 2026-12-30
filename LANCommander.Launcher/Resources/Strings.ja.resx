@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>プレイ中に時計を画面に表示し続ける</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>デスクトップにショートカットを作成</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>何も選択されていないため、「すべて表示」と同様にゲームはすべてのデバイスを認識します。</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>キャプチャを完了できませんでした: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>インストーラーの終了後にキャプチャを停止できませんでした: {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>サインインできないため、オフラインモードで起動中...</value>
+  </data>
 </root>

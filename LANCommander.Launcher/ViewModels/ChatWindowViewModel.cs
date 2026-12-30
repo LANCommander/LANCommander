@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LANCommander.Launcher.ViewModels;
 
-public partial class ChatWindowViewModel : ViewModelBase
+public partial class ChatWindowViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<ChatWindowViewModel> _logger;
@@ -65,6 +65,19 @@ public partial class ChatWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isStartingThread;
+
+    /// <summary>Why the last attempt to start a chat failed, shown in the picker so it can be tried again</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNewThreadError))]
+    private string? _newThreadError;
+
+    public bool HasNewThreadError => NewThreadError != null;
+
+    /// <summary>
+    /// Bumped each time the picker opens or is cancelled. Work started from it (loading users, starting a chat) only
+    /// touches the picker while it is still the one the user is looking at.
+    /// </summary>
+    private int _pickerSession;
 
     public bool HasSelectedUsers => AvailableUsers.Any(u => u.IsSelected);
 
@@ -125,6 +138,24 @@ public partial class ChatWindowViewModel : ViewModelBase
             _ = MarkThreadReadAsync(thread);
     }
 
+    /// <summary>
+    /// Stops listening to the chat client, which outlives this view model (it is rebuilt on every sign-in).
+    /// Otherwise each old copy keeps picking up new threads and notifying about their messages.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_chatClient != null)
+            _chatClient.ThreadAdded -= OnThreadAdded;
+
+        _chatClient = null;
+
+        _typingNotifier?.Dispose();
+        _typingNotifier = null;
+
+        foreach (var thread in Threads)
+            thread.Dispose();
+    }
+
     /// <summary>Someone started a thread with this user; listen to it like the rest</summary>
     private void OnThreadAdded(ChatThread thread) => Dispatcher.UIThread.Post(() =>
     {
@@ -152,15 +183,7 @@ public partial class ChatWindowViewModel : ViewModelBase
                 ? await _chatClient.LoadThreadsAsync()
                 : await _chatClient.GetThreadsAsync();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                Threads.Clear();
-
-                foreach (var thread in threads.OrderByDescending(t => t.LastActivityOn))
-                    Threads.Add(WrapThread(thread));
-
-                OnPropertyChanged(nameof(HasThreads));
-            });
+            await Dispatcher.UIThread.InvokeAsync(() => ReplaceThreads(threads));
 
             _initialized = true;
 
@@ -176,6 +199,36 @@ public partial class ChatWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Shows the threads the client returned. A forced load gets new <see cref="ChatThread"/>s from the server, and the
+    /// client routes messages and typing to those from then on, so a view model around an old one would go quiet. Each
+    /// thread keeps its view model while it is the same object, gets a new one when it isn't, and the open conversation
+    /// moves to its thread's new view model. Dropped view models are disposed (their typing state holds a timer).
+    /// </summary>
+    private void ReplaceThreads(IEnumerable<ChatThread> threads)
+    {
+        var selectedId = SelectedThread?.Thread.Id;
+        var previous = Threads.ToList();
+        var current = new List<ChatThreadViewModel>();
+
+        foreach (var thread in threads.OrderByDescending(t => t.LastActivityOn))
+            current.Add(previous.FirstOrDefault(vm => ReferenceEquals(vm.Thread, thread)) ?? WrapThread(thread));
+
+        Threads.Clear();
+
+        foreach (var vm in current)
+            Threads.Add(vm);
+
+        OnPropertyChanged(nameof(HasThreads));
+
+        // Clearing the list may have cleared the selection too; either way, the open thread is now this one
+        if (selectedId != null)
+            SelectedThread = current.FirstOrDefault(vm => vm.Thread.Id == selectedId);
+
+        foreach (var vm in previous.Except(current))
+            vm.Dispose();
+    }
+
     /// <summary>What arrived while the launcher was closed, so the badges start out right</summary>
     private async Task LoadUnreadCountsAsync()
     {
@@ -188,11 +241,19 @@ public partial class ChatWindowViewModel : ViewModelBase
             if (threadVm == SelectedThread)
                 continue;
 
+            var readMarks = threadVm.ReadMarks;
+
             try
             {
                 var count = await _chatClient.GetUnreadMessageCountAsync(threadVm.Thread.Id);
 
-                await Dispatcher.UIThread.InvokeAsync(() => threadVm.UnreadCount = count);
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (threadVm.ReadMarks != readMarks || threadVm == SelectedThread)
+                        return;
+
+                    threadVm.UnreadCount = Math.Max(threadVm.UnreadCount, count);
+                });
             }
             catch (Exception ex)
             {
@@ -290,8 +351,10 @@ public partial class ChatWindowViewModel : ViewModelBase
     {
         SendMessageCommand.NotifyCanExecuteChanged();
 
-        // The box is shared, so whatever was being written was for the thread being left
-        _typingNotifier?.Stop();
+        // The box is shared, so whatever was being written was for the thread being left. A reload moving the same
+        // conversation to a new view model leaves nothing.
+        if (oldValue?.Thread.Id != newValue?.Thread.Id)
+            _typingNotifier?.Stop();
 
         if (newValue != null)
         {
@@ -330,6 +393,7 @@ public partial class ChatWindowViewModel : ViewModelBase
         try
         {
             threadVm.UnreadCount = 0;
+            threadVm.ReadMarks++;
             
             UpdateTotalUnreadCount();
             
@@ -426,6 +490,8 @@ public partial class ChatWindowViewModel : ViewModelBase
             // Deleting the open one moves on to the next conversation down, or the one above if it was the last
             if (wasSelected)
                 SelectedThread = Threads.Count == 0 ? null : Threads[Math.Clamp(index, 0, Threads.Count - 1)];
+
+            threadVm.Dispose();
         });
     }
 
@@ -437,8 +503,11 @@ public partial class ChatWindowViewModel : ViewModelBase
         if (_chatClient == null)
             return;
 
+        var session = ++_pickerSession;
+
         IsCreatingThread = true;
         UserSearchText = string.Empty;
+        NewThreadError = null;
 
         try
         {
@@ -447,6 +516,9 @@ public partial class ChatWindowViewModel : ViewModelBase
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                if (session != _pickerSession)
+                    return;
+
                 AvailableUsers.Clear();
 
                 foreach (var user in users.Where(u => u.Id != currentUserId))
@@ -463,20 +535,26 @@ public partial class ChatWindowViewModel : ViewModelBase
                 }
 
                 ApplyUserFilter();
+                OnPropertyChanged(nameof(HasSelectedUsers));
             });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load users for new thread");
-            IsCreatingThread = false;
+
+            if (session == _pickerSession)
+                IsCreatingThread = false;
         }
     }
 
     [RelayCommand]
     private void CancelNewThread()
     {
+        _pickerSession++;
+
         IsCreatingThread = false;
         UserSearchText = string.Empty;
+        NewThreadError = null;
         
         foreach (var u in AvailableUsers)
             u.IsSelected = false;
@@ -493,7 +571,10 @@ public partial class ChatWindowViewModel : ViewModelBase
         if (selected.Count == 0)
             return;
 
+        var session = _pickerSession;
+
         IsStartingThread = true;
+        NewThreadError = null;
 
         try
         {
@@ -505,32 +586,47 @@ public partial class ChatWindowViewModel : ViewModelBase
 
             var threadId = await _chatClient.StartThreadAsync(userIds);
 
-            if (threadId != Guid.Empty)
+            if (threadId == Guid.Empty)
             {
-                // Reload threads so the new one appears
-                await LoadThreadsAsync(force: true);
+                await Dispatcher.UIThread.InvokeAsync(() => FailNewThread(session));
 
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    // Select the newly created thread
-                    var newThread = Threads.FirstOrDefault(t => t.Thread.Id == threadId);
-                    
-                    if (newThread != null)
-                        SelectedThread = newThread;
-
-                    IsCreatingThread = false;
-                    UserSearchText = string.Empty;
-                });
+                return;
             }
+
+            await LoadThreadsAsync(force: true);
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (session != _pickerSession)
+                    return;
+
+                // Select the newly created thread
+                var newThread = Threads.FirstOrDefault(t => t.Thread.Id == threadId);
+
+                if (newThread != null)
+                    SelectedThread = newThread;
+
+                IsCreatingThread = false;
+                UserSearchText = string.Empty;
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to start new chat thread");
+
+            await Dispatcher.UIThread.InvokeAsync(() => FailNewThread(session));
         }
         finally
         {
             IsStartingThread = false;
         }
+    }
+
+    /// <summary>Leaves the picker open with the same people picked, so starting the chat can be tried again</summary>
+    private void FailNewThread(int session)
+    {
+        if (session == _pickerSession)
+            NewThreadError = "Couldn't start the chat. Try again.";
     }
 
     partial void OnUserSearchTextChanged(string value) => ApplyUserFilter();
@@ -550,8 +646,20 @@ public partial class ChatWindowViewModel : ViewModelBase
 
 // ── ChatThreadViewModel ───────────────────────────────────────────────────────
 
-public partial class ChatThreadViewModel : ViewModelBase
+public partial class ChatThreadViewModel : ViewModelBase, IDisposable
 {
+    /// <summary>Stops the typing state's expiry timer once the thread leaves the list.</summary>
+    public void Dispose()
+    {
+        IsDisposed = true;
+        Typing.Dispose();
+    }
+
+    internal bool IsDisposed { get; private set; }
+
+    /// <summary>How many times this thread has been marked read, so an unread count asked for before then can be dropped</summary>
+    internal int ReadMarks { get; set; }
+
     public ChatThread Thread { get; }
 
     public string Title => Thread.Title;

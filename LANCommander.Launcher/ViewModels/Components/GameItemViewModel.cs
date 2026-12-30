@@ -1,7 +1,10 @@
 using System;
 using System.Linq;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
 using LANCommander.Launcher.Data.Models;
+using LANCommander.Launcher.Models;
 using LANCommander.SDK.Enums;
 
 namespace LANCommander.Launcher.ViewModels.Components;
@@ -95,6 +98,22 @@ public partial class GameItemViewModel : ViewModelBase
     /// </summary>
     public bool ShowInLibrary { get; set; } = true;
 
+    /// <summary>The installed game this row shows, when it was made from one; what its update badge is worked out from</summary>
+    private readonly Game? _localGame;
+
+    /// <summary>A game's update state may have changed. Sent on the UI thread.</summary>
+    internal sealed record UpdateStateChanged(Guid GameId);
+
+    static GameItemViewModel() =>
+        GameUpdates.Changed += gameId =>
+            Dispatcher.UIThread.Post(() => WeakReferenceMessenger.Default.Send(new UpdateStateChanged(gameId)));
+
+    private void OnUpdateStateChanged(Guid gameId)
+    {
+        if (gameId == Id && _localGame != null)
+            IsUpdateAvailable = GameUpdates.IsAvailable(_localGame);
+    }
+
     public GameItemViewModel() { }
 
     public GameItemViewModel(SDK.Models.DepotGame game, string? coverPath = null, string? coverMimeType = null, bool inLibrary = false, bool showInLibraryBadge = true)
@@ -169,7 +188,10 @@ public partial class GameItemViewModel : ViewModelBase
         HasOnlineMultiplayer = game.MultiplayerModes?.Any(m => m.Type == MultiplayerType.Online) ?? false;
         MaxPlayers = game.MultiplayerModes?.Where(m => m.MaxPlayers > 0).Select(m => m.MaxPlayers).DefaultIfEmpty(0).Max() ?? 0;
         IsInstalled = game.Installed;
-        IsUpdateAvailable = game.IsUpdateAvailable();
+        IsUpdateAvailable = GameUpdates.IsAvailable(game);
+
+        _localGame = game;
+        WeakReferenceMessenger.Default.Register<GameItemViewModel, UpdateStateChanged>(this, static (row, changed) => row.OnUpdateStateChanged(changed.GameId));
         CoverPath = coverPath;
         CoverMimeType = coverMimeType;
         HasCover = !string.IsNullOrEmpty(coverPath);

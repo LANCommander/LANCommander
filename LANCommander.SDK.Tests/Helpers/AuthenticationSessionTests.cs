@@ -56,6 +56,25 @@ public class AuthenticationSessionTests
         Assert.Equal("renewed-refresh", fixture.Settings.CurrentValue.Authentication.Token.RefreshToken);
     }
 
+    /// <summary>
+    /// Renewal happens on its own in the background. It replaces the token and nothing else: a user who chose to work
+    /// offline stays offline until they go back online themselves.
+    /// </summary>
+    [Fact]
+    public async Task Renewing_the_token_leaves_offline_mode_as_it_was()
+    {
+        using var client = CreateClient(request => request.RequestUri!.AbsolutePath == "/api/Auth/Refresh"
+            ? JsonResponse(Token("renewed"))
+            : JsonResponse(new[] { "game" }));
+        using var fixture = new SessionFixture(client, Token(expiration: DateTime.UtcNow.AddSeconds(30)));
+        fixture.Settings.CurrentValue.Authentication.OfflineModeEnabled = true;
+
+        await fixture.Requests.Create().UseAuthenticationToken().UseRoute("/api/Depot").GetAsync<string[]>();
+
+        Assert.Equal("renewed", fixture.Settings.CurrentValue.Authentication.Token.AccessToken);
+        Assert.True(fixture.Settings.CurrentValue.Authentication.OfflineModeEnabled);
+    }
+
     [Fact]
     public async Task Concurrent_requests_share_one_refresh()
     {

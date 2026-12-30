@@ -82,6 +82,133 @@ public class DownloadQueueViewModelTests
         Assert.Equal(0f, fixture.ViewModel.CurrentProgress);
     }
 
+    [AvaloniaFact]
+    public async Task Taskbar_error_clears_once_the_failed_item_is_removed()
+    {
+        using var fixture = new QueueFixture();
+        fixture.Covers.Release();
+
+        var failed = new InstallQueueGame(fixture.Game) { Status = InstallStatus.Failed };
+        var completed = new InstallQueueGame(new Game { Id = Guid.NewGuid(), Title = "Half-Life" }) { Status = InstallStatus.Complete };
+
+        fixture.InstallService.Queue.Add(failed);
+        fixture.InstallService.Queue.Add(completed);
+        await fixture.SettleAsync();
+
+        // As an install failing does
+        fixture.Taskbar.SetError();
+
+        // Dismissing something else leaves the failure showing
+        fixture.InstallService.Remove(completed);
+        await fixture.SettleAsync();
+
+        Assert.Equal(TaskbarProgressState.Error, fixture.TaskbarState);
+
+        fixture.InstallService.Remove(failed);
+        await fixture.SettleAsync();
+
+        Assert.Equal(TaskbarProgressState.None, fixture.TaskbarState);
+    }
+
+    [AvaloniaFact]
+    public async Task Progress_for_a_finished_item_does_not_make_it_active_again()
+    {
+        using var fixture = new QueueFixture();
+        fixture.Covers.Release();
+
+        var game = new InstallQueueGame(fixture.Game) { Status = InstallStatus.Complete };
+        fixture.InstallService.Queue.Add(game);
+        await fixture.SettleAsync();
+
+        // The same game's files downloading outside the queue, e.g. repairing it from Verify Files
+        fixture.RaiseProgress(new InstallProgress
+        {
+            Game = fixture.Game,
+            Status = InstallStatus.Downloading,
+            BytesTransferred = 10,
+            TotalBytes = 100,
+        });
+        await fixture.SettleAsync();
+
+        var row = Assert.Single(fixture.ViewModel.QueueItems);
+        Assert.True(row.IsCompleted);
+        Assert.False(fixture.ViewModel.HasActiveDownload);
+        Assert.Null(fixture.ViewModel.CurrentItem);
+    }
+
+    [AvaloniaFact]
+    public async Task Progress_for_an_item_that_has_started_updates_every_queue_flag()
+    {
+        using var fixture = new QueueFixture();
+        fixture.Covers.Release();
+
+        var game = new InstallQueueGame(fixture.Game) { Status = InstallStatus.Queued };
+        fixture.InstallService.Queue.Add(game);
+        await fixture.SettleAsync();
+        Assert.True(fixture.ViewModel.HasQueuedItems);
+
+        // The queue starts it (a status change doesn't refresh the list) and its first progress arrives
+        game.Status = InstallStatus.Downloading;
+        fixture.RaiseProgress(new InstallProgress
+        {
+            Game = fixture.Game,
+            Status = InstallStatus.Downloading,
+            BytesTransferred = 10,
+            TotalBytes = 100,
+        });
+        Dispatcher.UIThread.RunJobs();
+
+        var row = Assert.Single(fixture.ViewModel.QueueItems);
+        Assert.True(fixture.ViewModel.HasActiveDownload);
+        Assert.False(fixture.ViewModel.HasQueuedItems);
+        Assert.Same(row, fixture.ViewModel.CurrentItem);
+        Assert.Equal(1, fixture.ViewModel.ActiveCount);
+    }
+
+    [AvaloniaFact]
+    public async Task The_queue_not_the_progress_says_when_an_item_has_finished()
+    {
+        using var fixture = new QueueFixture();
+        fixture.Covers.Release();
+
+        var game = new InstallQueueGame(fixture.Game) { Status = InstallStatus.Downloading };
+        fixture.InstallService.Queue.Add(game);
+        await fixture.SettleAsync();
+
+        // The download reports done while the queue still has post-install steps to run
+        fixture.RaiseProgress(new InstallProgress
+        {
+            Game = fixture.Game,
+            Status = InstallStatus.Complete,
+            BytesTransferred = 100,
+            TotalBytes = 100,
+        });
+        Dispatcher.UIThread.RunJobs();
+
+        var row = Assert.Single(fixture.ViewModel.QueueItems);
+        Assert.True(row.IsActive);
+        Assert.False(row.IsCompleted);
+        Assert.True(fixture.ViewModel.HasActiveDownload);
+    }
+
+    /// <summary>Records what the queue last told the taskbar to show.</summary>
+    private sealed class RecordingTaskbar : ITaskbarProgressService
+    {
+        public TaskbarProgressState State { get; private set; } = TaskbarProgressState.None;
+
+        public bool IsSupported => true;
+
+        public void SetState(TaskbarProgressState state) => State = state;
+
+        public void SetProgress(ulong completed, ulong total) => State = TaskbarProgressState.Normal;
+
+        public void SetProgress(double progress) => State = TaskbarProgressState.Normal;
+
+        public void SetWindow(IntPtr hwnd) { }
+
+        public void Dispose() { }
+    }
+
     private sealed class QueueFixture : IDisposable
     {
         private readonly string _mediaPath = Path.Combine(Path.GetTempPath(), $"LANCommander.QueueTests.{Guid.NewGuid():N}");
@@ -92,6 +219,13 @@ public class DownloadQueueViewModelTests
         public CoverHandler Covers { get; } = new();
         public InstallService InstallService { get; }
         public DownloadQueueViewModel ViewModel { get; }
+
+        private readonly RecordingTaskbar _taskbar = new();
+
+        /// <summary>What the queue last told the taskbar to show, and the service it drives it through.</summary>
+        public TaskbarProgressState TaskbarState => _taskbar.State;
+
+        public TaskbarProgressService Taskbar => _services.GetRequiredService<TaskbarProgressService>();
 
         public Game Game { get; } = new()
         {
@@ -140,7 +274,7 @@ public class DownloadQueueViewModelTests
             services.AddLogging();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<INotificationService, FixtureNotificationService>();
-            services.AddSingleton<ITaskbarProgressService, FixtureTaskbarProgressService>();
+            services.AddSingleton<ITaskbarProgressService>(_taskbar);
             services.AddSingleton<NotificationService>();
             services.AddSingleton<TaskbarProgressService>();
             services.AddSingleton(mediaClient);
@@ -149,6 +283,17 @@ public class DownloadQueueViewModelTests
 
             ViewModel = new DownloadQueueViewModel(_services);
             ViewModel.Initialize();
+        }
+
+        /// <summary>Raises the install service's progress event, as SDK download progress does.</summary>
+        public void RaiseProgress(InstallProgress progress)
+        {
+            var handlers = (Delegate?)typeof(InstallService)
+                .GetField(nameof(InstallService.OnProgress), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .GetValue(InstallService);
+
+            foreach (var handler in handlers!.GetInvocationList())
+                handler.DynamicInvoke(progress);
         }
 
         /// <summary>Pumps the UI thread until queued refreshes and their cover downloads have finished.</summary>

@@ -20,8 +20,6 @@ public class AuthenticationService(
     AuthenticationClient authenticationClient,
     ILogger<AuthenticationService> logger) : BaseService(logger)
 {
-    private bool TemporarilyOffline;
-
     public bool IsConnected()
     {
         return connectionClient.IsConnected();
@@ -80,12 +78,15 @@ public class AuthenticationService(
             {
                 await connectionClient.UpdateServerAddressAsync(serverAddress.ToString());
 
+                if (string.IsNullOrWhiteSpace(token?.AccessToken))
+                    throw new AuthFailedException("Could not validate your session. Please sign in again.");
+
                 tokenProvider.SetToken(token);
 
                 if (!await authenticationClient.ValidateTokenAsync())
-                    throw new AuthFailedException("Could not validate your session. Please sign in again.");
+                    throw new InvalidOperationException("Could not reach the server to validate your session.");
 
-                TemporarilyOffline = false;
+                await ConnectIfNeededAsync();
 
                 ActivateProfile(serverAddress, token);
 
@@ -174,8 +175,6 @@ public class AuthenticationService(
             using var op = logger.BeginDebugOperation("Leaving the active profile, keeping its session");
 
             await connectionClient.DisconnectAsync();
-
-            TemporarilyOffline = false;
 
             op.Complete();
         }
@@ -282,6 +281,8 @@ public class AuthenticationService(
             // registration failure. Log it instead of reporting it back to the user as one.
             try
             {
+                await ConnectIfNeededAsync();
+
                 ActivateProfile(connectionClient.GetServerAddress(), tokenProvider.GetToken());
 
                 await using var scope = scopeFactory.CreateAsyncScope();
@@ -299,18 +300,14 @@ public class AuthenticationService(
         }
     }
 
-    public void LoginOffline()
+    /// <summary>
+    /// Opens the server hub with the token that was just stored. A refused hub is logged by the
+    /// connection client and isn't treated as a login failure, since the API itself still works.
+    /// </summary>
+    private async Task ConnectIfNeededAsync()
     {
-        TemporarilyOffline = true;
-    }
-
-    public async Task SetOfflineModeAsync(bool state)
-    {
-        logger.LogDebug("Going into offline mode, state: {State}", state);
-        await connectionClient.EnableOfflineModeAsync();
-
-        if (state)
-            await connectionClient.DisconnectAsync();
+        if (!connectionClient.IsConnected())
+            await connectionClient.ConnectAsync();
     }
 
     public async Task Logout()
@@ -318,9 +315,6 @@ public class AuthenticationService(
         using (var op = logger.BeginDebugOperation("Logging out"))
         {
             await authenticationClient.LogoutAsync();
-
-            TemporarilyOffline = false;
-            
             op.Complete();
         }
     }

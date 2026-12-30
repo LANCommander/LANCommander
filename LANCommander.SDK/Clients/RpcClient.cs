@@ -16,9 +16,24 @@ public class RpcClient(IRpcSubscriber subscriber)
 
     public bool IsConnected => _subscriber.IsConnectedAsync().Result;
 
-    public async Task ConnectAsync(Uri address)
+    public async Task<bool> ConnectAsync(Uri address)
         => await _subscriber.ConnectAsync(address);
     
     public async Task<bool> DisconnectAsync()
         => await _subscriber.DisconnectAsync();
+
+    /// <summary>The hub dropped and SignalR's own reconnect gave up. Not raised by <see cref="DisconnectAsync"/>.</summary>
+    public event EventHandler ConnectionLost
+    {
+        add
+        {
+            if (_subscriber is IRpcConnectionEvents events)
+                events.ConnectionLost += value;
+        }
+        remove
+        {
+            if (_subscriber is IRpcConnectionEvents events)
+                events.ConnectionLost -= value;
+        }
+    }
 }

@@ -93,4 +93,57 @@ public class PresenceServiceTests
         _changes.Last().ShouldBeNull();
         (await _presence.SetVisibilityAsync(SDK.Enums.PresenceVisibility.Hidden)).ShouldBeFalse();
     }
+
+    [Fact]
+    public async Task WhatIsPushedWhileARefreshIsFetchingOutlivesTheOlderSnapshot()
+    {
+        var game = Guid.NewGuid();
+        var bob = Playing(game, "bob");
+        var carol = Playing(game, "carol");
+        var alice = Playing(game, "Alice");
+        var snapshot = new TaskCompletionSource<IReadOnlyList<UserPresence>>();
+        var presence = new PresenceService(_client, NullLogger<PresenceService>.Instance,
+            () => snapshot.Task, () => Task.FromResult<SDK.Enums.PresenceVisibility?>(null));
+
+        var refresh = presence.RefreshAsync();
+
+        // While the list is on its way: Alice starts playing and Bob stops.
+        _client.OnPresenceChanged(alice);
+        _client.OnPresenceEnded(bob.UserId);
+
+        // The list was taken before either, so it still has Bob and not Alice.
+        snapshot.SetResult([bob, carol]);
+        await refresh;
+
+        presence.Get(alice.UserId).ShouldBe(alice);
+        presence.Get(bob.UserId).ShouldBeNull();
+        presence.Get(carol.UserId).ShouldBe(carol);
+
+        // Once applied, later refreshes start from a clean slate.
+        snapshot = new TaskCompletionSource<IReadOnlyList<UserPresence>>();
+        snapshot.SetResult([carol]);
+        await presence.RefreshAsync();
+        presence.Get(alice.UserId).ShouldBeNull();
+        presence.Dispose();
+    }
+
+    [Fact]
+    public async Task LosingTheConnectionForgetsThisUsersVisibility()
+    {
+        var presence = new PresenceService(_client, NullLogger<PresenceService>.Instance,
+            () => Task.FromResult<IReadOnlyList<UserPresence>>([]),
+            () => Task.FromResult<SDK.Enums.PresenceVisibility?>(SDK.Enums.PresenceVisibility.Hidden));
+        var visibilityChanges = 0;
+        presence.VisibilityChanged += (_, _) => visibilityChanges++;
+
+        await presence.RefreshAsync();
+        presence.Visibility.ShouldBe(SDK.Enums.PresenceVisibility.Hidden);
+
+        // The next connection may be another user's; until it says, there is no setting to show.
+        _client.OnDisconnected();
+
+        presence.Visibility.ShouldBeNull();
+        visibilityChanges.ShouldBe(2);
+        presence.Dispose();
+    }
 }

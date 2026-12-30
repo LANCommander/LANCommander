@@ -262,42 +262,51 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             if (serverOnline)
             {
+                var signedIn = false;
+
                 try
                 {
                     SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.Authenticating));
                     // Try to login with stored credentials
                     await _authenticationService.Login();
-
-                    if (!_requiresSignIn)
-                    {
-                        SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
-                        // Token is valid - go directly to shell in online mode
-                        ShellViewModel.SetOfflineMode(false);
-                        await ShellViewModel.InitializeAsync();
-                        if (!_requiresSignIn)
-                            CurrentView = ShellViewModel;
-                        return;
-                    }
+                    signedIn = true;
                 }
                 catch (AuthFailedException ex)
                 {
                     signInError = ex.Message;
                     _logger.LogWarning(ex, "Stored authentication session is no longer valid");
                 }
+                catch (Exception ex) when (_requiresSignIn)
+                {
+                    _logger.LogWarning(ex, "Signing in with the stored session failed after it expired");
+                }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Token validation failed");
-                    // Token validation failed - continue to check offline mode
+                    // The session wasn't refused, the sign-in just didn't get through (network, server error,
+                    // hub). The stored session still opens the cached library, as when the server is unreachable,
+                    // and the launcher signs in once the server answers properly.
+                    _logger.LogWarning(ex, "Could not sign in with the stored session, starting in offline mode");
+                    await _connectionClient.EnableOfflineModeAsync();
+                    await StartOfflineAsync(Localize(Strings.Shell.Startup.SignInFailedOffline));
+                    return;
+                }
+
+                if (signedIn && !_requiresSignIn)
+                {
+                    SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
+                    // Token is valid - go directly to shell in online mode
+                    ShellViewModel.SetOfflineMode(false);
+                    await ShellViewModel.InitializeAsync();
+                    if (!_requiresSignIn)
+                        CurrentView = ShellViewModel;
+                    return;
                 }
             }
             else
             {
                 // Server offline but we have stored credentials - go to shell in offline mode
                 _logger.LogInformation("Server unreachable, starting in offline mode with stored credentials");
-                SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.StartingOffline));
-                ShellViewModel.SetOfflineMode(true);
-                await ShellViewModel.InitializeAsync();
-                CurrentView = ShellViewModel;
+                await StartOfflineAsync(Localize(Strings.Shell.Startup.StartingOffline));
                 return;
             }
         }
@@ -310,7 +319,7 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>
     /// Opens the sign-in screen on the profile used last, with the server's sign-in options loaded.
     /// </summary>
-    private async Task ShowLoginAsync(bool serverOnline, bool checkServer, string? error = null)
+    private async Task ShowLoginAsync(bool serverOnline, bool checkServer, string? error = null, bool autoRedirect = true)
     {
         LoginViewModel.LoadProfiles();
 
@@ -329,7 +338,21 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         if (serverOnline)
-            await LoginViewModel.LoadAuthenticationProvidersAsync();
+        {
+            try
+            {
+                await LoginViewModel.LoadAuthenticationProvidersAsync();
+            }
+            catch (Exception ex)
+            {
+                // Password sign-in still works without the provider list
+                _logger.LogError(ex, "Could not load the sign-in options for the server");
+            }
+        }
+
+        // Just signed out: the server's provider shouldn't take the player straight back in
+        if (!autoRedirect)
+            LoginViewModel.AutoRedirectToProvider = false;
 
         await CountInstalledGamesAsync();
 
@@ -341,11 +364,32 @@ public partial class MainWindowViewModel : ViewModelBase
         if (LoginViewModel.IsAddingProfile && LoginViewModel.DiscoverServers)
             _ = LoginViewModel.ScanAsync();
 
-        if (serverOnline)
-            await LoginViewModel.TryAutoRedirectToProviderAsync();
+        if (serverOnline && autoRedirect)
+        {
+            try
+            {
+                await LoginViewModel.TryAutoRedirectToProviderAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Could not redirect to the server's sign-in provider");
+            }
+        }
     }
 
-    private async void OnLoginSucceeded(object? sender, EventArgs e)
+    /// <summary>Opens the cached library offline and signs in once the server answers.</summary>
+    private async Task StartOfflineAsync(string status)
+    {
+        SplashViewModel.UpdateStatus(status);
+        ShellViewModel.SetOfflineMode(true);
+        await ShellViewModel.InitializeAsync();
+        CurrentView = ShellViewModel;
+        ShellViewModel.WaitForServer();
+    }
+
+    private async void OnLoginSucceeded(object? sender, EventArgs e) => await EnterShellAfterSignInAsync();
+
+    private async Task EnterShellAfterSignInAsync()
     {
         _requiresSignIn = false;
         await ResumeDownloadsAsync();
@@ -354,9 +398,27 @@ public partial class MainWindowViewModel : ViewModelBase
         SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.LoadingLibrary));
         CurrentView = SplashViewModel;
 
-        // Initialize shell fully before switching view to avoid rendering uninitialized state
-        ShellViewModel.SetOfflineMode(false);
-        await ShellViewModel.InitializeAsync();
+        try
+        {
+            // Initialize shell fully before switching view to avoid rendering uninitialized state
+            ShellViewModel.SetOfflineMode(false);
+            await ShellViewModel.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            // Otherwise the splash would stay up for good. Signing in again rebuilds the shell from scratch.
+            _logger.LogError(ex, "Could not load the launcher after signing in");
+
+            if (!_requiresSignIn)
+            {
+                LoginViewModel.StatusMessage = "Signed in, but the library could not be loaded. Please try again.";
+                LoginViewModel.HasError = true;
+                CurrentView = LoginViewModel;
+            }
+
+            return;
+        }
+
         if (!_requiresSignIn)
             CurrentView = ShellViewModel;
     }
@@ -442,9 +504,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async void OnLogoutRequested(object? sender, EventArgs e)
     {
+        _requiresSignIn = false;
+
         try
         {
-            await ShowLoginAsync(serverOnline: _connectionClient.GetServerAddress() != null && await _connectionClient.PingAsync(), checkServer: true);
+            await ShowLoginAsync(serverOnline: _connectionClient.GetServerAddress() != null && await _connectionClient.PingAsync(), checkServer: true, autoRedirect: false);
         }
         catch (Exception ex)
         {

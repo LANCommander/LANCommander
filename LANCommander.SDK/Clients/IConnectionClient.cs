@@ -9,6 +9,12 @@ public interface IConnectionClient
     public event EventHandler OnDisconnect;
     public event EventHandler OnServerAddressChanged;
     public event EventHandler OnOfflineModeEnabled;
+
+    /// <summary>
+    /// The server connection dropped and could not be re-established on its own. Not raised when the connection
+    /// is closed on purpose (logout, going offline, switching servers). Raised off the UI thread.
+    /// </summary>
+    public event EventHandler OnConnectionLost;
     
     public bool IsConnected();
     public bool IsConfigured();
@@ -24,6 +30,7 @@ public interface IConnectionClient
     
     /// <summary>
     /// Set the server address to use for all API requests. Address is validated and checked for validity.
+    /// It doesn't open the hub; call <see cref="ConnectAsync"/> once signed in.
     /// </summary>
     /// <param name="address">The address to resolve for a LANCommander server</param>
     public Task UpdateServerAddressAsync(string address);

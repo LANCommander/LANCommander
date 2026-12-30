@@ -91,7 +91,7 @@ public class NotificationService(
                 .AddButton(Localize(Strings.Notifications.ViewInLibrary), _ => Dispatcher.UIThread.InvokeAsync(() => NavigateToGameAsync(gameId)))
                 .Build();
 
-            notificationService.ShowAsync(request);
+            _ = ShowAsync(request, "install-complete", gameTitle);
         }
         catch (Exception ex)
         {
@@ -101,6 +101,9 @@ public class NotificationService(
 
     public void NotifyInstallFailed(string gameTitle, Guid gameId)
     {
+        if (!notificationService.IsSupported)
+            return;
+
         var settings = GetNotificationSettings();
         if (!settings.NotifyOnInstallFailed)
             return;
@@ -115,7 +118,7 @@ public class NotificationService(
 
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
-            notificationService.ShowAsync(builder.Build());
+            _ = ShowAsync(builder.Build(), "install-failed", gameTitle);
         }
         catch (Exception ex)
         {
@@ -169,7 +172,7 @@ public class NotificationService(
                     .OnActivated(_ => Dispatcher.UIThread.InvokeAsync(onActivated))
                     .AddButton(Localize(Strings.Notifications.OpenChat), _ => Dispatcher.UIThread.InvokeAsync(onActivated));
 
-            notificationService.ShowAsync(builder.Build());
+            _ = ShowAsync(builder.Build(), "chat", threadTitle);
         }
         catch (Exception ex)
         {
@@ -202,6 +205,9 @@ public class NotificationService(
                     Localize(Strings.Notifications.ElevationRequired.RestartAsAdministrator),
                     _ => Dispatcher.UIThread.InvokeAsync(() =>
                     {
+                        if (IsHeldForUpdate)
+                            return;
+
                         ActivateMainWindow();
 
                         onRestartElevated();
@@ -209,7 +215,7 @@ public class NotificationService(
 
             builder = ApplySoundTheme(builder, settings.SoundTheme);
 
-            notificationService.ShowAsync(builder.Build());
+            _ = ShowAsync(builder.Build(), "elevation-required", installerName);
         }
         catch (Exception ex)
         {
@@ -217,7 +223,27 @@ public class NotificationService(
         }
     }
 
+    /// <summary>
+    /// Shows a toast without holding up the caller. Showing one runs a process on Windows and Linux, which can fail
+    /// long after the request is built, so that failure is logged here rather than lost in an unobserved task.
+    /// </summary>
+    private async Task ShowAsync(NotificationRequest request, string kind, string subject)
+    {
+        try
+        {
+            await notificationService.ShowAsync(request);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to show {Kind} notification for {Subject}", kind, subject);
+        }
+    }
+
     // ── Navigation helpers ───────────────────────────────────────────────────
+
+    /// <summary>Whether a launcher update is downloading; notifications then leave the launcher alone.</summary>
+    private static bool IsHeldForUpdate =>
+        Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: Views.MainWindow { IsHeldForUpdate: true } };
 
     private static void ActivateMainWindow()
     {
@@ -227,6 +253,9 @@ public class NotificationService(
 
     private async Task NavigateToGameAsync(Guid gameId)
     {
+        if (IsHeldForUpdate)
+            return;
+
         var shell = serviceProvider.GetRequiredService<MainWindowViewModel>().ShellViewModel;
         
         await shell.NavigateToGameByIdAsync(gameId);
@@ -236,6 +265,9 @@ public class NotificationService(
 
     private async Task NavigateAndPlayAsync(Guid gameId)
     {
+        if (IsHeldForUpdate)
+            return;
+
         var shell = serviceProvider.GetRequiredService<MainWindowViewModel>().ShellViewModel;
         
         await shell.NavigateToGameByIdAsync(gameId);

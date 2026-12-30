@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>Een klok in beeld houden tijdens het spelen</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>Snelkoppeling op bureaublad maken</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>Er is niets gekozen, dus de game ziet elk apparaat, net als bij Alles tonen.</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>Kan de opname niet voltooien: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>Kan de opname niet stoppen nadat het installatieprogramma is afgesloten: {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>Kan niet inloggen, starten in offlinemodus...</value>
+  </data>
 </root>

@@ -4364,4 +4364,19 @@
   <data name="Settings.Overlay.PinClock" xml:space="preserve">
     <value>Beim Spielen eine Uhr eingeblendet lassen</value>
   </data>
+  <data name="Game.Actions.CreateDesktopShortcut" xml:space="preserve">
+    <value>Desktopverknüpfung erstellen</value>
+  </data>
+  <data name="Interposer.Controllers.NothingPicked" xml:space="preserve">
+    <value>Nichts ist ausgewählt, daher sieht das Spiel jedes Gerät, wie bei „Alle anzeigen“.</value>
+  </data>
+  <data name="Packaging.Capture.FinishFailed" xml:space="preserve">
+    <value>Die Aufzeichnung konnte nicht abgeschlossen werden: {0}</value>
+  </data>
+  <data name="Packaging.Capture.Log.StopAfterExitFailed" xml:space="preserve">
+    <value>Die Aufzeichnung konnte nach dem Beenden des Installationsprogramms nicht gestoppt werden: {0}</value>
+  </data>
+  <data name="Shell.Startup.SignInFailedOffline" xml:space="preserve">
+    <value>Anmeldung fehlgeschlagen, Start im Offline-Modus...</value>
+  </data>
 </root>

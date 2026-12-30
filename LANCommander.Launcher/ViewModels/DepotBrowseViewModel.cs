@@ -8,6 +8,7 @@ using LANCommander.Launcher.Services;
 using LANCommander.Launcher.ViewModels.Components;
 using LANCommander.Launcher.Services;
 using LANCommander.Launcher.Settings.Enums;
+using LANCommander.SDK.Models;
 using LANCommander.SDK.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -130,19 +131,17 @@ public partial class DepotBrowseViewModel : GamesCollectionViewModel
         // Horizontal only offers grouped layouts (see AvailableGroupByOptions), so it starts on letters
         SelectedGroupBy         = IsHorizontalView ? GroupBy.FirstLetter : GroupBy.None;
 
-        // Apply pre-filter
         if (!string.IsNullOrEmpty(preFilterGenre))
         {
-            var genre = AvailableGenres.FirstOrDefault(g =>
-                string.Equals(g.Name, preFilterGenre, StringComparison.OrdinalIgnoreCase));
-            
-            if (genre != null)
-                SelectedGenre = genre;
+            SelectedGenre = AvailableGenres.FirstOrDefault(g =>
+                string.Equals(g.Name, preFilterGenre, StringComparison.OrdinalIgnoreCase))
+                ?? new Genre { Name = preFilterGenre };
         }
 
         if (!string.IsNullOrEmpty(preFilterTag))
         {
-            SelectedTag = AvailableTags.FirstOrDefault(t => string.Equals(t, preFilterTag, StringComparison.OrdinalIgnoreCase));
+            SelectedTag = AvailableTags.FirstOrDefault(t => string.Equals(t, preFilterTag, StringComparison.OrdinalIgnoreCase))
+                ?? preFilterTag;
         }
 
         if (!string.IsNullOrEmpty(preFilterCollection))

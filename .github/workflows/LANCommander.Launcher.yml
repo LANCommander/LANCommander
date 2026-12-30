@@ -132,11 +132,21 @@ jobs:
 
     # Headers for the GameOverlay native payload (GL/glx.h, EGL/egl.h, X11) and its Vulkan
     # layer (vulkan/vk_layer.h), which the launcher build compiles with CMake on Linux.
+    # On x64 also install a -m32 toolchain and i386 GL/X11 libraries, so the build produces the
+    # i686 payload + layer that 32-bit games (most Proton titles) need. The EGL and Vulkan
+    # headers are shared between architectures, so only the libraries the 32-bit build links
+    # against (GL, X11) need i386 packages.
     - name: Install GameOverlay build prereqs (Linux)
       if: inputs.build_platform == 'Linux'
       run: |
+        set -euo pipefail
+        PACKAGES="libgl-dev libegl-dev libx11-dev libvulkan-dev"
+        if [ "${{ inputs.build_arch }}" = "x64" ]; then
+          sudo dpkg --add-architecture i386
+          PACKAGES="$PACKAGES gcc-multilib g++-multilib libgl-dev:i386 libx11-dev:i386"
+        fi
         sudo apt-get update -qq
-        sudo apt-get install -y --no-install-recommends libgl-dev libegl-dev libx11-dev libvulkan-dev
+        sudo apt-get install -y --no-install-recommends $PACKAGES
 
     - name: Publish Launcher
       run: |
@@ -165,6 +175,19 @@ jobs:
           -p:IncludeAllContentForSelfExtract=true \
           -p:EnableCompressionInSingleFile=true \
           -p:DebugType=embedded
+
+    # The i686 overlay build is optional in the project (it only warns without a -m32 toolchain),
+    # so check here that the x64 release really built it rather than shipping without 32-bit support.
+    - name: Verify 32-bit GameOverlay payload (Linux x64)
+      if: inputs.build_platform == 'Linux' && inputs.build_arch == 'x64'
+      shell: bash
+      run: |
+        set -euo pipefail
+        BIN="External/GameOverlay.Avalonia/build-linux-x86/bin"
+        for f in GameOverlay.Native.so libVkLayer_gameoverlay.so VkLayer_gameoverlay.json; do
+          test -f "$BIN/$f" || { echo "::error::Missing 32-bit GameOverlay file $BIN/$f"; exit 1; }
+        done
+        file "$BIN/GameOverlay.Native.so" "$BIN/libVkLayer_gameoverlay.so"
 
     # The workers from the packaging-workers job. They are loose files rather than launcher
     # content: as content, IncludeAllContentForSelfExtract would bundle them into the single file

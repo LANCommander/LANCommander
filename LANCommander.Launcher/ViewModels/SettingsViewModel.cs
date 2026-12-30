@@ -70,6 +70,9 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private ObservableCollection<CultureItem> _availableCultures = new();
 
+    [ObservableProperty]
+    private bool _alwaysShowProfileSelection;
+
     // Notification Settings
     [ObservableProperty]
     private bool _notifyOnInstallComplete = true;
@@ -326,6 +329,8 @@ public partial class SettingsViewModel : ViewModelBase
         SelectedCultureItem = AvailableCultures.FirstOrDefault(c => c.Code == cultureCode) 
                               ?? AvailableCultures.First();
 
+        AlwaysShowProfileSelection = settings.Authentication.AlwaysShowProfileSelection;
+
         // Notification settings
         NotifyOnInstallComplete = settings.Notifications.NotifyOnInstallComplete;
         NotifyOnInstallFailed = settings.Notifications.NotifyOnInstallFailed;
@@ -407,6 +412,7 @@ public partial class SettingsViewModel : ViewModelBase
 
                 // UI settings
                 s.Culture = SelectedCultureItem?.Code ?? "en-US";
+                s.Authentication.AlwaysShowProfileSelection = AlwaysShowProfileSelection;
 
                 // Notification settings
                 s.Notifications.NotifyOnInstallComplete = NotifyOnInstallComplete;

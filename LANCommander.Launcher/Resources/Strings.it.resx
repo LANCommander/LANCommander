@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>Completa l'accesso con {0} nel browser di questo dispositivo. La richiesta scade dopo 5 minuti.</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>Mostra sempre la selezione del profilo all'avvio</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>Scegli chi gioca a ogni apertura del launcher, invece di accedere all'ultimo profilo usato.</value>
+  </data>
 </root>

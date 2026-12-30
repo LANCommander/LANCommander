@@ -25,6 +25,12 @@ public class AuthenticationSettings
     public bool AutoRedirectToProvider { get; set; } = false;
 
     /// <summary>
+    /// Opens the sign-in screen's profile list at every launch, instead of going straight into the
+    /// last profile used with its stored session.
+    /// </summary>
+    public bool AlwaysShowProfileSelection { get; set; }
+
+    /// <summary>
     /// Every account that has signed in on this device, each with its own session.
     /// </summary>
     public List<AuthenticationProfile> Profiles { get; set; } = new();

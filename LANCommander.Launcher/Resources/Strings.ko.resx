@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>이 기기의 브라우저에서 {0} 로그인을 완료하세요. 요청은 5분 후에 만료됩니다.</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>시작할 때 항상 프로필 선택 표시</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>마지막으로 사용한 프로필로 로그인하지 않고, 런처를 열 때마다 플레이할 사람을 선택합니다.</value>
+  </data>
 </root>

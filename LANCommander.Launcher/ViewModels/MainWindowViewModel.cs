@@ -254,7 +254,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
         string? signInError = null;
 
-        if (_authenticationService.HasStoredCredentials())
+        // Choosing a profile at every launch: the sign-in screen opens on the last one used, where a
+        // stored session is one Continue (or Play offline) away
+        var chooseProfile = settings.Authentication?.AlwaysShowProfileSelection == true;
+
+        if (!chooseProfile && _authenticationService.HasStoredCredentials())
         {
             if (serverOnline)
             {

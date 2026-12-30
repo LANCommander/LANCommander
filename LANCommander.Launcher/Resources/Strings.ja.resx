@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>このデバイスのブラウザーで {0} のサインインを完了してください。リクエストは 5 分で期限切れになります。</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>起動時に常にプロフィール選択を表示</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>前回使用したプロフィールに自動でサインインせず、ランチャーを開くたびにプレイする人を選びます。</value>
+  </data>
 </root>

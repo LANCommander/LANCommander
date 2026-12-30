@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>Termina de iniciar sesión con {0} en el navegador de este dispositivo. La solicitud caduca a los 5 minutos.</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>Mostrar siempre la selección de perfil al iniciar</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>Elige quién juega cada vez que se abre el launcher, en lugar de iniciar sesión con el último perfil usado.</value>
+  </data>
 </root>

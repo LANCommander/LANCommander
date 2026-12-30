@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>Terminez la connexion avec {0} dans le navigateur de cet appareil. La demande expire au bout de 5 minutes.</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>Toujours afficher la sélection du profil au démarrage</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>Choisissez qui joue à chaque ouverture du launcher, au lieu de se connecter au dernier profil utilisé.</value>
+  </data>
 </root>

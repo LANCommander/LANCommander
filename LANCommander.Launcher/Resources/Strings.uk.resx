@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>Завершіть вхід через {0} у браузері на цьому пристрої. Запит діє 5 хвилин.</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>Завжди показувати вибір профілю під час запуску</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>Вибирайте, хто грає, щоразу під час відкриття лаунчера, замість входу в останній використаний профіль.</value>
+  </data>
 </root>

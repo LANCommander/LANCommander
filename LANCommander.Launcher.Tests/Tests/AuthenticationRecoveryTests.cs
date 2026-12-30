@@ -69,6 +69,23 @@ public class AuthenticationRecoveryTests
         Assert.Equal(0, fixture.Handler.RequestCount);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Always_showing_profile_selection_opens_sign_in_instead_of_the_stored_session(bool serverOnline)
+    {
+        await using var fixture = new RecoveryFixture(alwaysShowProfileSelection: true);
+        fixture.Connection.ServerOnline = serverOnline;
+
+        await fixture.ViewModel.InitializeAsync();
+
+        Assert.Same(fixture.ViewModel.LoginViewModel, fixture.ViewModel.CurrentView);
+        Assert.False(fixture.ViewModel.IsShellActive);
+        Assert.Equal(!serverOnline, fixture.ViewModel.LoginViewModel.IsServerOffline);
+        // The stored session is never tried, so nothing asks the server to refresh it
+        Assert.DoesNotContain("/api/Auth/Refresh", fixture.Handler.Paths);
+    }
+
     [AvaloniaFact]
     public async Task Missing_saved_server_opens_adding_a_profile_without_a_connection_attempt()
     {
@@ -132,7 +149,7 @@ public class AuthenticationRecoveryTests
         public MainWindowViewModel ViewModel { get; }
         public ApiRequestFactory Requests { get; }
 
-        public RecoveryFixture(bool hasCredentials = true, bool hasServer = true)
+        public RecoveryFixture(bool hasCredentials = true, bool hasServer = true, bool alwaysShowProfileSelection = false)
         {
             _httpClient = new HttpClient(Handler);
             var settings = new Launcher.Settings.Settings();
@@ -144,6 +161,7 @@ public class AuthenticationRecoveryTests
                 RefreshToken = "expired-refresh-token",
                 Expiration = DateTime.UtcNow.AddMinutes(-10),
             } : new AuthToken();
+            settings.Authentication.AlwaysShowProfileSelection = alwaysShowProfileSelection;
             var inMemorySettings = new InMemorySettings(settings);
             var tokens = new TokenProvider(inMemorySettings);
             _session = new AuthenticationSession(
@@ -219,11 +237,13 @@ public class AuthenticationRecoveryTests
     private sealed class RecoveryHandler : HttpMessageHandler
     {
         public int RequestCount { get; private set; }
+        public List<string> Paths { get; } = new();
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
             RequestCount++;
+            Paths.Add(request.RequestUri!.AbsolutePath);
             if (request.RequestUri!.AbsolutePath == "/api/Auth/Refresh")
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
 

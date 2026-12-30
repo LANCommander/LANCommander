@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>请在此设备的浏览器中完成 {0} 登录。请求将在 5 分钟后过期。</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>启动时始终显示配置文件选择</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>每次打开启动器时选择由谁来玩，而不是登录上次使用的配置文件。</value>
+  </data>
 </root>

@@ -4217,4 +4217,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>Rond het inloggen met {0} af in de browser op dit apparaat. Het verzoek verloopt na 5 minuten.</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>Bij het opstarten altijd profielkeuze tonen</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>Kies elke keer dat de launcher opent wie er speelt, in plaats van in te loggen met het laatst gebruikte profiel.</value>
+  </data>
 </root>

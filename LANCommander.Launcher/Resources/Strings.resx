@@ -4885,4 +4885,10 @@
   <data name="BigScreen.SignIn.FinishInBrowser" xml:space="preserve">
     <value>Finish signing in with {0} in the browser on this device. The request expires after 5 minutes.</value>
   </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Label" xml:space="preserve">
+    <value>Always show profile selection on startup</value>
+  </data>
+  <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
+    <value>Choose who's playing each time the launcher opens, instead of signing in to the last profile used.</value>
+  </data>
 </root>

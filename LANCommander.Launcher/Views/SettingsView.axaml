@@ -486,6 +486,14 @@
                                     </ComboBox>
                                 </Grid>
                             </Border>
+                            <Border Classes="SettingRow">
+                                <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding AlwaysShowProfileSelection}">
+                                    <StackPanel>
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.UserInterface.AlwaysShowProfileSelection.Label}" />
+                                        <TextBlock Classes="SettingCaption" Text="{Localize Settings.UserInterface.AlwaysShowProfileSelection.Description}" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </Border>
                         </StackPanel>
                     </Border>
 

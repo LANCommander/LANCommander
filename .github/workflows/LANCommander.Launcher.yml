@@ -130,6 +130,14 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore --locked-mode
 
+    # Headers for the GameOverlay native payload (GL/glx.h, EGL/egl.h, X11) and its Vulkan
+    # layer (vulkan/vk_layer.h), which the launcher build compiles with CMake on Linux.
+    - name: Install GameOverlay build prereqs (Linux)
+      if: inputs.build_platform == 'Linux'
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends libgl-dev libegl-dev libx11-dev libvulkan-dev
+
     - name: Publish Launcher
       run: |
         # Strip leading 'v' if present

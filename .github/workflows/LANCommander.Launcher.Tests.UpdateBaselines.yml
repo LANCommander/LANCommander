@@ -40,7 +40,8 @@ jobs:
               run: |
                   sudo apt-get update -qq
                   sudo apt-get install -y --no-install-recommends \
-                      libfontconfig1 libfreetype6 libice6 libsm6 libx11-6 libxcb1 libxext6
+                      libfontconfig1 libfreetype6 libice6 libsm6 libx11-6 libxcb1 libxext6 \
+                      libgl-dev libegl-dev libx11-dev libvulkan-dev
 
             - name: Restore + build visual test project
               run: |

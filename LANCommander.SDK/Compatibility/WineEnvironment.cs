@@ -192,8 +192,8 @@ public sealed class WineEnvironment
         if (String.IsNullOrEmpty(hostPath))
             return hostPath;
 
-        var full = Path.GetFullPath(hostPath);
-        var driveC = Path.GetFullPath(DriveC).TrimEnd('/');
+        var full = Path.GetFullPath(hostPath).Replace(Path.DirectorySeparatorChar, '/');
+        var driveC = Path.GetFullPath(DriveC).Replace(Path.DirectorySeparatorChar, '/').TrimEnd('/');
 
         if (full.Equals(driveC, StringComparison.Ordinal))
             return @"C:\";

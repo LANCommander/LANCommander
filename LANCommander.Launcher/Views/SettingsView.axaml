@@ -578,6 +578,169 @@
                     <Panel IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Proton}">
                         <components:ProtonSettingsSection DataContext="{Binding Proton}" />
                     </Panel>
+                    <!-- ══ Overlay: the in-game overlay ═══════════════════════════════ -->
+                    <StackPanel Spacing="16"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Overlay}">
+                        <Border Classes="Card">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding OverlayEnabled}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.Enabled.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.Enabled.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="Card" IsEnabled="{Binding OverlayEnabled}">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.Hotkey.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.Hotkey.Description}" />
+                                        </StackPanel>
+                                        <components:HotkeyBox Grid.Column="1" Classes="SettingControl"
+                                                              Width="240"
+                                                              Key="{Binding OverlayToggleHotkeyKey}"
+                                                              Modifiers="{Binding OverlayToggleHotkeyModifiers}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <CheckBox Grid.Column="0" Classes="SettingCheck Captioned" IsChecked="{Binding OverlayShowHotkeyHint}">
+                                            <StackPanel>
+                                                <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.HotkeyHint.Label}" />
+                                                <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.HotkeyHint.Description}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <StackPanel Grid.Column="1" Classes="SettingControl" Orientation="Horizontal" Spacing="8"
+                                                    IsEnabled="{Binding OverlayShowHotkeyHint}">
+                                            <TextBlock Classes="SettingCaption" Margin="0" VerticalAlignment="Center"
+                                                       Text="{Localize Settings.Overlay.HotkeyHint.Delay}" />
+                                            <NumericUpDown Value="{Binding OverlayHotkeyHintDelaySeconds, Mode=TwoWay}"
+                                                           Minimum="0" Maximum="120" Increment="1"
+                                                           FormatString="0"
+                                                           Width="120" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayPinClock}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.PinClock}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayShowLogo}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.ShowLogo}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayShowNotifications}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.ShowNotifications}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayMirrorOsNotifications}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.MirrorOsNotifications}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck Captioned" IsChecked="{Binding OverlayEnableForThirtyTwoBitGames}">
+                                        <StackPanel>
+                                            <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.ThirtyTwoBit.Label}" />
+                                            <TextBlock Classes="SettingCaption" Text="{Localize Settings.Overlay.ThirtyTwoBit.Description}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+
+                    <!-- ══ Capture: screenshots and recordings, taken through the overlay ══ -->
+                    <StackPanel Spacing="16"
+                                IsVisible="{Binding SelectedSection.Key, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Capture}">
+                        <TextBlock Classes="Caption" TextWrapping="Wrap"
+                                   Text="{Localize Settings.Capture.RequiresOverlay}"
+                                   IsVisible="{Binding !OverlayEnabled}" />
+                        <Border Classes="Card" IsEnabled="{Binding OverlayEnabled}">
+                            <StackPanel>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.ScreenshotFolder.Label}" />
+                                        <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                                               Width="380"
+                                                               Mode="Directory"
+                                                               DialogTitle="{Localize Settings.Overlay.ScreenshotFolder.Label}"
+                                                               Text="{Binding OverlayScreenshotOutputDirectory, Mode=TwoWay}"
+                                                               Watermark="{Localize Settings.Overlay.ScreenshotFolder.Placeholder}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.RecordingFolder.Label}" />
+                                        <components:PathPicker Grid.Column="1" Classes="SettingControl"
+                                                               Width="380"
+                                                               Mode="Directory"
+                                                               DialogTitle="{Localize Settings.Overlay.RecordingFolder.Label}"
+                                                               Text="{Binding OverlayRecordingOutputDirectory, Mode=TwoWay}"
+                                                               Watermark="{Localize Settings.Overlay.RecordingFolder.Placeholder}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.Codec}" />
+                                        <ComboBox Grid.Column="1" Classes="SettingControl"
+                                                  ItemsSource="{Binding AvailableOverlayCodecs}"
+                                                  SelectedItem="{Binding SelectedOverlayCodec}"
+                                                  Width="240" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.Quality}" />
+                                        <ComboBox Grid.Column="1" Classes="SettingControl"
+                                                  ItemsSource="{Binding AvailableOverlayQualities}"
+                                                  SelectedItem="{Binding SelectedOverlayQuality}"
+                                                  Width="240" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="SettingLabel" VerticalAlignment="Center"
+                                                   Text="{Localize Settings.Overlay.CaptureFps}" />
+                                        <NumericUpDown Grid.Column="1" Classes="SettingControl"
+                                                       Value="{Binding OverlayCaptureFps, Mode=TwoWay}"
+                                                       Minimum="15" Maximum="240" Increment="5"
+                                                       FormatString="0"
+                                                       Width="160" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayUseHardwareEncoder}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.UseHardwareEncoder}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayCaptureSystemAudio}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.CaptureSystemAudio}" />
+                                    </CheckBox>
+                                </Border>
+                                <Border Classes="SettingRow">
+                                    <CheckBox Classes="SettingCheck" IsChecked="{Binding OverlayCaptureMicrophone}">
+                                        <TextBlock Classes="SettingLabel" Text="{Localize Settings.Overlay.CaptureMicrophone}" />
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
 
                     <!-- ══ Plugins ═════════════════════════════════════════════ -->
                     <Border Classes="Card"

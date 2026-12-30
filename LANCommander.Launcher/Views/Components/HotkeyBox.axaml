@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             x:Class="LANCommander.Launcher.Views.Components.HotkeyBox"
+             x:DataType="components:HotkeyBox"
+             Focusable="True"
+             Cursor="Hand">
+
+    <!-- One field that shows the hotkey as keycaps. Click it (or focus it and press Enter) and it
+         records the next key pressed, with whatever modifiers are held; Esc cancels. -->
+    <UserControl.Styles>
+        <Style Selector="components|HotkeyBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="MinWidth" Value="200" />
+        </Style>
+        <Style Selector="Border#Field">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+            <Setter Property="Padding" Value="6,4,8,4" />
+        </Style>
+        <Style Selector="components|HotkeyBox:pointerover Border#Field">
+            <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBorderBrush}" />
+        </Style>
+        <Style Selector="components|HotkeyBox:focus-visible Border#Field, components|HotkeyBox.Listening Border#Field">
+            <Setter Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+        </Style>
+        <Style Selector="components|HotkeyBox:disabled Border#Field">
+            <Setter Property="Background" Value="{DynamicResource Gray3Brush}" />
+        </Style>
+        <Style Selector="components|HotkeyBox:disabled">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+
+        <!-- A key drawn as a keycap, as in the in-game overlay -->
+        <Style Selector="Border.KeyCap">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBorderStrongBrush}" />
+            <Setter Property="BorderThickness" Value="1,1,1,2" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusMedium}" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="MinWidth" Value="22" />
+        </Style>
+        <Style Selector="Border.KeyCap > TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeKicker}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border x:Name="Field">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding $parent[components:HotkeyBox].Keys}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="x:String">
+                            <Border Classes="KeyCap"><TextBlock Text="{Binding}" /></Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Localize Settings.Overlay.Hotkey.Listening}"
+                           IsVisible="{Binding $parent[components:HotkeyBox].IsListening}"
+                           Foreground="{DynamicResource TextTertiaryBrush}"
+                           FontSize="{DynamicResource FontSizeCaption}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <Icon Grid.Column="1" Type="Regular" Value="Keyboard" Width="14" Height="14" Margin="8,0,0,0"
+                  VerticalAlignment="Center"
+                  Foreground="{DynamicResource TextTertiaryBrush}" />
+        </Grid>
+    </Border>
+</UserControl>

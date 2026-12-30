@@ -363,11 +363,45 @@ public partial class DownloadQueueViewModel : ViewModelBase
 
     private void RefreshQueue() => _ = RefreshQueueAsync();
 
+    private bool _isRefreshing;
+    private bool _refreshRequested;
+
     private async Task RefreshQueueAsync()
     {
         // A debug fixture owns the queue (see DownloadQueueViewModel.Fixture.cs); don't let the
         // empty real queue wipe it.
         if (_installService == null || _fixtureActive)
+            return;
+
+        // All callers run on the UI dispatcher, so this guard needs no locking.
+        // RefreshQueueCoreAsync awaits media downloads before inserting new items,
+        // so re-entrant refreshes would otherwise race to download the same media
+        // into the same file. Coalesce them: run one at a time, re-run if requested.
+        if (_isRefreshing)
+        {
+            _refreshRequested = true;
+            return;
+        }
+
+        _isRefreshing = true;
+
+        try
+        {
+            do
+            {
+                _refreshRequested = false;
+                await RefreshQueueCoreAsync();
+            } while (_refreshRequested);
+        }
+        finally
+        {
+            _isRefreshing = false;
+        }
+    }
+
+    private async Task RefreshQueueCoreAsync()
+    {
+        if (_installService == null)
             return;
 
         var sourceIds = _installService.Queue.Select(i => i.Id).ToHashSet();

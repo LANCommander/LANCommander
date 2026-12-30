@@ -286,6 +286,154 @@ public class InterposerGameProcessStarterTests : IDisposable
     }
 
     /// <summary>
+    /// What gives the overlay its early injection: the SDK's before-resume callback runs with the
+    /// game's process ID while the game is still suspended, after the Interposer is in.
+    /// </summary>
+    [Fact]
+    public async Task TheBeforeResumeCallbackRunsWhileTheGameIsStillSuspended()
+    {
+        if (!OperatingSystem.IsWindows() || !Environment.Is64BitOperatingSystem)
+            return;
+
+        var game = SinglePlayerGame();
+        PlayerValues(game, ("OsVersion.Version", "WindowsXP"));
+
+        int? calledWith = null;
+        var suspended = false;
+
+        var context = Context(game, PingExe32()) with
+        {
+            BeforeResumeAsync = (pid, _) =>
+            {
+                calledWith = pid;
+                suspended = IsSuspended(pid);
+                return Task.CompletedTask;
+            },
+        };
+
+        using var started = await Starter(new FakeRelayClient(null)).StartAsync(context, CancellationToken.None);
+
+        started.ShouldNotBeNull();
+
+        try
+        {
+            calledWith.ShouldBe(started.Process.Id);
+            suspended.ShouldBeTrue();
+        }
+        finally
+        {
+            started.Process.Kill();
+            await started.Process.WaitForExitAsync();
+        }
+    }
+
+    /// <summary>
+    /// A game with the Interposer beside it is created suspended too, so the overlay gets in early
+    /// there as well; the proxy DLL itself loads once the game resumes.
+    /// </summary>
+    [Fact]
+    public async Task TheBeforeResumeCallbackRunsForAGameWithTheInterposerBesideIt()
+    {
+        if (!OperatingSystem.IsWindows() || !Environment.Is64BitOperatingSystem)
+            return;
+
+        var bin = Directory.CreateDirectory(Path.Combine(_installDirectory.FullName, "Proxy")).FullName;
+
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "x86", "LANCommander.Interposer.dll"), Path.Combine(bin, "version.dll"));
+        File.Copy(PingExe32().FileName, Path.Combine(bin, "ping.exe"));
+
+        int? calledWith = null;
+
+        var context = Context(SinglePlayerGame(), new ProcessStartInfo(Path.Combine(bin, "ping.exe"), "-n 30 127.0.0.1")
+        {
+            WorkingDirectory = bin,
+            UseShellExecute = true,
+        }) with
+        {
+            BeforeResumeAsync = (pid, _) =>
+            {
+                calledWith = pid;
+                return Task.CompletedTask;
+            },
+        };
+
+        using var started = await Starter(new FakeRelayClient(null)).StartAsync(context, CancellationToken.None);
+
+        started.ShouldNotBeNull();
+
+        try
+        {
+            calledWith.ShouldBe(started.Process.Id);
+        }
+        finally
+        {
+            started.Process.Kill();
+            await started.Process.WaitForExitAsync();
+        }
+    }
+
+    /// <summary>
+    /// The process the launcher starts for an injector action is the injector, not the game, so the
+    /// callback is not given it: the overlay would inject into the wrong process.
+    /// </summary>
+    [Fact]
+    public async Task TheBeforeResumeCallbackIsNotGivenAnInjector()
+    {
+        if (!OperatingSystem.IsWindows() || !Environment.Is64BitOperatingSystem)
+            return;
+
+        var bin = Directory.CreateDirectory(Path.Combine(_installDirectory.FullName, "Bin")).FullName;
+        var packaged = Path.Combine(AppContext.BaseDirectory, "x86");
+
+        File.Copy(Path.Combine(packaged, "LANCommander.Interposer.dll"), Path.Combine(bin, "LANCommander.Interposer.dll"));
+        File.Copy(Path.Combine(packaged, InjectorCommandLine.InjectorFileName), Path.Combine(bin, InjectorCommandLine.InjectorFileName));
+        File.Copy(PingExe32().FileName, Path.Combine(bin, "ping.exe"));
+
+        var game = SinglePlayerGame();
+        PlayerValues(game, ("OsVersion.Version", "WindowsXP"));
+
+        var called = false;
+
+        var context = Context(game, new ProcessStartInfo(Path.Combine(bin, InjectorCommandLine.InjectorFileName), "--launch ping.exe -n 30 127.0.0.1")
+        {
+            WorkingDirectory = bin,
+            UseShellExecute = true,
+        }) with
+        {
+            BeforeResumeAsync = (_, _) =>
+            {
+                called = true;
+                return Task.CompletedTask;
+            },
+        };
+
+        using var started = await Starter(new FakeRelayClient(null)).StartAsync(context, CancellationToken.None);
+
+        started.ShouldNotBeNull();
+
+        try
+        {
+            called.ShouldBeFalse();
+        }
+        finally
+        {
+            started.Process.Kill();
+            await started.Process.WaitForExitAsync();
+        }
+    }
+
+    // Whether the game's main thread -- its first -- has yet to run. The Interposer starts threads of
+    // its own when it loads (its pipes), which do run.
+    private static bool IsSuspended(int pid)
+    {
+        using var process = Process.GetProcessById(pid);
+
+        var main = process.Threads.Cast<ProcessThread>().MinBy(thread => thread.StartTime)!;
+
+        return main.ThreadState == System.Diagnostics.ThreadState.Wait && main.WaitReason == ThreadWaitReason.Suspended;
+    }
+
+    /// <summary>
     /// The whole way through: a 32-bit game, started by this 64-bit test through the Interposer's
     /// injector, joins a real relay server in the network the session named.
     /// </summary>

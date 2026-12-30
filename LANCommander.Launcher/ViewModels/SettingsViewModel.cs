@@ -4,9 +4,12 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Data.Converters;
+using Key = Avalonia.Input.Key;
+using KeyModifiers = Avalonia.Input.KeyModifiers;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LANCommander.Launcher.Input;
 using LANCommander.Launcher.Localization;
 using LANCommander.Launcher.Plugins.Extensions;
 using LANCommander.Launcher.Services;
@@ -110,6 +113,66 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty]
     private ProtonSettingsViewModel? _proton;
+    // Overlay and Capture Settings: the in-game overlay, and the screenshots / recordings taken through it
+    [ObservableProperty]
+    private bool _overlayEnabled;
+
+    [ObservableProperty]
+    private bool _overlayShowLogo = true;
+
+    [ObservableProperty]
+    private Key _overlayToggleHotkeyKey = Key.F1;
+
+    [ObservableProperty]
+    private KeyModifiers _overlayToggleHotkeyModifiers = KeyModifiers.Shift;
+
+    [ObservableProperty]
+    private string _overlayRecordingOutputDirectory = string.Empty;
+
+    [ObservableProperty]
+    private string _overlayScreenshotOutputDirectory = string.Empty;
+
+    [ObservableProperty]
+    private OverlayVideoCodec _selectedOverlayCodec = OverlayVideoCodec.H264;
+
+    [ObservableProperty]
+    private ObservableCollection<OverlayVideoCodec> _availableOverlayCodecs = new();
+
+    [ObservableProperty]
+    private int _overlayCaptureFps = 60;
+
+    [ObservableProperty]
+    private OverlayVideoQuality _selectedOverlayQuality = OverlayVideoQuality.High;
+
+    [ObservableProperty]
+    private ObservableCollection<OverlayVideoQuality> _availableOverlayQualities = new();
+
+    [ObservableProperty]
+    private bool _overlayUseHardwareEncoder = true;
+
+    [ObservableProperty]
+    private bool _overlayCaptureSystemAudio = true;
+
+    [ObservableProperty]
+    private bool _overlayCaptureMicrophone;
+
+    [ObservableProperty]
+    private bool _overlayShowNotifications = true;
+
+    [ObservableProperty]
+    private bool _overlayMirrorOsNotifications = true;
+
+    [ObservableProperty]
+    private bool _overlayEnableForThirtyTwoBitGames;
+
+    [ObservableProperty]
+    private bool _overlayShowHotkeyHint = true;
+
+    [ObservableProperty]
+    private int _overlayHotkeyHintDelaySeconds = 5;
+
+    [ObservableProperty]
+    private bool _overlayPinClock;
 
     // Debug Settings
     [ObservableProperty]
@@ -229,6 +292,13 @@ public partial class SettingsViewModel : ViewModelBase
         foreach (var theme in Enum.GetValues<NotificationSoundTheme>())
             AvailableSoundThemes.Add(theme);
 
+        // Initialize overlay capture options
+        foreach (var codec in Enum.GetValues<OverlayVideoCodec>())
+            AvailableOverlayCodecs.Add(codec);
+
+        foreach (var quality in Enum.GetValues<OverlayVideoQuality>())
+            AvailableOverlayQualities.Add(quality);
+
         // Initialize log levels
         foreach (var level in Enum.GetValues<LogLevel>())
             AvailableLogLevels.Add(level);
@@ -255,6 +325,10 @@ public partial class SettingsViewModel : ViewModelBase
         if (IsProtonAvailable)
             Sections.Add(new SettingsSectionItem(SettingsSectionItem.ProtonKey, "Wine",
                 Localize(Strings.Settings.Sections.Proton.Title), Localize(Strings.Settings.Sections.Proton.Description)));
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.OverlayKey, "Stack",
+            Localize(Strings.Settings.Overlay.Heading), Localize(Strings.Settings.Sections.Overlay.Description)));
+        Sections.Add(new SettingsSectionItem(SettingsSectionItem.CaptureKey, "Camera",
+            Localize(Strings.Settings.Capture.Heading), Localize(Strings.Settings.Sections.Capture.Description)));
 
         Sections.Add(new SettingsSectionItem(SettingsSectionItem.PluginsKey, "Package",
             Localize(Strings.Plugins.Title), Localize(Strings.Settings.Sections.Plugins.Description)));
@@ -358,6 +432,34 @@ public partial class SettingsViewModel : ViewModelBase
 
             Proton.Load(settings.Proton);
         }
+        // Overlay settings
+        OverlayEnabled = settings.Overlay.Enabled;
+        OverlayShowLogo = settings.Overlay.ShowLogo;
+        // A key the overlay can't read falls back to Shift+F1, as OverlayService does
+        if (Hotkeys.ParseKey(settings.Overlay.ToggleHotkeyKey) is { } hotkey)
+        {
+            OverlayToggleHotkeyKey = hotkey;
+            OverlayToggleHotkeyModifiers = Hotkeys.ParseModifiers(settings.Overlay.ToggleHotkeyModifiers);
+        }
+        else
+        {
+            OverlayToggleHotkeyKey = Key.F1;
+            OverlayToggleHotkeyModifiers = KeyModifiers.Shift;
+        }
+        OverlayRecordingOutputDirectory = settings.Overlay.RecordingOutputDirectory ?? string.Empty;
+        OverlayScreenshotOutputDirectory = settings.Overlay.ScreenshotOutputDirectory ?? string.Empty;
+        SelectedOverlayCodec = settings.Overlay.Codec;
+        OverlayCaptureFps = settings.Overlay.CaptureFps;
+        SelectedOverlayQuality = settings.Overlay.Quality;
+        OverlayUseHardwareEncoder = settings.Overlay.UseHardwareEncoder;
+        OverlayCaptureSystemAudio = settings.Overlay.CaptureSystemAudio;
+        OverlayCaptureMicrophone = settings.Overlay.CaptureMicrophone;
+        OverlayShowNotifications = settings.Overlay.ShowOverlayNotifications;
+        OverlayMirrorOsNotifications = settings.Overlay.MirrorOsNotifications;
+        OverlayEnableForThirtyTwoBitGames = settings.Overlay.EnableForThirtyTwoBitGames;
+        OverlayShowHotkeyHint = settings.Overlay.ShowHotkeyHint;
+        OverlayHotkeyHintDelaySeconds = settings.Overlay.HotkeyHintDelaySeconds;
+        OverlayPinClock = settings.Overlay.PinClock;
 
         // Debug settings
         EnableScriptDebugging = settings.Debug.EnableScriptDebugging;
@@ -430,6 +532,25 @@ public partial class SettingsViewModel : ViewModelBase
 
                 // Proton settings
                 Proton?.Apply(s.Proton);
+                // Overlay settings
+                s.Overlay.Enabled = OverlayEnabled;
+                s.Overlay.ShowLogo = OverlayShowLogo;
+                s.Overlay.ToggleHotkeyKey = (OverlayToggleHotkeyKey == Key.None ? Key.F1 : OverlayToggleHotkeyKey).ToString();
+                s.Overlay.ToggleHotkeyModifiers = Hotkeys.FormatModifiers(OverlayToggleHotkeyModifiers);
+                s.Overlay.RecordingOutputDirectory = OverlayRecordingOutputDirectory?.Trim() ?? string.Empty;
+                s.Overlay.ScreenshotOutputDirectory = OverlayScreenshotOutputDirectory?.Trim() ?? string.Empty;
+                s.Overlay.Codec = SelectedOverlayCodec;
+                s.Overlay.CaptureFps = Math.Clamp(OverlayCaptureFps, 15, 240);
+                s.Overlay.Quality = SelectedOverlayQuality;
+                s.Overlay.UseHardwareEncoder = OverlayUseHardwareEncoder;
+                s.Overlay.CaptureSystemAudio = OverlayCaptureSystemAudio;
+                s.Overlay.CaptureMicrophone = OverlayCaptureMicrophone;
+                s.Overlay.ShowOverlayNotifications = OverlayShowNotifications;
+                s.Overlay.MirrorOsNotifications = OverlayMirrorOsNotifications;
+                s.Overlay.EnableForThirtyTwoBitGames = OverlayEnableForThirtyTwoBitGames;
+                s.Overlay.ShowHotkeyHint = OverlayShowHotkeyHint;
+                s.Overlay.HotkeyHintDelaySeconds = Math.Clamp(OverlayHotkeyHintDelaySeconds, 0, 120);
+                s.Overlay.PinClock = OverlayPinClock;
 
                 // Debug settings
                 s.Debug.EnableScriptDebugging = EnableScriptDebugging;
@@ -576,6 +697,8 @@ public partial class SettingsSectionItem : ObservableObject
     public const string NotificationsKey = "Notifications";
     public const string CompatibilityKey = "Compatibility";
     public const string ProtonKey = "Proton";
+    public const string OverlayKey = "Overlay";
+    public const string CaptureKey = "Capture";
     public const string PluginsKey = "Plugins";
     public const string UpdatesKey = "Updates";
     public const string AdvancedKey = "Advanced";

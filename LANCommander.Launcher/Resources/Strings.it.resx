@@ -1997,6 +1997,81 @@
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
     <value>Imposta i valori predefiniti del launcher. Possono essere modificati per ogni gioco.</value>
   </data>
+  <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
+    <value>Mostra il launcher sopra i tuoi giochi mentre giochi.</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>Scegli dove salvare screenshot e registrazioni e come codificare le registrazioni.</value>
+  </data>
+  <data name="Settings.Overlay.Heading" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Label" xml:space="preserve">
+    <value>Attiva l&apos;overlay in gioco</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
+    <value>Attiva un overlay di gioco per chat, notifiche, screenshot e registrazione delle partite. L&apos;iniezione può essere rilevata da alcuni sistemi anti-cheat.</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
+    <value>Scorciatoia di attivazione</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
+    <value>Apre e chiude l&apos;overlay.</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>Premi una combinazione di tasti…</value>
+  </data>
+  <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
+    <value>Mostra il logo del gioco quando l&apos;overlay è aperto</value>
+  </data>
+  <data name="Settings.Overlay.ShowNotifications" xml:space="preserve">
+    <value>Mostra le notifiche nell&apos;overlay</value>
+  </data>
+  <data name="Settings.Overlay.MirrorOsNotifications" xml:space="preserve">
+    <value>Replica le notifiche del desktop nell&apos;overlay</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Label" xml:space="preserve">
+    <value>Attiva l&apos;overlay per i giochi a 32 bit (sperimentale)</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
+    <value>I giochi a 32 bit, di solito titoli datati, vengono spesso eseguiti tramite un livello di traduzione dove l&apos;overlay può bloccare o arrestare il gioco.</value>
+  </data>
+  <data name="Settings.Capture.Heading" xml:space="preserve">
+    <value>Acquisizione</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>Screenshot e registrazioni vengono acquisiti tramite l&apos;overlay di gioco. Attiva l&apos;overlay per usarli.</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
+    <value>Cartella degli screenshot</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Placeholder" xml:space="preserve">
+    <value>Cartella Immagini di sistema</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Label" xml:space="preserve">
+    <value>Cartella delle registrazioni</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Placeholder" xml:space="preserve">
+    <value>Cartella Video di sistema</value>
+  </data>
+  <data name="Settings.Overlay.Codec" xml:space="preserve">
+    <value>Codec video</value>
+  </data>
+  <data name="Settings.Overlay.Quality" xml:space="preserve">
+    <value>Qualità</value>
+  </data>
+  <data name="Settings.Overlay.CaptureFps" xml:space="preserve">
+    <value>Frequenza fotogrammi di registrazione</value>
+  </data>
+  <data name="Settings.Overlay.UseHardwareEncoder" xml:space="preserve">
+    <value>Usa un codificatore hardware se disponibile</value>
+  </data>
+  <data name="Settings.Overlay.CaptureSystemAudio" xml:space="preserve">
+    <value>Acquisisci l&apos;audio di sistema</value>
+  </data>
+  <data name="Settings.Overlay.CaptureMicrophone" xml:space="preserve">
+    <value>Acquisisci il microfono</value>
+  </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>Plugin</value>
   </data>
@@ -4222,5 +4297,71 @@
   </data>
   <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
     <value>Scegli chi gioca a ogni apertura del launcher, invece di accedere all'ultimo profilo usato.</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>Overlay di gioco pronto</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>per aprire l'overlay</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>Cattura</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>Impostazioni</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>Registra</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>La cattura non è disponibile su questa piattaforma.</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>ULTIMO SCREENSHOT</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>I percorsi di cattura si possono configurare in Impostazioni.</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>La chat non è disponibile offline.</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>NOTIFICHE</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>Messaggi di chat</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>SULLO SCHERMO</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>Cambia la scorciatoia e i percorsi di cattura in Impostazioni.</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>Bassa</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>Alta</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>Molto alta</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>Mostra quali tasti aprono l'overlay all'avvio di un gioco</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>Appare come notifica poco dopo che l'overlay compare nel gioco.</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>Ritardo (secondi)</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>Mantieni un orologio sullo schermo durante il gioco</value>
   </data>
 </root>

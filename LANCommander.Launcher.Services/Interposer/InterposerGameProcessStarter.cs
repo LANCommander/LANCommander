@@ -97,6 +97,12 @@ public sealed class InterposerGameProcessStarter(
         interposer.RelayStateChanged += (_, e) =>
             logger.LogInformation("Relay for game {GameId}: {State} {Address}", context.GameId, e.State, e.VirtualAddress);
 
+        // The game is still suspended here, so whatever has to be in it before it starts (the overlay)
+        // gets in first. Not for the injector: the process this service starts is the injector, and
+        // it starts the game itself.
+        if (deployment != InterposerDeployment.Injector && context.BeforeResumeAsync != null)
+            interposer.LaunchHooks.Add((process, token) => context.BeforeResumeAsync(process.ProcessId, token));
+
         try
         {
             Process process;
@@ -104,21 +110,21 @@ public sealed class InterposerGameProcessStarter(
             switch (deployment)
             {
                 case InterposerDeployment.Injector:
-                    process = interposer.Start(new ProcessStartInfo(injector!.Executable, injector.Arguments)
+                    process = await interposer.StartAsync(new ProcessStartInfo(injector!.Executable, injector.Arguments)
                     {
                         // Where the injector would have started it
                         WorkingDirectory = Path.GetDirectoryName(injector.Executable),
-                    }, injector.DllPath);
+                    }, injector.DllPath, cancellationToken);
                     break;
 
                 case InterposerDeployment.Proxy:
                     context.StartInfo.FileName = executable;
-                    process = interposer.StartWithProxy(context.StartInfo);
+                    process = await interposer.StartWithProxyAsync(context.StartInfo, cancellationToken);
                     break;
 
                 default:
                     context.StartInfo.FileName = executable;
-                    process = interposer.Start(context.StartInfo);
+                    process = await interposer.StartAsync(context.StartInfo, cancellationToken: cancellationToken);
                     break;
             }
 
@@ -150,6 +156,13 @@ public sealed class InterposerGameProcessStarter(
 
             // The InterposerService holds the overrides and pipes the game reads; it lives as long as the game
             return new StartedGameProcess(process, new GameLifetime(registration, presence, connections, matches, interposer));
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled while the game was suspended; the Interposer has already terminated it
+            interposer.Dispose();
+
+            throw;
         }
         catch (Exception ex) when (ex is InjectionException or Win32Exception)
         {

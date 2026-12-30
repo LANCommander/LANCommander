@@ -115,6 +115,16 @@ public partial class ChatWindowViewModel : ViewModelBase
             SelectedThread = Threads[0];
     }
 
+    /// <summary>
+    /// Marks the open conversation read, for a view that has just come on screen with it already
+    /// selected (selecting a thread marks it read on its own).
+    /// </summary>
+    public void MarkSelectedThreadRead()
+    {
+        if (SelectedThread is { HasUnread: true } thread)
+            _ = MarkThreadReadAsync(thread);
+    }
+
     /// <summary>Someone started a thread with this user; listen to it like the rest</summary>
     private void OnThreadAdded(ChatThread thread) => Dispatcher.UIThread.Post(() =>
     {

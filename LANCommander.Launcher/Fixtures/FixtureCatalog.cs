@@ -17,6 +17,7 @@ public static class FixtureCatalog
         .. DepotFixtures.All,
         .. GameDetailFixtures.All,
         .. OverlayFixtures.All,
+        .. InGameOverlayFixtures.All,
         .. DownloadFixtures.All,
         .. VerifyFixtures.All,
         .. SettingsFixtures.All,

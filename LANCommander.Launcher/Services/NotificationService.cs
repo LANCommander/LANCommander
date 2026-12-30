@@ -25,6 +25,25 @@ public class NotificationService(
     ILogger<NotificationService> logger,
     IServiceProvider serviceProvider)
 {
+    /// <summary>
+    /// Raised when a user-facing notification is shown, so other sinks (e.g. the in-game
+    /// <see cref="OverlayService"/>) can mirror it. Handlers are responsible for their own thread
+    /// marshalling; this may fire from a background thread.
+    /// </summary>
+    public event Action<OverlayNotificationRequest>? NotificationRaised;
+
+    private void RaiseOverlay(string title, string? message = null, string? iconPath = null)
+    {
+        try
+        {
+            NotificationRaised?.Invoke(new OverlayNotificationRequest(title, message, iconPath));
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "An overlay notification mirror handler threw");
+        }
+    }
+
     private NotificationSettings GetNotificationSettings()
     {
         using var scope = serviceProvider.CreateScope();
@@ -52,6 +71,8 @@ public class NotificationService(
         var settings = GetNotificationSettings();
         if (!settings.NotifyOnInstallComplete)
             return;
+
+        RaiseOverlay(Localize(Strings.Notifications.InstallComplete.Title), Localize(Strings.Notifications.InstallComplete.Message, gameTitle), gridImagePath ?? iconImagePath);
 
         try
         {
@@ -83,6 +104,8 @@ public class NotificationService(
         var settings = GetNotificationSettings();
         if (!settings.NotifyOnInstallFailed)
             return;
+
+        RaiseOverlay(Localize(Strings.Notifications.InstallFailed.Title), Localize(Strings.Notifications.InstallFailed.Message, gameTitle));
 
         try
         {
@@ -129,6 +152,8 @@ public class NotificationService(
             var title = string.Equals(threadTitle, senderName, StringComparison.OrdinalIgnoreCase)
                 ? senderName
                 : Localize(Strings.Notifications.MessageInThread, senderName, threadTitle);
+
+            RaiseOverlay(title, body);
 
             var builder = NotificationBuilder.Create(title)
                 .WithBody(body)

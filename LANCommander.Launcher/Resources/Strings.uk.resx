@@ -1997,6 +1997,81 @@
   <data name="Settings.Compatibility.InterposerDefaults.Description" xml:space="preserve">
     <value>Задає типові значення лаунчера. Їх можна перевизначити для кожної гри.</value>
   </data>
+  <data name="Settings.Sections.Overlay.Description" xml:space="preserve">
+    <value>Показуйте лаунчер поверх ігор під час гри.</value>
+  </data>
+  <data name="Settings.Sections.Capture.Description" xml:space="preserve">
+    <value>Виберіть, куди зберігати знімки екрана та записи і як кодувати записи.</value>
+  </data>
+  <data name="Settings.Overlay.Heading" xml:space="preserve">
+    <value>Оверлей</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Label" xml:space="preserve">
+    <value>Увімкнути ігровий оверлей</value>
+  </data>
+  <data name="Settings.Overlay.Enabled.Description" xml:space="preserve">
+    <value>Вмикає ігровий оверлей для чату, сповіщень, знімків екрана та запису ігрового процесу. Деякі античит-системи можуть виявити впровадження.</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Label" xml:space="preserve">
+    <value>Гаряча клавіша перемикання</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Description" xml:space="preserve">
+    <value>Відкриває й закриває оверлей.</value>
+  </data>
+  <data name="Settings.Overlay.Hotkey.Listening" xml:space="preserve">
+    <value>Натисніть комбінацію клавіш…</value>
+  </data>
+  <data name="Settings.Overlay.ShowLogo" xml:space="preserve">
+    <value>Показувати логотип гри, коли оверлей відкрито</value>
+  </data>
+  <data name="Settings.Overlay.ShowNotifications" xml:space="preserve">
+    <value>Показувати сповіщення в оверлеї</value>
+  </data>
+  <data name="Settings.Overlay.MirrorOsNotifications" xml:space="preserve">
+    <value>Дублювати сповіщення робочого столу в оверлеї</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Label" xml:space="preserve">
+    <value>Увімкнути оверлей для 32-бітних ігор (експериментально)</value>
+  </data>
+  <data name="Settings.Overlay.ThirtyTwoBit.Description" xml:space="preserve">
+    <value>32-бітні ігри, зазвичай старі, часто працюють через шар трансляції, де оверлей може спричинити зависання або збій гри.</value>
+  </data>
+  <data name="Settings.Capture.Heading" xml:space="preserve">
+    <value>Запис</value>
+  </data>
+  <data name="Settings.Capture.RequiresOverlay" xml:space="preserve">
+    <value>Знімки екрана та записи створюються через ігровий оверлей. Увімкніть оверлей, щоб ними користуватися.</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Label" xml:space="preserve">
+    <value>Тека для знімків екрана</value>
+  </data>
+  <data name="Settings.Overlay.ScreenshotFolder.Placeholder" xml:space="preserve">
+    <value>Системна тека «Зображення»</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Label" xml:space="preserve">
+    <value>Тека для записів</value>
+  </data>
+  <data name="Settings.Overlay.RecordingFolder.Placeholder" xml:space="preserve">
+    <value>Системна тека «Відео»</value>
+  </data>
+  <data name="Settings.Overlay.Codec" xml:space="preserve">
+    <value>Відеокодек</value>
+  </data>
+  <data name="Settings.Overlay.Quality" xml:space="preserve">
+    <value>Якість</value>
+  </data>
+  <data name="Settings.Overlay.CaptureFps" xml:space="preserve">
+    <value>Частота кадрів запису</value>
+  </data>
+  <data name="Settings.Overlay.UseHardwareEncoder" xml:space="preserve">
+    <value>Використовувати апаратний кодувальник, якщо доступний</value>
+  </data>
+  <data name="Settings.Overlay.CaptureSystemAudio" xml:space="preserve">
+    <value>Записувати системний звук</value>
+  </data>
+  <data name="Settings.Overlay.CaptureMicrophone" xml:space="preserve">
+    <value>Записувати мікрофон</value>
+  </data>
   <data name="Plugins.Title" xml:space="preserve">
     <value>Плагіни</value>
   </data>
@@ -4222,5 +4297,71 @@
   </data>
   <data name="Settings.UserInterface.AlwaysShowProfileSelection.Description" xml:space="preserve">
     <value>Вибирайте, хто грає, щоразу під час відкриття лаунчера, замість входу в останній використаний профіль.</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Title" xml:space="preserve">
+    <value>Ігровий оверлей готовий</value>
+  </data>
+  <data name="Overlay.HotkeyHint.Message" xml:space="preserve">
+    <value>щоб відкрити оверлей</value>
+  </data>
+  <data name="Overlay.Dock.Capture" xml:space="preserve">
+    <value>Запис</value>
+  </data>
+  <data name="Overlay.Dock.Settings" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="Overlay.Dock.Screenshot" xml:space="preserve">
+    <value>Знімок екрана</value>
+  </data>
+  <data name="Overlay.Dock.Record" xml:space="preserve">
+    <value>Записати</value>
+  </data>
+  <data name="Overlay.Capture.Unsupported" xml:space="preserve">
+    <value>Запис недоступний на цій платформі.</value>
+  </data>
+  <data name="Overlay.Capture.LastScreenshot" xml:space="preserve">
+    <value>ОСТАННІЙ ЗНІМОК ЕКРАНА</value>
+  </data>
+  <data name="Overlay.Capture.FoldersHint" xml:space="preserve">
+    <value>Шляхи для запису можна налаштувати в розділі «Налаштування».</value>
+  </data>
+  <data name="Overlay.Chat.Unavailable" xml:space="preserve">
+    <value>Чат недоступний в офлайн-режимі.</value>
+  </data>
+  <data name="Overlay.Settings.Notifications" xml:space="preserve">
+    <value>СПОВІЩЕННЯ</value>
+  </data>
+  <data name="Overlay.Settings.ChatMessages" xml:space="preserve">
+    <value>Повідомлення чату</value>
+  </data>
+  <data name="Overlay.Settings.OnScreen" xml:space="preserve">
+    <value>НА ЕКРАНІ</value>
+  </data>
+  <data name="Overlay.Settings.MoreInLauncher" xml:space="preserve">
+    <value>Змініть гарячу клавішу та шляхи для запису в розділі «Налаштування».</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Low" xml:space="preserve">
+    <value>Низька</value>
+  </data>
+  <data name="Overlay.Settings.Quality.Medium" xml:space="preserve">
+    <value>Середня</value>
+  </data>
+  <data name="Overlay.Settings.Quality.High" xml:space="preserve">
+    <value>Висока</value>
+  </data>
+  <data name="Overlay.Settings.Quality.VeryHigh" xml:space="preserve">
+    <value>Дуже висока</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Label" xml:space="preserve">
+    <value>Показувати, які клавіші відкривають оверлей, під час запуску гри</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Description" xml:space="preserve">
+    <value>З'являється як сповіщення невдовзі після появи оверлею в грі.</value>
+  </data>
+  <data name="Settings.Overlay.HotkeyHint.Delay" xml:space="preserve">
+    <value>Затримка (секунди)</value>
+  </data>
+  <data name="Settings.Overlay.PinClock" xml:space="preserve">
+    <value>Показувати годинник на екрані під час гри</value>
   </data>
 </root>

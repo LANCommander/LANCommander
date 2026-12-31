@@ -178,6 +178,7 @@ public sealed class FixtureContext : IDisposable
         services.AddSingleton<NotificationService>();
         services.AddSingleton<TaskbarProgressService>();
         services.AddSingleton<INavigationService, NavigationService>();
+        services.AddSingleton<LANCommander.Launcher.Services.Steam.SteamAutoSync>();
         services.AddSingleton<IViewRegistry>(_ => App.CreateViewRegistry());
 
         // Plugins install into an empty scratch folder, and none are loaded

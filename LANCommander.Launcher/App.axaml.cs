@@ -243,6 +243,8 @@ public partial class App : Application
 
                 LauncherLibraries.RemoveLegacyLayout(_logger);
 
+                Services!.GetRequiredService<LANCommander.Launcher.Services.Steam.SteamAutoSync>().Start();
+
                 return Task.CompletedTask;
             }),
             new StartupStep("connecting and loading your library", async () =>
@@ -483,6 +485,7 @@ public partial class App : Application
             return listening;
         });
         services.AddSingleton<ProtocolRequestHandler>();
+        services.AddSingleton<LANCommander.Launcher.Services.Steam.SteamAutoSync>();
         services.AddSingleton<INavigationService, NavigationService>();
 
         // View registry: seed the built-in view model -> view mappings that were previously declared

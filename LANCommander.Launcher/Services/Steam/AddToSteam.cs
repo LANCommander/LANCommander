@@ -12,8 +12,8 @@ public static class AddToSteam
 {
     private const string FailureTitle = "Couldn't Add to Steam";
 
-    // Two games added at once would each close Steam and write over the other's shortcut
-    private static readonly SemaphoreSlim Lock = new(1, 1);
+    // Two changes at once would each close Steam and write over the other's. Auto-sync takes this too
+    internal static readonly SemaphoreSlim Lock = new(1, 1);
 
     /// <param name="launchArguments">See <see cref="SteamShortcutWriter"/>.</param>
     public static async Task RunAsync(IServiceProvider services, Guid gameId, IReadOnlyList<string> launchArguments, ILogger logger)

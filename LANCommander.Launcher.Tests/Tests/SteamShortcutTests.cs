@@ -125,6 +125,28 @@ public sealed class SteamShortcutTests : IDisposable
     }
 
     [Fact]
+    public void Removing_a_game_takes_its_artwork_and_leaves_the_rest()
+    {
+        Directory.CreateDirectory(Config);
+        File.WriteAllBytes(Shortcuts, ExistingFile());
+
+        var other = Guid.NewGuid();
+
+        Writer().Write(new SteamGame(GameId, "Half-Life") { Cover = Image("a", Png), Icon = Image("b", Png) });
+        var kept = Writer().Write(new SteamGame(other, "Quake") { Cover = Image("c", Jpeg) });
+
+        Assert.True(Writer().Remove(GameId));
+
+        Assert.Equal(["Café", "Quake"], SteamShortcutsFile.Load(Shortcuts).Shortcuts.Select(s => s.Name));
+        Assert.Equal([$"{kept.AppId}p.jpg"], Directory.GetFiles(Path.Combine(Config, "grid")).Select(f => Path.GetFileName(f)!));
+        Assert.False(Writer().Remove(GameId));
+
+        // Positions close up, so the file reads as if the game had never been in it
+        Assert.True(Writer().Remove(other));
+        Assert.Equal(ExistingFile(), File.ReadAllBytes(Shortcuts));
+    }
+
+    [Fact]
     public void A_file_that_cannot_be_read_is_left_alone()
     {
         var damaged = ExistingFile()[..^10];

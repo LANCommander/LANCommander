@@ -199,6 +199,29 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Steam Section -->
+                <Border Classes="Card" Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Steam" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+
+                        <StackPanel Spacing="4">
+                            <CheckBox IsChecked="{Binding SyncGamesWithSteam}"
+                                      Content="Add games to Steam when installed, and remove them when uninstalled" />
+                            <TextBlock Text="Steam can only be updated while it's closed. If it's open, changes wait until you exit it."
+                                       Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12"
+                                    IsVisible="{Binding PendingSteamChanges, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding PendingSteamChanges}" VerticalAlignment="Center" />
+                            <Button Content="Update Steam Now"
+                                    Command="{Binding UpdateSteamCommand}"
+                                    Padding="12,8"
+                                    Classes="Secondary" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
                 <!-- Updates Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">

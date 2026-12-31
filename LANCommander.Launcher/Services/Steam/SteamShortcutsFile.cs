@@ -103,6 +103,15 @@ public sealed class SteamShortcutsFile
         return new SteamShortcut(node);
     }
 
+    public void Remove(SteamShortcut shortcut)
+    {
+        Root.Children.Remove(shortcut.Node);
+
+        // Entries are keyed by position, so close the gap
+        for (var i = 0; i < Root.Children.Count; i++)
+            Root.Children[i].Name = i.ToString();
+    }
+
     private static void ReadChildren(BinaryReader reader, Node parent)
     {
         while (true)
@@ -197,7 +206,7 @@ public sealed class SteamShortcutsFile
     internal sealed class Node(NodeType type, string name)
     {
         public NodeType Type { get; } = type;
-        public string Name { get; } = name;
+        public string Name { get; set; } = name;
         public byte[] Value { get; set; } = [];
         public List<Node> Children { get; } = [];
 
@@ -212,6 +221,8 @@ public sealed class SteamShortcut
     private readonly SteamShortcutsFile.Node _node;
 
     internal SteamShortcut(SteamShortcutsFile.Node node) => _node = node;
+
+    internal SteamShortcutsFile.Node Node => _node;
 
     /// <summary>The id Steam names the shortcut's artwork files after.</summary>
     public uint AppId

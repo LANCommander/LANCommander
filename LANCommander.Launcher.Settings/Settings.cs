@@ -8,6 +8,7 @@
         public FilterSettings Filter { get; set; } = new();
         public NotificationSettings Notifications { get; set; } = new();
         public PluginSettings Plugins { get; set; } = new();
+        public SteamSettings Steam { get; set; } = new();
         public WindowSettings Window { get; set; } = new();
     }
 }

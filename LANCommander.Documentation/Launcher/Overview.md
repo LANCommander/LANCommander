@@ -28,6 +28,8 @@ Right-click an installed game and choose **Add to Steam** to put it in your Stea
 
 Playing the game from Steam starts it through the launcher, so your saves and play time are still kept. Choose **Add to Steam** again to update the shortcut after the game's artwork changes or the launcher moves.
 
+To do this automatically, open **Settings** and turn on **Add games to Steam when installed, and remove them when uninstalled** under **Steam**, then save. If Steam is open, changes wait until you exit it, or you can click **Update Steam Now** to restart it. Uninstalling a game also removes a shortcut you added from its menu. Games that were already installed aren't added.
+
 ### Searching and Filtering
 The bar at the bottom of the library has a search box, buttons for grid, list, and horizontal views, and a filter button. Click the filter button to open **Advanced filters**, where you can:
 

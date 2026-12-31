@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LANCommander.Launcher.Services;
 using LANCommander.Launcher.Services.Interposer;
+using LANCommander.Launcher.Services.Steam;
 using LANCommander.Launcher.Settings;
 using LANCommander.SDK.Models;
 using LANCommander.SDK.Providers;
@@ -72,6 +73,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private InterposerSettingsViewModel? _interposer;
 
+    // Steam Settings
+    [ObservableProperty]
+    private bool _syncGamesWithSteam;
+
+    /// <summary>How many games are waiting for Steam to close, or null when none are.</summary>
+    [ObservableProperty]
+    private string? _pendingSteamChanges;
+
     // Debug Settings
     [ObservableProperty]
     private bool _enableScriptDebugging;
@@ -114,6 +123,9 @@ public partial class SettingsViewModel : ViewModelBase
         _serviceProvider = serviceProvider;
         _logger = serviceProvider.GetRequiredService<ILogger<SettingsViewModel>>();
         _navigationService = serviceProvider.GetRequiredService<INavigationService>();
+
+        if (serviceProvider.GetService<SteamAutoSync>() is { } steamAutoSync)
+            steamAutoSync.Changed += (_, _) => Dispatcher.UIThread.Post(RefreshPendingSteamChanges);
 
         // Initialize available cultures
         var cultures = new[]
@@ -190,6 +202,10 @@ public partial class SettingsViewModel : ViewModelBase
         if (IsCompatibilityAvailable)
             _ = Interposer.LoadDevicesAsync(scope.ServiceProvider.GetRequiredService<Services.Platform.IDeviceCatalog>());
 
+        // Steam settings
+        SyncGamesWithSteam = settings.Steam.AutoSync;
+        RefreshPendingSteamChanges();
+
         // Debug settings
         EnableScriptDebugging = settings.Debug.EnableScriptDebugging;
         LoggingPath = settings.Debug.LoggingPath ?? "Logs";
@@ -263,6 +279,8 @@ public partial class SettingsViewModel : ViewModelBase
                 s.Debug.LogLevel = SelectedLogLevel;
             });
 
+            _serviceProvider.GetRequiredService<SteamAutoSync>().SetEnabled(SyncGamesWithSteam);
+
             StatusMessage = "Settings saved!";
             _logger.LogInformation("Settings saved successfully");
             
@@ -278,6 +296,22 @@ public partial class SettingsViewModel : ViewModelBase
             IsSaving = false;
         }
     }
+
+    private void RefreshPendingSteamChanges()
+    {
+        var count = _serviceProvider.GetRequiredService<SteamAutoSync>().PendingCount;
+
+        PendingSteamChanges = count switch
+        {
+            0 => null,
+            1 => "1 change is waiting for Steam to close.",
+            _ => $"{count} changes are waiting for Steam to close.",
+        };
+    }
+
+    /// <summary>Makes the waiting changes to Steam now, restarting it if the user agrees.</summary>
+    [RelayCommand]
+    private Task UpdateSteamAsync() => _serviceProvider.GetRequiredService<SteamAutoSync>().ApplyNowAsync();
 
     [RelayCommand]
     private void AddInstallDirectory()

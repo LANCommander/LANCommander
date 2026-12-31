@@ -49,7 +49,7 @@ public sealed class SteamShortcutWriter(string configDirectory, IReadOnlyList<st
     public SteamShortcut Write(SteamGame game)
     {
         var file = SteamShortcutsFile.Load(ShortcutsPath);
-        var link = $"lancommander://game/{game.GameId}/play";
+        var link = GetLink(game.GameId);
 
         var shortcut = file.Shortcuts.FirstOrDefault(s => s.LaunchOptions.Contains(link, StringComparison.OrdinalIgnoreCase));
 
@@ -82,6 +82,40 @@ public sealed class SteamShortcutWriter(string configDirectory, IReadOnlyList<st
 
         return shortcut;
     }
+
+    /// <summary>Removes the shortcuts that play the game, and their artwork. False when there were none.</summary>
+    public bool Remove(Guid gameId)
+    {
+        var file = SteamShortcutsFile.Load(ShortcutsPath);
+        var link = GetLink(gameId);
+        var shortcuts = file.Shortcuts.Where(s => s.LaunchOptions.Contains(link, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (shortcuts.Count == 0)
+            return false;
+
+        foreach (var shortcut in shortcuts)
+            file.Remove(shortcut);
+
+        file.Save(ShortcutsPath);
+
+        foreach (var id in shortcuts.Select(s => s.AppId).Where(id => id != 0))
+        foreach (var name in new[] { $"{id}", $"{id}p", $"{id}_hero", $"{id}_logo", $"{id}_icon" })
+        foreach (var path in ImageExtensions.Select(e => Path.Combine(GridDirectory, name + e)).Where(File.Exists))
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Could not delete Steam artwork {Path}", path);
+            }
+        }
+
+        return true;
+    }
+
+    private static string GetLink(Guid gameId) => $"lancommander://game/{gameId}/play";
 
     /// <summary>
     /// An id for the shortcut. Steam's own have the top bit set, which keeps them apart from store games;

@@ -51,6 +51,15 @@ public class SavePacker : IDisposable
         _archive = ZipArchive.CreateArchive();
     }
 
+    private readonly Dictionary<string, string> _files = new();
+    private readonly Dictionary<string, byte[]> _registryExports = new();
+
+    /// <summary>Archive entry name to local path, for every save file added.</summary>
+    internal IReadOnlyDictionary<string, string> Files => _files;
+
+    /// <summary>Archive entry name to content, for every registry export added.</summary>
+    internal IReadOnlyDictionary<string, byte[]> RegistryExports => _registryExports;
+
     public SavePacker AddPath(SDK.Models.Manifest.SavePath path)
     {
         ThrowIfPacked();
@@ -99,6 +108,7 @@ public class SavePacker : IDisposable
 
         var index = _archive.Entries.Count(x => x.Key?.StartsWith("_registry") ?? false);
         _archive.AddEntry($"_registry{index}.reg", file);
+        _registryExports[$"_registry{index}.reg"] = bytes;
         return this;
     }
 
@@ -254,12 +264,14 @@ public class SavePacker : IDisposable
 
                 var archivePath = $"{archiveBaseFolder}{GetArchiveEntryName(file, absoluteLocalWorkingDirectory, _installDirectory)}";
                 _archive.AddEntry(archivePath, file);
+                _files[archivePath] = file;
             }
         }
         else if (File.Exists(absoluteFullLocalPath) && !IsMetadataPath(absoluteFullLocalPath))
         {
             var archivePath = $"{archiveBaseFolder}{GetArchiveEntryName(absoluteFullLocalPath, absoluteLocalWorkingDirectory, _installDirectory)}";
             _archive.AddEntry(archivePath, absoluteFullLocalPath);
+            _files[archivePath] = absoluteFullLocalPath;
         }
     }
 

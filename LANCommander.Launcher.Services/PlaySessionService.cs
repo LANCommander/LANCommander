@@ -17,6 +17,13 @@ namespace LANCommander.Launcher.Services
             return await Query(ps => ps.GameId == gameId && ps.UserId == userId).OrderByDescending(ps => ps.End).FirstOrDefaultAsync();
         }
 
+        public async Task<Guid?> GetLastPlayerId(Guid gameId)
+        {
+            var session = await Query(ps => ps.GameId == gameId && ps.End != null).OrderByDescending(ps => ps.End).FirstOrDefaultAsync();
+
+            return session?.UserId;
+        }
+
         /// <param name="serverId">The game server the player is joining, when known.</param>
         /// <param name="alias">The name the player plays under.</param>
         public async Task StartSession(Guid gameId, Guid userId, Guid? serverId = null, string alias = null)

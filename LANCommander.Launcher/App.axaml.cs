@@ -411,6 +411,7 @@ public partial class App : Application
         // Add SDK client and Launcher services
         services.AddLANCommanderClient<Settings.Settings>();
         services.AddLANCommanderLauncher();
+        services.AddSingleton<LANCommander.SDK.SaveSync.ISaveConflictResolver, Services.SaveConflictResolver>();
 
         // InstallService must be a singleton so all consumers (GameActionBarViewModel,
         // DownloadQueueViewModel, etc.) share the same queue and event subscriptions.

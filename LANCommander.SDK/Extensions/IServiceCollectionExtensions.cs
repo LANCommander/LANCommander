@@ -1,3 +1,4 @@
+using LANCommander.SDK.SaveSync;
 using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Clients;
 using LANCommander.SDK.Factories;
@@ -54,6 +55,8 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<RedistributableClient>();
         services.AddSingleton<RelayClient>();
         services.AddSingleton<SaveClient>();
+        services.AddSingleton<ISaveRemote, SaveRemote>();
+        services.AddSingleton<SaveSyncService>();
         services.AddSingleton<ScriptClient>();
         services.AddSingleton<ServerClient>();
         services.AddSingleton<TagClient>();

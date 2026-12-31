@@ -141,7 +141,7 @@ namespace LANCommander.SDK.Services
         /// <param name="archivePath">Path to the save archive (ZIP)</param>
         /// <param name="installDirectory">Install directory of the game the save belongs to</param>
         /// <param name="gameId">ID of the game, used for logging</param>
-        internal async Task RestoreAsync(string archivePath, string installDirectory, Guid gameId)
+        internal async Task<bool> RestoreAsync(string archivePath, string installDirectory, Guid gameId)
         {
             string tempLocation = string.Empty;
 
@@ -260,10 +260,14 @@ namespace LANCommander.SDK.Services
 
                 // Clean up temp files
                 Directory.Delete(tempLocation, true);
+
+                return true;
             }
             catch (Exception ex)
             {
                 logger?.LogError(ex, "Failed to extract save files for game {GameId}", gameId);
+
+                return false;
             }
             finally
             {
@@ -303,7 +307,7 @@ namespace LANCommander.SDK.Services
                 .UploadAsync<GameSave>($"game-{manifest.Id}-save", stream);
         }
 
-        public async Task UploadAsync(string installDirectory, Guid gameId)
+        public async Task<GameSave> UploadAsync(string installDirectory, Guid gameId)
         {
             using (var savePacker = new SavePacker(installDirectory))
             {
@@ -329,13 +333,17 @@ namespace LANCommander.SDK.Services
                     logger?.LogInformation("Uploading save for game {GameId}: {EntryCount} entries, {Size} bytes",
                         gameId, savePacker.EntryCount, stream.Length);
 
-                    await UploadAsync(stream, manifest);
+                    var save = await UploadAsync(stream, manifest);
 
                     logger?.LogDebug("Save uploaded for game {GameId} ({Size} bytes)", gameId, stream.Length);
+
+                    return save;
                 }
                 else
                 {
                     logger?.LogDebug("No save files found to upload for game {GameId}", gameId);
+
+                    return null;
                 }
             }
         }

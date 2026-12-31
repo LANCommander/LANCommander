@@ -208,6 +208,23 @@
                             <TextBlock Text="{Binding LastPlayed}" Classes="Mono" FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" />
                         </StackPanel>
 
+                        <!-- Cloud save status; opens the local and server comparison -->
+                        <Button Classes="Text"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                Command="{Binding OpenCloudSaveCommand}"
+                                IsVisible="{Binding HasCloudStatus}"
+                                ToolTip.Tip="Compare local and cloud saves">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="CLOUD STATUS" Classes="Kicker" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Icon Type="Regular" Value="{Binding CloudStatusIcon}" Width="16" Height="16" />
+                                    <TextBlock Text="{Binding CloudStatusText}" Classes="Mono"
+                                               FontSize="{DynamicResource FontSizeBody}" FontWeight="Medium" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+
                         <!-- How many others are in this game right now; hovering (or gamepad focus) lists who -->
                         <Button x:Name="PlayingNowButton"
                                 Classes="Text"

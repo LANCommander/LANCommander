@@ -61,7 +61,7 @@ public class InjectorCommandLineTests : IDisposable
         var dll = Path.Combine(_directory.FullName, "Other.dll");
         File.WriteAllText(dll, "");
 
-        var parsed = InjectorCommandLine.TryParse(Injector, $"--launch Bin\\Game.exe -windowed -- Other.dll", _directory.FullName);
+        var parsed = InjectorCommandLine.TryParse(Injector, $"--launch {Path.Combine("Bin", "Game.exe")} -windowed -- Other.dll", _directory.FullName);
 
         parsed.ShouldNotBeNull();
         parsed.Executable.ShouldBe(Game);

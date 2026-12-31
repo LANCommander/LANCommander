@@ -60,6 +60,18 @@ public sealed class GameContextMenuPlayTests : IDisposable
         Assert.Same(actionBar.PlayCommand, Row(flyout, "Play Without Updating").Command);
     }
 
+    [AvaloniaFact]
+    public void Add_to_Steam_is_offered_only_for_an_installed_game()
+    {
+        var (flyout, actionBar) = Menu();
+
+        Assert.True(Row(flyout, "Add to Steam").IsVisible);
+
+        actionBar.IsInstalled = false;
+
+        Assert.False(Row(flyout, "Add to Steam").IsVisible);
+    }
+
     private (MenuFlyout Flyout, GameActionBarViewModel ActionBar) Menu()
     {
         var actionBar = new GameActionBarViewModel(_services)

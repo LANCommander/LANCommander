@@ -23,6 +23,11 @@ Downloads, syncing, chat, profile changes, and packaging all need a connection t
 ## Library
 The library lists the games you've added. Your recently played games and your collections are shown as carousels, followed by all of your games. Every game in your library is also listed in the left rail, and games that aren't installed are dimmed. Click a game to open its details. Right-click it (or press **Y** on a controller) for a menu of actions, such as **Play**, **Manage**, **Browse Files**, **Verify Files**, and **Uninstall**.
 
+### Adding a Game to Steam
+Right-click an installed game and choose **Add to Steam** to put it in your Steam library as a non-Steam game, with its cover, background, logo, and icon. It's added to the Steam account that last signed in on the computer. Steam has to be closed while its library is changed, so if it's running, the launcher asks before restarting it.
+
+Playing the game from Steam starts it through the launcher, so your saves and play time are still kept. Choose **Add to Steam** again to update the shortcut after the game's artwork changes or the launcher moves.
+
 ### Searching and Filtering
 The bar at the bottom of the library has a search box, buttons for grid, list, and horizontal views, and a filter button. Click the filter button to open **Advanced filters**, where you can:
 

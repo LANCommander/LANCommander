@@ -209,6 +209,7 @@ public static class GameContextMenu
         items.Add(Separator(vm, "IsInstalled"));
         items.Add(Item("Browse Files", vm, "BrowseFilesCommand", visiblePath: "IsInstalled"));
         items.Add(Item("Create Desktop Shortcut", vm, "CreateDesktopShortcutCommand", visiblePath: "IsInstalled"));
+        items.Add(Item("Add to Steam", vm, "AddToSteamCommand", visiblePath: "IsInstalled"));
         items.Add(Item("View Manual", vm, "OpenFirstManualCommand", visiblePath: "HasManuals"));
         items.Add(Item("Manage", vm, "ManageCommand", visiblePath: "CanManage"));
         items.Add(Item("Debug Scripts", vm, "OpenScriptDebuggerCommand", visiblePath: "IsScriptDebuggingEnabled"));

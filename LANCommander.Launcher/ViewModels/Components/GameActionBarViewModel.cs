@@ -2310,6 +2310,24 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>Adds the game to the user's Steam library, artwork included, as a shortcut that plays it through the launcher.</summary>
+    [RelayCommand]
+    private async Task AddToSteamAsync()
+    {
+        if (GameId == Guid.Empty)
+            return;
+
+        if (Services.Protocol.ProtocolHandlerRegistration.GetLaunchCommand() is not { } command)
+        {
+            await Views.AlertOverlay.ShowAsync("Couldn't Add to Steam", "Could not determine the launcher's path.");
+            return;
+        }
+
+        var arguments = Services.Protocol.ProtocolHandlerRegistration.GetLaunchArguments(command, LANCommander.SDK.AppPaths.GetConfigDirectory());
+
+        await Services.Steam.AddToSteam.RunAsync(_serviceProvider, GameId, arguments, _logger);
+    }
+
     private void LoadManuals(Game game)
     {
         Manuals.Clear();

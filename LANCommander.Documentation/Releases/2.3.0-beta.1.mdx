@@ -1,0 +1,145 @@
+---
+title: 2.3.0-beta.1
+---
+
+import ReleaseDownloads from '@site/src/components/ReleaseDownloads';
+import ContributorGrid from '@site/src/components/ContributorGrid';
+
+# LANCommander 2.3.0 Beta 1 Release Notes
+
+:::caution Beta Release
+This is a beta release of LANCommander 2.3.0. Features are still in progress and bugs should be expected. We don't recommend running this for your production instance.
+:::
+
+LANCommander 2.3.0 puts a focus on expanding the end-user experience. This includes an in-game overlay, peer-to-peer game transfers, native Proton support on Linux, a rebuilt big screen mode, support for multiple authenticated profiles, and a reorganized setting page.
+
+## In-Game Overlay
+The launcher now includes an overlay that can draw a UI on top of your games. The overlay currently includes:
+- **Chat** so you can keep talking without leaving the game
+- **Notifications**, with an option to mirror desktop notifications into the overlay
+- **Capture** for taking screenshots and recording gameplay
+- **Settings** for quick changes without alt-tabbing
+
+The overlay supports games that implement DirectX 8-12, Vulkan, and OpenGL on both Windows and Linux.
+
+:::warning Anti-Cheat
+The overlay is injected into the game process and may be flagged by some anti-cheat systems. The overlay can be disabled completely through launcher settings, or individually under game settings.
+:::
+
+## Peer-to-Peer Transfers
+The launcher can now utilize peer-to-peer transfers to download games. This can result in drastically higher download speeds and scales based on the amount of active launchers running on the same network. This functionality is built using the BitTorrent protocol, with the server acting as both the tracker and initial seeder. The server seeds files directly from uploaded archives, so no extraction is required.
+
+Peer-to-peer transfers can be computationally taxing compared to standard HTTP transfers, so existing archives may need to be repacked. This typically involves changing the compression algorithm / ratio and avoiding compression on large files that may already be compressed. A new button has been added to the game's archive list that can automatically repack the archive for you. The resulting repacked archive may result in a larger file than the original.
+
+To make an archive available over peer-to-peer:
+1. Enable **Peer-to-Peer Transfers** under **Settings > Archives** on the server.
+2. Prepare the archive using the new button next to it in the game's **Archives** tab.
+
+Once enabled, all connected launchers will use peer-to-peer by default. If no peers can be reached, or an individual file from the game cannot be downloaded via P2P, the launcher will fall back to HTTP downloads. No NAT traversal or UPnP hole punching has been implemented, so P2P will only work on devices on the same network.
+
+Launchers are configured by default to seed to other launchers. Seeding is only allowed when a game is not running and any locally-modified files are not shared to peers. The launcher can be configured to disable P2P transfers, if desired.
+
+Administrators can watch active swarms, peers, and how much is coming from the server seed versus other launchers from the new **Peer-to-Peer** dashboard on the server.
+
+## Proton Support
+Windows games can now be played on Linux through Proton. The launcher uses [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) behind the scenes, and can download it for you if it isn't already installed. A new **Proton** section in settings manages:
+- Proton builds downloaded by the launcher or installed for Steam, with a button to download the latest GE-Proton. If no builds are found, UMU-Proton is installed automatically the first time a game starts.
+- A shared WINE prefix used by all games by default
+- Global environment variables
+- Prefix tools such as WINE configuration
+
+Each game's **Manage** dialog can override the Proton version, prefix, and environment variables.
+
+### WINE Scripting
+Scripts for games that play through WINE or Proton now see the drives of the game's WINE prefix. A Windows path such as `C:\users\steamuser\Saved Games`, whether built by the script or read from the prefix's registry, now resolves to the same file the game sees. All LANCommander cmdlets that take a path resolve it the same way PowerShell does.
+
+New `Get-RegistryValue`, `Set-RegistryValue`, and `Remove-RegistryValue` cmdlets read and write the registry the game sees: Windows' own registry, or the WINE prefix's registry for games that play through WINE. `Get-Runtime` now reports Windows for games that play through WINE, with a new `-HostPlatform` switch to get the host's platform.
+
+## Big Screen Mode
+Big screen mode has been rebuilt with dedicated views designed for handhelds and ten-foot interfaces. It has its own library, depot, search, game details, downloads, manage dialog, and sign-in screens, all fully navigable with a controller.
+
+- An **on-screen keyboard** has been added for typing with a controller
+- **Quick settings** for volume, brightness, and battery
+- **System settings** for audio output devices, Bluetooth devices, and networks
+- **Power** options to sleep, restart, shut down, quit to desktop, or leave big screen mode
+
+Platform integration varies by operating system. On Linux, typing into other windows with the on-screen keyboard requires `xdotool` (X11), or `wtype` or `ydotool` (Wayland).
+
+## Multiple Profiles
+The launcher can now remember multiple accounts across multiple servers. Each profile is one account on one server, and you can switch between them without retyping credentials. The sign-in screens have been reworked around this:
+- Profiles on this device are listed on startup, showing which was last used and which servers can't be reached
+- Unreachable servers offer to play offline with installed games
+- The sign-in flow asks for a username first, then shows the sign-in methods that account supports (password or an external provider)
+- Installs queued by a profile are paused when it signs out and resume when it signs back in. Installs queued by other profiles keep running.
+
+A new **Always show profile selection on startup** setting lets you choose who's playing each time the launcher opens. ([#505](https://github.com/LANCommander/LANCommander/issues/505))
+
+## Localization
+The launcher has been translated into German, Spanish, French, Italian, Japanese, Korean, Dutch, Portuguese, Ukrainian, and Chinese. The language can be changed under **Settings > Interface** and requires a restart of the launcher.
+
+Plugins can be localized too. Both the server and launcher provide `IStringLocalizer<T>`, and the SDK includes a source generator that creates constants for every key in a plugin's `Strings.resx`. See the new [Localization](/Plugins/Localization) documentation for details.
+
+## Reorganized Settings
+The launcher's settings page was previously one long list. Settings are now grouped into sections: **Games**, **Interface**, **Notifications**, **Compatibility**, **Overlay**, **Capture**, **Proton**, **Plugins**, **Updates**, and **Advanced**. Much of the text has been rewritten to better describe what each setting actually does.
+
+## Changelog
+
+**Launcher**
+- Added: In-game overlay with chat, notifications, screenshots and recording
+- Added: Recordable hotkey for the overlay
+- Added: Overlay hotkey notification when a game starts, and an optional on-screen clock
+- Added: Overlay injected before launch for games started through the Interposer
+- Added: Overlay support on Linux and Proton
+- Added: Experimental overlay support for 32-bit games
+- Added: Peer-to-peer downloads from other launchers, with fallback to HTTP
+- Added: Sharing installed games with other launchers while they aren't running
+- Added: Proton support through umu-launcher
+- Added: Proton build management, including downloading the latest GE-Proton
+- Added: Shared WINE prefix, environment variables and prefix tools in settings
+- Added: Per-game Proton version, prefix and environment variables in the **Manage** dialog
+- Added: Dedicated big screen views for library, depot, search, game details, downloads, manage and sign-in
+- Added: On-screen keyboard for controller input
+- Added: Quick settings, audio output, Bluetooth, network and power controls in big screen mode
+- Added: Multiple sign-in profiles across multiple servers
+- Added: **Always show profile selection on startup** setting ([#505](https://github.com/LANCommander/LANCommander/issues/505))
+- Added: Installs pause when their profile signs out and resume when it signs back in
+- Added: Translations for German, Spanish, French, Italian, Japanese, Korean, Dutch, Portuguese, Ukrainian and Chinese
+- Added: Language selection in settings
+- Changed: Settings grouped into sections, with rewritten descriptions
+- Changed: Text throughout the launcher cleaned up and reworded
+- Changed: Sign-in screens reworked around profiles
+- Changed: Big screen focus and hover states and layout
+- Fixed: System tray menu text being clipped when no menu items have icons
+
+**Server**
+- Added: Peer-to-peer transfers, with the server acting as tracker and seed
+- Added: Preparing archives for peer-to-peer from the game's **Archives** tab
+- Added: Peer-to-peer settings under **Settings > Archives**
+- Added: **Peer-to-Peer** dashboard
+- Added: Endpoint for looking up a user's sign-in method
+- Fixed: User custom fields not saving ([#508](https://github.com/LANCommander/LANCommander/issues/508))
+
+**SDK**
+- Added: `GameLaunchPreparingEvent` so plugins can edit the launch environment before the process starts
+- Added: `GameLaunchInjectingEvent` published for games started through the Interposer
+- Added: Internal contract for multiple download methods
+- Added: `IStringLocalizer<T>` and a resource key source generator for plugin localization
+- Added: `Get-RegistryValue`, `Set-RegistryValue` and `Remove-RegistryValue` cmdlets that work with WINE prefixes
+- Added: `-HostPlatform` switch on `Get-Runtime`
+- Changed: `Get-Runtime` reports Windows for games that play through WINE
+- Fixed: Script paths not mapping to WINE prefix drives
+- Fixed: Cmdlet paths resolving relative to the launcher instead of the script's location
+- Fixed: Host path resolution for WINE prefixes
+
+**Documentation**
+- Added: Plugin localization guide
+- Changed: Plugin publishing moved to its own page
+- Changed: Launcher documentation and screenshots updated
+
+## Downloads
+
+<ReleaseDownloads release="v2.3.0-beta.1" />
+
+## Contributors
+
+<ContributorGrid from="v2.2.2" to="v2.3.0-beta.1" />

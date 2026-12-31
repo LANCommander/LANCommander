@@ -138,8 +138,11 @@
                       Condition="'$(TargetFramework)' == 'net10.0'" />
 
     <!-- GameOverlay.Avalonia: renders Avalonia controls as an interactive in-game overlay.
-         Multi-targets net10.0;net10.0-windows, so it resolves against either launcher TFM. -->
-    <ProjectReference Include="..\External\GameOverlay.Avalonia\src\GameOverlay.Avalonia\GameOverlay.Avalonia.csproj" />
+         Multi-targets net10.0;net10.0-windows, so it resolves against either launcher TFM.
+         GameOverlayTargetRid tells it which OS the launcher targets, so a cross-publish (osx-* on a
+         Linux runner) doesn't build the Linux native payload. -->
+    <ProjectReference Include="..\External\GameOverlay.Avalonia\src\GameOverlay.Avalonia\GameOverlay.Avalonia.csproj"
+                      AdditionalProperties="GameOverlayTargetRid=$(RuntimeIdentifier)" />
   </ItemGroup>
 
   <ItemGroup>

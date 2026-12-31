@@ -128,6 +128,17 @@
                     </StackPanel>
                 </Border>
                 
+                <!-- Saves Section -->
+                <Border Classes="Card" Padding="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Saves" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSection}" />
+                        <CheckBox IsChecked="{Binding AskOnSaveConflict}"
+                                  Content="Ask which save to keep when they differ" />
+                        <TextBlock Text="When the save on this computer and the one on the server have both changed, compare them before the game starts. When off, the newer one is used."
+                                   Opacity="0.5" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
                 <!-- Notifications Section -->
                 <Border Classes="Card" Padding="16">
                     <StackPanel Spacing="12">

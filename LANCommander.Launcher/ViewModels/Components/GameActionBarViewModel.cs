@@ -191,6 +191,18 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _lastPlayed = Localize("LastPlayedNever");
 
+    // Cloud save status
+    [ObservableProperty]
+    private bool _hasCloudStatus;
+
+    [ObservableProperty]
+    private string _cloudStatusText = string.Empty;
+
+    [ObservableProperty]
+    private string _cloudStatusIcon = "Cloud";
+
+    private Guid _cloudStatusGameId;
+
     // Status
     [ObservableProperty]
     private string? _statusMessage;
@@ -978,6 +990,97 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private async Task RefreshCloudStatusAsync()
+    {
+        var gameId = GameId;
+
+        if (_cloudStatusGameId != gameId)
+        {
+            _cloudStatusGameId = gameId;
+            HasCloudStatus = false;
+        }
+
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var saveService = scope.ServiceProvider.GetService<SaveService>();
+
+            if (saveService == null || !IsInstalled || string.IsNullOrWhiteSpace(InstallDirectory))
+            {
+                HasCloudStatus = false;
+                return;
+            }
+
+            if (!scope.ServiceProvider.GetRequiredService<IConnectionClient>().IsConnected())
+            {
+                SetCloudStatus("Offline", "CloudSlash");
+                return;
+            }
+
+            var status = await saveService.GetStatusAsync(InstallDirectory, gameId);
+
+            if (gameId != GameId)
+                return;
+
+            switch (status.State)
+            {
+                case SDK.SaveSync.CloudSaveState.Unavailable: HasCloudStatus = false; break;
+                case SDK.SaveSync.CloudSaveState.NoSaves: SetCloudStatus("No saves", "Cloud"); break;
+                case SDK.SaveSync.CloudSaveState.UpToDate: SetCloudStatus("Up to date", "CloudCheck"); break;
+                case SDK.SaveSync.CloudSaveState.NotUploaded: SetCloudStatus("Not uploaded", "CloudArrowUp"); break;
+                case SDK.SaveSync.CloudSaveState.NewerInCloud: SetCloudStatus("Cloud differs", "CloudArrowDown"); break;
+                case SDK.SaveSync.CloudSaveState.Conflict: SetCloudStatus("Conflict", "CloudWarning"); break;
+                case SDK.SaveSync.CloudSaveState.OtherProfile: SetCloudStatus("Other profile", "CloudWarning"); break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not check cloud save status for game {GameId}", gameId);
+
+            if (gameId == GameId)
+                SetCloudStatus("Unknown", "CloudWarning");
+        }
+    }
+
+    private void SetCloudStatus(string text, string icon)
+    {
+        CloudStatusText = text;
+        CloudStatusIcon = icon;
+        HasCloudStatus = true;
+    }
+
+    [RelayCommand]
+    private async Task OpenCloudSaveAsync()
+    {
+        var gameId = GameId;
+        var installDirectory = InstallDirectory;
+
+        // The files can't be compared or replaced while the game may be writing them
+        if (IsRunning || IsStarting || IsInstalling || string.IsNullOrWhiteSpace(installDirectory))
+            return;
+
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var saveService = scope.ServiceProvider.GetRequiredService<SaveService>();
+
+            var status = await saveService.GetStatusAsync(installDirectory, gameId, includeServer: true);
+            var choice = await Views.SaveConflictOverlay.ShowAsync(status);
+
+            if (choice == SDK.SaveSync.SaveConflictChoice.KeepLocal)
+                await saveService.KeepLocalAsync(installDirectory, gameId);
+            else if (choice == SDK.SaveSync.SaveConflictChoice.KeepServer)
+                await saveService.UseServerAsync(installDirectory, gameId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Cloud save action failed for game {GameId}", gameId);
+            await Views.AlertOverlay.ShowAsync("Cloud Save", ex.Message);
+        }
+
+        await RefreshCloudStatusAsync();
+    }
+
     private async Task<List<PlaySession>> ReadPlaySessionsAsync(Guid gameId)
     {
         if (ReadPlaySessions != null)
@@ -997,6 +1100,9 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
         if (gameId != GameId)
             return;
+
+        // Not awaited, as it may need the server. Stats reload after a session's saves have uploaded.
+        _ = RefreshCloudStatusAsync();
 
         if (playSessions.Any())
         {
@@ -1317,6 +1423,11 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
 
                 StatusMessage = null;
             }
+            catch (OperationCanceledException)
+            {
+                // The player cancelled at the save conflict prompt
+                StatusMessage = null;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to play game {GameId}", GameId);
@@ -1416,6 +1527,11 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             // Run the game with the specific action
             await gameService.Run(localGame, action);
 
+            StatusMessage = null;
+        }
+        catch (OperationCanceledException)
+        {
+            // The player cancelled at the save conflict prompt
             StatusMessage = null;
         }
         catch (Exception ex)
@@ -1953,6 +2069,9 @@ public partial class GameActionBarViewModel : ViewModelBase, IDisposable
             manageVm.SelectedSection = manageVm.Sections.FirstOrDefault();
 
             await Views.ManageOverlay.ShowAsync(manageVm);
+
+            // Saves may have been uploaded, downloaded or deleted there
+            _ = RefreshCloudStatusAsync();
         }
         catch (Exception ex)
         {

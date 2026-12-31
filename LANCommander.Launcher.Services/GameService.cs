@@ -347,11 +347,14 @@ namespace LANCommander.Launcher.Services
             {
                 var latestSession = await playSessionService.GetLatestSession(game.Id, userId);
 
+                // Whoever played here last owns the local save files, if sync hasn't recorded that yet
+                var previousPlayer = await playSessionService.GetLastPlayerId(game.Id);
+
                 await playSessionService.StartSession(game.Id, userId, serverId, alias);
 
                 var writtenOptions = await WriteOptionsToManifestAsync(game);
 
-                await gameClient.RunAsync(game.InstallDirectory, game.Id, action, latestSession?.End);
+                await gameClient.RunAsync(game.InstallDirectory, game.Id, action, latestSession?.End, previousPlayerId: previousPlayer);
 
                 await ReadOptionsFromManifestAsync(game, writtenOptions);
             }

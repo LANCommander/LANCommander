@@ -29,6 +29,9 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _maxInstallAttempts = 10;
 
+    [ObservableProperty]
+    private bool _askOnSaveConflict;
+
     // Media Settings
     [ObservableProperty]
     private string _mediaStoragePath = string.Empty;
@@ -172,6 +175,7 @@ public partial class SettingsViewModel : ViewModelBase
                               ?? AvailableCultures.First();
 
         // Notification settings
+        AskOnSaveConflict = settings.AskOnSaveConflict;
         NotifyOnInstallComplete = settings.Notifications.NotifyOnInstallComplete;
         NotifyOnInstallFailed = settings.Notifications.NotifyOnInstallFailed;
         NotifyOnChatMessage = settings.Notifications.NotifyOnChatMessage;
@@ -244,6 +248,7 @@ public partial class SettingsViewModel : ViewModelBase
                 s.Culture = SelectedCultureItem?.Code ?? "en-US";
 
                 // Notification settings
+                s.AskOnSaveConflict = AskOnSaveConflict;
                 s.Notifications.NotifyOnInstallComplete = NotifyOnInstallComplete;
                 s.Notifications.NotifyOnInstallFailed = NotifyOnInstallFailed;
                 s.Notifications.NotifyOnChatMessage = NotifyOnChatMessage;

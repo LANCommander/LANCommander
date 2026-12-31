@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LANCommander.Launcher.Controls"
+             xmlns:components="using:LANCommander.Launcher.Views.Components"
+             x:Class="LANCommander.Launcher.Views.SaveConflictOverlay"
+             controls:AutoFocus.IsEnabled="True">
+
+    <Grid Background="{DynamicResource ScrimBrush}">
+        <Border Classes="Dialog"
+                Width="520"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <StackPanel>
+                <Border Classes="DialogHeader">
+                    <components:DialogTitleBar x:Name="TitleBar"
+                                               Title="Which save do you want to keep?"
+                                               CloseRequested="TitleBar_CloseRequested" />
+                </Border>
+
+                <StackPanel Margin="20,18" Spacing="14">
+                    <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,16,*">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="This computer" FontWeight="SemiBold" />
+                            <TextBlock x:Name="LocalText" TextWrapping="Wrap" Opacity="0.85" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="Server" FontWeight="SemiBold" />
+                            <TextBlock x:Name="ServerText" TextWrapping="Wrap" Opacity="0.85" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="HintText" Text="A newer time doesn't always mean more progress. Replacing the local save backs it up first."
+                               TextWrapping="Wrap" Opacity="0.5"
+                               FontSize="{DynamicResource FontSizeCaption}" />
+                </StackPanel>
+
+                <Border Classes="DialogFooterBar">
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Spacing="8"
+                                Classes="DialogFooter">
+                        <Button Content="Cancel" Classes="Secondary" Click="Cancel_Click" x:Name="CancelButton" />
+                        <Button x:Name="ServerButton" Content="Use server save" Classes="Secondary" Click="Server_Click" />
+                        <Button x:Name="LocalButton" Content="Keep local save" Classes="Primary" Click="Local_Click" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

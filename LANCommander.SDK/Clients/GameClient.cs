@@ -1,4 +1,5 @@
-﻿using Force.Crc32;
+﻿using LANCommander.SDK.SaveSync;
+using Force.Crc32;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.Exceptions;
 using LANCommander.SDK.Extensions;
@@ -84,8 +85,12 @@ namespace LANCommander.SDK.Services
         ProfileClient profileClient,
         ToolClient toolClient,
         IPluginEventBus pluginEventBus,
-        IEnumerable<ILobbyProvider> lobbyProviders)
+        IEnumerable<ILobbyProvider> lobbyProviders,
+        SaveSyncService saveSync = null)
     {
+        private readonly SaveSyncService _saveSync = saveSync
+            ?? new SaveSyncService(new SaveRemote(saveClient, profileClient), saveClient, logger: null);
+
         public delegate void OnArchiveEntryExtractionProgressHandler(object sender, ArchiveEntryExtractionProgressArgs e);
         public event OnArchiveEntryExtractionProgressHandler OnArchiveEntryExtractionProgress;
 
@@ -1087,6 +1092,9 @@ namespace LANCommander.SDK.Services
 
             var destination = await GetInstallDirectory(game, installDirectory);
 
+            // Checked before anything is written: an existing install's save files are the player's progress
+            var wasInstalled = ManifestHelper.Exists(destination, game.Id);
+
             _installProgress.Game = game;
             _installProgress.Title = game.Title;
             _installProgress.Status = InstallStatus.Downloading;
@@ -1173,7 +1181,8 @@ namespace LANCommander.SDK.Services
 
             OnInstallProgressUpdate?.Invoke(_installProgress);
 
-            await saveClient.DownloadAsync(game.InstallDirectory, game.Id);
+            if (!wasInstalled)
+                await _saveSync.OnInstalledAsync(game.InstallDirectory, game.Id);
             #endregion
 
             await RunPostInstallScripts(game);
@@ -1686,6 +1695,9 @@ namespace LANCommander.SDK.Services
                 throw new InstallException($"Could not fetch game info for {planItem.Title}");
             }
 
+            // Checked before the plan writes the manifest: version switches run this on existing installs
+            var wasInstalled = ManifestHelper.Exists(planItem.InstallDirectory, planItem.EntityId);
+
             // Set the progress context so OnInstallProgressUpdate events carry the game reference.
             // The instance is shared across installs, so also drop the previous item's figures;
             // otherwise its status and byte counts ride along until this item's download starts.
@@ -1777,7 +1789,8 @@ namespace LANCommander.SDK.Services
                             break;
 
                         case InstallTaskType.DownloadSaves:
-                            await saveClient.DownloadAsync(planItem.InstallDirectory, game.Id);
+                            if (!wasInstalled)
+                                await _saveSync.OnInstalledAsync(planItem.InstallDirectory, game.Id);
                             break;
 
                         case InstallTaskType.RunInstallScript:
@@ -2269,7 +2282,7 @@ namespace LANCommander.SDK.Services
                 var entryDirectory = EntryDirectory(oldInstallDirectory, entry);
 
                 if (ManifestHelper.Exists(entryDirectory, entry.Id))
-                    await saveClient.UploadAsync(entryDirectory, entry.Id);
+                    await _saveSync.UploadAsync(entryDirectory, entry.Id);
             }
 
             if (Directory.Exists(newInstallDirectory))
@@ -2346,8 +2359,6 @@ namespace LANCommander.SDK.Services
                     entry.InstallDirectory = entryDirectory;
 
                     await RunPostInstallScripts(entry);
-
-                    await saveClient.DownloadAsync(entryDirectory, entry.Id);
                 }
             }
 
@@ -3050,7 +3061,7 @@ namespace LANCommander.SDK.Services
             return toolId != Guid.Empty;
         }
 
-        public async Task RunAsync(string installDirectory, Guid gameId, Models.Manifest.Action action, DateTime? lastRun, string args = "")
+        public async Task RunAsync(string installDirectory, Guid gameId, Models.Manifest.Action action, DateTime? lastRun, string args = "", Guid? previousPlayerId = null)
         {
             var isToolAction = TryGetActionOwnerTool(action, out var toolId);
 
@@ -3157,53 +3168,21 @@ namespace LANCommander.SDK.Services
                         #endregion
                     }
 
-                    #region Download Latest Saves
+                    #region Sync Saves
                     if (connectionClient.IsConnected())
                     {
-                        await RetryHelper.RetryOnExceptionAsync(10, TimeSpan.FromSeconds(1), false, async () =>
+                        try
                         {
-                            logger?.LogTrace("Checking for latest save for game {GameId}", manifest.Id);
-
-                            try
-                            {
-                                var latestSave = await saveClient.GetLatestAsync(manifest.Id);
-
-                                if (latestSave == null)
-                                {
-                                    logger?.LogDebug("No saves found on server for game {GameId}", manifest.Id);
-                                }
-                                else if (lastRun == null)
-                                {
-                                    logger?.LogInformation("Downloading save for game {GameId} (first run, save date: {SaveDate})", manifest.Id, latestSave.CreatedOn);
-                                    await saveClient.DownloadAsync(installDirectory, manifest.Id);
-                                }
-                                else if (latestSave.CreatedOn > lastRun)
-                                {
-                                    logger?.LogInformation("Downloading newer save for game {GameId} (save date: {SaveDate}, last run: {LastRun})", manifest.Id, latestSave.CreatedOn, lastRun);
-                                    await saveClient.DownloadAsync(installDirectory, manifest.Id);
-                                }
-                                else
-                                {
-                                    logger?.LogDebug("Save for game {GameId} is up to date (save date: {SaveDate}, last run: {LastRun})", manifest.Id, latestSave.CreatedOn, lastRun);
-                                }
-                            }
-                            catch (HttpRequestException ex)
-                            {
-                                if (ex.StatusCode == HttpStatusCode.NotFound)
-                                {
-                                    logger?.LogDebug("No saves found on server for game {GameId} (404)", manifest.Id);
-                                    return true;
-                                }
-
-                                throw;
-                            }
-
-                            return true;
-                        });
+                            await _saveSync.PrepareAsync(installDirectory, manifest.Id, lastRun, previousPlayerId);
+                        }
+                        catch (HttpRequestException ex)
+                        {
+                            logger?.LogError(ex, "Could not sync saves for game {GameId}", manifest.Id);
+                        }
                     }
                     else
                     {
-                        logger?.LogDebug("Skipping save download for game {GameId}, not connected to server", manifest.Id);
+                        logger?.LogDebug("Skipping save sync for game {GameId}, not connected to server", manifest.Id);
                     }
                     #endregion
 
@@ -3341,7 +3320,7 @@ namespace LANCommander.SDK.Services
 
                         try
                         {
-                            await saveClient.UploadAsync(installDirectory, manifest.Id);
+                            await _saveSync.UploadAsync(installDirectory, manifest.Id);
                         }
                         catch (Exception ex)
                         {
@@ -3349,7 +3328,7 @@ namespace LANCommander.SDK.Services
                             throw;
                         }
 
-                        logger?.LogInformation("Save uploaded successfully for game {GameId}", manifest.Id);
+                        logger?.LogDebug("Save upload finished for game {GameId}", manifest.Id);
 
                         return true;
                     });

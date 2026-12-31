@@ -253,6 +253,7 @@ public sealed class OverlayService : IDisposable
             // attach handshake and timed out. The payload detects presents reliably once the render loop
             // is running, so a longer window just tolerates slow startups.
             AttachTimeout = TimeSpan.FromSeconds(60),
+            PayloadPath = ResolveWindowsPayloadPath(pid),
         };
 
         var overlay = AvaloniaGameOverlay.AttachToProcess(pid, options, afterInject: onInjected);
@@ -722,6 +723,23 @@ public sealed class OverlayService : IDisposable
     /// </summary>
     private bool OverlaySuppressedForBitness(int pid)
         => !Settings.EnableForThirtyTwoBitGames && IsProcess32Bit(pid);
+
+    /// <summary>
+    /// The payload matching the game's bitness under <c>Data\Libraries\GameOverlay\{x64,x86}\</c>, where
+    /// release builds ship it (CI builds it on Windows; the launcher itself is published from Linux,
+    /// where the overlay project can't build it). Null falls back to the overlay library's own
+    /// discovery (beside the executable, or a CMake build tree), which covers local builds.
+    /// </summary>
+    private static string? ResolveWindowsPayloadPath(int pid)
+    {
+        if (!OperatingSystem.IsWindows())
+            return null;
+
+        var architecture = IsProcess32Bit(pid) ? "x86" : "x64";
+        var path = Path.Combine(LauncherLibraries.GameOverlayDirectory, architecture, "GameOverlay.Native.dll");
+
+        return File.Exists(path) ? path : null;
+    }
 
     private static bool IsProcess32Bit(int pid)
     {

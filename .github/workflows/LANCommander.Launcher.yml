@@ -65,6 +65,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        submodules: true
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
@@ -104,6 +106,32 @@ jobs:
       with:
         name: packaging-workers-${{ inputs.build_runtime }}
         path: workers/
+        retention-days: 1
+
+    # The in-game overlay's injected payload. Its project only builds it with MSVC on a Windows host,
+    # so the Linux launcher job below would otherwise ship without it. An x64 launcher injects the x64
+    # payload into 64-bit games and the x86 one into 32-bit games; the launcher looks for them under
+    # Data/Libraries/GameOverlay/{x64,x86}/. Other Windows runtimes can't inject into x64/x86 games.
+    - name: Build GameOverlay payload
+      if: inputs.build_runtime == 'win-x64'
+      shell: bash
+      run: |
+        set -euo pipefail
+        SRC="External/GameOverlay.Avalonia"
+        for ARCH in x64 x86; do
+          case "$ARCH" in x64) PLATFORM=x64 ;; x86) PLATFORM=Win32 ;; esac
+          cmake -S "$SRC" -B "overlay-build/$ARCH" -A "$PLATFORM"
+          cmake --build "overlay-build/$ARCH" --config "${{ inputs.build_configuration }}" --target GameOverlay.Native
+          mkdir -p "overlay/$ARCH"
+          cp "overlay-build/$ARCH/bin/GameOverlay.Native.dll" "overlay/$ARCH/"
+        done
+
+    - name: Upload GameOverlay payload
+      if: inputs.build_runtime == 'win-x64'
+      uses: actions/upload-artifact@v4
+      with:
+        name: game-overlay-${{ inputs.build_runtime }}
+        path: overlay/
         retention-days: 1
 
   build:
@@ -199,6 +227,14 @@ jobs:
         name: packaging-workers-${{ inputs.build_runtime }}
         path: LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish/Data/Libraries/Packaging
 
+    # Loose files for the same reason as the workers: they're injected into games.
+    - name: Add GameOverlay payload (Windows x64)
+      if: inputs.build_runtime == 'win-x64'
+      uses: actions/download-artifact@v4
+      with:
+        name: game-overlay-${{ inputs.build_runtime }}
+        path: LANCommander.Launcher/bin/${{ inputs.build_configuration }}/${{ env.LAUNCHER_TFM }}/${{ inputs.build_runtime }}/publish/Data/Libraries/GameOverlay
+
     # The Interposer's binaries arrive with the launcher publish itself: the package's build targets
     # put them under Data/Libraries/Interposer/, as InterposerNativeOutputPath in the launcher's
     # project asks. Fail rather than ship a launcher that cannot start games under the Interposer
@@ -217,6 +253,12 @@ jobs:
         done
 
         test -n "$(find "$LIBRARIES/Packaging" -name LANCommander.Packaging.Worker.exe)"
+
+        if [ "${{ inputs.build_runtime }}" = "win-x64" ]; then
+          for ARCH in x64 x86; do
+            test -f "$LIBRARIES/GameOverlay/$ARCH/GameOverlay.Native.dll" || { echo "::error::Missing GameOverlay payload ($ARCH)"; exit 1; }
+          done
+        fi
 
         find "$LIBRARIES" -type f
 

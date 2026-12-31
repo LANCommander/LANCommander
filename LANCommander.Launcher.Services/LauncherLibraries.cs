@@ -25,6 +25,9 @@ public static class LauncherLibraries
     /// <summary>The packaging workers, under <c>x86\</c> and <c>x64\</c>.</summary>
     public const string PackagingDirectoryName = "Packaging";
 
+    /// <summary>The in-game overlay's injected payload (GameOverlay.Native.dll), under <c>x86\</c> and <c>x64\</c>.</summary>
+    public const string GameOverlayDirectoryName = "GameOverlay";
+
     /// <summary>
     /// The libraries directory, whether or not it exists: the first candidate that does, otherwise
     /// the one under the application's base directory.
@@ -42,6 +45,8 @@ public static class LauncherLibraries
     public static string InterposerDirectory => Path.Combine(Root, InterposerDirectoryName);
 
     public static string PackagingDirectory => Path.Combine(Root, PackagingDirectoryName);
+
+    public static string GameOverlayDirectory => Path.Combine(Root, GameOverlayDirectoryName);
 
     /// <summary>
     /// Directories the libraries may sit in, most likely first.

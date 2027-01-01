@@ -213,7 +213,7 @@ namespace LANCommander.Server.Services
 
                 try
                 {
-                    if (_settingsProvider.CurrentValue.Server.Roles.DefaultRoleId == Guid.Empty)
+                    if (_settingsProvider.CurrentValue.Server.Roles.DefaultRoleId != Guid.Empty)
                     {
                         var defaultRole = await roleService.GetAsync(_settingsProvider.CurrentValue.Server.Roles.DefaultRoleId);
 

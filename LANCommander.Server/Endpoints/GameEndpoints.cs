@@ -770,7 +770,7 @@ public static class GameEndpoints
 
             await gameVersionService.LinkArchiveAsync(archive.Id, targetVersionId, request.Changelog);
 
-            await archiveService.PublishUploadedAsync(archive.Id);
+            await archiveService.FinalizeUploadAsync(archive.Id);
 
             return TypedResults.Ok();
         }

@@ -1,6 +1,8 @@
 @page "/Settings/Archives"
 @using LANCommander.Server.Settings
 @using Microsoft.Extensions.Options
+@using LANCommander.Server.Services.Storage
+@using LANCommander.Server.UI.Pages.Settings.Components
 @inject StorageLocationService StorageLocationService
 @inject IOptions<Settings> Settings
 @inject SettingsProvider<Settings> SettingsProvider
@@ -44,6 +46,27 @@
                 </FormItem>
             }
 
+            <Divider>File Naming</Divider>
+
+            <Typography Secondary>
+                Choose where new uploads are saved inside their storage path, such as <Typography Code>Games/{Game.Title}/{Game.Version}/{Archive.Version}.zip</Typography>.
+                Changing a scheme only affects new uploads. To rename existing archives, use <a href="/Settings/Tools/NamingScheme">Apply Naming Scheme</a>.
+            </Typography>
+
+            <FormItem Label="Game Archives">
+                <NamingSchemeInput Target="NamingSchemeTarget.GameArchive" @bind-Value="Settings.Value.Server.Archives.NamingSchemes.Game" />
+            </FormItem>
+
+            <FormItem Label="Redistributable Archives">
+                <NamingSchemeInput Target="NamingSchemeTarget.RedistributableArchive" @bind-Value="Settings.Value.Server.Archives.NamingSchemes.Redistributable" />
+            </FormItem>
+
+            <FormItem Label="Tool Archives">
+                <NamingSchemeInput Target="NamingSchemeTarget.ToolArchive" @bind-Value="Settings.Value.Server.Archives.NamingSchemes.Tool" />
+            </FormItem>
+
+            <Divider />
+
             <FormItem Label="Storage Paths">
                 <Flex Vertical Gap="Gap.Medium">
                     <Table TItem="StorageLocation" Items="StorageLocations" Key="l => l" NoPaging SettingsKey="settings-archive-storage">
@@ -79,11 +102,28 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Settings.Value.Server.Archives.NamingSchemes ??= new();
+
         StorageLocations = (await StorageLocationService.GetAsync(l => l.Type == SDK.Enums.StorageLocationType.Archive)).ToList();
     }
 
     async Task SaveAsync()
     {
+        var schemes = Settings.Value.Server.Archives.NamingSchemes;
+
+        var invalid = new[]
+        {
+            (Name: "game archives", Errors: StorageNamingService.Validate(NamingSchemeTarget.GameArchive, schemes.Game)),
+            (Name: "redistributable archives", Errors: StorageNamingService.Validate(NamingSchemeTarget.RedistributableArchive, schemes.Redistributable)),
+            (Name: "tool archives", Errors: StorageNamingService.Validate(NamingSchemeTarget.ToolArchive, schemes.Tool)),
+        }.FirstOrDefault(s => s.Errors.Count > 0);
+
+        if (invalid.Errors != null)
+        {
+            Notifications.Error($"The naming scheme for {invalid.Name} can't be used: {invalid.Errors[0]}");
+            return;
+        }
+
         _saving = true;
 
         try

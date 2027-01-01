@@ -8,6 +8,13 @@ namespace LANCommander.Server.Settings.Models;
         public string SteamGridDbApiKey { get; set; } = String.Empty;
         public bool AutoDownloadMedia { get; set; } = false;
 
+        /// <summary>
+        /// How newly added media files are named inside their storage location, e.g.
+        /// <c>{Game.Title}/{Media.Type}/{Media.FileId}.{Media.Extension}</c>. Empty keeps the default of naming
+        /// the file after its GUID. Only affects new media; use the Apply Naming Scheme tool for existing files.
+        /// </summary>
+        public string NamingScheme { get; set; } = String.Empty;
+
         public IEnumerable<MediaTypeSettings> MediaTypes { get; set; } =
         [
             new()

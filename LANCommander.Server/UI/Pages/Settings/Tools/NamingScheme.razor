@@ -1,0 +1,248 @@
+@page "/Settings/Tools/NamingScheme"
+@using LANCommander.Server.Services.Storage
+@implements IDisposable
+@attribute [Authorize(Roles = RoleService.AdministratorRoleName)]
+@inject StorageRenameService StorageRenameService
+@inject StorageNamingService StorageNamingService
+@inject NotificationService Notifications
+
+<PageHeader Title="Apply Naming Scheme">
+    <Extra>
+        <Button OnClick="ScanAsync" Loading="_scanning" Disabled="_renaming">Scan</Button>
+        <Popconfirm OnConfirm="RenameAsync"
+                    Title="@($"Rename {_plan?.Ready ?? 0} file(s)? Files that would clash are skipped.")"
+                    OkText="Rename"
+                    Disabled="@(!CanRename)">
+            <Button Primary Loading="_renaming" Disabled="@(!CanRename)">Rename Files</Button>
+        </Popconfirm>
+    </Extra>
+</PageHeader>
+
+<PageContent>
+    <p>
+        Changing a naming scheme only affects new uploads. This tool renames existing archives and media so they match the current schemes.
+        Scan first to see what would be renamed. Files that would clash with another file are listed and left alone.
+    </p>
+
+    <Flex Vertical Gap="Gap.Small" Style="margin-bottom: 16px">
+        @foreach (var (label, target, settingsUrl) in Schemes)
+        {
+            var scheme = StorageNamingService.GetScheme(target);
+
+            <Flex Gap="Gap.Small" Align="Align.Center">
+                <Typography Strong Style="min-width: 200px">@label</Typography>
+                @if (String.IsNullOrWhiteSpace(scheme))
+                {
+                    <Typography Secondary>Not set, files are named after a random ID</Typography>
+                }
+                else
+                {
+                    <Typography Code>@scheme</Typography>
+                }
+                <a href="@settingsUrl">Change</a>
+            </Flex>
+        }
+    </Flex>
+
+    <Flex Gap="Gap.Medium" Align="Align.Center" Style="margin-bottom: 16px">
+        <Checkbox @bind-Value="_includeArchives" Disabled="_renaming">Archives</Checkbox>
+        <Checkbox @bind-Value="_includeMedia" Disabled="_renaming">Media</Checkbox>
+    </Flex>
+
+    @if (_renaming && _progress != null)
+    {
+        <Flex Vertical Gap="Gap.Small" Style="margin-bottom: 16px">
+            <Progress Value="@(_progress.Total == 0 ? 100 : _progress.Completed * 100.0 / _progress.Total)" />
+            <Typography Secondary Small>@_progress.Completed of @_progress.Total@(_progress.Current != null ? $": {_progress.Current}" : "")</Typography>
+        </Flex>
+    }
+
+    @if (_result != null)
+    {
+        @if (_result.Failures.Count == 0)
+        {
+            <Alert Success Closable Style="margin-bottom: 16px">Renamed @_result.Renamed file(s).</Alert>
+        }
+        else
+        {
+            <Alert Warning Closable Title="@($"Renamed {_result.Renamed} file(s), {_result.Failures.Count} couldn't be renamed")" Style="margin-bottom: 16px">
+                <ul>
+                    @foreach (var failure in _result.Failures.Take(50))
+                    {
+                        <li>@failure</li>
+                    }
+                </ul>
+                @if (_result.Failures.Count > 50)
+                {
+                    <Typography Secondary Small>And @(_result.Failures.Count - 50) more; see the server log.</Typography>
+                }
+            </Alert>
+        }
+    }
+
+    @if (_plan != null)
+    {
+        <Flex Gap="Gap.Small" Style="margin-bottom: 16px">
+            <Tag Success>@_plan.Ready ready to rename</Tag>
+            @if (_plan.Collisions > 0)
+            {
+                <Tag Danger>@_plan.Collisions collision(s)</Tag>
+            }
+            @if (_plan.MissingFiles > 0)
+            {
+                <Tag Warning>@_plan.MissingFiles missing file(s)</Tag>
+            }
+            @if (_plan.Errors > 0)
+            {
+                <Tag Danger>@_plan.Errors error(s)</Tag>
+            }
+        </Flex>
+    }
+
+    <Spin Loading="_scanning" Tip="Scanning storage locations">
+        <Table TItem="StorageRenameItem" Items="Items" Key="i => i.Id" EmptyText="@(_plan == null ? "Scan to see which files would be renamed" : "Every file already matches its naming scheme")" SettingsKey="settings-naming-scheme">
+            <Columns>
+                <TemplateColumn TItem="StorageRenameItem" Title="Status" Width="140px">
+                    @switch (context.Status)
+                    {
+                        case StorageRenameStatus.Ready:
+                            <Tag Caps Small Success>Ready</Tag>
+                            break;
+                        case StorageRenameStatus.Collision:
+                            <Tag Caps Small Danger title="@context.Reason">Collision</Tag>
+                            break;
+                        case StorageRenameStatus.MissingFile:
+                            <Tag Caps Small Warning title="@context.Reason">Missing</Tag>
+                            break;
+                        default:
+                            <Tag Caps Small Danger title="@context.Reason">Error</Tag>
+                            break;
+                    }
+                </TemplateColumn>
+                <BoundColumn Property="i => i.Kind" Title="Type" Sortable Width="100px" />
+                <TemplateColumn TItem="StorageRenameItem" Title="Record">
+                    <Flex Vertical>
+                        <span>@context.Owner</span>
+                        <Typography Secondary Small>@context.Detail</Typography>
+                    </Flex>
+                </TemplateColumn>
+                <TemplateColumn TItem="StorageRenameItem" Title="Current Name">
+                    <Typography Code>@context.CurrentKey</Typography>
+                </TemplateColumn>
+                <TemplateColumn TItem="StorageRenameItem" Title="New Name">
+                    <Flex Vertical>
+                        <Typography Code>@context.NewKey</Typography>
+                        @if (context.Reason != null)
+                        {
+                            <Typography Small Danger="@(context.Status != StorageRenameStatus.MissingFile)" Warning="@(context.Status == StorageRenameStatus.MissingFile)">@context.Reason</Typography>
+                        }
+                    </Flex>
+                </TemplateColumn>
+                <BoundColumn Property="i => i.Size" Title="Size" Sortable Width="110px">
+                    <ByteSize Value="context.Size" />
+                </BoundColumn>
+            </Columns>
+        </Table>
+    </Spin>
+</PageContent>
+
+@code {
+    static readonly (string Label, NamingSchemeTarget Target, string SettingsUrl)[] Schemes =
+    [
+        ("Game archives", NamingSchemeTarget.GameArchive, "/Settings/Archives"),
+        ("Redistributable archives", NamingSchemeTarget.RedistributableArchive, "/Settings/Archives"),
+        ("Tool archives", NamingSchemeTarget.ToolArchive, "/Settings/Archives"),
+        ("Media", NamingSchemeTarget.Media, "/Settings/Media"),
+    ];
+
+    bool _includeArchives = true;
+    bool _includeMedia = true;
+    bool _scanning;
+    bool _renaming;
+
+    StorageRenamePlan? _plan;
+    StorageRenameResult? _result;
+    StorageRenameProgress? _progress;
+
+    readonly CancellationTokenSource _cancellation = new();
+
+    IEnumerable<StorageRenameItem> Items => _plan?.Items ?? [];
+
+    bool CanRename => _plan is { Ready: > 0 } && !_scanning && !_renaming && !StorageRenameService.IsRunning && (_includeArchives || _includeMedia);
+
+    async Task ScanAsync()
+    {
+        if (!_includeArchives && !_includeMedia)
+        {
+            Notifications.Warning("Pick archives, media, or both to scan");
+            return;
+        }
+
+        _scanning = true;
+        _result = null;
+
+        try
+        {
+            _plan = await StorageRenameService.PlanAsync(_includeArchives, _includeMedia, _cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "The storage locations could not be scanned");
+        }
+        finally
+        {
+            _scanning = false;
+        }
+    }
+
+    async Task RenameAsync()
+    {
+        _renaming = true;
+        _result = null;
+        _progress = null;
+
+        var progress = new Progress<StorageRenameProgress>(p =>
+        {
+            _progress = p;
+            _ = InvokeAsync(StateHasChanged);
+        });
+
+        try
+        {
+            // The files are moved even if this page is left; the rename isn't tied to it
+            _result = await Task.Run(() => StorageRenameService.ExecuteAsync(_includeArchives, _includeMedia, progress));
+
+            if (_result.Failures.Count == 0)
+                Notifications.Success($"Renamed {_result.Renamed} file(s)!");
+            else
+                Notifications.Warning($"Renamed {_result.Renamed} file(s), {_result.Failures.Count} couldn't be renamed");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Notifications.Error(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "The files could not be renamed");
+        }
+        finally
+        {
+            _renaming = false;
+        }
+
+        if (!_disposed)
+            await ScanAsync();
+    }
+
+    bool _disposed;
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _cancellation.Cancel();
+        _cancellation.Dispose();
+    }
+}

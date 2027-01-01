@@ -16,6 +16,9 @@ public class MediaImporter(
 {
     protected override bool BelongsToPackageRecord => true;
 
+    /// <summary>Media this import added, as opposed to updated; only new media is named by the naming scheme.</summary>
+    readonly HashSet<Guid> _added = new();
+
     public override string GetKey(Media record)
         => $"{nameof(Media)}/{record.Id}";
 
@@ -75,6 +78,8 @@ public class MediaImporter(
             };
 
             media = await mediaService.AddAsync(media);
+
+            _added.Add(media.Id);
 
             return true;
         }
@@ -151,12 +156,18 @@ public class MediaImporter(
             
             await mediaService.WriteToFileAsync(media, archiveEntry.OpenEntryStream(), true);
 
+            if (_added.Contains(media.Id))
+                await mediaService.ApplyNamingSchemeAsync(media.Id);
+
             return true;
         }
         
         if (asset is ImportAssetExternalDownload externalDownloadAsset)
         {
             await mediaService.DownloadMediaAsync(externalDownloadAsset.SourceUrl, media);
+
+            if (_added.Contains(media.Id))
+                await mediaService.ApplyNamingSchemeAsync(media.Id);
             
             return true;
         }

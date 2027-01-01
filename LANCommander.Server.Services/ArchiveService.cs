@@ -17,6 +17,7 @@ using LANCommander.SDK;
 using LANCommander.SDK.Plugins;
 using LANCommander.SDK.Utilities;
 using LANCommander.Server.Plugins;
+using LANCommander.Server.Services.Storage;
 
 namespace LANCommander.Server.Services
 {
@@ -27,6 +28,7 @@ namespace LANCommander.Server.Services
         IHttpContextAccessor httpContextAccessor,
         IDbContextFactory<DatabaseContext> dbContextFactory,
         StorageLocationService storageLocationService,
+        StorageNamingService storageNamingService,
         IPluginEventBus pluginEventBus) : BaseDatabaseService<Archive>(logger, settingsProvider, cache, httpContextAccessor, dbContextFactory), IArchiveClient
     {
         public async Task<Archive> GetLatestArchiveAsync(Expression<Func<Archive, bool>> predicate)
@@ -56,7 +58,7 @@ namespace LANCommander.Server.Services
 
         public string GetArchiveFileLocation(Archive archive, StorageLocation storageLocation)
         {
-            return AppPaths.ResolveStorageLocationPath(storageLocation.Path, archive.ObjectKey);
+            return ObjectKeyTemplate.ResolvePath(AppPaths.ResolveStorageLocationPath(storageLocation.Path), archive.ObjectKey);
         }
 
         public async Task<string> GetArchiveFileLocationAsync(Archive archive)
@@ -72,7 +74,7 @@ namespace LANCommander.Server.Services
                 storageLocationPath = storageLocation.Path;
             }
 
-            return AppPaths.ResolveStorageLocationPath(storageLocationPath, archive.ObjectKey);
+            return ObjectKeyTemplate.ResolvePath(AppPaths.ResolveStorageLocationPath(storageLocationPath), archive.ObjectKey);
         }
 
         public async Task<string> GetArchiveFileLocationAsync(string objectKey)
@@ -142,6 +144,23 @@ namespace LANCommander.Server.Services
         }
 
         /// <summary>
+        /// Finishes off a new archive once its file is in place and, for a game, it's linked to its version:
+        /// renames the file to match the naming scheme for its owner, then tells plugins it's ready.
+        /// </summary>
+        public async Task FinalizeUploadAsync(Guid archiveId)
+        {
+            await ApplyNamingSchemeAsync(archiveId);
+
+            await PublishUploadedAsync(archiveId);
+        }
+
+        /// <summary>
+        /// Renames a new archive's file to match the naming scheme for its owner. Only call this for archives
+        /// that were just added; changing a scheme doesn't move existing archives.
+        /// </summary>
+        public Task ApplyNamingSchemeAsync(Guid archiveId) => storageNamingService.ApplyToArchiveAsync(archiveId);
+
+        /// <summary>
         /// Tells plugins an uploaded archive is ready. Call once the upload is complete and, for a game,
         /// linked to its version.
         /// </summary>
@@ -175,6 +194,8 @@ namespace LANCommander.Server.Services
             
             return await base.UpdateAsync(updatedArchive, async context =>
             {
+                context.KeepStoredValue(a => a.ObjectKey);
+
                 await context.UpdateRelationshipAsync(a => a.Game);
                 await context.UpdateRelationshipAsync(a => a.Redistributable);
                 await context.UpdateRelationshipAsync(a => a.Tool);
@@ -492,7 +513,9 @@ namespace LANCommander.Server.Services
                 throw new ArgumentException("Archive has no storage location", nameof(archive));
             
             var path = GetArchiveFileLocation(archive, archive.StorageLocation);
-            
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
             if (overwrite && File.Exists(path))
                 File.Delete(path);
 

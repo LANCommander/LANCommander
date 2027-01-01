@@ -232,7 +232,10 @@ else
             await GameVersionService.LinkArchiveAsync(archive.Id, versionId);
         }
 
-        await ArchiveService.PublishUploadedAsync(archive.Id);
+        if (Options.ArchiveId is { } existingId && existingId != Guid.Empty)
+            await ArchiveService.PublishUploadedAsync(archive.Id);
+        else
+            await ArchiveService.FinalizeUploadAsync(archive.Id);
 
         return archive.Id;
     }

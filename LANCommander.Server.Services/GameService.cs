@@ -507,6 +507,8 @@ namespace LANCommander.Server.Services
 
                     await gameVersionService.LinkArchiveAsync(archive.Id, changelog: package.Changelog);
 
+                    await archiveService.ApplyNamingSchemeAsync(archive.Id);
+
                     logger.LogInformation("Successfully packaged {GameTitle} and created new archive with version number {GameVersion}", game.Title, archive.Version);
                 }
             }

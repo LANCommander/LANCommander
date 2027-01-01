@@ -1,0 +1,130 @@
+@using LANCommander.Server.Services.Storage
+
+@* Edits one naming scheme: shows what it produces for an example, what's wrong with it, and the tokens it can use *@
+<Flex Vertical Gap="Gap.Small" Class="naming-scheme-input">
+    <TextInput Value="@Value" ValueChanged="OnValueChangedAsync" Immediate Placeholder="@(Placeholder ?? "Leave empty to name files after a random ID")" />
+
+    @if (_errors.Count > 0)
+    {
+        @foreach (var error in _errors)
+        {
+            <Typography Danger Small>@error</Typography>
+        }
+    }
+    else if (!String.IsNullOrWhiteSpace(Value))
+    {
+        <Typography Secondary Small>Example: <Typography Code>@_example</Typography></Typography>
+
+        @if (!_unique)
+        {
+            <Typography Warning Small>
+                Without @String.Join(" or ", StorageNamingService.GetIdentityTokens(Target).Select(t => $"{{{t}}}")), two files can come out with the same name. New uploads then get a numbered suffix such as " (2)", and the rename tool reports the clash.
+            </Typography>
+        }
+    }
+    else
+    {
+        <Typography Secondary Small>Files are named after a random ID, e.g. <Typography Code>@Guid.Empty.ToString().Replace('0', 'a')</Typography></Typography>
+    }
+
+    <details>
+        <summary><Typography Secondary Small>Available tokens</Typography></summary>
+        <table class="naming-scheme-tokens">
+            @foreach (var token in StorageNamingService.GetTokens(Target))
+            {
+                <tr>
+                    <td><Typography Code>{@token.Name}</Typography></td>
+                    <td><Typography Secondary Small>@token.Description</Typography></td>
+                </tr>
+            }
+        </table>
+        <Typography Secondary Small>
+            Use "/" to put files in folders. Characters that aren't allowed in file names are replaced with "_", and folders that come out empty are left out.
+        </Typography>
+    </details>
+</Flex>
+
+<style>
+    .naming-scheme-tokens td { padding: 2px 12px 2px 0; vertical-align: top; }
+</style>
+
+@code {
+    [Parameter] public NamingSchemeTarget Target { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+
+    IReadOnlyList<string> _errors = [];
+    string _example = "";
+    bool _unique = true;
+
+    /// <summary>Whether the scheme can be saved.</summary>
+    public bool IsValid => _errors.Count == 0;
+
+    protected override void OnParametersSet() => Evaluate();
+
+    async Task OnValueChangedAsync(string? value)
+    {
+        Value = value;
+
+        Evaluate();
+
+        await ValueChanged.InvokeAsync(value);
+    }
+
+    void Evaluate()
+    {
+        _errors = StorageNamingService.Validate(Target, Value);
+        _unique = String.IsNullOrWhiteSpace(Value) || ObjectKeyTemplate.IsUnique(Value, StorageNamingService.GetIdentityTokens(Target));
+        _example = "";
+
+        if (_errors.Count > 0 || String.IsNullOrWhiteSpace(Value))
+            return;
+
+        try
+        {
+            _example = ObjectKeyTemplate.Render(Value, ExampleValues(Target));
+        }
+        catch (FormatException ex)
+        {
+            _errors = [ex.Message];
+        }
+    }
+
+    static Dictionary<string, object?> ExampleValues(NamingSchemeTarget target)
+    {
+        var game = new Game
+        {
+            Id = Guid.Parse("7d3c1f0e-5b2a-4c8e-9f61-2a4b8c0d1e3f"),
+            Title = "Half-Life 2: Episode One",
+            SortTitle = "Half-Life 2: Episode One",
+            DirectoryName = "Half-Life 2 Episode One",
+            ReleasedOn = new DateTime(2006, 6, 1),
+        };
+
+        var createdOn = new DateTime(2026, 12, 24, 18, 30, 0);
+
+        if (target == NamingSchemeTarget.Media)
+        {
+            return StorageNamingService.GetMediaTokenValues(new LANCommander.Server.Data.Models.Media
+            {
+                Id = Guid.Parse("0b9e2d4c-6a1f-4e3b-8c5d-7f2a9e1b3c4d"),
+                FileId = Guid.Parse("e4a1c7b2-3d5f-4a6e-9b8c-1d2e3f4a5b6c"),
+                Type = SDK.Enums.MediaType.Cover,
+                MimeType = "image/png",
+                CreatedOn = createdOn,
+            }, game);
+        }
+
+        return StorageNamingService.GetArchiveTokenValues(new Archive
+        {
+            Id = Guid.Parse("3f6b8d1a-2c4e-4f7a-b9d0-5e1c3a7b9d2f"),
+            Version = "1.0.2",
+            CreatedOn = createdOn,
+            Game = target == NamingSchemeTarget.GameArchive ? game : null,
+            GameVersion = target == NamingSchemeTarget.GameArchive ? new GameVersion { Version = "1.0" } : null,
+            Redistributable = target == NamingSchemeTarget.RedistributableArchive ? new Redistributable { Id = Guid.Parse("9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"), Name = "DirectX 9.0c" } : null,
+            Tool = target == NamingSchemeTarget.ToolArchive ? new Tool { Id = Guid.Parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"), Name = "DOSBox" } : null,
+        });
+    }
+}

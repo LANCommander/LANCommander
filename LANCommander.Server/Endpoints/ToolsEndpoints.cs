@@ -154,7 +154,7 @@ public static class ToolsEndpoints
                 a => a.ToolId = request.Id,
                 a => a.ToolId == request.Id && a.Version == request.Version);
 
-            await archiveService.PublishUploadedAsync(archive.Id);
+            await archiveService.FinalizeUploadAsync(archive.Id);
 
             return TypedResults.Ok();
         }

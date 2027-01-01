@@ -20,6 +20,7 @@ using SixLabors.ImageSharp.PixelFormats;
 using LANCommander.SDK;
 using System.Diagnostics;
 using System.Collections.Concurrent;
+using LANCommander.Server.Services.Storage;
 
 namespace LANCommander.Server.Services
 {
@@ -31,6 +32,7 @@ namespace LANCommander.Server.Services
         IDbContextFactory<DatabaseContext> contextFactory,
         StorageLocationService storageLocationService,
         MediaToolService mediaToolService,
+        StorageNamingService storageNamingService,
         LANCommander.SDK.Plugins.IPluginEventBus pluginEventBus) : BaseDatabaseService<Media>(logger, settingsProvider, cache, httpContextAccessor, contextFactory)
     {
         public const long MaxIconSourceExecutableSize = 50 * 1024 * 1024;
@@ -59,6 +61,9 @@ namespace LANCommander.Server.Services
 
             var media = await base.UpdateAsync(entity, async context =>
             {
+                if (!context.IsChanged(m => m.FileId))
+                    context.KeepStoredValue(m => m.ObjectKey);
+
                 await context.UpdateRelationshipAsync(m => m.Game);
                 await context.UpdateRelationshipAsync(m => m.Parent);
                 await context.UpdateRelationshipAsync(m => m.StorageLocation);
@@ -157,11 +162,17 @@ namespace LANCommander.Server.Services
         public async Task<string> GetMediaPathAsync(Guid id) =>
             GetMediaPath(await GetAsync(id));
 
+        /// <summary>
+        /// Where the media's file lives: at its object key when it has one, otherwise named after its file ID.
+        /// </summary>
         public static string GetMediaPath(Media entity) =>
-            GetMediaPath(entity.FileId, entity.StorageLocation);
+            GetMediaPath(String.IsNullOrEmpty(entity.ObjectKey) ? entity.FileId.ToString() : entity.ObjectKey, entity.StorageLocation);
 
         public static string GetMediaPath(Guid id, StorageLocation storageLocation) =>
-            AppPaths.ResolveStorageLocationPath(storageLocation.Path, id.ToString());
+            GetMediaPath(id.ToString(), storageLocation);
+
+        public static string GetMediaPath(string objectKey, StorageLocation storageLocation) =>
+            ObjectKeyTemplate.ResolvePath(AppPaths.ResolveStorageLocationPath(storageLocation.Path), objectKey);
 
         public async Task<string> GetThumbnailPathAsync(Guid id)
         {
@@ -194,9 +205,35 @@ namespace LANCommander.Server.Services
             if (media.StorageLocation == null)
                 media.StorageLocation = await storageLocationService.DefaultAsync(StorageLocationType.Media);
             
-            if (media.FileId == Guid.Empty)
+            var isNewRecord = media.Id == Guid.Empty;
+            var isNewFile = media.FileId == Guid.Empty;
+
+            if (isNewFile)
+            {
                 media.FileId = Guid.NewGuid();
-            
+                media.ObjectKey = null;
+            }
+
+            if (isNewRecord)
+                media.Id = Guid.NewGuid();
+
+            try
+            {
+                media = await WriteFileAndSaveAsync(media, stream, overwrite, isNewRecord, isNewFile);
+            }
+            catch when (isNewRecord)
+            {
+                media.Id = Guid.Empty;
+                throw;
+            }
+
+            await cache.ExpireGameCacheAsync(media.Game?.Id ?? media.GameId);
+
+            return media;
+        }
+
+        async Task<Media> WriteFileAndSaveAsync(Media media, Stream stream, bool overwrite, bool isNewRecord, bool isNewFile)
+        {
             var path = GetMediaPath(media);
             
             if (!String.IsNullOrWhiteSpace(path))
@@ -215,18 +252,75 @@ namespace LANCommander.Server.Services
 
             await ConvertAnimatedImageAsync(media, path);
 
+            if (isNewFile)
+                path = await MoveToNamingSchemeAsync(media, path);
+
             media.Crc32 = await SDK.Services.MediaClient.CalculateChecksumAsync(path);
 
             await GenerateThumbnailAsync(media);
 
-            if (media.Id != Guid.Empty)
-                media = await UpdateAsync(media);
-            else
-                media = await AddAsync(media);
-            
-            await cache.ExpireGameCacheAsync(media.Game?.Id ?? media.GameId);
+            return isNewRecord
+                ? await AddAsync(media)
+                : await UpdateAsync(media);
+        }
 
-            return media;
+        /// <summary>
+        /// Moves a just-written file to the key the media naming scheme gives it. Returns where the file is
+        /// now; it stays put when there's no scheme or it can't be moved.
+        /// </summary>
+        async Task<string> MoveToNamingSchemeAsync(Media media, string path)
+        {
+            try
+            {
+                var key = await storageNamingService.GetDesiredKeyAsync(media);
+
+                if (key == null)
+                    return path;
+
+                key = await storageNamingService.GetAvailableKeyAsync(media.StorageLocation, key, media.Id);
+
+                var destination = GetMediaPath(key, media.StorageLocation);
+
+                StorageNamingService.MoveFile(path, destination);
+
+                media.ObjectKey = key;
+
+                return destination;
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Could not apply the naming scheme to media {MediaId}; it keeps its current name", media.Id);
+
+                return path;
+            }
+        }
+
+        /// <summary>
+        /// Renames a new media file that's still named after its file ID to match the naming scheme. Only call
+        /// this for media that was just added; changing the scheme doesn't move existing files.
+        /// </summary>
+        public async Task ApplyNamingSchemeAsync(Guid mediaId)
+        {
+            try
+            {
+                var media = await Include(m => m.StorageLocation).Include(m => m.Game).Include(m => m.User).GetAsync(mediaId);
+
+                if (media == null || !String.IsNullOrEmpty(media.ObjectKey))
+                    return;
+
+                var key = await storageNamingService.GetDesiredKeyAsync(media);
+
+                if (key == null)
+                    return;
+
+                key = await storageNamingService.GetAvailableKeyAsync(media.StorageLocation, key, media.Id);
+
+                await storageNamingService.MoveMediaAsync(media, key);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Could not apply the naming scheme to media {MediaId}; it keeps its current name", mediaId);
+            }
         }
 
         /// <summary>
@@ -517,7 +611,7 @@ namespace LANCommander.Server.Services
             {
                 DeleteLocalMediaFile(media);
 
-                media.FileId = Guid.NewGuid();
+                media.FileId = Guid.Empty;
             }
 
             media.SourceUrl = String.Empty;

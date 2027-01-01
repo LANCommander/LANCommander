@@ -49,6 +49,12 @@
 
     <Divider />
 
+    <h3>Apply Naming Scheme</h3>
+    <p>Rename existing archives and media to match the current naming schemes, and find files that would clash.</p>
+    <Button Primary Href="/Settings/Tools/NamingScheme">Apply Naming Scheme</Button>
+
+    <Divider />
+
     <h3>Active Sessions</h3>
     <p>List and delete any active user play sessions.</p>
     <Button Primary Href="/Settings/Tools/ActiveSessions">View Active Sessions</Button>
@@ -183,7 +189,12 @@
 
             foreach (var storageLocation in storageLocations.Where(l => l.Type == SDK.Enums.StorageLocationType.Media))
             {
-                var thumbnailFiles = Directory.GetFiles(storageLocation.Path).Where(f => f.EndsWith(".Thumb"));
+                var root = SDK.AppPaths.ResolveStorageLocationPath(storageLocation.Path);
+
+                if (!Directory.Exists(root))
+                    continue;
+
+                var thumbnailFiles = Directory.EnumerateFiles(root, "*.Thumb", SearchOption.AllDirectories).ToList();
 
                 foreach (var thumbnailFile in thumbnailFiles)
                     FileHelpers.DeleteIfExists(thumbnailFile);

@@ -198,6 +198,8 @@ namespace LANCommander.Server.Services
 
                     await archiveService.RecalculateFileSizeArchiveAsync(archive);
 
+                    await archiveService.ApplyNamingSchemeAsync(archive.Id);
+
                     logger?.LogInformation("Successfully packaged {RedistributableName} and created new archive with version number {RedistributableVersion}", redistributable.Name, archive.Version);
                 }
             }

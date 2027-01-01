@@ -71,6 +71,8 @@
             if (await ArchiveService.FileExistsAsync(archive.Id))
                 File.Delete(archiveFilePath);
 
+            Directory.CreateDirectory(Path.GetDirectoryName(archiveFilePath)!);
+
             File.Create(archiveFilePath).Close();
 
             await Uploader!.Open(archive.Id);

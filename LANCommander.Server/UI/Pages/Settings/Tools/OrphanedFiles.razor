@@ -55,21 +55,25 @@
             var orphans = new List<OrphanedFile>();
 
             var storageLocations = await StorageLocationService.GetAsync();
-            var archives = await ArchiveService.GetAsync();
-            var archiveFiles = await Task.WhenAll(archives.Select(a => ArchiveService.GetArchiveFileLocationAsync(a)));
+            var archives = await ArchiveService.Include(a => a.StorageLocation).GetAsync();
+            var archiveFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+            foreach (var archive in archives.Where(a => a.StorageLocation != null))
+                archiveFiles.Add(ArchiveService.GetArchiveFileLocation(archive, archive.StorageLocation));
+
+            // Files named by a naming scheme can be in folders, so the whole tree is scanned
             foreach (var storageLocation in storageLocations.Where(l => l.Type == SDK.Enums.StorageLocationType.Archive))
             {
-                foreach (var file in Directory.GetFiles(storageLocation.Path).Where(f => !archiveFiles.Contains(f)))
+                foreach (var file in FilesIn(storageLocation).Where(f => !archiveFiles.Contains(f)))
                     orphans.Add(Orphan(file));
             }
 
             var media = await MediaService.Include(m => m.StorageLocation).GetAsync();
-            var mediaFiles = media.Select(m => MediaService.GetMediaPath(m)).ToHashSet();
+            var mediaFiles = media.Where(m => m.StorageLocation != null).Select(m => MediaService.GetMediaPath(m)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             foreach (var storageLocation in storageLocations.Where(l => l.Type == SDK.Enums.StorageLocationType.Media))
             {
-                foreach (var file in Directory.GetFiles(storageLocation.Path).Where(f => !f.EndsWith(".Thumb") && !mediaFiles.Contains(f)))
+                foreach (var file in FilesIn(storageLocation).Where(f => !f.EndsWith(".Thumb") && !mediaFiles.Contains(f)))
                     orphans.Add(Orphan(file));
             }
 
@@ -83,6 +87,15 @@
         {
             Loading = false;
         }
+    }
+
+    static IEnumerable<string> FilesIn(StorageLocation storageLocation)
+    {
+        var root = SDK.AppPaths.ResolveStorageLocationPath(storageLocation.Path);
+
+        return Directory.Exists(root)
+            ? Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Select(Path.GetFullPath)
+            : [];
     }
 
     static OrphanedFile Orphan(string path)

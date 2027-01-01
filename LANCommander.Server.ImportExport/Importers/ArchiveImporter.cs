@@ -25,6 +25,9 @@ public class ArchiveImporter(
 {
     protected override bool BelongsToPackageRecord => true;
 
+    /// <summary>Archives this import added, as opposed to updated; only new archives are named by the naming scheme.</summary>
+    readonly HashSet<Guid> _added = new();
+
     public override string GetKey(Archive record)
         => $"{nameof(Archive)}/{record.Id}";
 
@@ -63,7 +66,7 @@ public class ArchiveImporter(
                 UpdatedOn = record.UpdatedOn,
                 StorageLocation = ImportContext.ArchiveStorageLocation,
                 Version = record.Version,
-                ObjectKey = record.ObjectKey,
+                ObjectKey = Guid.NewGuid().ToString(),
                 CompressedSize = record.CompressedSize,
                 UncompressedSize = record.UncompressedSize,
             };
@@ -95,6 +98,8 @@ public class ArchiveImporter(
                     $"Cannot import an archive for a {record.GetType().Name}");
             
             archive = await archiveService.AddAsync(newArchive);
+
+            _added.Add(archive.Id);
 
             if (archive.GameId != null)
                 await gameVersionService.LinkArchiveAsync(archive.Id, changelog: record.Changelog);
@@ -181,6 +186,9 @@ public class ArchiveImporter(
                 
                 using var entryStream = archiveEntry.OpenEntryStream();
                 await archiveService.WriteToFileAsync(archive, entryStream);
+
+                if (_added.Contains(archive.Id))
+                    await archiveService.ApplyNamingSchemeAsync(archive.Id);
 
                 return true;
             }

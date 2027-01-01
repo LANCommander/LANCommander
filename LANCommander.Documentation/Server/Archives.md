@@ -49,3 +49,36 @@ Repacking rewrites the file in place once complete and recalculates its reported
 :::warning
 Repacking reads and rewrites the entire archive, so it temporarily needs free disk space roughly equal to the archive's size in the same storage location.
 :::
+
+## Naming uploaded files
+
+By default every archive and media file is saved in its storage location under a random ID with no extension. Under **Settings → Archives → File Naming** you can give archives a naming scheme instead, with one scheme each for games, redistributables and tools. Media has its own scheme under **Settings → Media**.
+
+A scheme is a path inside the storage location, made of text and `{tokens}`:
+
+```
+Games/{Game.Title}/{Game.Version}/{Archive.Version}.zip
+Redistributables/{Redistributable.Name}/{Archive.Version}.zip
+{Game.Title}/{Media.Type}/{Media.FileId}.{Media.Extension}
+```
+
+- Use `/` between folders. Folders that come out empty, such as a `{Game.Version}` for an archive with no linked version, are left out.
+- Characters that aren't allowed in file names (`< > : " / \ | ? *`) are replaced with `_` in token values, so a token can never add a folder or leave the storage location.
+- Dates take a format, e.g. `{Archive.CreatedOn:yyyy-MM-dd}` or `{Game.ReleasedOn:yyyy}`.
+- Write `{{` or `}}` for a literal brace.
+- Each settings page lists the tokens you can use and shows an example of what your scheme produces.
+
+If two files would get the same name, the second one gets a numbered suffix such as `1.0 (2).zip`. Include `{Archive.Id}` (or `{Media.Id}`/`{Media.FileId}`) in the scheme if you never want that to happen.
+
+:::info
+Changing a scheme only affects **new** uploads. An archive's location is stored with it, so existing files stay where they are and keep working.
+:::
+
+### Renaming existing files
+
+To bring existing files in line with the current schemes, go to **Settings → Tools → Apply Naming Scheme** and click **Scan**. The tool lists every archive and media file that would move and checks each new name for clashes:
+
+- **Collision**: the new name is also given to another file, is already used by a file that isn't moving (including stray files nothing refers to), or would need a folder where a file already exists. These are left alone.
+- **Missing**: the file isn't on disk, so there's nothing to rename.
+
+**Rename Files** moves everything marked **Ready**, including swaps where two files trade names, and removes folders left empty. It scans again first, so it acts on what's on disk at that moment. Archives being seeded peer-to-peer are paused while they're moved and pick up again from their new path.

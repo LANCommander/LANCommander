@@ -1549,6 +1549,9 @@ namespace LANCommander.Server.Data.MySQL.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("varchar(64)");
 
+                    b.Property<string>("ObjectKey")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 

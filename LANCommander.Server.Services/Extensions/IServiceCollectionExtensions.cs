@@ -43,6 +43,8 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<PeerToPeerInsightsService>();
         services.AddHostedService(sp => sp.GetRequiredService<PeerToPeerSeedService>());
         services.AddScoped<StorageLocationService>();
+        services.AddScoped<Storage.StorageNamingService>();
+        services.AddScoped<Storage.StorageRenameService>();
         services.AddScoped<ActionService>();
         services.AddScoped<CategoryService>();
         services.AddScoped<CollectionService>();

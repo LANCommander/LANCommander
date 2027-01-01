@@ -58,11 +58,24 @@ public static class UploadEndpoints
         [FromForm] long Start,
         [FromForm] long End,
         [FromForm] long Total,
-        [FromForm] Guid Key,
+        [FromForm] string Key,
         IFormFile File,
-        [FromServices] IFusionCache cache)
+        [FromServices] IFusionCache cache,
+        [FromServices] ArchiveService archiveService)
     {
         var filePath = await cache.GetOrDefaultAsync($"ChunkArchivePath/{Key}", string.Empty);
+
+        if (String.IsNullOrEmpty(filePath) && !String.IsNullOrWhiteSpace(Key))
+        {
+            var archive = await archiveService.Include(a => a.StorageLocation).FirstOrDefaultAsync(a => a.ObjectKey == Key);
+
+            if (archive != null)
+            {
+                filePath = archiveService.GetArchiveFileLocation(archive, archive.StorageLocation);
+
+                await cache.SetAsync($"ChunkArchivePath/{Key}", filePath, TimeSpan.FromHours(6));
+            }
+        }
 
         if (!System.IO.File.Exists(filePath))
             return TypedResults.BadRequest("Destination file not initialized.");

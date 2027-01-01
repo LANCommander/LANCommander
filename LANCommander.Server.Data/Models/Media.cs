@@ -9,6 +9,13 @@ namespace LANCommander.Server.Data.Models
     public class Media : BaseModel
     {
         public Guid FileId { get; set; }
+
+        /// <summary>
+        /// Where the file lives inside its storage location, using "/" between folders. Null for media stored
+        /// the original way, named after <see cref="FileId"/>. Set from the media naming scheme when the file
+        /// is added, and changed by the Apply Naming Scheme tool.
+        /// </summary>
+        public string? ObjectKey { get; set; }
         [MaxLength(64)]
         public string? Name { get; set; }
         public MediaType Type { get; set; }

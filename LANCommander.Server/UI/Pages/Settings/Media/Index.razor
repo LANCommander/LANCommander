@@ -4,6 +4,8 @@
 @using LANCommander.Server.Settings.Models
 @using LANCommander.Server.UI.Components
 @using LANCommander.Server.UI.Pages.Settings.Media.Components
+@using LANCommander.Server.UI.Pages.Settings.Components
+@using LANCommander.Server.Services.Storage
 @using Microsoft.Extensions.Options
 @inject StorageLocationService StorageLocationService
 @inject MediaToolService MediaToolService
@@ -67,6 +69,14 @@
         <Form Model="Settings.Value" OnSubmit="SaveAsync">
             <FormItem Label="Storage Path">
                 <FilePicker Root="@RootPath" EntrySelectable="x => x is FileManagerDirectory" @bind-Value="StorageLocation.Path" OkText="Select Path" Title="Choose Path" OnSelected="OnPathSelected" />
+            </FormItem>
+
+            <FormItem Label="File Naming">
+                <Typography Secondary>
+                    Choose where new media is saved inside the storage path, such as <Typography Code>{Game.Title}/{Media.Type}/{Media.FileId}.{Media.Extension}</Typography>.
+                    Changing the scheme only affects new media. To rename existing files, use <a href="/Settings/Tools/NamingScheme">Apply Naming Scheme</a>.
+                </Typography>
+                <NamingSchemeInput Target="NamingSchemeTarget.Media" @bind-Value="Settings.Value.Server.Media.NamingScheme" />
             </FormItem>
         </Form>
 
@@ -181,6 +191,14 @@
 
     async Task SaveAsync()
     {
+        var schemeErrors = StorageNamingService.Validate(NamingSchemeTarget.Media, Settings.Value.Server.Media.NamingScheme);
+
+        if (schemeErrors.Count > 0)
+        {
+            Notifications.Error($"The media naming scheme can't be used: {schemeErrors[0]}");
+            return;
+        }
+
         try
         {
             Settings.Value.Server.Media.MediaTypes = _mediaTypeSettings.Values;

@@ -153,6 +153,8 @@ namespace LANCommander.Server.Services
 
                     await archiveService.RecalculateFileSizeArchiveAsync(archive);
 
+                    await archiveService.ApplyNamingSchemeAsync(archive.Id);
+
                     logger?.LogInformation("Successfully packaged {ToolName} and created new archive with version number {ToolVersion}", tool.Name, archive.Version);
                 }
             }

@@ -184,7 +184,7 @@ public static class RedistributablesEndpoints
                 a => a.RedistributableId = request.Id,
                 a => a.RedistributableId == request.Id && a.Version == request.Version);
 
-            await archiveService.PublishUploadedAsync(archive.Id);
+            await archiveService.FinalizeUploadAsync(archive.Id);
 
             return TypedResults.Ok();
         }

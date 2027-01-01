@@ -18,6 +18,19 @@ public class UpdateEntityContext<TEntity>
         _updatedEntity = updatedEntity;
     }
 
+    /// <summary>Whether the update changes a property's stored value.</summary>
+    public bool IsChanged<TProperty>(Expression<Func<TEntity, TProperty>> propertyExpression) =>
+        _context.Entry(_entity).Property(propertyExpression).IsModified;
+
+    /// <summary>Keeps the stored value of a property, whatever the updated entity holds for it.</summary>
+    public void KeepStoredValue<TProperty>(Expression<Func<TEntity, TProperty>> propertyExpression)
+    {
+        var property = _context.Entry(_entity).Property(propertyExpression);
+
+        property.CurrentValue = property.OriginalValue;
+        property.IsModified = false;
+    }
+
     public async Task UpdateRelationshipAsync<TRelatedEntity>(
         Expression<Func<TEntity, TRelatedEntity?>> navigationPropertyPath)
         where TRelatedEntity : class, IBaseModel

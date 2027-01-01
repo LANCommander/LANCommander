@@ -74,6 +74,9 @@ public class ElevatedScriptInterceptor(
                     options.DebugToken = endpoint.Token;
                 }
 
+                // Write-Progress in the child comes back over a pipe to whoever is following this script
+                await using var progressServer = StartProgressRelay(script, options);
+
                 var arguments = Parser.Default.FormatCommandLine(options);
 
                 logger.LogInformation(
@@ -113,5 +116,35 @@ public class ElevatedScriptInterceptor(
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Opens the pipe the child reports progress on, when anyone is listening. Failing to is logged and
+    /// otherwise ignored: the script still runs elevated, just without progress.
+    /// </summary>
+    private ScriptProgressPipeServer? StartProgressRelay(PowerShellScript script, RunScriptCommandLineOptions options)
+    {
+        if (!script.HasProgressListeners)
+            return null;
+
+        var server = new ScriptProgressPipeServer(script.CreateProgressRelay(), logger);
+
+        try
+        {
+            server.Start();
+
+            options.ProgressPipe = server.PipeName;
+            options.ProgressToken = server.Token;
+
+            return server;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not open a pipe for the elevated {ScriptType} script's progress; it will run without reporting any", script.Type);
+
+            _ = server.DisposeAsync();
+
+            return null;
+        }
     }
 }

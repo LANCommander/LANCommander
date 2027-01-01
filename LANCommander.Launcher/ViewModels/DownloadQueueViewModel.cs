@@ -56,6 +56,10 @@ public partial class DownloadQueueViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private float _currentProgress;
 
+    /// <summary>The current task reports progress without a percentage (Write-Progress with no -PercentComplete).</summary>
+    [ObservableProperty]
+    private bool _currentProgressIndeterminate;
+
     [ObservableProperty]
     private string _currentProgressText = string.Empty;
 
@@ -184,12 +188,33 @@ public partial class DownloadQueueViewModel : ViewModelBase, IDisposable
             task.TotalBytes = taskProgress.TotalBytes;
             task.TransferSpeed = taskProgress.TransferSpeed;
             task.ErrorMessage = taskProgress.ErrorMessage;
+            task.StatusText = taskProgress.StatusText;
+            task.CurrentOperation = taskProgress.CurrentOperation;
+            task.IsIndeterminate = taskProgress.Indeterminate;
 
             item.CurrentTask = task;
+            item.ApplyTaskProgress(task);
 
             // Update current status from task
             if (item == CurrentItem)
+            {
                 CurrentStatus = taskProgress.TaskTitle;
+
+                if (item.HasTaskProgress)
+                {
+                    CurrentProgress = item.TaskProgress;
+                    CurrentProgressIndeterminate = item.IsTaskProgressIndeterminate;
+                    CurrentProgressText = item.TaskProgressLine;
+                    CurrentTransferSpeed = 0;
+                    TransferSpeedText = string.Empty;
+                    TimeRemainingText = string.Empty;
+                    TimeRemainingValue = string.Empty;
+                }
+                else if (CurrentProgressIndeterminate)
+                {
+                    CurrentProgressIndeterminate = false;
+                }
+            }
         });
 
         return Task.CompletedTask;
@@ -236,6 +261,7 @@ public partial class DownloadQueueViewModel : ViewModelBase, IDisposable
 
             CurrentStatus = GetDisplayName(progress.Status);
             CurrentProgress = percent;
+            CurrentProgressIndeterminate = false;
             CurrentTransferSpeed = progress.TransferSpeed;
 
             // Format progress text. While streaming past files already on disk, surface the phase
@@ -507,6 +533,7 @@ public partial class DownloadQueueViewModel : ViewModelBase, IDisposable
 
             CurrentStatus = string.Empty;
             CurrentProgress = 0;
+            CurrentProgressIndeterminate = false;
             CurrentTransferSpeed = 0;
             CurrentProgressText = string.Empty;
             TransferSpeedText = string.Empty;
@@ -779,6 +806,56 @@ public partial class InstallQueueItemViewModel : ViewModelBase
     /// <summary>Status as an uppercase kicker ("DOWNLOADING"); the UI has no text-transform.</summary>
     public string StatusKickerText => StatusText.ToUpperInvariant();
 
+    /// <summary>
+    /// The running task is reporting its own progress (a script's Write-Progress). While it does, the
+    /// item shows that instead of its download figures.
+    /// </summary>
+    [ObservableProperty]
+    private bool _hasTaskProgress;
+
+    [ObservableProperty]
+    private float _taskProgress;
+
+    [ObservableProperty]
+    private bool _isTaskProgressIndeterminate;
+
+    /// <summary>Status and percentage on one line, e.g. "Downloading assets · 3 of 10 · 30%".</summary>
+    [ObservableProperty]
+    private string _taskProgressLine = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTaskDetailText))]
+    private string _taskDetailText = string.Empty;
+
+    public bool HasTaskDetailText => HasTaskProgress && !string.IsNullOrEmpty(TaskDetailText);
+
+    partial void OnHasTaskProgressChanged(bool value) => OnPropertyChanged(nameof(HasTaskDetailText));
+
+    /// <summary>Mirrors what the running task reports about itself; clears once it stops running.</summary>
+    public void ApplyTaskProgress(InstallTaskItemViewModel task)
+    {
+        if (!task.HasStatusText)
+        {
+            ClearTaskProgress();
+            return;
+        }
+
+        TaskProgress = task.IsIndeterminate ? 0 : task.Progress;
+        IsTaskProgressIndeterminate = task.IsIndeterminate;
+        TaskProgressLine = task.IsIndeterminate ? task.StatusText! : $"{task.StatusText} · {task.Progress:P0}";
+        TaskDetailText = task.CurrentOperation ?? string.Empty;
+        HasTaskProgress = true;
+    }
+
+    private void ClearTaskProgress()
+    {
+        HasTaskProgress = false;
+        TaskProgress = 0;
+        IsTaskProgressIndeterminate = false;
+        TaskProgressLine = string.Empty;
+        TaskDetailText = string.Empty;
+    }
+
     [ObservableProperty]
     private string? _completedOnText;
 
@@ -965,6 +1042,10 @@ public partial class InstallQueueItemViewModel : ViewModelBase
     private void ApplyMetrics(IInstallQueueItem item)
     {
         Status = item.Status;
+
+        if (!Status.IsUnderway())
+            ClearTaskProgress();
+
         Progress = item.Progress;
         TransferSpeed = (long)item.TransferSpeed;
         BytesDownloaded = item.BytesDownloaded;

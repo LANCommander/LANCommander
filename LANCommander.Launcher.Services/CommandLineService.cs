@@ -58,6 +58,17 @@ namespace LANCommander.Launcher.Services
 
         private async Task RunScript(RunScriptCommandLineOptions options)
         {
+            await using var progress = String.IsNullOrEmpty(options.ProgressPipe)
+                ? null
+                : await SDK.PowerShell.ScriptProgressPipeClient.ConnectAsync(options.ProgressPipe, options.ProgressToken ?? string.Empty, Logger);
+
+            using var progressScope = progress is null ? null : SDK.PowerShell.ScriptProgressScope.Begin(progress.Report);
+
+            await RunScriptCoreAsync(options);
+        }
+
+        private async Task RunScriptCoreAsync(RunScriptCommandLineOptions options)
+        {
             if (options.RedistributableId is { } redistributableId)
             {
                 await RunRedistributableScript(options, redistributableId);

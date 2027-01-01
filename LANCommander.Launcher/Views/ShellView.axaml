@@ -155,6 +155,7 @@
 
                             <ProgressBar Grid.Column="2"
                                          Value="{Binding DownloadQueue.CurrentProgress}"
+                                         IsIndeterminate="{Binding DownloadQueue.CurrentProgressIndeterminate}"
                                          Minimum="0" Maximum="1"
                                          Height="4" MinHeight="4"
                                          VerticalAlignment="Center"

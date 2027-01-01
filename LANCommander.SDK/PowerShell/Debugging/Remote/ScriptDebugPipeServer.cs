@@ -140,7 +140,7 @@ public sealed class ScriptDebugPipeServer : IAsyncDisposable
         return null;
     }
 
-    private static NamedPipeServerStream CreatePipe(string name)
+    internal static NamedPipeServerStream CreatePipe(string name, int maxInstances = NamedPipeServerStream.MaxAllowedServerInstances)
     {
         var security = new PipeSecurity();
 
@@ -159,7 +159,7 @@ public sealed class ScriptDebugPipeServer : IAsyncDisposable
         return NamedPipeServerStreamAcl.Create(
             name,
             PipeDirection.InOut,
-            NamedPipeServerStream.MaxAllowedServerInstances,
+            maxInstances,
             PipeTransmissionMode.Byte,
             PipeOptions.Asynchronous,
             inBufferSize: 0,

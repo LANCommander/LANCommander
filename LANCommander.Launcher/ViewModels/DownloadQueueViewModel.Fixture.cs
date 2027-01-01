@@ -130,6 +130,9 @@ public partial class DownloadQueueViewModel
             _ = OnProgress(progress);
     }
 
+    /// <summary>Reports a task's progress for a visual fixture, through the handler real installs use.</summary>
+    internal void ReportTaskProgressForFixture(InstallTaskProgress progress) => _ = OnTaskProgressUpdate(progress);
+
     internal static List<InstallTaskDefinition> FixtureTasks() => new()
     {
         new() { Type = InstallTaskType.DownloadAndExtract, Title = "Download and extract", Order = 0, ReportsProgress = true, IsCritical = true },

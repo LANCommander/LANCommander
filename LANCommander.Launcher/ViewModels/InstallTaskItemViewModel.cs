@@ -40,6 +40,19 @@ public partial class InstallTaskItemViewModel : ViewModelBase
     [ObservableProperty]
     private long _transferSpeed;
 
+    /// <summary>What the task reports it is doing, e.g. a script's Write-Progress status.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatusText))]
+    private string? _statusText;
+
+    [ObservableProperty]
+    private string? _currentOperation;
+
+    [ObservableProperty]
+    private bool _isIndeterminate;
+
+    public bool HasStatusText => IsRunning && !string.IsNullOrEmpty(StatusText);
+
     [ObservableProperty]
     private bool _isFirst;
 
@@ -63,6 +76,7 @@ public partial class InstallTaskItemViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsQueued));
         OnPropertyChanged(nameof(IsSkipped));
         OnPropertyChanged(nameof(IsChecked));
+        OnPropertyChanged(nameof(HasStatusText));
     }
 
     public InstallTaskItemViewModel() { }

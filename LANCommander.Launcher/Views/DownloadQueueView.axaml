@@ -49,6 +49,7 @@
                     </DockPanel>
                     <ProgressBar Grid.Row="1"
                                  Value="{Binding CurrentProgress}"
+                                 IsIndeterminate="{Binding CurrentProgressIndeterminate}"
                                  Minimum="0" Maximum="1"
                                  Height="4"
                                  Margin="0,4,0,0" />
@@ -107,11 +108,35 @@
                                                 <ProgressBar Value="{Binding Progress}"
                                                              Minimum="0" Maximum="1"
                                                              Height="3"
-                                                             CornerRadius="1"
-                                                             IsVisible="{Binding IsActive}" />
+                                                             CornerRadius="1">
+                                                    <ProgressBar.IsVisible>
+                                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                            <Binding Path="IsActive" />
+                                                            <Binding Path="!HasTaskProgress" />
+                                                        </MultiBinding>
+                                                    </ProgressBar.IsVisible>
+                                                </ProgressBar>
 
-                                                <StackPanel Orientation="Horizontal" Spacing="6"
-                                                            IsVisible="{Binding IsActive}">
+                                                <!-- A script reporting Write-Progress -->
+                                                <ProgressBar Value="{Binding TaskProgress}"
+                                                             IsIndeterminate="{Binding IsTaskProgressIndeterminate}"
+                                                             Minimum="0" Maximum="1"
+                                                             Height="3"
+                                                             CornerRadius="1"
+                                                             IsVisible="{Binding HasTaskProgress}" />
+                                                <TextBlock Text="{Binding TaskProgressLine}"
+                                                           FontSize="{DynamicResource FontSizeKicker}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           IsVisible="{Binding HasTaskProgress}" />
+
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <StackPanel.IsVisible>
+                                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                            <Binding Path="IsActive" />
+                                                            <Binding Path="!HasTaskProgress" />
+                                                        </MultiBinding>
+                                                    </StackPanel.IsVisible>
                                                     <TextBlock Text="{Binding PercentText}"
                                                                FontSize="{DynamicResource FontSizeKicker}"
                                                                Foreground="{DynamicResource TextSecondaryBrush}" />

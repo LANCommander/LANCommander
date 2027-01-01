@@ -50,6 +50,13 @@ namespace LANCommander.SDK.PowerShell
         private System.Management.Automation.PowerShell Context { get; set; }
         private IScriptDebugContext DebugContext { get; set; }
         private DebugSession _debugSession;
+        private Action<ScriptProgress> _progressHandler;
+
+        /// <summary>
+        /// Raised for each <c>Write-Progress</c> record the script writes, on the pipeline thread. Handlers must
+        /// not block. A <see cref="ScriptProgressScope"/> open when the script starts receives them too.
+        /// </summary>
+        public event Action<ScriptProgress> OnProgress;
 
         private const string Logo = @"
    __   ___   _  _______                              __       
@@ -268,6 +275,8 @@ namespace LANCommander.SDK.PowerShell
             if (wineScope != null)
                 AddVariable(WineRegistryProvider.SessionVariable, wineScope.Registry);
 
+            _progressHandler = ScriptProgressScope.Current;
+
             var attachment = await TryAttachDebuggerAsync();
 
             if (attachment is not null)
@@ -302,6 +311,7 @@ namespace LANCommander.SDK.PowerShell
             Context.Streams.Debug.DataAdded += Debug_DataAdded;
             Context.Streams.Warning.DataAdded += Warning_DataAdded;
             Context.Streams.Error.DataAdded += Error_DataAdded;
+            Context.Streams.Progress.DataAdded += Progress_DataAdded;
 
             if (Debug && HasLegacyDebuggers())
             {
@@ -395,7 +405,7 @@ namespace LANCommander.SDK.PowerShell
         private async Task<T?> ExecuteUnderDebuggerAsync<T>(ScriptDebugAttachment attachment)
         {
             var builder = new PowerShellRunspaceBuilder(ServiceProvider, Logger);
-            var session = new DebugSession(attachment.Sink);
+            var session = new DebugSession(new ProgressForwardingConsoleSink(attachment.Sink, ReportProgress));
 
             _debugSession = session;
 
@@ -613,6 +623,46 @@ namespace LANCommander.SDK.PowerShell
             {
                 await dbg.OutputAsync(DebugContext, LogLevel.Trace, record.Message);
             });
+        }
+
+        private void Progress_DataAdded(object? sender, DataAddedEventArgs e)
+        {
+            if (sender is not PSDataCollection<ProgressRecord> records)
+                return;
+
+            var record = records[e.Index];
+
+            if (record is not null)
+                ReportProgress(ScriptProgress.From(record));
+        }
+
+        private void ReportProgress(ScriptProgress progress) => DispatchProgress(_progressHandler, progress);
+
+        /// <summary>True when something is listening for this script's progress right now.</summary>
+        public bool HasProgressListeners => ScriptProgressScope.Current is not null || OnProgress is not null;
+
+        /// <summary>
+        /// Where this script's progress goes, for running it somewhere else (an elevated process) and
+        /// relaying what it reports: the <see cref="ScriptProgressScope"/> open now, and <see cref="OnProgress"/>.
+        /// </summary>
+        public Action<ScriptProgress> CreateProgressRelay()
+        {
+            var scope = ScriptProgressScope.Current;
+
+            return progress => DispatchProgress(scope, progress);
+        }
+
+        private void DispatchProgress(Action<ScriptProgress> scope, ScriptProgress progress)
+        {
+            try
+            {
+                scope?.Invoke(progress);
+                OnProgress?.Invoke(progress);
+            }
+            catch (Exception ex)
+            {
+                Logger?.LogWarning(ex, "A script progress listener failed");
+            }
         }
 
         private async void Information_DataAdded(object? sender, DataAddedEventArgs e)

@@ -59,6 +59,24 @@ public static class DownloadFixtures
             return context.ShellWindow(library);
         }),
 
+        new("Downloads.ScriptProgress", "The running install's script reporting progress with Write-Progress", context =>
+        {
+            SeedScriptProgress(context.Shell.DownloadQueue, expanded: true);
+
+            return context.ShellWindow(context.Shell.DownloadQueue);
+        }) { Height = 1000 },
+
+        new("Shell.ScriptProgress", "The library, with the footer showing an install script's Write-Progress", context =>
+        {
+            SeedScriptProgress(context.Shell.DownloadQueue, expanded: false);
+
+            var library = context.Shell.LibraryViewModel;
+            library.SelectedViewType = Settings.Enums.GameViewType.Grid;
+            library.SeedFixture(FixtureGames.Library.Select(g => g.ToItem(libraryBadge: false)));
+
+            return context.ShellWindow(library);
+        }),
+
         new("Shell.Verifying", "The library, with the footer showing an install verifying files already on disk", context =>
         {
             SeedQueue(context.Shell.DownloadQueue, expanded: false, status: InstallStatus.VerifyingFiles);
@@ -105,6 +123,31 @@ public static class DownloadFixtures
                 BytesTransferred = active.BytesDownloaded,
                 TotalBytes = active.TotalBytes,
             });
+    }
+
+    /// <summary>Download done, the install script part-way through fetching its assets.</summary>
+    private static void SeedScriptProgress(DownloadQueueViewModel queue, bool expanded)
+    {
+        SeedQueue(queue, expanded, InstallStatus.RunningScripts);
+
+        var active = queue.QueueItems[0];
+
+        active.Tasks[0].Status = InstallTaskStatus.Completed;
+        active.Tasks[1].Status = InstallTaskStatus.Completed;
+
+        var script = active.Tasks[2];
+
+        queue.ReportTaskProgressForFixture(new SDK.Models.InstallTaskProgress
+        {
+            QueueItemId = active.Id,
+            TaskId = script.Id,
+            TaskType = InstallTaskType.RunInstallScript,
+            TaskTitle = script.Title,
+            TaskStatus = InstallTaskStatus.Running,
+            Progress = 0.6f,
+            StatusText = "Downloading map packs · 12 of 20",
+            CurrentOperation = "bf1942_desert_combat.rfa",
+        });
     }
 
     private static InstallQueueItemViewModel Item(FixtureGame game, InstallStatus status, long totalBytes, long downloaded = 0, bool update = false)

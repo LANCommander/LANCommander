@@ -259,7 +259,8 @@ namespace LANCommander.SDK.Services
                             break;
 
                         case InstallTaskType.RunInstallScript:
-                            await scriptClient.Tool_RunInstallScriptAsync(planItem.InstallDirectory, tool.Id);
+                            using (ScriptTaskProgressReporter.Begin(taskProgress, p => OnTaskProgress?.Invoke(p)))
+                                await scriptClient.Tool_RunInstallScriptAsync(planItem.InstallDirectory, tool.Id);
                             break;
                     }
 

@@ -50,6 +50,12 @@ namespace LANCommander.Launcher.Models
 
         [Option("DebugToken", HelpText = "Token presented to the launcher's script debugger")]
         public string DebugToken { get; set; }
+
+        [Option("ProgressPipe", HelpText = "Named pipe to report the script's Write-Progress to the launcher that spawned this process")]
+        public string ProgressPipe { get; set; }
+
+        [Option("ProgressToken", HelpText = "Token presented on the progress pipe")]
+        public string ProgressToken { get; set; }
     }
 
     [Verb("Install", HelpText = "Install a game from the server")]

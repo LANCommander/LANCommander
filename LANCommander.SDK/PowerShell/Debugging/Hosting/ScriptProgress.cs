@@ -14,7 +14,8 @@ public sealed record ScriptProgress(
     string? CurrentOperation,
     int PercentComplete,
     int SecondsRemaining,
-    bool IsCompleted)
+    bool IsCompleted,
+    int ParentActivityId = -1)
 {
     public static ScriptProgress From(ProgressRecord record) => new(
         record.ActivityId,
@@ -23,5 +24,6 @@ public sealed record ScriptProgress(
         record.CurrentOperation,
         record.PercentComplete,
         record.SecondsRemaining,
-        record.RecordType == ProgressRecordType.Completed);
+        record.RecordType == ProgressRecordType.Completed,
+        record.ParentActivityId);
 }

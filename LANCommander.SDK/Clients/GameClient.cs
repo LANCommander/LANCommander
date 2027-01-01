@@ -1824,6 +1824,11 @@ namespace LANCommander.SDK.Services
 
                 try
                 {
+                    // Write-Progress from the task's script shows as the task's progress
+                    using var scriptProgress = taskDef.Type is InstallTaskType.RunInstallScript or InstallTaskType.RunKeyChangeScript or InstallTaskType.RunNameChangeScript
+                        ? ScriptTaskProgressReporter.Begin(taskProgress, p => OnTaskProgress?.Invoke(p))
+                        : null;
+
                     switch (taskDef.Type)
                     {
                         case InstallTaskType.VerifyFiles:
@@ -1961,7 +1966,10 @@ namespace LANCommander.SDK.Services
                     var redist = game.Redistributables?.FirstOrDefault(r => r.Id == planItem.EntityId);
 
                     if (redist != null)
-                        await redistributableClient.InstallAsync(redist, game);
+                    {
+                        using (ScriptTaskProgressReporter.Begin(taskProgress, p => OnTaskProgress?.Invoke(p)))
+                            await redistributableClient.InstallAsync(redist, game);
+                    }
                 }
 
                 // Mark all tasks as completed

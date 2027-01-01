@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Linq;
+using LANCommander.Launcher.Models;
 using LANCommander.Launcher.Services;
 using LANCommander.SDK.Abstractions;
 using LANCommander.SDK.Enums;
 using LANCommander.SDK.PowerShell;
+using LANCommander.SDK.PowerShell.Debugging.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -106,6 +109,68 @@ public class ElevatedScriptInterceptorTests
 
         // The interceptor must not report the script handled until the elevated process has exited.
         Assert.True(launcher.CompletedBeforeReturn);
+    }
+
+    [Fact]
+    public async Task AdminScript_RelaysTheElevatedChildsProgress_ToTheOpenScope()
+    {
+        var launcher = new RecordingElevatedProcessLauncher
+        {
+            // The child, as CommandLineService runs it: connect to the pipe it was given and report
+            Child = async request =>
+            {
+                var options = ParseRunScript(request.Arguments);
+
+                Assert.False(string.IsNullOrEmpty(options.ProgressPipe));
+
+                await using var client = await SDK.PowerShell.ScriptProgressPipeClient.ConnectAsync(options.ProgressPipe, options.ProgressToken);
+
+                Assert.NotNull(client);
+
+                client!.Report(new ScriptProgress(1, "Downloading assets", "1 of 2", null, 50, -1, false));
+                client.Report(new ScriptProgress(1, "Downloading assets", "2 of 2", null, 100, -1, false));
+            },
+        };
+
+        var interceptor = new ElevatedScriptInterceptor(NullLogger<ElevatedScriptInterceptor>.Instance, new FakeCurrentProcessInfo(), launcher);
+
+        var script = CreateScript(ScriptType.Install).AsAdmin();
+        script.AddVariable("GameManifest", new ManifestGame { Id = Guid.NewGuid() });
+        script.AddVariable("InstallDirectory", "InstallDir");
+
+        var received = new List<ScriptProgress>();
+
+        using (ScriptProgressScope.Begin(p => { lock (received) received.Add(p); }))
+            Assert.True(await interceptor.ExecuteAsync(script));
+
+        // Everything the child sent before exiting has arrived by the time the script counts as done
+        Assert.Equal(new[] { "1 of 2", "2 of 2" }, received.ConvertAll(p => p.StatusDescription));
+    }
+
+    [Fact]
+    public async Task AdminScript_WithNobodyFollowingProgress_OpensNoProgressPipe()
+    {
+        var launcher = new RecordingElevatedProcessLauncher();
+        var interceptor = new ElevatedScriptInterceptor(NullLogger<ElevatedScriptInterceptor>.Instance, new FakeCurrentProcessInfo(), launcher);
+
+        var script = CreateScript(ScriptType.Install).AsAdmin();
+        script.AddVariable("GameManifest", new ManifestGame { Id = Guid.NewGuid() });
+        script.AddVariable("InstallDirectory", "InstallDir");
+
+        await interceptor.ExecuteAsync(script);
+
+        Assert.Null(ParseRunScript(Assert.Single(launcher.Requests).Arguments).ProgressPipe);
+    }
+
+    private static RunScriptCommandLineOptions ParseRunScript(string arguments)
+    {
+        var args = System.Text.RegularExpressions.Regex.Matches(arguments, "\"([^\"]*)\"|(\\S+)")
+            .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
+            .ToArray();
+
+        var parsed = CommandLine.Parser.Default.ParseArguments(args, typeof(RunScriptCommandLineOptions));
+
+        return (RunScriptCommandLineOptions)((CommandLine.Parsed<object>)parsed).Value;
     }
 
     /// <summary>
@@ -392,6 +457,9 @@ public class ElevatedScriptInterceptorTests
         public bool ThrowOnLaunch { get; init; }
         public int ExitCode { get; init; }
 
+        /// <summary>Stands in for the elevated process while it runs.</summary>
+        public Func<ElevatedProcessRequest, Task>? Child { get; init; }
+
         /// <summary>Set once the (awaited) launch has fully completed. Proves the caller waited.</summary>
         public bool CompletedBeforeReturn { get; private set; }
 
@@ -404,6 +472,9 @@ public class ElevatedScriptInterceptorTests
 
             // Simulate the elevated process running for a moment; if the interceptor did not await
             // this, CompletedBeforeReturn would still be false when ExecuteAsync returns.
+            if (Child is not null)
+                await Child(request);
+
             await Task.Delay(20);
 
             CompletedBeforeReturn = true;

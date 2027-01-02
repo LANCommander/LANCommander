@@ -17,7 +17,7 @@ using Action = System.Action;
 
 namespace LANCommander.SDK.Helpers;
 
-public class ApiRequestBuilder(
+public partial class ApiRequestBuilder(
     HttpClient httpClient,
     ITokenProvider tokenProvider,
     ISettingsProvider settingsProvider,
@@ -360,22 +360,24 @@ public class ApiRequestBuilder(
         return await UploadAsync<TResult>(fileName, buffer);
     }
 
+    /// <summary>
+    /// Uploads <paramref name="data"/> as a new archive using only the legacy <c>/api/Upload/Chunk</c> endpoint,
+    /// which every server supports. Prefer <see cref="UploadFileAsync"/>, which streams and resumes.
+    /// </summary>
     /// <param name="progress">
     /// Optional receiver for the number of bytes uploaded so far. Reported after each chunk.
     /// </param>
     public async Task<Guid> UploadInChunksAsync(long chunkSize, Stream data, IProgress<long> progress = null)
     {
-        var initResponse = await new ApiRequestBuilder(httpClient, tokenProvider, settingsProvider, authenticationSession)
-            .UseRoute("/api/Upload/Init")
-            .UseVersioning()
-            .UseAuthenticationToken()
-            .UseCancellationToken(_cancellationToken)
-            .AddBody(new UploadInitRequest())
-            .PostAsync<UploadInitResponse>();
+        var initResponse = await InitUploadAsync(new UploadInitRequest());
 
-        if (initResponse == null || initResponse.Key == Guid.Empty)
-            throw new Exception("Failed to initialize upload.");
+        await SendLegacyChunksAsync(initResponse.Key, chunkSize, data, progress);
 
+        return initResponse.Key;
+    }
+
+    private async Task SendLegacyChunksAsync(Guid key, long chunkSize, Stream data, IProgress<long> progress)
+    {
         var buffer = new byte[chunkSize];
         var total = data.Length;
 
@@ -392,7 +394,7 @@ public class ApiRequestBuilder(
             content.Add(new StringContent(start.ToString()), "Start");
             content.Add(new StringContent(data.Position.ToString()), "End");
             content.Add(new StringContent(total.ToString()), "Total");
-            content.Add(new StringContent(initResponse.Key.ToString()), "Key");
+            content.Add(new StringContent(key.ToString()), "Key");
             content.Add(new ByteArrayContent(buffer), "File", "chunk.bin");
 
             var chunkBuilder = new ApiRequestBuilder(httpClient, tokenProvider, settingsProvider, authenticationSession);
@@ -408,8 +410,6 @@ public class ApiRequestBuilder(
 
             progress?.Report(data.Position);
         }
-
-        return initResponse.Key;
     }
 
     private Task<HttpResponseMessage> SendRequestAsync(

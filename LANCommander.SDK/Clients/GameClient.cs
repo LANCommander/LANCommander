@@ -3377,8 +3377,8 @@ namespace LANCommander.SDK.Services
                     .Create()
                     .UseAuthenticationToken()
                     .UseVersioning()
-                    .UploadInChunksAsync(
-                        settingsProvider.CurrentValue.Archives.UploadChunkSize, fs, uploadProgress);
+                    .UploadFileAsync(
+                        fs, settingsProvider.CurrentValue.Archives.UploadChunkSize, uploadProgress);
 
                 if (objectKey == Guid.Empty)
                     throw new Exception("Failed to upload package: the server did not return an object key.");
@@ -3412,7 +3412,7 @@ namespace LANCommander.SDK.Services
                     .Create()
                     .UseAuthenticationToken()
                     .UseVersioning()
-                    .UploadInChunksAsync(settingsProvider.CurrentValue.Archives.UploadChunkSize, fs);
+                    .UploadFileAsync(fs, settingsProvider.CurrentValue.Archives.UploadChunkSize);
 
                 if (objectKey != Guid.Empty)
                     await apiRequestFactory

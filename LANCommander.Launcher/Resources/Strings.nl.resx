@@ -4169,9 +4169,6 @@
   <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
     <value>Aanmelden bij {0}</value>
   </data>
-  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
-    <value>Aangemeld blijven</value>
-  </data>
   <data name="Authentication.Profiles.Continue" xml:space="preserve">
     <value>Doorgaan</value>
   </data>
@@ -4197,7 +4194,7 @@
     <value>Wachtwoord verbergen</value>
   </data>
   <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
-    <value>Afmelden of van profiel wisselen</value>
+    <value>Van account wisselen</value>
   </data>
   <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
     <value>PROFIELEN OP DIT APPARAAT</value>
@@ -4276,9 +4273,6 @@
   </data>
   <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
     <value>De server is niet bereikbaar, maar je kunt geïnstalleerde games nog steeds openen in de offlinemodus.</value>
-  </data>
-  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
-    <value>Ingelogd blijven op dit apparaat</value>
   </data>
   <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
     <value>Browser openen op dit apparaat</value>

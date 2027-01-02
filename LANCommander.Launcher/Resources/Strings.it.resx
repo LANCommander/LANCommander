@@ -4169,9 +4169,6 @@
   <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
     <value>Accedi a {0}</value>
   </data>
-  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
-    <value>Resta connesso</value>
-  </data>
   <data name="Authentication.Profiles.Continue" xml:space="preserve">
     <value>Continua</value>
   </data>
@@ -4197,7 +4194,7 @@
     <value>Nascondi password</value>
   </data>
   <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
-    <value>Esci o cambia profilo</value>
+    <value>Cambia account</value>
   </data>
   <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
     <value>PROFILI SU QUESTO DISPOSITIVO</value>
@@ -4276,9 +4273,6 @@
   </data>
   <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
     <value>Il server non è raggiungibile, ma puoi comunque accedere ai giochi installati in modalità offline.</value>
-  </data>
-  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
-    <value>Resta connesso su questo dispositivo</value>
   </data>
   <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
     <value>Apri il browser su questo dispositivo</value>

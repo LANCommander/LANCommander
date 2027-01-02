@@ -4169,9 +4169,6 @@
   <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
     <value>登录到 {0}</value>
   </data>
-  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
-    <value>保持登录</value>
-  </data>
   <data name="Authentication.Profiles.Continue" xml:space="preserve">
     <value>继续</value>
   </data>
@@ -4197,7 +4194,7 @@
     <value>隐藏密码</value>
   </data>
   <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
-    <value>退出登录或切换个人资料</value>
+    <value>切换账户</value>
   </data>
   <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
     <value>此设备上的个人资料</value>
@@ -4276,9 +4273,6 @@
   </data>
   <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
     <value>无法连接服务器，但你仍可以在离线模式下使用已安装的游戏。</value>
-  </data>
-  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
-    <value>在此设备上保持登录</value>
   </data>
   <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
     <value>在此设备上打开浏览器</value>

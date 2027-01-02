@@ -4169,9 +4169,6 @@
   <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
     <value>Увійти на {0}</value>
   </data>
-  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
-    <value>Залишатися в системі</value>
-  </data>
   <data name="Authentication.Profiles.Continue" xml:space="preserve">
     <value>Продовжити</value>
   </data>
@@ -4197,7 +4194,7 @@
     <value>Приховати пароль</value>
   </data>
   <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
-    <value>Вийти або змінити профіль</value>
+    <value>Змінити обліковий запис</value>
   </data>
   <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
     <value>ПРОФІЛІ НА ЦЬОМУ ПРИСТРОЇ</value>
@@ -4276,9 +4273,6 @@
   </data>
   <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
     <value>Сервер недоступний, але встановлені ігри все ще доступні в режимі офлайн.</value>
-  </data>
-  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
-    <value>Залишатися в системі на цьому пристрої</value>
   </data>
   <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
     <value>Відкрити браузер на цьому пристрої</value>

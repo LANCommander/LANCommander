@@ -30,8 +30,6 @@ public partial class BigScreenPasswordViewModel : BigScreenPageViewModel
 
     public BigScreenKeyboard Keyboard { get; }
 
-    public string StaySignedInLabel => Localize(Strings.BigScreen.SignIn.StaySignedInOnDevice);
-
     [ObservableProperty]
     private string? _error;
 

@@ -217,9 +217,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
         SplashViewModel.UpdateStatus(Localize(Strings.Shell.Startup.CheckingConnection));
 
-        // A profile that didn't ask to stay signed in starts every launch signed out
-        _authenticationService.ForgetSessionsNotKept();
-
         // The active profile's server, which the shared address may not be if the sign-in screen
         // was last looking at another profile's
         var settings = _settingsProvider.CurrentValue;

@@ -4169,9 +4169,6 @@
   <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
     <value>{0} にサインイン</value>
   </data>
-  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
-    <value>サインインしたままにする</value>
-  </data>
   <data name="Authentication.Profiles.Continue" xml:space="preserve">
     <value>続ける</value>
   </data>
@@ -4197,7 +4194,7 @@
     <value>パスワードを隠す</value>
   </data>
   <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
-    <value>サインアウトまたはプロフィールを切り替え</value>
+    <value>アカウントを切り替え</value>
   </data>
   <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
     <value>このデバイスのプロフィール</value>
@@ -4276,9 +4273,6 @@
   </data>
   <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
     <value>サーバーに接続できませんが、オフラインモードでインストール済みのゲームを引き続き利用できます。</value>
-  </data>
-  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
-    <value>このデバイスでサインインしたままにする</value>
   </data>
   <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
     <value>このデバイスでブラウザーを開く</value>

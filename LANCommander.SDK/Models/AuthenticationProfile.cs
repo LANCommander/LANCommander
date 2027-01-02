@@ -38,12 +38,6 @@ public class AuthenticationProfile
     /// </summary>
     public AuthToken Token { get; set; }
 
-    /// <summary>
-    /// Whether the session outlives switching profiles and restarting the launcher. When off,
-    /// the session is dropped at either, and the profile signs in with a password next time.
-    /// </summary>
-    public bool StaySignedIn { get; set; } = true;
-
     public DateTime LastUsedOn { get; set; }
 
     /// <summary>

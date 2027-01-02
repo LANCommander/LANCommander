@@ -243,14 +243,18 @@
                             </MenuItem>
                             <Separator />
 
-                            <!-- Signing out and switching are one action: back to the profiles -->
-                            <MenuItem Command="{Binding ShellViewModel.SwitchProfileCommand}">
+                            <!-- Both go back to the profiles; switching keeps the session stored, signing out drops it -->
+                            <MenuItem Header="{Localize Shell.Menu.SwitchProfile}"
+                                      Command="{Binding ShellViewModel.SwitchProfileCommand}">
+                                <MenuItem.Icon>
+                                    <Icon Type="Regular" Value="UserSwitch" Width="16" Height="16" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{Localize Shell.Menu.Logout}"
+                                      Command="{Binding ShellViewModel.LogoutCommand}">
                                 <MenuItem.Icon>
                                     <Icon Type="Regular" Value="SignOut" Width="16" Height="16" />
                                 </MenuItem.Icon>
-                                <MenuItem.Header>
-                                    <TextBlock Text="{Localize Shell.Menu.SwitchProfile}" />
-                                </MenuItem.Header>
                             </MenuItem>
                             <MenuItem Header="{Localize Shell.Menu.Exit}"
                                       Command="{Binding ExitLauncherCommand}">

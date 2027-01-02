@@ -289,11 +289,6 @@
 
                 <ProgressBar IsIndeterminate="{Binding Login.IsLoading}" HorizontalAlignment="Stretch" IsVisible="{Binding Login.IsLoading}" />
 
-                <CheckBox Margin="0,6,0,0" Focusable="False" IsChecked="{Binding Login.StaySignedIn}"
-                          IsVisible="{Binding Login.ShowProfilePassword}">
-                    <TextBlock Text="{Localize Authentication.Profiles.StaySignedIn}" FontSize="16" Foreground="#D9D9D9" />
-                </CheckBox>
-
                 <TextBlock Text="{Binding Message}" FontSize="16" Foreground="#D9D9D9" TextWrapping="Wrap"
                            Classes.Error="{Binding Login.HasError}"
                            IsVisible="{Binding HasMessage}">

@@ -467,9 +467,6 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <CheckBox Margin="0,8,0,0" MinHeight="44" FontSize="14" Foreground="#D9D9D9"
-                                  Content="{Localize Authentication.Profiles.StaySignedIn}"
-                                  IsChecked="{Binding StaySignedIn}" />
                         <Button Classes="Link" Margin="0,12,0,0" HorizontalAlignment="Left"
                                 Command="{Binding UsePasswordCommand}"
                                 Content="{Localize Authentication.Profiles.UsePassword}"
@@ -515,9 +512,6 @@
                                 Command="{Binding LoginCommand}"
                                 Content="{Localize Authentication.Login.SignIn}"
                                 IsVisible="{Binding !IsLoading}" />
-                        <CheckBox Margin="0,8,0,0" MinHeight="44" FontSize="14" Foreground="#D9D9D9"
-                                  Content="{Localize Authentication.Profiles.StaySignedIn}"
-                                  IsChecked="{Binding StaySignedIn}" />
                     </StackPanel>
 
                     <!-- A new profile's first step: which server, and who -->
@@ -623,9 +617,6 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <CheckBox Margin="0,8,0,0" MinHeight="44" FontSize="14" Foreground="#D9D9D9"
-                                      Content="{Localize Authentication.Profiles.StaySignedIn}"
-                                      IsChecked="{Binding StaySignedIn}" />
                         </StackPanel>
                     </StackPanel>
 

@@ -110,9 +110,6 @@ public partial class LoginViewModel : ViewModelBase, IDisposable
     private bool _isOtherServerSelected;
 
     [ObservableProperty]
-    private bool _staySignedIn = true;
-
-    [ObservableProperty]
     private bool _isPasswordRevealed;
 
     /// <summary>The account signs in with a provider, but its owner chose to type a password.</summary>
@@ -667,7 +664,6 @@ public partial class LoginViewModel : ViewModelBase, IDisposable
 
         _authenticationService.UpdateActiveProfile(profile =>
         {
-            profile.StaySignedIn = StaySignedIn;
             profile.SignInProviders = String.IsNullOrEmpty(providerSlug) ? new() : new() { providerSlug };
 
             // A name that's only the host adds nothing; the profile falls back to the host anyway

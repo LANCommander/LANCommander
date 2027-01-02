@@ -886,33 +886,35 @@ public partial class ShellViewModel : ViewModelBase
 
 
     /// <summary>
-    /// Back to the sign-in screen. A profile that stays signed in keeps its session for next time.
-    /// Its downloads pause until it signs back in, so the next profile doesn't install them for it.
+    /// Back to the profile list, keeping this profile's session stored so it can switch back
+    /// without a password.
     /// </summary>
     [RelayCommand]
-    private async Task SwitchProfileAsync()
-    {
-        var authentication = _serviceProvider.GetRequiredService<AuthenticationService>();
+    private Task SwitchProfileAsync()
+        => LeaveProfileAsync(authentication => authentication.SwitchProfileAsync());
 
-        if (authentication.GetActiveProfile() is { } profile)
-            await _serviceProvider.GetRequiredService<InstallService>().PauseAsync(profile.Id);
-
-        await authentication.SwitchProfileAsync();
-
-        LogoutRequested?.Invoke(this, EventArgs.Empty);
-    }
-
+    /// <summary>Signs the profile out, dropping its session, and goes back to the profile list.</summary>
     [RelayCommand]
-    private async Task LogoutAsync()
+    private Task LogoutAsync()
+        => LeaveProfileAsync(authentication => authentication.Logout());
+
+    /// <summary>
+    /// Leaves the active profile either way. Its downloads pause until it signs back in, so the next
+    /// profile doesn't install them for it.
+    /// </summary>
+    private async Task LeaveProfileAsync(Func<AuthenticationService, Task> leave)
     {
         // Stop the import first: it reconciles the library against the signed-in user and queues updates
         CancelBackgroundImport();
 
         using var scope = _serviceProvider.CreateScope();
 
-        var authService = scope.ServiceProvider.GetRequiredService<AuthenticationService>();
+        var authentication = scope.ServiceProvider.GetRequiredService<AuthenticationService>();
 
-        await authService.Logout();
+        if (authentication.GetActiveProfile() is { } profile && _serviceProvider.GetService<InstallService>() is { } installs)
+            await installs.PauseAsync(profile.Id);
+
+        await leave(authentication);
 
         _serviceProvider.GetService<OverlayService>()?.AttachChat(null);
 

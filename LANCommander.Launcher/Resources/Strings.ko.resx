@@ -4169,9 +4169,6 @@
   <data name="Authentication.Profiles.SignInTo" xml:space="preserve">
     <value>{0}에 로그인</value>
   </data>
-  <data name="Authentication.Profiles.StaySignedIn" xml:space="preserve">
-    <value>로그인 상태 유지</value>
-  </data>
   <data name="Authentication.Profiles.Continue" xml:space="preserve">
     <value>계속</value>
   </data>
@@ -4197,7 +4194,7 @@
     <value>비밀번호 숨기기</value>
   </data>
   <data name="Shell.Menu.SwitchProfile" xml:space="preserve">
-    <value>로그아웃 또는 프로필 전환</value>
+    <value>계정 전환</value>
   </data>
   <data name="BigScreen.SignIn.ProfilesOnDevice" xml:space="preserve">
     <value>이 기기의 프로필</value>
@@ -4276,9 +4273,6 @@
   </data>
   <data name="Authentication.Profiles.OfflineAvailable" xml:space="preserve">
     <value>서버에 연결할 수 없지만 오프라인 모드에서 설치된 게임을 계속 이용할 수 있습니다.</value>
-  </data>
-  <data name="BigScreen.SignIn.StaySignedInOnDevice" xml:space="preserve">
-    <value>이 기기에서 로그인 상태 유지</value>
   </data>
   <data name="BigScreen.SignIn.OpenBrowserHere" xml:space="preserve">
     <value>이 기기에서 브라우저 열기</value>

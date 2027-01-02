@@ -165,23 +165,16 @@ public class AuthenticationService(
     }
 
     /// <summary>
-    /// Leaves the active profile so another can sign in. A profile that stays signed in keeps its
-    /// session for next time; any other is signed out.
+    /// Leaves the active profile so another can sign in. Its session stays stored, so switching back
+    /// doesn't need a password.
     /// </summary>
     public async Task SwitchProfileAsync()
     {
-        if (GetActiveProfile()?.StaySignedIn == true)
-        {
-            using var op = logger.BeginDebugOperation("Leaving the active profile, keeping its session");
+        using var op = logger.BeginDebugOperation("Leaving the active profile, keeping its session");
 
-            await connectionClient.DisconnectAsync();
+        await connectionClient.DisconnectAsync();
 
-            op.Complete();
-        }
-        else
-        {
-            await Logout();
-        }
+        op.Complete();
     }
 
     /// <summary>
@@ -204,27 +197,6 @@ public class AuthenticationService(
         }
 
         settingsProvider.Update(_ => profile.Token = null);
-    }
-
-    /// <summary>
-    /// Drops the sessions of profiles that weren't meant to stay signed in. Run at startup.
-    /// </summary>
-    public void ForgetSessionsNotKept()
-    {
-        var authentication = settingsProvider.CurrentValue.Authentication;
-        var notKept = authentication.Profiles?.Where(p => !p.StaySignedIn && p.Token != null).ToList() ?? new();
-
-        if (notKept.Count == 0)
-            return;
-
-        if (notKept.Any(p => p.Id == authentication.ActiveProfileId))
-            tokenProvider.SetToken(null!);
-
-        settingsProvider.Update(_ =>
-        {
-            foreach (var profile in notKept)
-                profile.Token = null;
-        });
     }
 
     /// <summary>

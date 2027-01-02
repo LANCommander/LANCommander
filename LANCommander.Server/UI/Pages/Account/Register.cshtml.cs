@@ -96,6 +96,9 @@ namespace LANCommander.Server.UI.Pages.Account
 
             if (!String.IsNullOrWhiteSpace(provider) && User.Identity != null && User.Identity.IsAuthenticated)
             {
+                if (!Settings.Value.Server.Authentication.AllowRegistration)
+                    return LocalRedirect("~/Login");
+
                 Model.RegistrationType = RegistrationType.AuthenticationProvider;
 
                 Model.UserName = User.Identity.Name ?? string.Empty;
@@ -125,7 +128,10 @@ namespace LANCommander.Server.UI.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
 
-            if (Model.RegistrationType != RegistrationType.AuthenticationProvider && (!Settings.Value.Server.Authentication.AllowRegistration || !Settings.Value.Server.Authentication.AllowPassword))
+            if (!Settings.Value.Server.Authentication.AllowRegistration)
+                return LocalRedirect("~/Login");
+
+            if (Model.RegistrationType != RegistrationType.AuthenticationProvider && !Settings.Value.Server.Authentication.AllowPassword)
                 return LocalRedirect("~/Login");
 
             ExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).ToList();

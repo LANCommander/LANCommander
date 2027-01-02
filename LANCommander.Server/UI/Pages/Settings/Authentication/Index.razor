@@ -17,8 +17,12 @@
 
 <PageContent>
     <Form Model="Settings.Value" OnSubmit="Save">
-        <FormItem Label="Allow Registration">
+        <FormItem Label="Allow Registration" Help="When disabled, no new accounts can be created, including through external providers. Existing users can still link providers from their profile.">
             <Switch @bind-Value="Auth.AllowRegistration" />
+        </FormItem>
+
+        <FormItem Label="Auto-provision external users" Help="When enabled, a first-time sign-in through an external provider creates the account directly from the provider's claims instead of asking for a username. Requires registration to be allowed.">
+            <Switch @bind-Value="Auth.AutoProvisionUsers" Disabled="!Auth.AllowRegistration" />
         </FormItem>
 
         <FormItem Label="Allow password authentication" Help="When disabled, users can only sign in through external providers and cannot set or change a password.">

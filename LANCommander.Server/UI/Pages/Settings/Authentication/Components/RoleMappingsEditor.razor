@@ -1,0 +1,75 @@
+@using LANCommander.Server.Settings.Models
+@inject RoleService RoleService
+@inject NotificationService Notifications
+
+<Flex Vertical Gap="Gap.Medium">
+    <Alert Info>
+        Translates the role or group values your provider sends (via a claim mapped to <code>role</code>) into LANCommander roles.
+        When mappings exist, only mapped values grant roles and only the mapped roles are added or removed on login; roles assigned by hand are left alone.
+        With no mappings, each value is used directly as a role name.
+    </Alert>
+
+    <Table TItem="RoleMapping" Items="_mappings" Small NoPaging EmptyText="No role mappings. Provider values are used directly as role names." SettingsKey="settings-role-mappings">
+        <Columns>
+            <TemplateColumn TItem="RoleMapping" Title="Provider Value">
+                <TextInput @bind-Value="context.Claim" @bind-Value:after="Update" Placeholder="e.g. lan-admins" />
+            </TemplateColumn>
+            <TemplateColumn TItem="RoleMapping" Title="Role">
+                <Select TValue="Guid" Items="_roleItems" @bind-Value="context.RoleId" @bind-Value:after="Update" Style="min-width: 160px" />
+            </TemplateColumn>
+            <ActionsColumn TItem="RoleMapping" Width="64px">
+                <Button Text Danger Icon="IconType.X" title="Remove" OnClick="() => Remove(context)" />
+            </ActionsColumn>
+        </Columns>
+    </Table>
+
+    <Flex Justify="Justify.End">
+        <Button Primary OnClick="Add">Add Role Mapping</Button>
+    </Flex>
+</Flex>
+
+@code {
+    [Parameter] public IEnumerable<RoleMapping>? Values { get; set; }
+    [Parameter] public EventCallback<IEnumerable<RoleMapping>> ValuesChanged { get; set; }
+
+    List<RoleMapping> _mappings = new();
+    IEnumerable<SelectItem<Guid>> _roleItems = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var roles = await RoleService.AsNoTracking().SortBy(r => r.Name).GetAsync();
+
+            _roleItems = roles.ToSelectItems(r => r.Id, r => r.Name).ToList();
+        }
+        catch (Exception ex)
+        {
+            Notifications.Error(ex, "The roles could not be loaded");
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        var incoming = (Values ?? Enumerable.Empty<RoleMapping>()).ToList();
+
+        if (!incoming.SequenceEqual(_mappings))
+            _mappings = incoming;
+    }
+
+    async Task Add()
+    {
+        _mappings = [.. _mappings, new RoleMapping()];
+
+        await Update();
+    }
+
+    async Task Remove(RoleMapping roleMapping)
+    {
+        _mappings = _mappings.Where(rm => rm != roleMapping).ToList();
+
+        await Update();
+    }
+
+    Task Update() => ValuesChanged.InvokeAsync(_mappings);
+}

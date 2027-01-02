@@ -37,6 +37,7 @@ Each provider shares a common set of fields, plus a few that depend on the type.
 | Authorization / Token / User Info Endpoint | OAuth2 | The provider's individual endpoints. |
 | Scopes | All | Scopes requested during sign-in (see below). |
 | Claim Mappings | All | How provider claims map onto LANCommander users (see below). |
+| Role Mappings | All | Translates provider role/group values into LANCommander roles (see [Role synchronization](#role-synchronization)). |
 
 ### Redirect URLs
 
@@ -80,11 +81,32 @@ response, so make sure the scopes you request actually cause those claims to be 
 | `name` | Username | |
 | `email` | Email address | |
 | `alias` | Display alias | |
-| `role` (or `roles`) | Role name(s) | Array values are expanded into multiple roles; nested keys are supported with dotted paths (e.g. `realm_access.roles`). Each value is used directly as a role name. |
+| `role` (or `roles`) | Role(s) | Array values are expanded into multiple roles; nested keys are supported with dotted paths (e.g. `realm_access.roles`). Values are translated through the provider's [role mappings](#role-mappings), or used directly as role names when none are configured. |
 
 The full `http://schemas.xmlsoap.org/...` claim URIs are also accepted for `name`,
-`email`, and `nameidentifier`. When no username claim is available (or it collides with
-an existing local account), the user is sent to manual registration to finish linking.
+`email`, and `nameidentifier`.
+
+## First sign-in and auto-provisioning
+
+When someone signs in through a provider whose external ID isn't linked to a
+LANCommander account yet, what happens depends on two settings under
+**Settings → Authentication**:
+
+| Allow Registration | Auto-provision external users | Result |
+| --- | --- | --- |
+| Off | — | Sign-in is refused. Existing users can still link the provider from their profile. |
+| On | On (default) | The account is created immediately from the `name`, `email`, and `alias` claims, and the external ID is linked. |
+| On | Off | The user is sent to the registration page to choose their username and confirm their details. |
+
+An auto-provisioned account:
+
+- is approved immediately unless **Require Account Approval** is enabled;
+- is given the configured default role, then any roles from
+  [role synchronization](#role-synchronization).
+
+If the login has no usable username claim, or the username already belongs to an existing
+LANCommander account, auto-provisioning is skipped and the user is sent to the
+registration page instead. An existing account is never taken over by matching username.
 
 ## Discovery (OIDC)
 
@@ -119,12 +141,39 @@ results as suggestions — you can always add claims and scopes manually.
 
 ## Role synchronization
 
-When a provider login supplies role claims (mapped to `role`), LANCommander syncs the
-user's roles on every login:
+If a provider has a claim mapped to `role`, LANCommander syncs the user's roles on every
+login through that provider. Providers without a `role` mapping never change a user's
+roles.
+
+The Administrator role and the configured default role are **never removed**
+automatically, under either mode below.
+
+### Role mappings
+
+Role mappings translate the values your provider sends into LANCommander roles. For
+example, map the group `lan-admins` to **Administrator** and `lan-players` to **Players**.
+
+When a provider has at least one role mapping:
+
+- Only mapped values grant roles. Any other values are ignored.
+- Only the mapped roles are managed. A mapped role is added when its value is present and
+  removed when it isn't. Roles assigned by hand in LANCommander are left alone.
+- Values are matched case-insensitively. Several values can map to the same role.
+
+### Without role mappings
+
+When a provider has no role mappings, each value is used directly as a role name:
 
 - Roles named in the claims that don't yet exist are created automatically.
-- Roles the user no longer has in the claims are removed — **except** the Administrator
-  role and the configured default role, which are never removed automatically.
+- Any role the user holds that isn't in the claims is removed, including roles assigned by
+  hand.
+
+:::warning
+Without role mappings, any value your provider sends becomes a role, so a group
+literally named `Administrator` grants full admin access. If your users or anyone
+outside your organization can create or name groups at the provider, configure role
+mappings instead.
+:::
 
 ## Provider examples
 

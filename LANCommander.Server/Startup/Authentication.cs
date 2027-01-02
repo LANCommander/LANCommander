@@ -23,6 +23,9 @@ namespace LANCommander.Server.Startup;
 
 public static class Authentication
 {
+    private static readonly string RegistrationDisabledRedirect =
+        $"/Login?error={Uri.EscapeDataString("This account is not linked to a user and registration is disabled. Sign in with an existing account and link the provider from your profile.")}";
+
     public static WebApplicationBuilder ConfigureAuthentication(this WebApplicationBuilder builder)
     {
         builder.Services.AddCascadingAuthenticationState();
@@ -230,7 +233,8 @@ public static class Authentication
         var signInManager = httpContext.RequestServices.GetService<SignInManager<User>>()!;
         var userService = httpContext.RequestServices.GetService<UserService>()!;
         var userCustomFieldService = httpContext.RequestServices.GetService<UserCustomFieldService>()!;
-        
+        var authenticationSettings = httpContext.RequestServices.GetService<SettingsProvider<Settings.Settings>>()!.CurrentValue.Server.Authentication;
+
         var idClaim = identity.FindFirst(ClaimTypes.NameIdentifier);
 
         User user;
@@ -249,19 +253,25 @@ public static class Authentication
                 {
                     user = await userService.GetAsync(customField.UserId.Value);
 
-                    await SyncRolesAsync(httpContext, principal, user);
+                    await SyncRolesAsync(httpContext, principal, user, authenticationProvider);
 
                     await signInManager.SignInAsync(user, true);
 
                     response.Redirect(properties.RedirectUri);
                 }
+                else if (!authenticationSettings.AllowRegistration)
+                {
+                    response.Redirect(RegistrationDisabledRedirect);
+                }
                 else
                 {
-                    user = await ProvisionUserAsync(httpContext, identity, authenticationProvider);
+                    user = authenticationSettings.AutoProvisionUsers
+                        ? await ProvisionUserAsync(httpContext, identity, authenticationProvider)
+                        : null;
 
                     if (user != null)
                     {
-                        await SyncRolesAsync(httpContext, principal, user);
+                        await SyncRolesAsync(httpContext, principal, user, authenticationProvider);
 
                         await signInManager.SignInAsync(user, true);
 
@@ -269,8 +279,9 @@ public static class Authentication
                     }
                     else
                     {
-                        // No usable username claim, or the username collides with an
-                        // existing local account. Fall back to manual registration.
+                        // Auto-provisioning is disabled, there is no usable username claim,
+                        // or the username collides with an existing local account. Fall
+                        // back to manual registration.
                         await httpContext.SignInAsync(IdentityConstants.ApplicationScheme,
                             principal,
                             new AuthenticationProperties
@@ -313,6 +324,12 @@ public static class Authentication
                 break;
             
             case AuthenticationProviderActionType.Register:
+                if (!authenticationSettings.AllowRegistration)
+                {
+                    response.Redirect(RegistrationDisabledRedirect);
+                    break;
+                }
+
                 await httpContext.SignInAsync(IdentityConstants.ApplicationScheme,
                     principal,
                     new AuthenticationProperties
@@ -415,13 +432,21 @@ public static class Authentication
         return user;
     }
 
-    private static async Task SyncRolesAsync(HttpContext httpContext, ClaimsPrincipal principal, User user)
+    private static async Task SyncRolesAsync(
+        HttpContext httpContext,
+        ClaimsPrincipal principal,
+        User user,
+        AuthenticationProvider authenticationProvider)
     {
+        if (!authenticationProvider.ClaimMappings.Any(cm =>
+                !String.IsNullOrWhiteSpace(cm.Name) && !String.IsNullOrWhiteSpace(cm.Value) && IsRoleMapping(cm.Name)))
+            return;
+
         var userService = httpContext.RequestServices.GetService<UserService>()!;
         var roleService = httpContext.RequestServices.GetService<RoleService>()!;
         var settings = httpContext.RequestServices.GetService<SettingsProvider<Settings.Settings>>()!.CurrentValue;
 
-        var claimedRoleNames = principal
+        var claimedValues = principal
             .FindAll(c => c.Type == ProviderClaimTypes.Roles || c.Type == ClaimTypes.Role)
             .Select(c => c.Value)
             .Where(v => !String.IsNullOrWhiteSpace(v))
@@ -442,21 +467,57 @@ public static class Authentication
                 protectedRoles.Add(defaultRole.Name);
         }
 
-        // Create any roles named in the claims that don't yet exist.
-        foreach (var roleName in claimedRoleNames)
+        var roleMappings = authenticationProvider.RoleMappings
+            .Where(rm => !String.IsNullOrWhiteSpace(rm.Claim) && rm.RoleId != Guid.Empty)
+            .ToList();
+
+        List<string> desiredRoleNames;
+        Func<string, bool> isManaged;
+
+        if (roleMappings.Any())
         {
-            if (await roleService.GetAsync(roleName) == null)
-                await roleService.AddAsync(new Role { Name = roleName });
+            var mappedRoles = new List<(string Claim, string RoleName)>();
+
+            foreach (var roleMapping in roleMappings)
+            {
+                var role = await roleService.GetAsync(roleMapping.RoleId);
+
+                if (role != null)
+                    mappedRoles.Add((roleMapping.Claim, role.Name));
+            }
+
+            desiredRoleNames = mappedRoles
+                .Where(m => claimedValues.Contains(m.Claim, StringComparer.OrdinalIgnoreCase))
+                .Select(m => m.RoleName)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var managedRoleNames = new HashSet<string>(mappedRoles.Select(m => m.RoleName), StringComparer.OrdinalIgnoreCase);
+
+            isManaged = managedRoleNames.Contains;
+        }
+        else
+        {
+            desiredRoleNames = claimedValues;
+
+            foreach (var roleName in desiredRoleNames)
+            {
+                if (await roleService.GetAsync(roleName) == null)
+                    await roleService.AddAsync(new Role { Name = roleName });
+            }
+
+            isManaged = _ => true;
         }
 
         var currentRoleNames = (await userService.GetRolesAsync(user)).Select(r => r.Name).ToList();
 
-        var rolesToAdd = claimedRoleNames
+        var rolesToAdd = desiredRoleNames
             .Where(rn => !currentRoleNames.Contains(rn, StringComparer.OrdinalIgnoreCase))
             .ToList();
 
         var rolesToRemove = currentRoleNames
-            .Where(rn => !claimedRoleNames.Contains(rn, StringComparer.OrdinalIgnoreCase))
+            .Where(rn => !desiredRoleNames.Contains(rn, StringComparer.OrdinalIgnoreCase))
+            .Where(isManaged)
             .Where(rn => !protectedRoles.Contains(rn))
             .ToList();
 
@@ -466,7 +527,7 @@ public static class Authentication
         foreach (var roleName in rolesToRemove)
             await userService.RemoveFromRole(user.UserName, roleName);
 
-        if (rolesToRemove.Any())
+        if (rolesToAdd.Any() || rolesToRemove.Any())
         {
             var cache = httpContext.RequestServices.GetService<IFusionCache>()!;
 

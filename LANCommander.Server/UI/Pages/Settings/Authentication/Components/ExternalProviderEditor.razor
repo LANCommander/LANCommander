@@ -97,6 +97,10 @@
                         <FormItem Label="Claim Mappings">
                             <ClaimMappingsEditor @bind-Values="externalProvider.ClaimMappings" @bind-Scopes="externalProvider.Scopes" ConfigurationUrl="@externalProvider.ConfigurationUrl" />
                         </FormItem>
+
+                        <FormItem Label="Role Mappings">
+                            <RoleMappingsEditor @bind-Values="externalProvider.RoleMappings" />
+                        </FormItem>
                     </Form>
                 </ChildContent>
             </Panel>

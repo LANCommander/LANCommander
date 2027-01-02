@@ -6,6 +6,13 @@ public class AuthenticationSettings
 {
     public bool RequireApproval { get; set; } = false;
     public bool AllowRegistration { get; set; } = true;
+
+    /// <summary>
+    /// When enabled, a first-time external provider login creates the user directly from
+    /// the provider's claims instead of prompting for profile details. Requires
+    /// <see cref="AllowRegistration"/>.
+    /// </summary>
+    public bool AutoProvisionUsers { get; set; } = true;
     public bool AllowPassword { get; set; } = true;
     public bool AutoRedirectToProvider { get; set; } = false;
     public bool AllowUsernameChange { get; set; } = true;

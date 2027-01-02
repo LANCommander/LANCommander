@@ -18,6 +18,12 @@ public class AuthenticationProvider
     public string ConfigurationUrl { get; set; }
     public IEnumerable<string> Scopes { get; set; } = new List<string>();
     public IEnumerable<ClaimMapping> ClaimMappings { get; set; } = new List<ClaimMapping>();
+
+    /// <summary>
+    /// Translates provider role/group values into LANCommander roles. When empty, role
+    /// values are used directly as role names.
+    /// </summary>
+    public IEnumerable<RoleMapping> RoleMappings { get; set; } = new List<RoleMapping>();
         
     public string GetCustomFieldName()
     {
